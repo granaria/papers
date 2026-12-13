@@ -1,0 +1,472 @@
+% !TeX program = xelatex
+% Standalone preprint (Phil Paper · First English version, 6 December 2026)
+% Compile:
+%   tectonic --keep-logs open_metaphysics_of_building.tex
+% Fonts: STIX Two and Source Sans Pro (both SIL Open Font License),
+% loaded by filename from the TeX distribution.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[british]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmainfont{STIXTwoText-Regular.otf}[
+  ItalicFont={STIXTwoText-Italic.otf},
+  BoldFont={SourceSansPro-Semibold.otf},
+  BoldFeatures={Scale=0.95}]
+\setmathfont{STIXTwoMath-Regular.otf}
+\setsansfont{SourceSansPro-Regular.otf}[
+  BoldFont={SourceSansPro-Semibold.otf},
+  ItalicFont={SourceSansPro-RegularIt.otf},
+  Scale=0.98]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}
+\usepackage{microtype,geometry,array,tabularx,booktabs,enumitem,xcolor,url,placeins,tikz}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-}
+\urlstyle{same}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.2ex \@plus -1ex \@minus -.2ex}%
+  {1.6ex \@plus.2ex}%
+  {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.8ex \@minus -.2ex}%
+  {1.0ex \@plus.2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\makeatother
+
+\geometry{margin=23mm,headsep=6.5mm,footskip=9mm}
+\definecolor{anthrazit}{HTML}{35363B}
+\definecolor{granariablau}{HTML}{2B4C7E}
+\definecolor{granariagrau}{HTML}{F4F5F7}
+\definecolor{granariarand}{HTML}{C7CDD6}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{
+  pdftitle={From an Open Meta-System to a Metaphysics of Building},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Phil Paper · First English version, 6 December 2026},
+  pdfkeywords={meta-system, metaphysics, ontology, Hegel, Kant, Popper, philosophy of science, structural realism, entity realism, theory of strata, BUILD, engineering knowledge}
+}
+
+\newtheoremstyle{granaria}{7pt}{7pt}{\normalfont}{}{\bfseries}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{granaria}
+\newtheorem{these}{Thesis}
+\renewcommand{\thethese}{\Roman{these}}
+\newtheorem*{regel}{Transition Rule}
+\newtheorem*{bemerkung}{Remark}
+\newtheorem{schranke}{Barrier}
+
+\addto\captionsbritish{\renewcommand{\refname}{References}}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.78}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+
+\newcommand{\enq}[1]{‘#1’}
+\newcommand{\kz}[1]{\text{#1}}
+\newcommand{\absatztitel}[1]{\par\smallskip\noindent\emph{#1}\enspace}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\sffamily\footnotesize\color{anthrazit} F.R.GRANARIA AC · PHIL PAPER\par}
+  \vspace{0.7em}
+  {\sffamily\bfseries\LARGE\color{anthrazit}
+   From an Open Meta-System to a\\[0.14em]
+   Metaphysics of Building\par}
+  \vspace{0.45em}
+  {\sffamily\normalsize\color{anthrazit!85}
+   Why there is no closed foundational science – and how a layered\\
+   conceptual meta-system supports a new, fallible metaphysics\par}
+  \vspace{1.0em}
+  {\large Dr.Jo\par}
+  \vspace{0.15em}
+  {\small PAc @ F.R.Granaria AC\par}
+  \vspace{0.25em}
+  {\small\href{https://orcid.org/0009-0006-5203-5100}{ORCID 0009-0006-5203-5100}\enspace·\enspace First English version, 6~December 2026\par}
+\end{center}
+
+\vspace{0.6em}
+\begin{abstract}\noindent
+Maps of science computed from citation data often display the disciplines as a ring with an empty centre. The image revives the old question of a unifying foundational science or meta-science, which takes its most ambitious form in Hegel’s path from the \emph{Phenomenology of Spirit} to the \emph{Science of Logic}. This paper advances four theses. First: a closed conceptual meta-system from which all sciences could be derived cannot be justified. Against it stand the justification trilemma, the interdependence of theory and experience, the indeterminacy of every rule in its application and the self-immunisation of closed systems; this paper claims no impossibility proof. Second: in place of such a system stands an \textbf{open, corrigible dual meta-system} that couples mathematics, physics and engineering knowledge (\(\kz{S0–S4}\), \(\kz{M1–M12}\), \(\kz{R1–R7}\)) with a philosophical partner system (\(\kz{PS0–PS4}\), \(\kz{PM1–PM12}\), \(\kz{PR1–PR7}\)). The paper shows what this ordering achieves using examples from statics, fluid mechanics, thermodynamics, electrodynamics and control engineering. Third: this meta-system is not itself a metaphysics, but a testing order for ontological theses (the Validity-to-Being Rule). Fourth: on this ground, the paper proposes five ontological theses of an \textbf{open metaphysics of building}, stating for each its support, its costs, its strongest rival interpretation and the condition under which it must be abandoned. Taken individually, the theses are not new; they stand close to structural realism, entity realism and Nicolai Hartmann’s theory of strata. What is distinctive is their connection to a testing order that assigns them the status of fallible interpretations.
+\end{abstract}
+
+\section{The empty centre of the map of science prompts an old question}
+
+Maps of science computed from citation data often display the disciplines as a closed ring: from the humanities and social sciences through medicine, neuroscience, biology and chemistry to engineering, physics, computer science and mathematics.\footnote{Cf.\ the UCSD citation map (Klavans/Boyack) in Katy Börner, \emph{Atlas of Science: Visualizing What We Know}, The MIT Press, Cambridge (MA) 2010, p.~13 (consulted via the ring figure of the disciplines printed there; the book as a whole was not read for this paper).} In the centre, the map remains blank. One explanation suggests itself, though it is not backed by any source here: fields cite mainly their neighbours and rarely the domains opposite them, and a two-dimensional layout pulls such a network apart into a ring. The hole would then be a property of the representation rather than a sign of a hidden discipline. This paper does not rely on that explanation; it takes the image as its prompt.
+
+That prompt leads to a fundamental question: is there a shared conceptual and testing framework that supports all individual sciences? Immanuel Kant called this task \emph{architectonic} in the \emph{Critique of Pure Reason}: \enq{By an architectonic I understand the art of systems. Since systematic unity is what first makes ordinary cognition into science, that is, makes a system out of a mere aggregate of it, architectonic is the doctrine of the scientific in our cognition in general.}\footnote{Immanuel Kant, \emph{Kritik der reinen Vernunft}, 2nd~ed.\ (1787), Transcendental Doctrine of Method, ch.~3: \enq{Die Architektonik der reinen Vernunft}; text edition used: Project Gutenberg eBook \#6343 (translated from the German edition cited).} What Kant says is this: cognition becomes science only when it forms a system and does not remain a mere aggregate.
+
+The same Kant offers a sober diagnosis of metaphysics in the Preface to the second edition. Natural science, he argues, was only \enq{set on the secure path of a science} when investigators such as Galileo and Torricelli understood that reason must \enq{approach nature with its principles \dots\ in one hand, and with the experiment that it devised according to them in the other}. Reason comes not as a pupil, but in the role \enq{of an appointed judge who compels the witnesses to answer the questions he puts to them}. Metaphysics, by contrast, has remained a \enq{battleground}, its procedure \enq{a mere groping about, and, worst of all, among mere concepts}.\footnote{Kant, \emph{Kritik der reinen Vernunft}, 2nd~ed.\ (1787), Preface to the second edition (PG~\#6343; translated from the German edition cited).} This paper reads that diagnosis as follows: metaphysics lacks a procedure in which the matter itself answers reason’s questions.
+
+Georg Wilhelm Friedrich Hegel made the boldest attempt to close this gap through a single comprehensive science. This paper distinguishes two of his works. For Hegel, the \emph{Phenomenology of Spirit} (1807) is not yet the system of categories of all sciences. It is the \enq{ladder} to which natural consciousness has a claim: \enq{Conversely, the individual has the right to demand that science should at least hand him the ladder to this standpoint.}\footnote{Georg Wilhelm Friedrich Hegel, \emph{Phänomenologie des Geistes} (first edition 1807), Preface; text edition used: Project Gutenberg eBook \#6698 (translated from the German edition cited).} Its aim is to demonstrate that \enq{the true [is] the whole} and that the Absolute is \enq{essentially a result, that only at the end is it what it is in truth}.\footnote{Hegel, \emph{Phänomenologie des Geistes}, Preface (PG~\#6698; translated from the German edition cited).} The \emph{Phenomenology} leads up to the standpoint of science; it is not yet its system.
+
+Hegel places the conceptual meta-system proper in the \emph{Science of Logic} (from 1812). There he explains the relation between the two works: the movement of the forms of consciousness in the \emph{Phenomenology} rests, he says, \enq{like the development of all natural and spiritual life, on the nature of the pure essentialities that make up the content of logic}.\footnote{Georg Wilhelm Friedrich Hegel, \emph{Wissenschaft der Logik}, Vol.~1, Preface to the first edition (dated 22~March 1812); text edition used: Project Gutenberg eBook \#6729. The file gives the text of the second edition; it also contains its Preface of 7~November 1831. Quotation translated from the German edition cited.} Hegel states the claim of this doctrine of concepts: \enq{This realm is truth as it is without veil, in and for itself. One may therefore express this by saying that this content is the exposition of God as he is in his eternal essence before the creation of nature and of finite spirit.}\footnote{Hegel, \emph{Wissenschaft der Logik}, Vol.~1, Introduction (PG~\#6729, text of the second edition; translated from the German edition cited).}
+
+The sentence admits two readings. The traditional reading takes it at its word: Hegel claims to know ultimate reality through pure thought. A more recent, post-Kantian reading, represented by Robert Pippin and Terry Pinkard, understands Hegel’s programme as an attempt to complete Kant’s critique of traditional metaphysics.\footnote{Paul Redding, \enq{Georg Wilhelm Friedrich Hegel}, \emph{Stanford Encyclopedia of Philosophy}, §~2.2 (\enq{The traditional metaphysical view of Hegel’s philosophy}) and §~2.3 (\enq{The post-Kantian (sometimes called the non-metaphysical) view of Hegel}). The writings of Pippin and Pinkard were not read for this paper.} This paper does not decide which reading captures Hegel. Its objection targets the claim that the quoted sentence expresses when taken at its word. Absolute knowledge in this sense – the unveiled view before nature and finite spirit – would not be a testable standpoint for finite, embodied, time-bound human beings. Anyone who adopts it cannot state what could make it fail.
+
+Brought down to human scale, the question reads: \textbf{Short of absolute knowledge, is there a viable conceptual meta-system – and can an honest metaphysics be built upon it?} The answer has two parts. \emph{No} for a closed overarching system (§~\ref{sec:schranken}). \emph{Yes} for an open conceptual meta-system (§~\ref{sec:architektur}) that tests ontological theses (§~\ref{sec:verhaeltnis}) and admits five fallible theses of a \emph{metaphysics of building} (§~\ref{sec:fuenf-thesen}).
+
+\section{Four barriers stand against a closed conceptual meta-system}
+\label{sec:schranken}
+
+Let a \emph{strong} conceptual meta-system be a single, closed overarching system of basic concepts and translation rules into which all individual sciences can be translated without loss or from which they can be derived. Four barriers of different kinds stand against such a system.\footnote{The barriers are stated in their standard form and are not worked out from primary texts. Only Popper (Barrier~4) was read and cited for this paper. For Tarski, Gödel, Church, Turing, Carroll, Albert, Duhem, Quine, Wittgenstein and Hayek, the paper reports what is commonly known under those names; the References list only what was actually used. The strength of this section’s claim is limited accordingly.}
+
+\begin{schranke}[Justification and formal limits]
+Every attempt at a conclusive justification of the basic principles and inference rules of a meta-system ends in an infinite regress, a circle or a halt at a posited starting point (the justification trilemma; Carroll, Albert). This applies to every procedure of justification, including a strong conceptual meta-system, and it applies directly.
+
+The formal limit theorems apply only under a condition. They hold for formal systems of a certain strength. In a consistent formal language that expresses sufficient arithmetic, the truth of its own sentences cannot be defined (Tarski). A consistent, effectively axiomatised system of this strength does not prove all true arithmetical sentences (Gödel), and no computational procedure decides which sentences it proves (Church, Turing). A conceptual meta-system in natural language is not such a system; these theorems do not hold for it. They hold only once the strong system fulfils its claim and derives mathematics formally: then it contains a formal subsystem of the stated strength and, if consistent, is incomplete in that part. If it does not fulfil the claim formally, it remains open what \enq{derive} is supposed to mean. In either case, the trilemma remains.
+\end{schranke}
+
+\begin{schranke}[Holism and theory change]
+Conceptual systems do not stand above experience. No hypothesis is tested in isolation; basic concepts, auxiliary assumptions and measurement procedures face experiment together (Duhem, Quine). In deep theory changes, central concepts themselves shift, such as mass, simultaneity or state across classical mechanics, relativity theory and quantum mechanics. A master lexicon that remained unchanged and neutral across such changes has not yet appeared. Nor does this finding give reason to expect one.
+\end{schranke}
+
+\begin{schranke}[Rule-following and distributed knowledge]
+No system of rules or concepts completely determines its own application to new individual cases (Wittgenstein); every rule rests on shared practice and judgement. Even between two natural languages there is no unique, lossless translation table (Quine). Moreover, the knowledge decisive for action, economic activity and building is distributed across place, time and many agents, and cannot be gathered completely in one place (Hayek).
+\end{schranke}
+
+\begin{schranke}[Self-immunisation]
+Karl Popper used Hegel to illustrate what, on his interpretation, happens as soon as a total system collapses the distinction between standard and reality. From the equation \enq{real = reason}, which he attributes to Hegel, it follows, he argues, that the development of reality coincides with the development of reason: \enq{Since, however, there can be no higher existing standard than the latest stage of development of reason or of the Idea, everything that is now real or actual exists with necessity and must be reasonable and good.}\footnote{Karl R. Popper, \emph{Die offene Gesellschaft und ihre Feinde II. Falsche Propheten}, German trans.\ by P.\,K.~Feyerabend, 6th~ed., Francke Verlag, Munich 1980, ch.~2 (\enq{Hegel und der neue Mythos von der Horde}; in the English numbering, ch.~12). A text file of this German edition was used; the passage appears there on p.~79. The page number has not been checked against the printed edition. Quotation translated from the German edition cited.} Whether Popper hits the mark on Hegel depends on how Hegel is read (§~1) and remains open here. For this paper, the conditional claim suffices: a system that admits no standard outside itself loses the tribunal before which it could fail.
+\end{schranke}
+
+The four barriers do not prove that a strong conceptual meta-system is impossible. Such a proof would itself be a piece of the ultimate justification that Barrier~1 rules out. They show that no known procedure justifies such a system and that, once asserted, it blocks its own testing. Neither relativism nor a rejection of systematic order follows from this. What follows is a design specification: a viable conceptual meta-system is \textbf{thin, structured, interface-oriented, fallible and revisable}.
+
+\section{An open dual meta-system replaces the overarching system}
+\label{sec:architektur}
+
+The starting point of this architecture is a guiding thesis of the author, called \textbf{BUILD} here:\footnote{This guiding thesis is a programmatic position of the author, not an established finding.} \emph{Making stands above all else; mathematics, philosophy and art are learnt fundamentally; everything else is derivation. In particular, physics is mathematics with the experimental part, and language belongs to art (art shapes language; philosophy examines it).}
+
+If these three foundational disciplines carry the core, the empty centre of the map of science needs no fourth discipline. It needs a \textbf{coupled dual architecture}: a meta-system for mathematics, physics and engineering knowledge (\(\kz{S0–S4}\)) and a philosophical partner system (\(\kz{PS0–PS4}\)), complemented by art’s practice of making works and exercising judgement. Both systems are a proposal of this paper.
+
+Three conventions apply to both systems in this paper. First, \enq{layer} is a working label for a testing domain: the domains order claims, not things, and no domain grounds the next. Second, the counts – five domains, twelve meta-concepts, seven statement types – are working conventions and are not derived from the subject matter itself. Third, the transition rules are denoted \(\kz{M-B1}\) to \(\kz{M-B5}\) in the mathematical-physical system and \(\kz{Ph-B1}\) to \(\kz{Ph-B6}\) in the philosophical system.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  layer/.style={draw=granariarand, fill=granariagrau, rounded corners=2pt, align=left,
+                inner sep=5pt, text width=58mm, font=\sffamily\footnotesize},
+  meta/.style={draw=granariablau, fill=granariablau!8, rounded corners=2pt, align=center,
+               inner sep=6pt, text width=44mm, font=\sffamily\footnotesize\bfseries},
+  arr/.style={-{Latex[length=2mm]}, thick, color=anthrazit},
+  zu/.style={thick, color=granariablau}
+]
+  \node[layer] (s0) {\textbf{S0} Language, logic, meta-theory};
+  \node[layer, below=3.5mm of s0] (s1) {\textbf{S1} Pure structure};
+  \node[layer, below=3.5mm of s1] (s2) {\textbf{S2} Empirical model};
+  \node[layer, below=3.5mm of s2] (s3) {\textbf{S3} Computation and estimation};
+  \node[layer, below=3.5mm of s3] (s4) {\textbf{S4} Design, operation and work};
+
+  \node[layer, right=28mm of s0] (ps0) {\textbf{PS0} Sign, text and form};
+  \node[layer, below=3.5mm of ps0] (ps1) {\textbf{PS1} Validity, ground and knowledge};
+  \node[layer, below=3.5mm of ps1] (ps2) {\textbf{PS2} Being, structure and person};
+  \node[layer, below=3.5mm of ps2] (ps3) {\textbf{PS3} Action, norm and order};
+  \node[layer, below=3.5mm of ps3] (ps4) {\textbf{PS4} Work, machine, single-case judgement};
+
+  \draw[zu] (s0.east) -- (ps0.west);
+  \draw[zu] ([yshift=1.2mm]s1.east) -- ([yshift=1.2mm]ps1.west);
+  \draw[zu] ([yshift=-1.2mm]s1.east) -- ([yshift=1.2mm]ps2.west);
+  \draw[zu] ([yshift=1.2mm]s2.east) -- ([yshift=0mm]ps1.west);
+  \draw[zu] ([yshift=-1.2mm]s2.east) -- ([yshift=-1.2mm]ps2.west);
+  \draw[zu] ([yshift=1.2mm]s3.east) -- ([yshift=-1.2mm]ps1.west);
+  \draw[zu] ([yshift=-1.2mm]s3.east) -- ([yshift=1.2mm]ps4.west);
+  \draw[zu] ([yshift=1.2mm]s4.east) -- (ps3.west);
+  \draw[zu] ([yshift=-1.2mm]s4.east) -- ([yshift=-1.2mm]ps4.west);
+
+  \node[meta, below=9mm of $(s4.south)!0.5!(ps4.south)$, text width=112mm] (mp)
+    {Open Metaphysics of Building (Theses I–V, statement type PR5)\\[-0.1em]
+     \normalfont\scriptsize tested under Ph-B2: commitment, costs, rival interpretation, revision condition};
+  \draw[arr] (ps2.east) -- ++(6mm,0) |- node[pos=0.25, right, font=\sffamily\scriptsize, color=anthrazit]{Theses} (mp.east);
+  \draw[arr] (s2.west) -- ++(-6mm,0) |- node[pos=0.25, left, font=\sffamily\scriptsize, color=anthrazit]{Findings} (mp.west);
+\end{tikzpicture}%
+}
+\caption{Correspondence between the testing domains of both meta-systems according to Table~\ref{tab:schichten} (lines) and location of the ontological theses. The top-to-bottom order structures the presentation; it is not a hierarchy.}
+\label{fig:architektur}
+\end{figure}
+
+\subsection{The system orders material and claims by domain, concept and statement type}
+
+The meta-system for mathematics, physics and engineering knowledge has three components.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.3ex]
+\item \textbf{Five layers (\(\kz{S0–S4}\)).} The system assigns every specialist claim to a layer (Table~\ref{tab:schichten}). The basic rule has three parts. A proof in \(\kz{S1}\) does not prove a constitutive law in \(\kz{S2}\). A converged simulation in \(\kz{S3}\) proves neither a theorem in \(\kz{S1}\) nor the validity of the model in \(\kz{S2}\). A physical model in \(\kz{S2}\) does not determine a safety margin, tolerance or responsibility in \(\kz{S4}\).
+\item \textbf{Twelve meta-concepts (\(\kz{M1–M12}\)).} The system orders the material of structural statics, analytical mechanics, fluid mechanics, quantum mechanics, control engineering, thermodynamics and electrodynamics under the same twelve concepts (Table~\ref{tab:metabegriffe}). At its core lies the \textbf{tripartition} of Group~B: a system of equations in physics and engineering separates \emph{kinematics} (\(\kz{M4}\)), \emph{balance and symmetry} (\(\kz{M5}\)) and the \emph{constitutive and coupling law} (\(\kz{M6}\)); to these are added \emph{boundary and initial conditions} (\(\kz{M7}\)).
+\item \textbf{Seven statement types (\(\kz{R1–R7}\)) and five transition rules (\(\kz{M-B1}\) to \(\kz{M-B5}\)).} Definition (\(\kz{R1}\)), mathematical theorem (\(\kz{R2}\)), modelling assumption (\(\kz{R3}\)), empirical law (\(\kz{R4}\)), numerical approximation (\(\kz{R5}\)), measurement finding (\(\kz{R6}\)) and building decision (\(\kz{R7}\)) do not pass tacitly into one another. The rules govern the transitions: mathematisation (\(\kz{S2}\to\kz{S1}\)), closure (\(\kz{S1}\to\kz{S2}\)), verification (\(\kz{S2}\to\kz{S3}\)), validation with separate calibration and test data together with a counter-check (\(\kz{S3}\to\kz{S2}\)) and the Building Rule (\(\kz{S2}\to\kz{S4}\)).
+\end{enumerate}
+
+The philosophical partner system is built in the same way. It has five testing domains (\(\kz{PS0–PS4}\), Table~\ref{tab:schichten}), twelve meta-concepts (\(\kz{PM1–PM12}\)) and seven statement types (\(\kz{PR1–PR7}\)), among them the ontological thesis (\(\kz{PR5}\)) and the normative premise (\(\kz{PR6}\)). Six rules govern the transitions: from text to argument (\(\kz{Ph-B1}\)), from validity to being (\(\kz{Ph-B2}\)), from is to ought (\(\kz{Ph-B3}\)), from morality to order (\(\kz{Ph-B4}\)), from rule to single case (\(\kz{Ph-B5}\)) and across disciplines (\(\kz{Ph-B6}\)). For this paper, it is \(\kz{Ph-B2}\) and \(\kz{Ph-B3}\) that count.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The five layers of the meta-system of mathematics, physics and engineering knowledge and the corresponding testing domains of the philosophical partner system.}
+\label{tab:schichten}
+\begin{tabularx}{\linewidth}{@{}L{29mm}YL{40mm}L{29mm}@{}}
+\toprule
+Layer & Guiding question & Validity criterion & Partner domain \\
+\midrule
+\textbf{S0} Language and logic & What exactly is being claimed, and what follows from what? & Validity, consistency, traceable derivation & \textbf{PS0} Sign, text, form \\
+\addlinespace[2pt]
+\textbf{S1} Pure structure & What holds necessarily under given assumptions? & Proof from stated axioms and definitions & \textbf{PS1} Validity, \textbf{PS2} Being \\
+\addlinespace[2pt]
+\textbf{S2} Empirical model & Which part of reality behaves like this model? & Experiment, measurement uncertainty, falsifiability, counter-check & \textbf{PS1} Validity, \textbf{PS2} Being \\
+\addlinespace[2pt]
+\textbf{S3} Computation and data & How far does the computed number deviate from the model? & Conditioning, stability, consistency, convergence & \textbf{PS1} Validity, \textbf{PS4} Machine \\
+\addlinespace[2pt]
+\textbf{S4} Design and work & Does the work hold up under disturbances, and to what end is it built? & Sizing, safety margin, testing on the object, accountability & \textbf{PS3} Norm, \textbf{PS4} Work \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The twelve meta-concepts (\(\kz{M1–M12}\)) in four groups.}
+\label{tab:metabegriffe}
+\begin{tabularx}{\linewidth}{@{}L{33mm}L{44mm}Y@{}}
+\toprule
+Group & Meta-concepts & Content across disciplines \\
+\midrule
+\textbf{A. State and stage} & \textbf{M1} System/boundary · \textbf{M2} State space · \textbf{M3} Quantity/scale & Control volume and free-body cut; configuration space, phase space, Hilbert space or graph; units and dimensionless numbers. \\
+\addlinespace[2pt]
+\textbf{B. Structure and closure} & \textbf{M4} Kinematics/geometry · \textbf{M5} Balance/symmetry · \textbf{M6} Constitutive law & Tripartition: geometry (\(\kz{M4}\)) and conservation (\(\kz{M5}\)) determine the model only together with a closure (\(\kz{M6}\)). \\
+\addlinespace[2pt]
+\textbf{C. Boundary and uncertainty} & \textbf{M7} Boundary/initial · \textbf{M8} Operator/spectrum · \textbf{M9} Uncertainty & Well-posedness, null spaces; variational principles, eigenmodes, stability; noise, Bayes, state estimation. \\
+\addlinespace[2pt]
+\textbf{D. Work and limit} & \textbf{M10} Discretisation · \textbf{M11} Intervention/control · \textbf{M12} Safety margin & Verification and validation; feedback and robustness; load cases, tolerances, counter-check and responsibility. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The ordering reveals shared features, gaps and limits through examples}
+
+A conceptual meta-system that merely labels specialist knowledge after the fact achieves nothing. It must make shared features, fault lines and gaps visible. This paper demonstrates three of its achievements through examples.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.25ex]
+\item \emph{Shared decomposition across different disciplines.} The tripartition \(\kz{M4}\), \(\kz{M5}\), \(\kz{M6}\) recurs. In structural statics it appears as the geometry of the structure, equilibrium and Hooke’s law. In fluid mechanics it appears as the kinematics of the velocity field, mass and momentum balance and Newton’s law of viscosity. In thermodynamics, the components are energy and entropy balance with an equation of state and Fourier’s law of heat conduction; in electrodynamics, they are field equations, charge conservation and constitutive laws with \(\varepsilon\), \(\mu\) and \(\sigma\). Anyone who knows this decomposition can tell from an equation which term is geometry, which is conservation and which is a measured constitutive assumption.
+\item \emph{A fixed place for two concepts that easily go missing.} An account that stops at pure structure (\(\kz{S1}\)) and idealised models (\(\kz{S2}\)) has no room for two concepts: the origin, scatter and validity limit of constitutive laws (\(\kz{M6}\)), and intervention, feedback and robustness (\(\kz{M11}\)). A model that merely observes does not say whether a closed control loop remains stable under actuator saturation, dead time and measurement noise.
+\item \emph{Limits of models.} The ordering requires for every model the limit at which it passes into another (\(\kz{M3}\), \(\kz{M12}\)). Linear-elastic beam theory ends at plasticity and buckling. Kirchhoff’s circuit analysis ends where the size of the circuit is no longer small compared with the wavelength. A numerical verification (\(\kz{M-B3}\)) controls computational errors and yields no load-bearing proof (\(\kz{S4}\)).
+\end{itemize}
+
+What this establishes is an ordering achievement shown through examples, not completeness. This paper does not show that the twelve concepts capture every discipline. It shows that a thin conceptual meta-system brings order across disciplinary boundaries without claiming the whole.
+
+\section{The meta-system is not a metaphysics: it tests metaphysics}
+\label{sec:verhaeltnis}
+
+What standing does metaphysics have in this dual architecture? Two mistaken stances readily suggest themselves.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.25ex]
+\item \emph{Speculative overreach:} the assumption that the meta-system or pure conceptual analysis can decide what exists without instruction from experience. Kant called this procedure \enq{a mere groping about, and, worst of all, among mere concepts}.
+\item \emph{Naive renunciation of metaphysics:} the assumption that mathematics, physics and engineering need no ontology. As soon as a theory relates its equations to reality, it commits itself: to states, fields, particles, probabilities, causes, measuring instruments or persons.
+\end{itemize}
+
+The dual meta-system takes a third position: \textbf{it is not itself a metaphysics, but a testing order for ontological theses.}\footnote{This paper avoids the obvious term \enq{meta-metaphysics}. Under \emph{metametaphysics}, English-language philosophy conducts a dedicated debate on the standing and method of metaphysics that was not evaluated for this version.} The criterion of separation: an ontological thesis says something about what exists; a testing order says how such a thesis must be accounted for. In the philosophical partner system, metaphysics has a bounded place: the testing domain \textbf{PS2} (\emph{being, structure and person}) and the statement type \textbf{PR5} (\emph{ontological thesis}). A rule of prohibition governs the transition to it.
+
+\begin{regel}[Validity-to-Being Rule, \(\kz{Ph-B2}\)]
+No direct inference leads from grammatical form, formal consistency or the computational success of a model to real existence. Anyone who draws it must state their ontological commitment and the rival interpretations of the same findings.
+\end{regel}
+
+In the partner system, the testing procedure for an ontological thesis requires an explicit commitment, coherence, parsimony and a statement of theoretical costs. For its own theses, this paper additionally requires a revision condition. A measurement does not refute an ontological thesis. The thesis falls when a rival interprets the same findings at lower cost or when a finding occurs that it rules out.
+
+Non-relativistic quantum mechanics provides an example. Its formalism – rays in Hilbert space \(\mathcal H\), self-adjoint observables, the evolution equation \(i\hbar\,\dot{\boldsymbol\psi}=H\boldsymbol\psi\) and the Born rule – is interpreted in different ways; the interpretations dispute what the state vector describes. The meta-system forbids passing off any of these interpretations as a mathematical theorem (\(\kz{R2}\)). Each is an ontological thesis (\(\kz{PR5}\)) and is tested as such.
+
+\section{Five theses form an open metaphysics of building}
+\label{sec:fuenf-thesen}
+
+The following five theses are ontological theses in the sense of \(\kz{PR5}\). They do not follow from the meta-systems; \(\kz{Ph-B2}\) forbids that inference. The meta-systems supply two things: the findings against which the theses are measured, and the form in which they appear. Each thesis therefore states its commitment, its support, its costs together with the strongest rival interpretation, and its revision condition (Table~\ref{tab:thesen}).
+
+None of the theses is new on its own. Thesis~I stands close to structural realism, Thesis~III to entity realism, Thesis~IV to Nicolai Hartmann’s theory of strata. This paper knows these positions from survey articles, not from the writings of their proponents; the footnotes make this explicit.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{The five theses with their support, strongest rival, costs and revision condition.}
+\label{tab:thesen}
+\begin{tabularx}{\linewidth}{@{}L{25mm}L{26mm}L{31mm}YY@{}}
+\toprule
+Thesis & Support & Strongest rival & Costs & To be given up if \dots \\
+\midrule
+\textbf{I. Structure} & \(\kz{M2}\), \(\kz{M4}\), \(\kz{M5}\), \(\kz{M7}\) & Epistemic structural realism & Relations require something that stands in relation & a fundamental theory derives all relations from intrinsic properties \\
+\addlinespace[2pt]
+\textbf{II. Matter} & Tripartition \(\kz{M4}\), \(\kz{M5}\), \(\kz{M6}\); \(\kz{M12}\) & Mathematicism & Matter remains determined only as resistance & constitutive and coupling constants are derived without measurement and confirmed \\
+\addlinespace[2pt]
+\textbf{III. Intervention} & \(\kz{M9}\), \(\kz{M11}\); \(\kz{S4}\); BUILD & Realism of observation & The past and the distant are reachable only indirectly & intervention adds nothing to observation \\
+\addlinespace[2pt]
+\textbf{IV. Levels} & \(\kz{M3}\); \(\kz{Ph-B3}\); \(\kz{M-B5}\) & Reductive physicalism; dualism & Connection between levels remains unexplained & meaning, norm and judgement are derived physically \\
+\addlinespace[2pt]
+\textbf{V. Finitude} & Measurement limits, rounding, distributed knowledge & Determinism with a hidden whole & Openness of the world itself is not claimed & measurement, computation and distributed knowledge no longer set limits \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{these}[Relational structural ontology]
+What appears in description as a persisting thing is a stable pattern in a network of relations, balances and couplings. Relations take priority over things; things are not abolished.
+\end{these}
+
+\absatztitel{Support.} The theories of \(\kz{S1}\) and \(\kz{S2}\) determine their objects through state spaces, relations, symmetries, conserved quantities and boundary conditions (\(\kz{M2}\), \(\kz{M4}\), \(\kz{M5}\), \(\kz{M7}\)). These theories grasp a structural frame, a crystal or an electromagnetic field through connections, invariances and boundaries. Thesis~I interprets this mode of description as a feature of reality.
+
+\absatztitel{Positioning.} John Worrall introduced structural realism into the philosophy of science in 1989: across theory change, form is preserved, not content. Since 1998, James Ladyman has distinguished an epistemic version, according to which we know only the structure of the world and suspend judgement on the nature of things, from an ontic one, which gives structure priority in being.\footnote{James Ladyman, \enq{Structural Realism}, \emph{Stanford Encyclopedia of Philosophy}, §~1 (\enq{Introduction}), §~3 (\enq{Epistemic Structural Realism (ESR)}) and §~4 (\enq{Ontic Structural Realism (OSR)}). Worrall’s writings and Ladyman’s 1998 article were not read for this paper.} Thesis~I belongs to the ontic version, though not to its sharpest variant, according to which there are no things.
+
+\absatztitel{Costs and rivals.} Two objections from this debate tell against the thesis. The first: relations require something that stands in relation. The second: if there is nothing but structure, the distinction between mathematical and physical structure collapses.\footnote{Ladyman, \enq{Structural Realism}, §~4, on the objection that there are no relations without relata, and §~5 (\enq{Objections to Structural Realism}), objection~6 after van Fraassen.} The thesis softens the first objection by not abolishing things; it does not dispose of it. Thesis~II answers the second. The strongest rival is the epistemic version: it interprets the same findings and claims less.
+
+\absatztitel{Revision.} Thesis~I is to be given up if a well-tested fundamental theory determines its objects through intrinsic properties from which all relations follow.
+
+\begin{these}[Recalcitrance of matter]
+Reality is not exhausted by mathematical structure. Form and matter do not coincide.
+\end{these}
+
+\absatztitel{Support.} In every physical or engineering model, kinematics (\(\kz{M4}\)) and balance (\(\kz{M5}\)) determine behaviour only together with a constitutive or coupling law (\(\kz{M6}\)) that carries measured quantities and a bounded domain of validity (\(\kz{M12}\)). Neither the elastic modulus of steel nor the viscosity of water follows from a balance law and a symmetry group. Some material parameters can be computed from a deeper description. Measurement does not vanish in the process; it then sits inside the constants of the deeper level.
+
+\absatztitel{Costs and rivals.} The strongest rival is a mathematicism that says: what is measured today will be derived tomorrow, and in the end pure structure remains. Against this stands an observation on the course of physics so far, not documented here: as far as the author can see, every such derivation has shifted measurement and none has eliminated it. That is no proof. Thesis~II interprets this observation as a feature of reality and pays a price for it: it cannot say what matter is beyond its recalcitrance. It stands against the identification of concept and reality that the traditional reading attributes to Hegel. And it holds fast to the distinction between mathematical and physical structure, which Thesis~I alone does not secure.
+
+\absatztitel{Revision.} Thesis~II is to be given up if a theory derives the constitutive and coupling constants without measurement and experiment confirms the derived values.
+
+\begin{these}[Corroboration in intervention and built work]
+What is real shows itself most reliably to finite beings where they intervene: in resistance to controlled intervention, in feedback under noise, and in the built work that holds up or fails under disturbances.
+\end{these}
+
+\absatztitel{Support.} The thesis extends Kant’s image of the \enq{appointed judge} from the laboratory experiment to building. A mental construct offers no resistance. Anyone who applies a force to a beam, feeds a control impulse into an unstable control loop or sends a switching edge down a circuit track receives an answer independent of their wishes: parasitic modes, saturation, heat, fracture (\(\kz{M9}\), \(\kz{M11}\), \(\kz{S4}\)). Real, in this sense, means what cannot be redefined when one builds with it.
+
+\absatztitel{Positioning.} Entity realism holds belief in an unobservable entity to be warranted when one can manipulate it and use it to intervene in other processes; the survey article names Ian Hacking and Nancy Cartwright in this connection.\footnote{Anjan Chakravartty, \enq{Scientific Realism}, \emph{Stanford Encyclopedia of Philosophy}, §~1.3 (\enq{Qualifications and Variations}) and §~2.3 (\enq{Selective Optimism/Skepticism}). The writings of Hacking and Cartwright were not read for this paper.} Thesis~III extends the thought from the laboratory to the built work.
+
+\absatztitel{Costs and rivals.} Against entity realism it is objected that one can scarcely believe in entities while distrusting the theories that describe them.\footnote{Chakravartty, \enq{Scientific Realism}, §~2.3.} Thesis~III is less affected by this objection, because it does not exclude theories; it shares a second difficulty, however. The past and distant celestial bodies lie beyond intervention. We reach them only through instruments built and calibrated by intervention. The thesis is therefore a criterion for the strongest evidence, not for existence: it does not say that only what one can build with is real. Its rival is a realism of observation, for which careful looking suffices.
+
+\absatztitel{Revision.} Thesis~III is to be given up if it turns out that intervention adds nothing to observation, that is, that mere observation separates cause from accompanying circumstance just as reliably.
+
+\begin{these}[Multi-level reality without reduction]
+Reality is organised by scale. Descriptions on higher scales have their own state spaces, couplings and limits of validity, and do not violate the conservation laws of lower ones. Meaning, norm and judgement cannot be derived from any physical description.
+\end{these}
+
+\absatztitel{Demarcation.} The testing domains \(\kz{S0–S4}\) and \(\kz{PS0–PS4}\) are not layers of reality. They order claims, not things, and the choice of five is a working convention (§~\ref{sec:architektur}). Thesis~IV rests on the meta-concept of scale (\(\kz{M3}\)) and on the Is-to-Ought Rule (\(\kz{Ph-B3}\)).
+
+\absatztitel{Support.} The thesis makes two claims of different strength. For physical scales it claims autonomy of description: continuum, control loop and circuit each have their own quantities and laws. The transition may be specifiable; an approximation criterion leads from Maxwell’s equations to the Kirchhoff circuit, namely that the size of the circuit must be small compared with the wavelength (\(L\ll\lambda\)). For meaning, norm and judgement it claims more: that no derivation from physical description succeeds. In support of this stands \(\kz{Ph-B3}\): no ought follows from facts without a normative premise. Getting from the nominal value of a calculation to a building decision therefore requires the Building Rule \(\kz{M-B5}\), with uncertainty, proof of safety and accountability.
+
+\absatztitel{Positioning.} Nicolai Hartmann distinguishes four strata of real being – the inanimate, the living, the psychic and the spiritual – together with laws governing their relation. According to these laws, the higher stratum rests on the lower; the lower limits what the higher can do with it, without determining what the higher does. Each stratum accordingly has its own novel categories.\footnote{Keith Peterson and Roberto Poli, \enq{Nicolai Hartmann}, \emph{Stanford Encyclopedia of Philosophy}, §~5.2 (\enq{Strata}); as its main source the entry cites Hartmann’s \emph{Der Aufbau der realen Welt} (1940). Hartmann’s writings were not read for this paper.} Thesis~IV adopts dependence and autonomy, but sets no fixed number of strata and starts from scale.
+
+\absatztitel{Costs and rivals.} The thesis cannot say how the levels are connected or what the novelty of the higher ones consists in. It also infers a feature of reality from a rule about derivations; \(\kz{Ph-B2}\) requires making this explicit. Its strongest rival is a reductive physicalism for which the autonomy of higher-level descriptions lies in the limits of our computation rather than in the world. On the other side stands a dualism that denies dependence on matter.
+
+\absatztitel{Revision.} Wherever a higher-level description is derived without remainder from a lower-level one, the thesis lapses for that domain. It is to be given up altogether if meaning, norm and judgement are derived from a physical description.
+
+\begin{these}[Finitude of knowledge in the world]
+For beings who acquire knowledge and act within the world, there is no complete, timeless grasp of the whole. This is not a defect of present-day research, but a condition of all knowing from within.
+\end{these}
+
+\absatztitel{Support.} Measuring and computing consume time and energy. Measurements have limited accuracy, and many systems depend sensitively on their initial data (\(\kz{S2}\)); computations round (\(\kz{S3}\)); the knowledge of agents is distributed (Barrier~3). The incompleteness theorems are not part of the evidence. They concern formal systems, not the world (Barrier~1).
+
+\absatztitel{Costs and rivals.} The findings are compatible with a determinism for which the entire future is fixed and merely hidden from us. Thesis~V does not contradict it. It says that no standpoint within the world can redeem that determinacy. It is thus a thesis about knowing in the world, and only indirectly one about the world. The findings cited do not support the stronger claim that the world itself is open; the thesis relinquishes it.
+
+\absatztitel{Revision.} Thesis~V is to be given up if the limits just named prove removable – that is, if measurement accuracy, computational cost and the distribution of knowledge no longer set a limit on prediction.
+
+The five theses hang together. Thesis~I says what the sciences describe; Thesis~II, why description is not everything; Thesis~III, where the difference shows itself; Thesis~IV, how far a description reaches; Thesis~V, who describes. What is distinctive of this paper is not any individual thesis. What is distinctive is combining them with a testing order that demands costs and rivals of every thesis.
+
+\section{Four objections target the framework as a whole}
+\label{sec:einwaende}
+
+A metaphysics that demands conditions of failure from others names its own. The following four objections target the framework as a whole.
+
+\subsection{First objection: this is covert scientism}
+\emph{Objection:} A metaphysics that draws its basic concepts from mathematics, physics and engineering knowledge and measures reality by resistance to intervention (Thesis~III) crowds out what cannot be built or controlled: lived experience, dignity, historical meaning, beauty.
+
+\emph{Reply:} The objection hits a metaphysics that stands on \(\kz{S0–S4}\) alone. The one proposed here rests on both meta-systems and on art. \(\kz{Ph-B3}\) forbids the inference from what is feasible to what ought to be. The testing domain \(\kz{PS2}\) lists mind, consciousness, meaning and person as distinct objects of examination; \(\kz{PS4}\) and art demand judgement on the individual work. Little is secured thereby, for a testing domain secures no object; it holds a question open. That lived experience, dignity and beauty do not reduce to what can be built is claimed only by Thesis~IV, and it bears its costs for doing so. \enq{Building} in the sense of BUILD, on the author’s position, also encompasses institutions, languages and works. The objection is thus bounded, not disposed of: Thesis~III remains a criterion drawn from what can be built.
+
+\subsection{Second objection: a testing tool needs no ontological theses (instrumentalism)}
+\emph{Objection:} If the dual meta-system supplies a usable testing tool for models, simulations and built structures, then Theses~I to~V are dispensable. One can apply the equations without advancing ontological theses.
+
+\emph{Reply:} Instrumentalism gets by without an explicit ontology, not without an ontology. Anyone who separates calibration data from test data, distinguishes intervention from correlation and sets safety margins against failure reckons with a reality that does not depend on their wishes, is stable within limits and responds to intervention. That assumption can be stated or passed over in silence. A stated thesis can be tested; a silent one cannot.
+
+\subsection{Third objection: the theses pull out what was put in}
+\emph{Objection:} The five theses pull out of the meta-system what the guiding thesis BUILD and the choice of testing domains put into it. That is no justification.
+
+\emph{Reply:} The objection holds insofar as it denies a proof. The theses are not deductions, and Thesis~III in particular carries the guiding thesis within it. An interpretative framework of this kind is measured by comparison: whether it brings together the findings from logic, physics, engineering, ethics and art with less contradiction than its rivals. This paper does not carry out that comparison.
+
+\subsection{Fourth objection: Hegel returns here}
+\emph{Objection:} An open meta-system that develops further at its limits of validity, counter-checks and tensions quietly revives the dialectical movement of the \emph{Phenomenology of Spirit}.
+
+\emph{Reply:} The kinship exists, and it is intended. What remains from Hegel is the insight that conceptual systems do not stand still and must be tested by their own standards. This paper relinquishes three things: the claim of a necessary course of concept and history, the identification of the real and the rational, and closure in absolute knowledge. In place of completion comes revision without an endpoint.
+
+\begin{bemerkung}[On Hegel and the non-derivability of universal spirit]
+What has gone before yields a judgement on the question whether Hegel is right in his programme of a universal, absolute spirit, or whether that thought is not derivable. This judgement applies to the programme on the traditional reading (§~1). \textbf{On this reading, universal spirit is not derivable}; it remains a speculative postulate. Four grounds from the present architecture stand against deriving it.
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2ex]
+\item \emph{Justification (Barrier~1):} A spirit that justifies itself as a total system would have to escape the justification trilemma. Insofar as it formally derives mathematics, the formal limit theorems also apply to it.
+\item \emph{Matter (Thesis~II):} No constitutive law or natural constant follows from form, logic and symmetry alone. A spirit that derives nature from pure essentialities (\enq{the exposition of God \dots\ before the creation of nature}) would have to supply the closure that so far only measurement supplies.
+\item \emph{Being (Rule \(\kz{Ph-B2}\)):} Even if reality is thoroughly structured and multi-level (Theses~I and~IV), no universal subject follows from order, law or the autonomy of higher levels. The step from the structure of the world to a spirit behind the world is an inference from validity to being; \(\kz{Ph-B2}\) does not permit it without stating commitment, costs and rivals.
+\item \emph{History and order (Barriers~3 and~4):} Distributed knowledge speaks against a necessary course of the world spirit. Where the world spirit is nevertheless installed as the highest standard, it loses, on Popper’s objection, the tribunal before which it could fail.
+\end{enumerate}
+\textbf{Hegel is right where one de-divinises his dynamics.} If one detaches them from the non-derivable total spirit, three insights remain that enter the open dual meta-system. (a)~\emph{Interconnectedness of knowledge}: the individual disciplines support one another across interfaces and do not form a mere aggregate. (b)~\emph{Immanent self-correction}: conceptual systems and models develop further at their own tensions and limits of validity (\(\kz{M12}\)). (c)~\emph{Supra-individual, yet finite reason}: language, science, law and technology do not reside in a single head, but in a shared practice of works, rules and institutions. That is the earthly core of what Hegel calls \enq{objective spirit}, without a universal subject directing that practice.
+
+This judgement has two limits. This paper attributes the three insights to Hegel and documents this from no passages other than those cited in §~1. And if the post-Kantian reading is right, Hegel did not assert universal spirit in the sense contested here; the judgement would then strike the traditional reading and not him.
+\end{bemerkung}
+
+\subsection{The proposal states the conditions under which it falls}
+Table~\ref{tab:thesen} states a revision condition for each thesis. These conditions are not experimental set-ups. Closest to a testable finding are those of Theses~II and~IV: a derivation of constitutive and coupling constants without measurement, and a derivation of meaning, norm and judgement from physical description. Least determinate is that of Thesis~V. If none of the conditions occurs, the framework is not thereby confirmed. Until the comparison with the named rivals is carried out, it remains a proposal.
+
+\section{At the end stands a map, not a dogma}
+
+The blank centre of the map of science calls for neither a hidden discipline nor absolute knowledge. In place of both, this paper puts a \textbf{human, open working architecture}: the interplay of mathematics, philosophy and art, cast as a coupled dual meta-system of testing domains, meta-concepts, statement types and transition rules.
+
+This meta-system does not replace metaphysics. It gives metaphysics a form in which it can be argued over: every ontological thesis sets out its commitment, support, costs, rivals and revision condition. In this form, the paper proposes a \textbf{metaphysics of building} – relational in structure, anchored in the resistance of matter, corroborated in intervention, multi-level without reduction and finite in knowing. It draws a map on which one can think, test and build. A map means: one corrects it when a finding contradicts it or a rival interprets the same findings at lower cost. It promises no final word.
+
+\begin{thebibliography}{99}\raggedright\footnotesize
+\setlength{\itemsep}{1.0pt}\setlength{\parskip}{0pt}
+\bibitem{boerner2010} K.~Börner.
+\emph{Atlas of Science: Visualizing What We Know}.
+The MIT Press, Cambridge (MA) 2010 (consulted: UCSD citation map, p.~13).
+
+\bibitem{chakravartty-sep} A.~Chakravartty.
+\enq{Scientific Realism}.
+\emph{Stanford Encyclopedia of Philosophy}, first published 27~April 2011, substantive revision 12~June 2017. \url{https://plato.stanford.edu/entries/scientific-realism/}, accessed 6~December 2026 (read: §~1.3 and §~2.3).
+
+\bibitem{hegel-phdg} G.\,W.\,F.~Hegel.
+\emph{Phänomenologie des Geistes}.
+First edition Bamberg and Würzburg 1807. Text edition used: Project Gutenberg eBook~\#6698 (read: Preface, excerpts; quotations in the text are translated from this German edition).
+
+\bibitem{hegel-wdl1} G.\,W.\,F.~Hegel.
+\emph{Wissenschaft der Logik}, Vol.~1.
+Text edition used: Project Gutenberg eBook~\#6729, text of the second edition with the Prefaces of 22~March 1812 and 7~November 1831 (read: Preface to the first edition and Introduction, excerpts; quotations in the text are translated from this German edition).
+
+\bibitem{kant-krv} I.~Kant.
+\emph{Kritik der reinen Vernunft}.
+Second, revised edition, Riga 1787. Text edition used: Project Gutenberg eBook~\#6343 (read: Preface to the second edition and Transcendental Doctrine of Method, ch.~3: \enq{Die Architektonik der reinen Vernunft}; quotations in the text are translated from this German edition).
+
+\bibitem{ladyman-sep} J.~Ladyman.
+\enq{Structural Realism}.
+\emph{Stanford Encyclopedia of Philosophy}, first published 14~November 2007, substantive revision 18~May 2023. \url{https://plato.stanford.edu/entries/structural-realism/}, accessed 6~December 2026 (read: §§~1, 3, 4 and 5, excerpts).
+
+\bibitem{peterson-poli-sep} K.~Peterson and R.~Poli.
+\enq{Nicolai Hartmann}.
+\emph{Stanford Encyclopedia of Philosophy}, first published 1~July 2012, substantive revision 17~February 2026. \url{https://plato.stanford.edu/entries/nicolai-hartmann/}, accessed 6~December 2026 (read: §~5, excerpts).
+
+\bibitem{popper-og2} K.\,R.~Popper.
+\emph{Die offene Gesellschaft und ihre Feinde~II. Falsche Propheten}.
+German trans.\ by P.\,K.~Feyerabend, 6th~ed., Francke Verlag, Munich 1980 (read: ch.~2, \enq{Hegel und der neue Mythos von der Horde}, excerpt; used in a text file whose pagination has not been checked against the printed edition; quotations in the text are translated from this German edition).
+
+\bibitem{redding-sep} P.~Redding.
+\enq{Georg Wilhelm Friedrich Hegel}.
+\emph{Stanford Encyclopedia of Philosophy}, first published 13~February 1997, substantive revision 19~September 2025. \url{https://plato.stanford.edu/entries/hegel/}, accessed 6~December 2026 (read: §~2 and §~3.1).
+\end{thebibliography}
+
+\par\vspace*{\fill}
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\small\textbf{Publication Details}\par\nobreak
+\noindent From an Open Meta-System to a Metaphysics of Building (Phil Paper)\\
+Author: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · First English version, 6~December 2026 (based on the fourth German version)\par\smallskip\nobreak
+\noindent\textbf{Translation and language editing:} F.R.G Oxford English Team · \textbf{Team lead:} Resa Rengsberger\par\smallskip\nobreak
+\noindent\textbf{Editor and Contact}\\
+Dr.Jo,PAc · Responsible: Dr.Jo Weigl,PAc\\
+c/o F.R.Granaria AC – Redaktion · Sienna 39, Warsaw Towers · 00-121 Warszawa · Poland\\
+Email: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Own contributions under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}. Rights to cited works and typefaces remain with their respective rights holders.\par}
+\end{minipage}
+
+\end{document}

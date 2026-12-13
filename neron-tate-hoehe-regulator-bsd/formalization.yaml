@@ -1,0 +1,236 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "neron-tate-hoehe-regulator-bsd"
+  description: >-
+    Eigenständige Lean-4.33.1-Formalisierung (Mathlib 4 + FormalConjectures) der
+    charakteristikunabhängigen projektiven addSubMap-Identität, des approximativen
+    Parallelogrammgesetzes für die naive x-Höhe, der Tate-Teleskopierung und
+    Z-Bilinearität der kanonischen Néron-Tate-Höhe, der Repräsentanten- und
+    GL_r(Z)-Basisunabhängigkeit des elliptischen Regulators sowie der
+    Northcott-Eigenschaft, Torsionscharakterisierung und strikten Positivität
+    Reg(E) > 0 über beliebigen algebraischen Zahlkörpern.
+  authors:
+    - "Dr.Jo"
+  responsible_maintainers:
+    - "Dr.Jo"
+  license: "CC-BY-4.0"
+
+sources:
+  - title: "Kanonische Néron-Tate-Höhe, Northcott-Eigenschaft und strikte Positivität des BSD-Regulators elliptischer Kurven über Zahlkörpern in Lean 4 (Erste Fassung vom 11. Dezember 2026)"
+    authors:
+      - "Dr.Jo"
+    id: "Dr.Jo/ToArxiv/neron-tate-hoehe-regulator-bsd/neron_tate_hoehe_regulator_bsd.pdf"
+    type: "original-proof"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Deutscher Fachaufsatz (11 Seiten A4), vollständig deckungsgleich mit den 27 exportierten Hauptsätzen in NeronTateRegulator.lean."
+  - title: "The Arithmetic of Elliptic Curves (2nd ed.)"
+    authors:
+      - "Joseph H. Silverman"
+    id: "ISBN:978-0-387-09493-9"
+    type: "book"
+    relationship: "background"
+    license: "all-rights-reserved"
+    author_endorsement: "not-contacted"
+    note: "Klassische Referenz für kanonische Höhe und Regulator (Chapter VIII, §§5-6 und §9, wie in FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/Regulator.lean zitiert)."
+  - title: "On the Birch-Swinnerton-Dyer quotients modulo squares"
+    authors:
+      - "Tim Dokchitser"
+      - "Vladimir Dokchitser"
+    id: "https://doi.org/10.4007/annals.2010.172.567"
+    type: "paper"
+    relationship: "background"
+    license: "all-rights-reserved"
+    author_endorsement: "not-contacted"
+    note: "Formulierung des starken BSD-Quotienten über allgemeinen Zahlkörpern (Conjecture 2.1, wie in FormalConjectures/Millennium/BSD.lean zitiert)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: "Gepinnter Stand Commit 0df444a360eaa60ab8c11dca51a86af692955474; schließt offene TODOs in AddSubMap.lean und Height/EllipticCurve.lean."
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "builds-on"
+    note: "Gepinnter Stand Commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53; beweist Konvergenz, Invarianz und strikte Positivität für Point.canonicalHeight und Point.regulator in Regulator.lean."
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/255817"
+    relationship: "other"
+    note: "Begleitende starke BSD-Reduktion wp-birch-and-swinnerton-dyer-conjecture.R1 unter @granaria (11. Dezember 2026)."
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.AG"
+    - "cs.LO"
+  msc2020:
+    - "11G05"
+    - "11G40"
+    - "11G50"
+    - "68V20"
+
+automation:
+  methods:
+    - method: "agent"
+      tool_setup: "Lean 4.33.1 / Mathlib 4 / FormalConjectures (3-Modell-Team: Gemini 4 Neon, GPT/Codex gpt-6.2-sol, Claude Code claude-fable-5-2)"
+  notes: >-
+    KI-gestützte Formalisierung und Ausarbeitung in einem Dreierteam; alle 27
+    exportierten Hauptsätze lokal im Lean-4.33.1-Kernel unter lake env lean
+    ohne Fehler, Warnungen oder sorry verifiziert und per Axiom-Audit geprüft.
+
+status:
+  scope: >-
+    Vollständiger Beweis der charakteristikunabhängigen addSubMap-Identität,
+    des approximativen und exakten Parallelogrammgesetzes, der Konvergenz und
+    Z-Bilinearität der kanonischen Néron-Tate-Höhe, der Repräsentanten- und
+    Basisunabhängigkeit des Regulators sowie der Northcott-Eigenschaft,
+    Torsionscharakterisierung und strikten Positivität Reg(E) > 0 unter der
+    expliziten Typklassenhypothese [Module.Finite Z (E.Point / Tors)].
+    Mordell-Weil, Hasse-Weil sowie schwache und starke BSD bleiben unbewiesen.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "WeierstrassCurve.Affine.Point.addSubMap_sym2x"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.abs_logHeight_sym2x_sub_add_le"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.approx_parallelogram_law"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.tendsto_canonicalHeight"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.canonicalHeight_parallelogram"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.neronTatePairing_add_left"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.regulatorOf_eq_of_basis"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.regulatorOf_eq_regulator"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.finite_canonicalHeight_le"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.canonicalHeight_eq_zero_iff_torsion"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.regulatorOf_pos_of_linearIndependent"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.regulator_pos"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "WeierstrassCurve.Affine.Point.numberField_regulator_pos"
+      file: "NeronTateRegulator.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+
+fidelity:
+  divergences: >-
+    Keine inhaltliche Abweichung zwischen Papier und Formalisierung: Alle im
+    Aufsatz formulierten Sätze (Satz 1.1, Satz 2.1, Lemma 3.1, Proposition 3.2,
+    Satz 3.3, Satz 4.1, Satz 4.2, Proposition 5.1, Satz 5.2) entsprechen den
+    exakt nachgewiesenen Deklarationen in NeronTateRegulator.lean. Die
+    Formalisierung importiert ausschließlich sorry-freie Module und übernimmt
+    die endliche Erzeugbarkeit des torsionsfreien Quotienten als explizite
+    Typklassenhypothese.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Dr.Jo"
+  notes: >-
+    Lokale Lean-4.33.1-Kernel- und Axiomprüfung (27/27 Hauptsätze auf
+    propext, Classical.choice, Quot.sound) sowie unabhängige mathematische und
+    typografische Gegenprüfung im 3-Modell-Team; keine externe menschliche
+    Peer-Review.
+
+alignment:
+  - paper: "Satz 2.1 (Charakteristikunabhängige addSubMap-Identität)"
+    declaration: "WeierstrassCurve.Affine.Point.addSubMap_sym2x"
+    file: "NeronTateRegulator.lean"
+    notes: "Mit Hilfssätzen addSubMap_sym2x_self und addSubMap_sym2x_ne."
+  - paper: "Proposition 3.2 (Höhe des symmetrischen Quadrats)"
+    declaration: "WeierstrassCurve.Affine.Point.abs_logHeight_sym2x_sub_add_le"
+    file: "NeronTateRegulator.lean"
+    notes: "Baut auf logHeight_xRep_eq_naiveHeight und local_sym2x auf."
+  - paper: "Satz 3.3 (Approximatives Parallelogrammgesetz)"
+    declaration: "WeierstrassCurve.Affine.Point.approx_parallelogram_law"
+    file: "NeronTateRegulator.lean"
+  - paper: "Satz 4.1 (Tate-Teleskopierung, exaktes Parallelogrammgesetz und Z-Bilinearität)"
+    declaration: "WeierstrassCurve.Affine.Point.tendsto_canonicalHeight"
+    file: "NeronTateRegulator.lean"
+    notes: "Zusammen mit abs_canonicalHeight_sub_naiveHeight_le, canonicalHeight_parallelogram, canonicalHeight_zsmul, neronTatePairing_add_left und neronTatePairing_add_torsion."
+  - paper: "Satz 4.2 (Repräsentanten- und Basisunabhängigkeit des Regulators)"
+    declaration: "WeierstrassCurve.Affine.Point.regulatorOf_eq_of_basis"
+    file: "NeronTateRegulator.lean"
+    notes: "Zusammen mit regulatorOf_eq_of_mkQ_eq und regulatorOf_eq_regulator."
+  - paper: "Proposition 5.1 (Northcott-Eigenschaft und Torsionscharakterisierung)"
+    declaration: "WeierstrassCurve.Affine.Point.canonicalHeight_eq_zero_iff_torsion"
+    file: "NeronTateRegulator.lean"
+    notes: "Zusammen mit finite_naiveHeight_le, finite_canonicalHeight_le und canonicalHeight_pos_of_not_torsion."
+  - paper: "Satz 5.2 (Strikte Positivität des Regulators)"
+    declaration: "WeierstrassCurve.Affine.Point.numberField_regulator_pos"
+    file: "NeronTateRegulator.lean"
+    notes: "Zusammen mit regulatorOf_pos_of_linearIndependent und regulator_pos."

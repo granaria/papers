@@ -1,0 +1,1145 @@
+% !TeX program = xelatex
+% Erste Fassung vom 9. Dezember 2026
+% Kompilieren (getrennte Durchläufe gemäß build/TECTONIC-DURCHLAEUFE.md):
+%   tectonic --keep-logs --keep-intermediates --reruns 0 -o . mo_156457_ganzzahlige_ungleichungssysteme.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Entscheidbarkeit strukturierter nichtlinearer ganzzahliger Ungleichungen}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Effektive Höheschranken und primitiv-rekursive Entscheidbarkeit für ein strukturiertes System nichtlinearer ganzzahliger Ungleichungen},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Erste Fassung vom 9. Dezember 2026},
+  pdfkeywords={Nichtlineare ganzzahlige Programmierung, Entscheidbarkeit, Höheschranken, ganzzahlige Kegelzerlegung, affine ggT-Teilbarkeit, MathOverflow 156457, Lean 4}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\ggT}{\operatorname{ggT}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rang}{\operatorname{rang}}
+\newcommand{\pb}{\allowbreak}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Effektive Höheschranken und primitiv-rekursive\\[0.18em]
+   Entscheidbarkeit für ein strukturiertes System\\[0.18em]
+   nichtlinearer ganzzahliger Ungleichungen\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 9.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 11D72 (primary); 03D20, 11D04, 11U05, 52B20, 68V20 (secondary).}
+\blfootnote{\textit{Schlüsselwörter.} Nichtlineare ganzzahlige Gleichungen, Entscheidbarkeit, effektive Höheschranken, ganzzahlige Kegelzerlegung, affine ggT-Teilbarkeit, MathOverflow~156457, Lean~4.}
+
+\vspace{0.4em}
+\begin{abstract}
+Wir betrachten das auf MathOverflow (Frage~156457) aufgeworfene nichtlineare ganzzahlige
+Ungleichungs- und Gleichungssystem in den ganzzahligen Variablen \(k\),
+\(\boldsymbol{a}, \boldsymbol{r}, \boldsymbol{l} \in \Z^n\):
+\(\sum_{i=1}^n a_i \le k\), \(0 \le a_i\), \(0 \le r_i \le a_i l_i\) für alle \(i\) sowie
+\(f(k, \boldsymbol{r}, \boldsymbol{l}) = \sum_{i=1}^n a_i g_i(\boldsymbol{l})\), wobei \(f\) und
+\(g_1, \dots, g_n\) ganzzahlige affine Formen sind. Obwohl allgemeine quadratische diophantische
+Systeme unentscheidbar sind, beweisen wir, dass die Lösbarkeit dieses strukturierten Systems
+nicht nur entscheidbar, sondern sogar \emph{primitiv-rekursiv} entscheidbar ist. Dazu leiten wir
+eine explizite primitiv-rekursive Höheschranke \(B(n, M)\) allein aus der Dimension \(n\) und dem
+maximalen Koeffizientenbetrag \(M\) her, sodass jede lösbare Instanz eine ganzzahlige Lösung mit
+\(\abs{a_i}, \abs{r_i}, \abs{l_i}, \abs{k} \le B(n, M)\) besitzt. Der Beweis ruht auf drei
+eigenständigen Bausteinen: einer expliziten ganzzahligen Kegel- und Polyederzerlegung über
+Cramersche Regel und Carathéodory-Reduktion, einem Satz über beschränkte Zeugen für die affine
+ggT-Teilbarkeit \(\ggT_i A_i(\boldsymbol{t}) \mid B(\boldsymbol{t})\) auf \(\N^r\) (bewiesen über
+eine Rang-Trichotomie mit lokalen \(p\)-adischen Kongruenzen und chinesischem Restsatz) sowie einer
+strukturellen Vorzeichenfallunterscheidung, die das nichtlineare Problem im Fall einheitlichen
+Vorzeichens auf ein vollständig nichtnegatives bilineares Kernproblem reduziert. Der gesamte Beweis
+ist in Lean~4 (4891 Zeilen) formalisiert und löst das offene Problem \texttt{mo-156457} im Projekt
+\nolinkurl{lefttosolve2/open-math-agents}.
+\end{abstract}
+
+\section{Einleitung}
+
+Gegeben seien eine Dimension \(n \in \N\) sowie ganzzahlige Koeffizienten
+\(c_0, \kappa \in \Z\), \(\boldsymbol{d} = (d_1, \dots, d_n) \in \Z^n\),
+\(\boldsymbol{e} = (e_1, \dots, e_n) \in \Z^n\), \(\boldsymbol{\gamma} = (\gamma_1, \dots, \gamma_n) \in \Z^n\)
+und eine ganzzahlige Matrix \(\boldsymbol{G} = (G_{ij})_{1 \le i,j \le n} \in \Z^{n \times n}\),
+welche die affinen Formen
+\[
+  f(k, \boldsymbol{r}, \boldsymbol{l})
+  := c_0 + \kappa k + \sum_{i=1}^n d_i r_i + \sum_{i=1}^n e_i l_i,
+  \qquad
+  g_i(\boldsymbol{l}) := \gamma_i + \sum_{j=1}^n G_{ij} l_j
+  \quad (1 \le i \le n)
+\]
+festlegen. Das von E.~Fagerholm auf MathOverflow (Frage~156457) gestellte System fragt nach der
+Existenz ganzzahliger Vektoren \(\boldsymbol{a}, \boldsymbol{r}, \boldsymbol{l} \in \Z^n\) und einer
+ganzen Zahl \(k \in \Z\), sodass
+\begin{equation}\label{eq:system}
+\left\{
+\begin{aligned}
+  &\sum_{i=1}^n a_i \le k, \\
+  &0 \le a_i, \quad 0 \le r_i \le a_i l_i \qquad (i = 1, \dots, n), \\
+  &c_0 + \kappa k + \sum_{i=1}^n d_i r_i + \sum_{i=1}^n e_i l_i
+    = \sum_{i=1}^n a_i \biggl(\gamma_i + \sum_{j=1}^n G_{ij} l_j\biggr).
+\end{aligned}
+\right.
+\end{equation}
+Rationale Koeffizienten lassen sich durch Multiplikation mit einem Hauptnenner unmittelbar auf
+ganzzahlige Koeffizienten zurückführen. Die Nichtlinearität sitzt sowohl in der gekoppelten
+bilinearen Gleichung \(\sum_i a_i g_i(\boldsymbol{l})\) als auch in den \(n\) quadratischen
+Schranken \(r_i \le a_i l_i\). Eine besondere Feinheit besteht darin, dass die Variablen
+\(l_i \in \Z\) im Vorzeichen unbeschränkt sind: Zwar erzwingen \(a_i \ge 0\) und
+\(0 \le r_i \le a_i l_i\) bei \(l_i < 0\) sofort \(a_i = r_i = 0\), doch bleibt ein negatives
+\(l_i\) sowohl im linearen Term \(e_i l_i\) als auch in den affinen Formen \(g_{i'}(\boldsymbol{l})\)
+für andere Indizes \(i'\) mit \(a_{i'} > 0\) wirksam.
+
+Unser Hauptergebnis beantwortet die Entscheidbarkeitsfrage positiv in einer verschärften effektiven
+Form: Jede lösbare Instanz besitzt eine Lösung in einem explizit berechenbaren Würfel, dessen
+Radius primitiv-rekursiv von \(n\) und dem maximalen Koeffizientenbetrag abhängt.
+
+\begin{satz}\label{satz:main}
+Bezeichne \(M := 1 + \max\bigl(\{\abs{c_0}, \abs{\kappa}\} \cup \{\abs{d_i}, \abs{e_i}, \abs{\gamma_i}, \abs{G_{ij}} : 1 \le i,j \le n\}\bigr) \ge 1\).
+Dann existiert eine explizite primitiv-rekursive Funktion \(B \colon \N \times \N \to \N\) mit
+folgender Eigenschaft: Besitzt das System~\eqref{eq:system} überhaupt eine ganzzahlige Lösung
+\((\boldsymbol{a}, \boldsymbol{r}, \boldsymbol{l}, k) \in \Z^n \times \Z^n \times \Z^n \times \Z\),
+so besitzt es auch eine ganzzahlige Lösung mit
+\[
+  \abs{a_i} \le B(n, M), \qquad
+  \abs{r_i} \le B(n, M), \qquad
+  \abs{l_i} \le B(n, M), \qquad
+  \abs{k} \le B(n, M)
+  \qquad (1 \le i \le n).
+\]
+Insbesondere ist das Lösbarkeitsprädikat des Systems~\eqref{eq:system} primitiv-rekursiv und
+mithin berechenbar entscheidbar.
+\end{satz}
+
+Der Beweis stützt sich auf die Beobachtung, dass~\eqref{eq:system} nach Einführung der
+Schlupfvariablen \(s := k - \sum_{i=1}^n a_i \ge 0\) bei festgehaltenem \(\boldsymbol{l}\) rein
+linear in \((\boldsymbol{a}, \boldsymbol{r}, s)\) ist. Es genügt daher, eine beschränkte Lösung
+\(\boldsymbol{l}\) zu finden. Fixiert man nun das Vorzeichenmuster von \(\boldsymbol{l}^*\) und
+betrachtet die \(1 + 2n\) extremalen atomaren Beiträge auf der rechten Seite (nämlich \(-\kappa\)
+sowie \(g_i(\boldsymbol{l}) - \kappa\) und \(g_i(\boldsymbol{l}) - \kappa - d_i l_i\) für
+\(l_i^* \ge 0\)), so zerfällt das Problem in zwei strukturell reine Fälle:
+\begin{itemize}[leftmargin=1.8em,itemsep=0.14ex,topsep=0.3ex]
+  \item \emph{Fall~1 (gemischte Vorzeichen):} Besitzt eine Extremalform bei \(\boldsymbol{l}^*\)
+        einen positiven und eine andere einen negativen Wert, so schränkt man \(\boldsymbol{l}\) auf
+        ein ganzzahliges Polyeder \(P_1\) ein, das diese Vorzeichen bewahrt, parametrisiert \(P_1\)
+        als nichtnegativen ganzzahligen Kegel \(\boldsymbol{b}_0 + \sum_k t_k \boldsymbol{u}_k\) und
+        stellt fest, dass die Rekonstruierbarkeit von \((\boldsymbol{a}, \boldsymbol{r}, s)\) allein
+        von einer affinen ggT-Teilbarkeit in \(\boldsymbol{t} \in \N^r\) abhängt. Ein allgemeiner
+        Satz über beschränkte Zeugen für affine ggT-Teilbarkeit liefert direkt ein beschränktes
+        \(\boldsymbol{t}\).
+  \item \emph{Fall~2 (einheitliches Vorzeichen):} Haben alle Extremalformen bei \(\boldsymbol{l}^*\)
+        dasselbe Vorzeichen (ohne Einschränkung alle \(\ge 0\), sonst durch Vorzeichenumkehr), so
+        erzwingt die Kegelparametrisierung des zugehörigen Polyeders \(P_2\) die Nichtnegativität
+        sämtlicher affiner Koeffizienten. Nach einer einfachen Koordinatenumkehr für \(d_i > 0\)
+        entsteht ein vollständig nichtnegatives bilineares Kernproblem in \(\N\), das in drei
+        Unterfälle zerfällt: Entweder lassen sich die Kegelkoordinaten \(t_k\) unmittelbar auf den
+        konstanten Term abschneiden, oder große \(a_i\) entkoppeln sich von den aktiven \(t_k\) und
+        das System wird linear, oder es treten im dualen Variablenraum \((\boldsymbol{a}, \boldsymbol{R}_0)\)
+        gemischte Vorzeichen auf, sodass derselbe Polyeder- und ggT-Mechanismus ein beschränktes
+        \(\boldsymbol{a}'\) und anschließende Linearisierung ein beschränktes \(\boldsymbol{t}\)
+        erzeugt.
+\end{itemize}
+
+\subsection*{Einordnung und Formalisierung}
+
+Die formale Problemstellung stammt aus \nolinkurl{statements/mo-156457.lean} im Projekt
+\nolinkurl{lefttosolve2/open-math-agents}~\cite{mo156457_stmt}.\footnote{Eingesehen in
+\nolinkurl{statements/mo-156457.lean} (\texttt{@gabrielmontufar}) nach der MathOverflow-Frage~156457
+von E.~Fagerholm~\cite{mo156457_stmt}. Dort sind ganzzahlige Koeffizienten als Paare
+\texttt{SignedCoefficient := \(\N \times \N\)} mit Dekodierung \((u, v) \mapsto u - v \in \Z\)
+kodiert; die Dimension ist \(n = \text{\texttt{rows.length}}\), kürzere Koeffizientenlisten werden
+implizit mit Nullen aufgefüllt, überschüssige Einträge ignoriert.}
+Der hier ausgeführte Beweis schließt das vollständige Ausgangsproblem \texttt{mo-156457} ohne
+offene Teilhypothesen ab~\cite{mo156457_pr}. Die Konstruktion zielt auf eine möglichst transparente
+effektive Höheschranke \(B(n, M)\), nicht auf asymptotische Optimalität der Schrankenhöhe: Durch
+das zweifache Ineinanderschachteln von Kegel- und ggT-Schranken wächst \(B(n, M)\) mehrfach
+exponentiell, bleibt jedoch elementar und primitiv-rekursiv.
+
+Abschnitt~\ref{sec:cone} beweist die ganzzahlige Kegel- und Polyederzerlegung. Abschnitt~\ref{sec:gcd}
+etabliert den allgemeinen Satz über beschränkte Zeugen für affine ggT-Teilbarkeit.
+Abschnitt~\ref{sec:reduction} führt die vollständige Reduktion von~\eqref{eq:system} einschließlich
+des nichtnegativen bilinearen Kernproblems durch. Abschnitt~\ref{sec:comp} schließt den Beweis von
+Satz~\ref{satz:main} über die primitiv-rekursive Kodierung des Suchraums und dokumentiert die
+Lean-4-Formalisierung.
+
+\section{Ganzzahlige Kegel- und Polyederzerlegung}\label{sec:cone}
+
+Wir beginnen mit effektiven Schranken für nichtnegative ganzzahlige Lösungen linearer
+Gleichungssysteme und für die Kegelzerlegung ganzzahliger Polyeder. Für \(d, M \in \N\) setzen wir
+\[
+  R_{\mathrm{ray}}(d, M) := (d + 1)!\, M^{d+1}, \qquad
+  R_{\mathrm{res}}(d, M) := (d + 2)\,(d + 1)!\, M^{d+1}.
+\]
+Für einen Vektor \(\boldsymbol{x} \in \Q^D\) bezeichne
+\(\supp(\boldsymbol{x}) := \{j \in \{1, \dots, D\} : x_j \neq 0\}\) seinen Träger.
+
+\begin{lemma}\label{lem:cone_exp}
+Sei \(M \ge 1\), und sei \(\boldsymbol{A} \in \Z^{p \times D}\) eine ganzzahlige Matrix mit
+\(\abs{A_{ij}} \le M\) für alle \(i, j\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Ist \(\boldsymbol{x} \in \Q_{\ge 0}^D\) mit \(\sum_{j=1}^D x_j = 1\) und
+        \(\boldsymbol{A}\boldsymbol{x} = \boldsymbol{0}\), so existiert ein Vektor
+        \(\boldsymbol{w} \in \N^D \setminus \{\boldsymbol{0}\}\) mit
+        \(\supp(\boldsymbol{w}) \subseteq \supp(\boldsymbol{x})\),
+        \(\boldsymbol{A}\boldsymbol{w} = \boldsymbol{0}\) und \(w_j \le D!\, M^D\) für alle \(j\).
+  \item Ist \(\boldsymbol{x} \in \Q_{\ge 0}^D\) mit \(\boldsymbol{A}\boldsymbol{x} = \boldsymbol{0}\),
+        so existieren eine Zahl \(m \le \abs{\supp(\boldsymbol{x})}\), ganzzahlige Vektoren
+        \(\boldsymbol{w}_1, \dots, \boldsymbol{w}_m \in \N^D\) und Skalare
+        \(\alpha_1, \dots, \alpha_m \in \Q_{\ge 0}\) mit \(\boldsymbol{A}\boldsymbol{w}_k = \boldsymbol{0}\),
+        \((\boldsymbol{w}_k)_j \le D!\, M^D\) für alle \(k, j\) und
+        \(\boldsymbol{x} = \sum_{k=1}^m \alpha_k \boldsymbol{w}_k\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Vorab bemerken wir, dass für jede quadratische ganzzahlige Matrix \(\boldsymbol{T} \in \Z^{D \times D}\)
+mit \(\abs{T_{ij}} \le M\) die Leibniz-Formel unmittelbar \(\abs{\det \boldsymbol{T}} \le D!\, M^D\)
+liefert. Hat eine Matrix \(\boldsymbol{C} \in \Z^{I \times D}\) mit Einträgen \(\abs{C_{ij}} \le M\)
+trivialen Kern \(\ker \boldsymbol{C} = \{\boldsymbol{0}\}\) und gilt
+\(\boldsymbol{C}\boldsymbol{x} = \boldsymbol{b}\) für ein \(\boldsymbol{x} \in \Q_{\ge 0}^D\) und
+einen ganzzahligen Vektor \(\boldsymbol{b} \in \Z^I\) mit \(\abs{b_i} \le M\), so spannen die
+Zeilen von \(\boldsymbol{C}\) den gesamten \(\Q^D\) auf, sodass sich \(D\) linear unabhängige
+Zeilen zu einer invertierbaren Teilmatrix \(\boldsymbol{T} \in \Z^{D \times D}\) mit
+\(\boldsymbol{T}\boldsymbol{x} = \boldsymbol{b}_{\mathrm{sub}}\) auswählen lassen. Nach der
+Cramerschen Regel ist \((\det \boldsymbol{T})\, x_j\) die Determinante der Matrix, die aus
+\(\boldsymbol{T}\) durch Ersetzen der \(j\)-ten Spalte durch \(\boldsymbol{b}_{\mathrm{sub}}\)
+entsteht; sie ist ganzzahlig und dem Betrag nach höchstens \(D!\, M^D\). Mit
+\(a := \abs{\det \boldsymbol{T}} > 0\) hat daher \(\boldsymbol{w} := a\boldsymbol{x}\) Einträge
+in \(\N\) mit \(w_j \le D!\, M^D\).
+
+(i) Wir führen Induktion nach \(\abs{\supp(\boldsymbol{x})}\). Wir erweitern \(\boldsymbol{A}\) um
+die Einheitszeilen \(\boldsymbol{e}_k^{\mathsf T}\) für alle \(k \notin \supp(\boldsymbol{x})\)
+sowie um die Einszeile \((1, \dots, 1)\) zu einer ganzzahligen Matrix \(\boldsymbol{C}\) mit
+Einträgen vom Betrag \(\le M\) (da \(M \ge 1\)) und rechter Seite \(\boldsymbol{b}\) mit
+Einträgen \(0\) bzw.~\(1\) (ebenfalls \(\le M\)), sodass \(\boldsymbol{C}\boldsymbol{x} = \boldsymbol{b}\).
+Ist \(\ker \boldsymbol{C} = \{\boldsymbol{0}\}\), so liefert die obige Cramersche Abschätzung
+direkt das gesuchte \(\boldsymbol{w} = a\boldsymbol{x} \neq \boldsymbol{0}\). Existiert hingegen
+ein \(\boldsymbol{z} \in \ker \boldsymbol{C} \setminus \{\boldsymbol{0}\}\), so gilt
+\(\supp(\boldsymbol{z}) \subseteq \supp(\boldsymbol{x})\) und \(\sum_j z_j = 0\), weshalb
+(gegebenenfalls nach Übergang zu \(-\boldsymbol{z}\)) mindestens eine Komponente \(z_j > 0\)
+existiert. Setzt man \(\lambda := \min\{x_k / z_k : z_k > 0\} > 0\), so erfüllt
+\(\boldsymbol{y} := \boldsymbol{x} - \lambda \boldsymbol{z}\) erneut \(\boldsymbol{y} \ge \boldsymbol{0}\),
+\(\sum_j y_j = 1\), \(\boldsymbol{A}\boldsymbol{y} = \boldsymbol{0}\) sowie
+\(\supp(\boldsymbol{y}) \subsetneq \supp(\boldsymbol{x})\), und die Induktionsvoraussetzung schließt.
+
+(ii) Ebenfalls durch Induktion nach \(\abs{\supp(\boldsymbol{x})}\): Für \(\boldsymbol{x} = \boldsymbol{0}\)
+wählt man \(m = 0\). Ist \(\boldsymbol{x} \neq \boldsymbol{0}\), so gilt \(S := \sum_j x_j > 0\).
+Anwendung von~(i) auf \(S^{-1}\boldsymbol{x}\) liefert einen ganzzahligen Strahl
+\(\boldsymbol{v} \in \N^D \setminus \{\boldsymbol{0}\}\) mit \(\supp(\boldsymbol{v}) \subseteq \supp(\boldsymbol{x})\),
+\(\boldsymbol{A}\boldsymbol{v} = \boldsymbol{0}\) und \(v_j \le D!\, M^D\). Mit
+\(\alpha := \min\{x_k / v_k : v_k > 0\} > 0\) erfüllt
+\(\boldsymbol{x}' := \boldsymbol{x} - \alpha \boldsymbol{v} \in \Q_{\ge 0}^D\) weiterhin
+\(\boldsymbol{A}\boldsymbol{x}' = \boldsymbol{0}\) und
+\(\abs{\supp(\boldsymbol{x}')} < \abs{\supp(\boldsymbol{x})}\). Die Induktionsvoraussetzung auf
+\(\boldsymbol{x}'\) liefert die behauptete Darstellung mit höchstens
+\(\abs{\supp(\boldsymbol{x}')} + 1 \le \abs{\supp(\boldsymbol{x})}\) Strahlen.
+\end{proof}
+
+\begin{satz}\label{satz:int_cone}
+Sei \(M \ge 1\), und seien \(\boldsymbol{H} \in \Z^{p \times d}\) und \(\boldsymbol{c} \in \Z^p\)
+mit \(\abs{H_{ij}} \le M\) und \(\abs{c_i} \le M\) für alle \(i, j\). Besitzt das System
+\(\boldsymbol{H}\boldsymbol{x} = \boldsymbol{c}\) eine Lösung \(\boldsymbol{x}^* \in \N^d\), so
+existieren eine Zahl \(r \le d\), ein Vektor \(\boldsymbol{x}_0 \in \N^d\), homogene
+Richtungsvektoren \(\boldsymbol{v}_1, \dots, \boldsymbol{v}_r \in \N^d\) und Koeffizienten
+\(t_1, \dots, t_r \in \N\) mit
+\[
+  \boldsymbol{H}\boldsymbol{x}_0 = \boldsymbol{c}, \qquad
+  \boldsymbol{H}\boldsymbol{v}_k = \boldsymbol{0} \quad (1 \le k \le r), \qquad
+  \boldsymbol{x}^* = \boldsymbol{x}_0 + \sum_{k=1}^r t_k \boldsymbol{v}_k,
+\]
+sowie den Schranken
+\[
+  (x_0)_j \le R_{\mathrm{res}}(d, M)
+  \qquad\text{und}\qquad
+  (v_k)_j \le R_{\mathrm{ray}}(d, M)
+  \qquad (1 \le k \le r,\; 1 \le j \le d).
+\]
+Insbesondere besitzt \(\boldsymbol{H}\boldsymbol{x} = \boldsymbol{c}\) eine Lösung
+\(\boldsymbol{x}_0 \in \N^d\) mit \((x_0)_j \le R_{\mathrm{res}}(d, M)\).
+\end{satz}
+
+\begin{proof}
+Wir homogenisieren das System mit \(D := d + 1\), indem wir
+\(\boldsymbol{A} := [\boldsymbol{H} \mid -\boldsymbol{c}] \in \Z^{p \times (d+1)}\) und
+\(\boldsymbol{y}^* := (\boldsymbol{x}^*, 1) \in \N^{d+1}\) setzen. Es gilt
+\(\boldsymbol{A}\boldsymbol{y}^* = \boldsymbol{0}\) und \(\abs{A_{ij}} \le M\). Nach
+Lemma~\ref{lem:cone_exp}\,(ii) existieren \(m \le d + 1\), Vektoren
+\(\boldsymbol{w}_1, \dots, \boldsymbol{w}_m \in \N^{d+1}\) mit
+\(\boldsymbol{A}\boldsymbol{w}_k = \boldsymbol{0}\) und \((\boldsymbol{w}_k)_j \le R_{\mathrm{ray}}(d, M)\)
+sowie \(\alpha_1, \dots, \alpha_m \in \Q_{\ge 0}\) mit
+\(\boldsymbol{y}^* = \sum_{k=1}^m \alpha_k \boldsymbol{w}_k\).
+
+Wir zerlegen jedes \(\alpha_k = q_k + \theta_k\) mit \(q_k := \lfloor \alpha_k \rfloor \in \N\)
+und \(\theta_k \in [0, 1) \cap \Q\), und setzen
+\[
+  \boldsymbol{y}_0 := \boldsymbol{y}^* - \sum_{k=1}^m q_k \boldsymbol{w}_k
+  = \sum_{k=1}^m \theta_k \boldsymbol{w}_k.
+\]
+Da die linke Seite ganzzahlig und die rechte Seite nichtnegativ ist, liegt \(\boldsymbol{y}_0\) in
+\(\N^{d+1}\), erfüllt \(\boldsymbol{A}\boldsymbol{y}_0 = \boldsymbol{0}\), und jede Koordinate
+genügt wegen \(\theta_k < 1\) und \(m \le d + 1\) der Schranke
+\((y_0)_j \le m\, R_{\mathrm{ray}}(d, M) \le (d + 1)\, R_{\mathrm{ray}}(d, M)\).
+
+Betrachte nun die letzte Koordinate (Index \(d + 1\)) in
+\(1 = (y_0)_{d+1} + \sum_{k=1}^m q_k (\boldsymbol{w}_k)_{d+1}\). Da alle Summanden in \(\N\) liegen,
+treten genau zwei Fälle auf:
+\begin{itemize}[leftmargin=1.8em,itemsep=0.14ex,topsep=0.25ex]
+  \item \emph{Fall \((y_0)_{d+1} = 1\):} Dann verschwinden alle Produkte \(q_k (\boldsymbol{w}_k)_{d+1}\).
+        Weil andererseits \(\sum_{k=1}^m \theta_k (\boldsymbol{w}_k)_{d+1} = 1\) ist, existiert mindestens
+        ein Index \(k_0\) mit \((\boldsymbol{w}_{k_0})_{d+1} \neq 0\). Die Menge
+        \(S := \{k : (\boldsymbol{w}_k)_{d+1} = 0\}\) hat somit Mächtigkeit \(r := \abs{S} \le m - 1 \le d\),
+        und alle Summanden mit \(k \notin S\) haben \(q_k = 0\). Projektion auf die ersten \(d\)
+        Koordinaten liefert \(\boldsymbol{x}_0\) mit \(\boldsymbol{H}\boldsymbol{x}_0 = \boldsymbol{c}\)
+        und \((x_0)_j \le (d + 1)\, R_{\mathrm{ray}}(d, M) \le R_{\mathrm{res}}(d, M)\), sowie
+        die homogenen Strahlen \(\boldsymbol{v}_k = (\boldsymbol{w}_k)_{1..d}\) (\(k \in S\)).
+  \item \emph{Fall \((y_0)_{d+1} = 0\):} Dann existiert genau ein Index \(k_0\) mit
+        \(q_{k_0} = (\boldsymbol{w}_{k_0})_{d+1} = 1\), während für alle \(k \neq k_0\) gilt
+        \(q_k (\boldsymbol{w}_k)_{d+1} = 0\). Wir schlagen \(\boldsymbol{w}_{k_0}\) zu
+        \(\boldsymbol{y}_0\) hinzu: \(\tilde{\boldsymbol{y}}_0 := \boldsymbol{y}_0 + \boldsymbol{w}_{k_0}\)
+        hat letzte Koordinate~\(1\), erfüllt \(\boldsymbol{A}\tilde{\boldsymbol{y}}_0 = \boldsymbol{0}\)
+        und genügt \((\tilde{y}_0)_j \le (d + 1) R_{\mathrm{ray}}(d, M) + R_{\mathrm{ray}}(d, M) = R_{\mathrm{res}}(d, M)\).
+        Wiederum hat \(S := \{k : (\boldsymbol{w}_k)_{d+1} = 0\}\) Mächtigkeit \(r \le m - 1 \le d\)
+        (da \(k_0 \notin S\)), und für alle \(k \notin S \cup \{k_0\}\) ist \(q_k = 0\).
+\end{itemize}
+In beiden Fällen erhält man nach Projektion auf die ersten \(d\) Koordinaten genau die behauptete
+Zerlegung.
+\end{proof}
+
+\begin{folgerung}\label{folg:poly_cone}
+Sei \(M \ge 1\), und seien \(\boldsymbol{Q} \in \Z^{p \times n}\) sowie \(\boldsymbol{b} \in \Z^p\)
+mit \(\abs{Q_{ij}} \le M\) und \(\abs{b_i} \le M\). Erfüllt \(\boldsymbol{l}^* \in \Z^n\) das
+Ungleichungssystem \(\boldsymbol{Q}\boldsymbol{l}^* \le \boldsymbol{b}\), so existieren eine Zahl
+\(r \le 2n + p\), Vektoren \(\boldsymbol{b}_0, \boldsymbol{u}_1, \dots, \boldsymbol{u}_r \in \Z^n\)
+und Koeffizienten \(\boldsymbol{t}^* \in \N^r\) mit
+\[
+  \boldsymbol{l}^* = \boldsymbol{b}_0 + \sum_{k=1}^r t^*_k \boldsymbol{u}_k,
+  \qquad
+  \forall \boldsymbol{t} \in \N^r \colon\;
+  \boldsymbol{Q}\biggl(\boldsymbol{b}_0 + \sum_{k=1}^r t_k \boldsymbol{u}_k\biggr) \le \boldsymbol{b},
+\]
+sowie den Schranken \(\abs{(b_0)_j}, \abs{(u_k)_j} \le R_{\mathrm{poly}}(n, p, M) := R_{\mathrm{res}}(2n + p, M)\).
+\end{folgerung}
+
+\begin{proof}
+Man zerlege \(\boldsymbol{l} = \boldsymbol{l}^+ - \boldsymbol{l}^-\) mit
+\(\boldsymbol{l}^+, \boldsymbol{l}^- \in \N^n\) und führe Schlupfvariablen
+\(\boldsymbol{\sigma} := \boldsymbol{b} - \boldsymbol{Q}\boldsymbol{l} \in \N^p\) ein. Dann
+ist \(\boldsymbol{Q}\boldsymbol{l} \le \boldsymbol{b}\) äquivalent zum linearen Gleichungssystem
+\([\boldsymbol{Q} \mid -\boldsymbol{Q} \mid \boldsymbol{I}_p]\, (\boldsymbol{l}^+, \boldsymbol{l}^-, \boldsymbol{\sigma})^{\mathsf T} = \boldsymbol{b}\)
+in \(d = 2n + p\) nichtnegativen Variablen mit Koeffizientenbetrag \(\le M\). Anwendung von
+Satz~\ref{satz:int_cone} auf \((\boldsymbol{l}^{*+}, \boldsymbol{l}^{*-}, \boldsymbol{b} - \boldsymbol{Q}\boldsymbol{l}^*)\)
+und Rückabbildung \((\boldsymbol{l}^+, \boldsymbol{l}^-, \boldsymbol{\sigma}) \mapsto \boldsymbol{l}^+ - \boldsymbol{l}^-\)
+liefert unmittelbar \(\boldsymbol{b}_0\) und \(\boldsymbol{u}_1, \dots, \boldsymbol{u}_r\) mit
+\(\abs{(b_0)_j}, \abs{(u_k)_j} \le R_{\mathrm{res}}(2n + p, M)\), weil aus \(0 \le x, y \le R\)
+stets \(\abs{x - y} \le R\) folgt.
+\end{proof}
+
+\section{Effektive Zeugen für affine ggT-Teilbarkeit}\label{sec:gcd}
+
+Für eine ganzzahlige Konstante \(a_0 \in \Z\) und einen Zeilenvektor \(\boldsymbol{l}_a \in \Z^r\)
+bezeichnen wir die zugehörige affine Form auf \(\N^r\) mit
+\[
+  A(\boldsymbol{t}) := a_0 + \sum_{j=1}^r l_{a,j} t_j \qquad (\boldsymbol{t} \in \N^r).
+\]
+Ziel dieses Abschnitts ist ein effektiver Existenzsatz für die Bedingung, dass der größte
+gemeinsame Teiler von \(m\) affinen Formen \(A_1(\boldsymbol{t}), \dots, A_m(\boldsymbol{t})\) eine
+weitere affine Form \(B(\boldsymbol{t}) = B_0 + \sum_{j=1}^r L_{B,j} t_j\) teilt -- geschrieben als
+\(\forall d \in \Z \colon (\forall i,\; d \mid A_i(\boldsymbol{t})) \implies d \mid B(\boldsymbol{t})\),
+kurz \(\ggT_i A_i(\boldsymbol{t}) \mid B(\boldsymbol{t})\).
+
+Wir beginnen mit zwei elementaren Hilfsaussagen: der Kongruenzübertragung und dem Fall einer
+einzelnen nichtkonstanten affinen Form \(C(\boldsymbol{t}) \mid B(\boldsymbol{t})\).
+
+\begin{lemma}\label{lem:transfer_and_lin}
+Sei \(M \ge 1\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item \emph{(Kongruenzübertragung)} Erfüllt \(\boldsymbol{t}^* \in \N^r\) die Bedingung
+        \(\ggT_i A_i(\boldsymbol{t}^*) \mid B(\boldsymbol{t}^*)\), ist \(D \in \Z\), gilt
+        \(D \mid (t_j - t^*_j)\) für alle \(j = 1, \dots, r\), und impliziert
+        \((\forall i,\; d \mid A_i(\boldsymbol{t}))\) stets \(d \mid D\), so gilt auch
+        \(\ggT_i A_i(\boldsymbol{t}) \mid B(\boldsymbol{t})\).
+  \item \emph{(Ein-Form-Teilbarkeit)} Seien \(C(\boldsymbol{t}) = c_0 + \sum_{j=1}^r c_{L,j} t_j\)
+        und \(B(\boldsymbol{t}) = B_0 + \sum_{j=1}^r L_{B,j} t_j\) affine Formen auf \(\N^r\) mit
+        Koeffizientenbeträgen \(\le M\) und mindestens einem \(c_{L,j_0} \neq 0\). Gilt
+        \(C(\boldsymbol{t}^*) \mid B(\boldsymbol{t}^*)\) für ein \(\boldsymbol{t}^* \in \N^r\), so
+        existiert ein \(\boldsymbol{t} \in \N^r\) mit \(C(\boldsymbol{t}) \mid B(\boldsymbol{t})\)
+        und
+        \[
+          t_j \le R_{\mathrm{div}}(r, M)
+          := 2 r M^2 + \bigl(M + 2 r^2 M^3\bigr) M + R_{\mathrm{res}}\bigl(r,\, M + (2 M^2 + 2 M) M\bigr).
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Sei \(d \in \Z\) mit \(d \mid A_i(\boldsymbol{t})\) für alle \(i\). Nach Voraussetzung gilt
+\(d \mid D\), also \(d \mid (t_j - t^*_j)\) für alle \(j\). Damit ist
+\(A_i(\boldsymbol{t}^*) \equiv A_i(\boldsymbol{t}) \equiv 0 \pmod{d}\) für alle \(i\), woraus
+\(d \mid B(\boldsymbol{t}^*)\) und wegen \(B(\boldsymbol{t}) \equiv B(\boldsymbol{t}^*) \pmod{d}\)
+schließlich \(d \mid B(\boldsymbol{t})\) folgt.
+
+(ii) Wir unterscheiden, ob es einen beschränkten Richtungsvektor
+\(\boldsymbol{v} \in \{0, \dots, M\}^r\) mit \(\boldsymbol{c}_L \cdot \boldsymbol{v} = 0\) und
+\(D_0 := \boldsymbol{L}_B \cdot \boldsymbol{v} \neq 0\) gibt.
+
+\emph{Erster Fall:} Ein solches \(\boldsymbol{v}\) existiert. Dann gilt
+\(1 \le \abs{D_0} \le r M^2\). Wir reduzieren \(\boldsymbol{t}^*\) koordinatenweise modulo
+\(\abs{D_0}\) zu \(\boldsymbol{t}_1 \in \{0, \dots, \abs{D_0} - 1\}^r\). Gilt
+\(C(\boldsymbol{t}_1) \neq 0\), setzen wir \(\boldsymbol{t}_2 := \boldsymbol{t}_1\); ist
+\(C(\boldsymbol{t}_1) = 0\), so setzen wir
+\(\boldsymbol{t}_2 := \boldsymbol{t}_1 + \abs{D_0} \boldsymbol{e}_{j_0}\), sodass
+\(C(\boldsymbol{t}_2) = \abs{D_0} c_{L,j_0} \neq 0\). In beiden Fällen gilt
+\((\boldsymbol{t}_2)_j \le 2\abs{D_0} \le 2 r M^2\), \(C(\boldsymbol{t}_2) \neq 0\) und
+\(\boldsymbol{t}_2 \equiv \boldsymbol{t}^* \pmod{\abs{D_0}}\). Da jeder gemeinsame Teiler \(d\)
+von \(C(\boldsymbol{t}_2)\) und \(D_0\) auch \(C(\boldsymbol{t}^*)\) und daher
+\(B(\boldsymbol{t}^*) \equiv B(\boldsymbol{t}_2) \pmod{d}\) teilt, gilt
+\(\ggT(D_0, C(\boldsymbol{t}_2)) \mid B(\boldsymbol{t}_2)\). Nach dem Bézout-Lemma existiert ein
+\(z \in \N\) mit \(z < \abs{C(\boldsymbol{t}_2)} \le M + r M (2 r M^2)\) und
+\(C(\boldsymbol{t}_2) \mid B(\boldsymbol{t}_2) + z D_0\). Setzt man
+\(\boldsymbol{t} := \boldsymbol{t}_2 + z \boldsymbol{v}\), so bleiben
+\(C(\boldsymbol{t}) = C(\boldsymbol{t}_2)\) erhalten, während
+\(B(\boldsymbol{t}) = B(\boldsymbol{t}_2) + z D_0\) durch \(C(\boldsymbol{t})\) teilbar ist und
+\(t_j \le 2 r M^2 + (M + 2 r^2 M^3) M \le R_{\mathrm{div}}(r, M)\) erfüllt.
+
+\emph{Zweiter Fall:} Kein solches \(\boldsymbol{v} \in \{0, \dots, M\}^r\) existiert. Ist
+\(C(\boldsymbol{t}^*) = 0\), so folgt \(B(\boldsymbol{t}^*) = 0\), und Satz~\ref{satz:int_cone}
+(angewandt auf die linearen Gleichungen \(C(\boldsymbol{t}) = 0\) und \(B(\boldsymbol{t}) = 0\))
+liefert unmittelbar eine Lösung \(\boldsymbol{t} \in \N^r\) mit
+\(t_j \le R_{\mathrm{res}}(r, M) \le R_{\mathrm{div}}(r, M)\). Sei also \(C(\boldsymbol{t}^*) \neq 0\),
+und schreibe \(B(\boldsymbol{t}^*) = q\, C(\boldsymbol{t}^*)\) mit \(q \in \Z\). Wir behaupten
+\(\abs{q} \le 2 M^2 + 2 M\). Zunächst erzwingt die Nichtexistenz von \(\boldsymbol{v}\):
+\begin{itemize}[leftmargin=1.8em,itemsep=0.12ex,topsep=0.25ex]
+  \item Für jedes \(j\) mit \(c_{L,j} = 0\) gilt \(L_{B,j} = 0\) (sonst widerspricht
+        \(\boldsymbol{v} = \boldsymbol{e}_j\)).
+  \item Haben zwei Indizes \(j_+, j_-\) entgegengesetzte Vorzeichen
+        \(c_{L,j_+} > 0 > c_{L,j_-}\), so liefert
+        \(\boldsymbol{v} := \abs{c_{L,j_-}} \boldsymbol{e}_{j_+} + c_{L,j_+} \boldsymbol{e}_{j_-} \in \{0, \dots, M\}^r\)
+        stets \(\boldsymbol{c}_L \cdot \boldsymbol{v} = 0\) und daher
+        \(\boldsymbol{L}_B \cdot \boldsymbol{v} = 0\), also
+        \(c_{L,j_+} L_{B,j_-} = c_{L,j_-} L_{B,j_+}\).
+\end{itemize}
+Treten tatsächlich beide Vorzeichen in \(\boldsymbol{c}_L\) auf, so ist \(\boldsymbol{L}_B\)
+proportional zu \(\boldsymbol{c}_L\): Mit einem festen Index \(j_1\) mit \(c_{L,j_1} \neq 0\) gilt
+\(c_{L,j_1} L_{B,j} = L_{B,j_1} c_{L,j}\) für alle \(j\), also
+\[
+  c_{L,j_1} B(\boldsymbol{t}^*) - L_{B,j_1} C(\boldsymbol{t}^*)
+  = c_{L,j_1} B_0 - L_{B,j_1} c_0.
+\]
+Mit \(B(\boldsymbol{t}^*) = q\, C(\boldsymbol{t}^*)\) und \(\abs{C(\boldsymbol{t}^*)} \ge 1\)
+ergibt dies \(\abs{c_{L,j_1} q - L_{B,j_1}} \le \abs{c_{L,j_1} B_0 - L_{B,j_1} c_0} \le 2 M^2\),
+folglich \(\abs{q} \le \abs{c_{L,j_1} q} \le 2 M^2 + M\). Haben hingegen alle Einträge von
+\(\boldsymbol{c}_L\) dasselbe Vorzeichen (ohne Einschränkung \(c_{L,j} \ge 0\) für alle \(j\), sonst
+ersetzt man \(C\) durch \(-C\) und \(q\) durch \(-q\)), so gilt
+\(\abs{L_{B,j} t^*_j} \le M\, c_{L,j} t^*_j\) für alle \(j\), mithin
+\[
+  \abs{q}\, \abs{C(\boldsymbol{t}^*)}
+  = \abs{B(\boldsymbol{t}^*)}
+  \le M + M \sum_{j=1}^r c_{L,j} t^*_j
+  = M + M\bigl(C(\boldsymbol{t}^*) - c_0\bigr)
+  \le (M + M^2) + M \abs{C(\boldsymbol{t}^*)}.
+\]
+Da \(\abs{C(\boldsymbol{t}^*)} \ge 1\), folgt \(\abs{q} \le M^2 + 2M \le 2 M^2 + 2M\).
+
+Mit dieser Schranke für \(\abs{q}\) ist \(\boldsymbol{t}^* \in \N^r\) Lösung der linearen
+Gleichung
+\[
+  \sum_{j=1}^r (L_{B,j} - q c_{L,j})\, t_j = q c_0 - B_0,
+\]
+deren Koeffizienten durch \(M + (2 M^2 + 2 M) M\) beschränkt sind. Satz~\ref{satz:int_cone} liefert
+ein \(\boldsymbol{t} \in \N^r\) mit \(B(\boldsymbol{t}) = q\, C(\boldsymbol{t})\) (insbesondere
+\(C(\boldsymbol{t}) \mid B(\boldsymbol{t})\)) und \(t_j \le R_{\mathrm{div}}(r, M)\).
+\end{proof}
+
+Für den Fall \(\rang(\boldsymbol{L}_A) \ge 2\) bereiten wir die lokalen \(p\)-adischen
+Kongruenzbedingungen vor.
+
+\begin{lemma}\label{lem:local_p}
+Sei \(M \ge 1\), und seien \(A_1, \dots, A_m\) sowie \(B\) affine Formen auf \(\N^r\) mit
+Koeffizientenbeträgen \(\le M\), wobei \(B\) nicht identisch null sei. Der Linearteil
+\(\boldsymbol{L}_A \in \Z^{m \times r}\) besitze einen nichtverschwindenden \(2 \times 2\)-Minor,
+und es existiere ein \(\boldsymbol{t}^* \in \N^r\) mit
+\(\ggT_i A_i(\boldsymbol{t}^*) \mid B(\boldsymbol{t}^*)\). Dann gibt es zu jeder Primzahl \(p\)
+einen Exponenten \(e \in \N\) und einen Vektor \(\boldsymbol{t}_p \in \N^r\) mit
+\(p^e \le 2 p M^2\), sodass für jedes \(\boldsymbol{t} \in \N^r\) mit
+\(\boldsymbol{t} \equiv \boldsymbol{t}_p \pmod{p^e}\) ein Index \(i_0 \in \{1, \dots, m\}\)
+existiert mit
+\[
+  \forall k \in \N \colon\; p^k \mid A_{i_0}(\boldsymbol{t}) \implies p^k \mid B(\boldsymbol{t}).
+\]
+\end{lemma}
+
+\begin{proof}
+Ist \(B_0 \neq 0\) und gilt \(p^{v_p(B_0) + 1} \mid L_{B,j}\) für alle \(j = 1, \dots, r\), so
+setzen wir \(e := v_p(B_0) + 1\) und \(\boldsymbol{t}_p := \boldsymbol{t}^*\). Dann ist
+\(p^e = p \cdot p^{v_p(B_0)} \le p \abs{B_0} \le p M \le 2 p M^2\), und für jedes
+\(\boldsymbol{t} \equiv \boldsymbol{t}^* \pmod{p^e}\) gilt \(p^{v_p(B_0)} \mid B(\boldsymbol{t})\),
+während \(p^e \nmid B(\boldsymbol{t}^*)\). Gäbe es zu jedem \(i\) ein \(k\) mit
+\(p^k \mid A_i(\boldsymbol{t})\) und \(p^k \nmid B(\boldsymbol{t})\), so müsste stets
+\(k \ge e\), also \(p^e \mid A_i(\boldsymbol{t}) \equiv A_i(\boldsymbol{t}^*) \pmod{p^e}\) für
+alle \(i\) gelten; dies ergäbe \(p^e \mid B(\boldsymbol{t}^*)\), ein Widerspruch.
+
+Anderenfalls muss mindestens ein \(L_{B,j} \neq 0\) sein, und wählt man \(j_m\) mit minimaler
+\(p\)-adischer Bewertung \(v_p(L_{B,j_m})\) unter allen \(j\) mit \(L_{B,j} \neq 0\), so teilt
+jede Potenz \(p^k \mid L_{B,j_m}\) sowohl \(B_0\) als auch alle \(L_{B,j}\). Da
+\(\boldsymbol{L}_A\) Rang mindestens~\(2\) besitzt, können nicht alle Zeilen von
+\(\boldsymbol{L}_A\) zu \(\boldsymbol{L}_B\) proportional sein; es existieren daher ein Zeilenindex
+\(i_0\) und ein Spaltenindex \(j'\) mit
+\[
+  \delta := L_{B,j_m} L_{A,i_0,j'} - L_{A,i_0,j_m} L_{B,j'} \neq 0,
+\]
+wobei \(\abs{\delta} \le 2 M^2\). Betrachte die Differenzform
+\(G(\boldsymbol{s}) := L_{B,j_m} A_{i_0}(\boldsymbol{s}) - L_{A,i_0,j_m} B(\boldsymbol{s})\).
+Wegen \(G(\boldsymbol{e}_{j'}) - G(\boldsymbol{0}) = \delta \neq 0\) gilt zudem
+\(\abs{G(\boldsymbol{0})} = \abs{L_{B,j_m} A_{0,i_0} - L_{A,i_0,j_m} B_0} \le 2 M^2\); ist
+\(G(\boldsymbol{0}) = 0\), so folgt \(G(\boldsymbol{e}_{j'}) = \delta\) mit
+\(1 \le \abs{\delta} \le 2 M^2\). In jedem Fall existiert daher ein
+\(\boldsymbol{s} \in \{\boldsymbol{0}, \boldsymbol{e}_{j'}\}\) mit
+\(1 \le \abs{G(\boldsymbol{s})} \le 2 M^2\).
+
+Wir setzen \(e := v_p(\abs{G(\boldsymbol{s})}) + 1\), sodass \(p^e \le p \abs{G(\boldsymbol{s})} \le 2 p M^2\).
+Weil jede Potenz \(p^k \mid L_{B,j_m}\) auch \(B(\boldsymbol{s})\) teilt, gilt
+\(\ggT(L_{B,j_m}, p^e) \mid B(\boldsymbol{s})\); nach Bézout existiert ein \(z \in \N\) mit
+\(p^e \mid B(\boldsymbol{s}) + z L_{B,j_m}\). Mit \(\boldsymbol{t}_p := \boldsymbol{s} + z \boldsymbol{e}_{j_m}\)
+erfüllt jedes \(\boldsymbol{t} \equiv \boldsymbol{t}_p \pmod{p^e}\) die Kongruenz
+\(p^e \mid B(\boldsymbol{t})\), während wegen
+\(G(\boldsymbol{t}_p) = G(\boldsymbol{s})\) (der Koeffizient von \(t_{j_m}\) in \(G\) verschwindet)
+stets \(G(\boldsymbol{t}) \equiv G(\boldsymbol{s}) \not\equiv 0 \pmod{p^e}\) gilt. Teilt nun
+\(p^k\) die Zahl \(A_{i_0}(\boldsymbol{t})\), so muss \(k < e\) sein (denn \(p^e \mid A_{i_0}(\boldsymbol{t})\)
+und \(p^e \mid B(\boldsymbol{t})\) würden \(p^e \mid G(\boldsymbol{t})\) erzwingen), und da
+\(p^e \mid B(\boldsymbol{t})\), folgt unmittelbar \(p^k \mid B(\boldsymbol{t})\).
+\end{proof}
+
+Nun können wir den Hauptsatz dieses Abschnitts über alle drei Rangfälle beweisen.
+
+\begin{satz}\label{satz:affine_gcd}
+Sei \(M \ge 1\). Seien \(A_1, \dots, A_m\) und \(B\) affine Formen auf \(\N^r\), deren sämtliche
+Koeffizienten Beträge \(\le M\) besitzen. Existiert ein \(\boldsymbol{t}^* \in \N^r\) mit
+\(\ggT_i A_i(\boldsymbol{t}^*) \mid B(\boldsymbol{t}^*)\), so existiert auch ein
+\(\boldsymbol{t} \in \N^r\) mit \(\ggT_i A_i(\boldsymbol{t}) \mid B(\boldsymbol{t})\) und
+\[
+  t_j \le R_{\mathrm{gcd}}(r, m, M)
+  := m + R_{\mathrm{res}}(r, M) + M + 2 M^2 + R_{\mathrm{div}}(r, M) + R_{\mathrm{rk2}}(r, M),
+\]
+wobei \(Q_{\max} := (2 M^3)^{M+1}\) und
+\(R_{\mathrm{rk2}}(r, M) := 2 Q_{\max} + 2 \bigl(M + 2 r M Q_{\max}\bigr) M Q_{\max}\).
+\end{satz}
+
+\begin{proof}
+Wir unterscheiden nach dem Rang des Linearteils \(\boldsymbol{L}_A \in \Z^{m \times r}\).
+
+\emph{Fall~1: \(\rang(\boldsymbol{L}_A) = 0\).} Dann ist jedes \(A_i(\boldsymbol{t}) \equiv A_{0,i}\)
+konstant. Existiert ein \(i_0\) mit \(A_{0,i_0} \neq 0\), so setzen wir \(D := \abs{A_{0,i_0}} \le M\)
+und reduzieren \(\boldsymbol{t}^*\) koordinatenweise modulo \(D\); nach
+Lemma~\ref{lem:transfer_and_lin}\,(i) bleibt \(\ggT_i A_i(\boldsymbol{t}) \mid B(\boldsymbol{t})\)
+erhalten, und \(t_j < D \le M\). Verschwinden alle \(A_{0,i}\), so muss \(B(\boldsymbol{t}^*) = 0\)
+sein, und Satz~\ref{satz:int_cone} liefert eine Lösung \(\boldsymbol{t} \in \N^r\) von
+\(B(\boldsymbol{t}) = 0\) mit \(t_j \le R_{\mathrm{res}}(r, M)\).
+
+\emph{Fall~2: \(\rang(\boldsymbol{L}_A) = 1\).} Wähle eine Zeile \(i_0\) mit
+\(\boldsymbol{L}_{A,i_0} \neq \boldsymbol{0}\) und eine Spalte \(j_0\) mit \(L_{A,i_0,j_0} \neq 0\).
+Dann ist jede Zeile \(\boldsymbol{L}_{A,i}\) proportional zu \(\boldsymbol{L}_{A,i_0}\), also
+\(L_{A,i_0,j_0} L_{A,i,j} = L_{A,i,j_0} L_{A,i_0,j}\) für alle \(i, j\), sodass die
+Linearkombination
+\[
+  \Delta_i := L_{A,i_0,j_0} A_i(\boldsymbol{t}) - L_{A,i,j_0} A_{i_0}(\boldsymbol{t})
+  = L_{A,i_0,j_0} A_{0,i} - L_{A,i,j_0} A_{0,i_0}
+\]
+unabhängig von \(\boldsymbol{t}\) ist und \(\abs{\Delta_i} \le 2 M^2\) erfüllt. Gibt es ein \(i\)
+mit \(\Delta_i \neq 0\), so teilt jeder gemeinsame Teiler aller \(A_k(\boldsymbol{t})\) auch
+\(\Delta_i\); Reduktion von \(\boldsymbol{t}^*\) modulo \(\abs{\Delta_i}\) liefert nach
+Lemma~\ref{lem:transfer_and_lin}\,(i) ein \(\boldsymbol{t}\) mit \(t_j < \abs{\Delta_i} \le 2 M^2\).
+Verschwinden hingegen alle \(\Delta_i\), so sind die vollständigen affinen Formen \(A_i\) zu
+\(A_{i_0}\) proportional. Kürzt man den gemeinsamen Teiler \(g := \ggT_i(L_{A,i,j_0}) > 0\) heraus
+und setzt \(w'_i := L_{A,i,j_0}/g\), so gilt \(\ggT_i(w'_i) = 1\) und
+\(A_i(\boldsymbol{t}) = w'_i C(\boldsymbol{t})\), wobei
+\(C(\boldsymbol{t}) := \frac{g}{L_{A,i_0,j_0}} A_{i_0}(\boldsymbol{t})\) eine ganzzahlige affine
+Form mit Koeffizientenbeträgen \(\le M\) und nichtverschwindendem \(j_0\)-ten Koeffizienten ist.
+Folglich gilt \(\ggT_i A_i(\boldsymbol{t}) = \abs{C(\boldsymbol{t})}\) für alle \(\boldsymbol{t}\),
+und Lemma~\ref{lem:transfer_and_lin}\,(ii) liefert ein \(\boldsymbol{t} \in \N^r\) mit
+\(C(\boldsymbol{t}) \mid B(\boldsymbol{t})\) und \(t_j \le R_{\mathrm{div}}(r, M)\).
+
+\emph{Fall~3: \(\rang(\boldsymbol{L}_A) \ge 2\).} Ist \(B \equiv 0\), so genügt \(\boldsymbol{t} = \boldsymbol{0}\).
+Sei also \(B \not\equiv 0\). Wähle einen nichtverschwindenden \(2 \times 2\)-Minor
+\(D_{12} := L_{A,i_1,j_1} L_{A,i_2,j_2} - L_{A,i_1,j_2} L_{A,i_2,j_1} \neq 0\) und unter
+\(i_1, i_2\) einen Index \(i_a\) mit \(L_{A,i_a,j_1} \neq 0\). Sei \(S\) die endliche Menge aller
+Primteiler von \(\abs{L_{A,i_a,j_1}}\). Zu jedem \(p \in S\) liefert Lemma~\ref{lem:local_p} einen
+Exponenten \(e(p)\) und einen Vektor \(\boldsymbol{t}_p \in \N^r\) mit \(p^{e(p)} \le 2 p M^2 \le 2 M^3\).
+Weil \(\abs{S} \le \abs{L_{A,i_a,j_1}} \le M\), genügt der Modul
+\(Q_0 := \prod_{p \in S} p^{e(p)}\) der Schranke \(Q_0 \le (2 M^3)^M \le Q_{\max}\).
+
+Nach dem chinesischen Restsatz existiert ein \(\boldsymbol{t}_{\mathrm{crt}} \in \{0, \dots, Q_0 - 1\}^r\)
+mit \(\boldsymbol{t}_{\mathrm{crt}} \equiv \boldsymbol{t}_p \pmod{p^{e(p)}}\) für alle \(p \in S\).
+Betrachte nun die Eliminationsform
+\[
+  \Delta(\boldsymbol{t}) := L_{A,i_2,j_1} A_{i_1}(\boldsymbol{t}) - L_{A,i_1,j_1} A_{i_2}(\boldsymbol{t}),
+\]
+deren Koeffizient bei \(t_{j_1}\) verschwindet und deren Koeffizient bei \(t_{j_2}\) gleich
+\(-D_{12} \neq 0\) ist. Folglich ist für mindestens einen der beiden Vektoren
+\(\boldsymbol{t}_0 \in \{\boldsymbol{t}_{\mathrm{crt}},\, \boldsymbol{t}_{\mathrm{crt}} + Q_0 \boldsymbol{e}_{j_2}\}\)
+der Wert \(\Delta(\boldsymbol{t}_0) \neq 0\), während weiterhin
+\(\boldsymbol{t}_0 \equiv \boldsymbol{t}_{\mathrm{crt}} \pmod{Q_0}\) und
+\((\boldsymbol{t}_0)_j \le 2 Q_0 \le 2 Q_{\max}\) gelten.
+
+Wir definieren schließlich das quadratfreie Produkt
+\[
+  q := \prod_{\substack{p \text{ prim},\; p \mid \Delta(\boldsymbol{t}_0) \\ p \nmid A_{i_a}(\boldsymbol{t}_0)}} p
+  \;\le\; \abs{\Delta(\boldsymbol{t}_0)}
+  \;\le\; 2\bigl(M + 2 r M Q_{\max}\bigr) M
+\]
+und setzen
+\[
+  \boldsymbol{t} := \boldsymbol{t}_0 + (q Q_0)\, \boldsymbol{e}_{j_1}.
+\]
+Dann gilt \(t_j \le 2 Q_{\max} + q Q_0 \le R_{\mathrm{rk2}}(r, M)\). Wir prüfen, dass für jede
+Primzahlpotenz \(p^k\) mit \(p^k \mid A_i(\boldsymbol{t})\) für alle \(i\) auch
+\(p^k \mid B(\boldsymbol{t})\) folgt:
+\begin{itemize}[leftmargin=1.8em,itemsep=0.12ex,topsep=0.25ex]
+  \item Ist \(p \in S\), so gilt \(\boldsymbol{t} \equiv \boldsymbol{t}_0 \equiv \boldsymbol{t}_p \pmod{p^{e(p)}}\);
+        nach Lemma~\ref{lem:local_p} existiert ein \(i_0\) mit
+        \(p^k \mid A_{i_0}(\boldsymbol{t}) \implies p^k \mid B(\boldsymbol{t})\), also
+        \(p^k \mid B(\boldsymbol{t})\).
+  \item Ist \(p \notin S\) (also \(p \nmid L_{A,i_a,j_1}\)) und \(k \ge 1\), so folgt aus
+        \(p \mid A_{i_1}(\boldsymbol{t})\) und \(p \mid A_{i_2}(\boldsymbol{t})\) zunächst
+        \(p \mid \Delta(\boldsymbol{t}) = \Delta(\boldsymbol{t}_0)\) (da \(t_{j_1}\) in \(\Delta\)
+        nicht auftritt). Wäre \(p \mid A_{i_a}(\boldsymbol{t}_0)\), so ergäbe
+        \(A_{i_a}(\boldsymbol{t}) = A_{i_a}(\boldsymbol{t}_0) + q Q_0 L_{A,i_a,j_1}\) wegen
+        \(p \mid A_{i_a}(\boldsymbol{t})\) sofort \(p \mid q Q_0 L_{A,i_a,j_1}\) -- unmöglich, denn
+        nach Konstruktion gilt \(p \nmid q\) (weil \(p \mid A_{i_a}(\boldsymbol{t}_0)\)),
+        \(p \nmid Q_0\) (weil \(p \notin S\)) und \(p \nmid L_{A,i_a,j_1}\). Wäre umgekehrt
+        \(p \nmid A_{i_a}(\boldsymbol{t}_0)\), so teilt \(p\) per Definition das Produkt \(q\),
+        sodass \(A_{i_a}(\boldsymbol{t}) \equiv A_{i_a}(\boldsymbol{t}_0) \not\equiv 0 \pmod{p}\),
+        im Widerspruch zu \(p \mid A_{i_a}(\boldsymbol{t})\). Folglich kann kein Primfaktor
+        \(p \notin S\) alle \(A_i(\boldsymbol{t})\) teilen.
+\end{itemize}
+Da dies für alle Primzahlpotenzen gilt, folgt \(\ggT_i A_i(\boldsymbol{t}) \mid B(\boldsymbol{t})\).
+\end{proof}
+
+\section{Strukturelle Reduktion des nichtlinearen Systems}\label{sec:reduction}
+
+Wir normieren zunächst das System~\eqref{eq:system}, indem wir \(k\) durch die Schlupfvariable
+\(s := k - \sum_{i=1}^n a_i \ge 0\) eliminieren. Setzen wir
+\[
+  g_0 := -\kappa, \qquad
+  L_{0,i} := \gamma_i - \kappa, \qquad
+  B(\boldsymbol{l}) := c_0 + \sum_{j=1}^n e_j l_j, \qquad
+  g_i^{\mathrm{sh}}(\boldsymbol{l}) := L_{0,i} + \sum_{j=1}^n G_{ij} l_j,
+\]
+so gilt \(\abs{g_0}, \abs{L_{0,i}}, \abs{d_i}, \abs{e_i}, \abs{G_{ij}}, \abs{c_0} \le M_0 := 2M\),
+und~\eqref{eq:system} ist äquivalent zum normierten System \(\operatorname{Sat}(\boldsymbol{a}, \boldsymbol{r}, \boldsymbol{l}, s)\):
+\begin{equation}\label{eq:sat}
+  s \ge 0, \qquad
+  \forall i \colon\; \bigl(0 \le a_i \;\land\; 0 \le r_i \le a_i l_i\bigr), \qquad
+  B(\boldsymbol{l}) = g_0 s + \sum_{i=1}^n \bigl(a_i g_i^{\mathrm{sh}}(\boldsymbol{l}) - d_i r_i\bigr).
+\end{equation}
+Jede Lösung von~\eqref{eq:sat} liefert über \(k := s + \sum_{i=1}^n a_i\) sofort eine Lösung
+von~\eqref{eq:system} mit \(\abs{k} \le \abs{s} + \sum_{i=1}^n \abs{a_i}\). Ferner bemerken wir:
+Gilt \(l_i < 0\), so erzwingen \(a_i \ge 0\) und \(0 \le r_i \le a_i l_i \le 0\) stets
+\(a_i = r_i = 0\).
+
+Wir halten zunächst zwei Hilfslemmata fest: die lineare Reduktion bei festem \(\boldsymbol{l}\)
+sowie zwei algebraische Grundtatsachen über nichtnegative affine Formen und gemischte Vorzeichen.
+
+\begin{lemma}\label{lem:ars_and_monoid}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item \emph{(Beschränkung von \(\boldsymbol{a}, \boldsymbol{r}, s\))} Erfüllt
+        \((\boldsymbol{a}, \boldsymbol{r}, \boldsymbol{l}, s)\) das System~\eqref{eq:sat} mit
+        Koeffizientenbeträgen \(\le M_0\) und \(\abs{l_i} \le L\) für alle \(i\), so existieren
+        \(\boldsymbol{a}', \boldsymbol{r}', s'\) derart, dass
+        \((\boldsymbol{a}', \boldsymbol{r}', \boldsymbol{l}, s')\) ebenfalls~\eqref{eq:sat} erfüllt
+        und \(0 \le a'_i, r'_i, s' \le R_{\mathrm{ars}}(n, M_0, L) := R_{\mathrm{res}}(1 + 3n,\, M_0 + n M_0 L + L)\).
+  \item \emph{(Koeffizienten-Nichtnegativität)} Erfüllt eine affine Form
+        \(c + \sum_{k=1}^N w_k t_k \ge 0\) für alle \(\boldsymbol{t} \in \N^N\), so gilt \(c \ge 0\)
+        und \(w_k \ge 0\) für alle \(k = 1, \dots, N\).
+  \item \emph{(Vorzeichenmischungs-Monoidlemma)} Sei \(I\) eine endliche Indexmenge, und sei
+        \((v_j)_{j\in I}\) eine Familie ganzer Zahlen, unter denen mindestens ein \(v_{j_+} > 0\)
+        und mindestens ein \(v_{j_-} < 0\) vorkommen. Dann existiert erstens eine strikt positive
+        Nullrelation \(\boldsymbol{p} \in \N_{\ge 1}^I\) mit \(\sum_{j\in I} p_j v_j = 0\). Ist
+        zweitens \(T \in \Z\) durch \(\ggT_{j\in I} v_j\) teilbar, so existiert eine nichtnegative
+        Darstellung \(\boldsymbol{c} \in \N^I\) mit \(\sum_{j\in I} c_j v_j = T\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Bei festem \(\boldsymbol{l}\) führen wir für jeden Index \(i\) mit \(l_i \ge 0\) die
+Schlupfvariable \(u_i := a_i l_i - r_i \ge 0\) ein (und setzen \(u_i := 0\) bei \(l_i < 0\), wo
+ohnehin \(a_i = r_i = 0\) gilt). Die Bedingungen~\eqref{eq:sat} drücken sich dann als lineares
+Gleichungssystem in den \(1 + 3n\) nichtnegativen Variablen \((s, \boldsymbol{a}, \boldsymbol{r}, \boldsymbol{u}) \in \N^{1+3n}\)
+aus: neben der Hauptgleichung gelten \(a_i l_i - r_i - u_i = 0\) (für \(l_i \ge 0\)) sowie
+\(a_i = r_i = u_i = 0\) (für \(l_i < 0\)). Alle Matrix- und Zielkoeffizienten sind durch
+\(M_0 + n M_0 L + L\) beschränkt, sodass Satz~\ref{satz:int_cone} die behauptete Lösung liefert.
+
+(ii) Einsetzen von \(\boldsymbol{t} = \boldsymbol{0}\) ergibt \(c \ge 0\); wäre \(w_k \le -1\), so
+lieferte \(\boldsymbol{t} = (c + 1)\boldsymbol{e}_k\) den Widerspruch \(c + (c+1) w_k \le -1 < 0\).
+
+(iii) Setze \(P_+ := \sum_{j : v_j > 0} v_j > 0\) und \(P_- := \sum_{j : v_j < 0} (-v_j) > 0\).
+Definiert man \(p_j := P_-\) für \(v_j \ge 0\) und \(p_j := P_+\) für \(v_j < 0\), so gilt
+\(p_j \ge 1\) für alle \(j\) und \(\sum_{j\in I} p_j v_j = P_- P_+ - P_+ P_- = 0\). Ist ferner
+\(\ggT_{j\in I} v_j \mid T\), so existiert nach dem Bézout-Lemma ein ganzzahliges Tupel
+\(\boldsymbol{z} \in \Z^I\) mit \(\sum_{j\in I} z_j v_j = T\); mit
+\(K := \sum_{j\in I} \abs{z_j}\) erfüllen \(c_j := z_j + K p_j \ge 0\) die Gleichung
+\(\sum_{j\in I} c_j v_j = T\).
+\end{proof}
+
+Für jedes \(\boldsymbol{l} \in \Z^n\) mit festem Vorzeichenmuster betrachten wir die \(1 + 2n\)
+\emph{extremalen Generatoren}
+\begin{equation}\label{eq:ext_gen}
+  F_0(\boldsymbol{l}) := g_0, \qquad
+  F_{i,a}(\boldsymbol{l}) := \begin{cases} g_i^{\mathrm{sh}}(\boldsymbol{l}) & (l^*_i \ge 0), \\ 0 & (l^*_i < 0), \end{cases} \qquad
+  F_{i,b}(\boldsymbol{l}) := \begin{cases} g_i^{\mathrm{sh}}(\boldsymbol{l}) - d_i l_i & (l^*_i \ge 0), \\ 0 & (l^*_i < 0). \end{cases}
+\end{equation}
+Jeder Beitrag \(a_i g_i^{\mathrm{sh}}(\boldsymbol{l}) - d_i r_i\) mit \(0 \le r_i \le a_i l_i\)
+(für \(l_i \ge 0\)) liegt konvex zwischen \(a_i F_{i,a}(\boldsymbol{l})\) (bei \(r_i = 0\)) und
+\(a_i F_{i,b}(\boldsymbol{l})\) (bei \(r_i = a_i l_i\)). Im Fall gemischter Vorzeichen nehmen wir
+zusätzlich für jeden Index mit \(l^*_i > 0\) die atomaren Züge \((a_i, r_i) = (1, 1)\) mit Wert
+\(F_{i,c}(\boldsymbol{l}) := g_i^{\mathrm{sh}}(\boldsymbol{l}) - d_i\) hinzu (und \(0\) für
+\(l^*_i \le 0\)), sodass wir eine Familie von \(1 + 3n\) affinen Formen \(\mathcal{F}\) erhalten.
+
+\begin{proposition}[Fall~1: Gemischte Vorzeichen]\label{prop:case_mixed}
+Erfüllt \((\boldsymbol{a}^*, \boldsymbol{r}^*, \boldsymbol{l}^*, s^*)\) das System~\eqref{eq:sat}
+mit Koeffizientenbeträgen \(\le M_0\), und existieren unter den \(1 + 2n\) extremalen
+Generatoren~\eqref{eq:ext_gen} einer mit Wert \(> 0\) und ein anderer mit Wert \(< 0\) bei
+\(\boldsymbol{l}^*\), so besitzt~\eqref{eq:sat} eine Lösung \((\boldsymbol{a}', \boldsymbol{r}', \boldsymbol{l}', s')\)
+mit
+\[
+  \abs{l'_i} \le R_{\mathrm{mix}}(n, M_0)
+  := R_1 + (3n + 2)\, R_{\mathrm{gcd}}\bigl(3n + 2,\, 1 + 3n,\, 2 M_0 + 2 n M_0 R_1\bigr)\, R_1,
+\]
+wobei \(R_1 := R_{\mathrm{poly}}(n, n + 2, 2 M_0)\).
+\end{proposition}
+
+\begin{proof}
+Seien \(F_+, F_-\) die beiden Extremalformen aus~\eqref{eq:ext_gen} mit
+\(F_+(\boldsymbol{l}^*) \ge 1\) und \(F_-(\boldsymbol{l}^*) \le -1\). Wir schließen
+\(\boldsymbol{l}^*\) in das Polyeder \(P_1 \subset \Z^n\) ein, das durch die \(n + 2\) linearen
+Ungleichungen
+\[
+  F_+(\boldsymbol{l}) \ge 1, \qquad
+  F_-(\boldsymbol{l}) \le -1, \qquad
+  \begin{cases}
+    l_i \le -1 & \text{falls } l^*_i < 0, \\
+    l_i \ge 1  & \text{falls } l^*_i > 0, \\
+    l_i \ge 0  & \text{falls } l^*_i = 0 \quad (i = 1, \dots, n)
+  \end{cases}
+\]
+definiert wird; da \(F_{i,b}\) den Koeffizienten \(G_{ij} - d_i \delta_{ij}\) hat, sind alle
+Matrix- und Konstanteneinträge durch \(2 M_0\) beschränkt. Folgerung~\ref{folg:poly_cone} liefert
+(nach Auffüllen mit Nullvektoren auf die feste Strahlenzahl \(r_1 := 3n + 2\)) Vektoren
+\(\boldsymbol{b}_0, \boldsymbol{u}_1, \dots, \boldsymbol{u}_{r_1} \in \Z^n\) mit Einträgen vom
+Betrag \(\le R_1 = R_{\mathrm{poly}}(n, n + 2, 2 M_0)\) und ein \(\boldsymbol{t}^* \in \N^{r_1}\)
+mit \(\boldsymbol{l}^* = \boldsymbol{b}_0 + \sum_k t^*_k \boldsymbol{u}_k\) sowie
+\(\boldsymbol{l}(\boldsymbol{t}) := \boldsymbol{b}_0 + \sum_k t_k \boldsymbol{u}_k \in P_1\) für
+alle \(\boldsymbol{t} \in \N^{r_1}\).
+
+Zunächst teilen alle gemeinsamen Teiler der \(1 + 3n\) Generatoren \(\mathcal{F}\) bei
+\(\boldsymbol{l}^*\) die rechte Seite \(B(\boldsymbol{l}^*)\): Für jedes \(i\) mit \(l^*_i > 0\)
+gilt nämlich
+\(a^*_i g_i^{\mathrm{sh}}(\boldsymbol{l}^*) - d_i r^*_i = (a^*_i - r^*_i) F_{i,a}(\boldsymbol{l}^*) + r^*_i F_{i,c}(\boldsymbol{l}^*)\),
+für \(l^*_i = 0\) ist \(r^*_i = 0\) und der Beitrag gleich \(a^*_i F_{i,a}(\boldsymbol{l}^*)\), und
+für \(l^*_i < 0\) sind \(a^*_i = r^*_i = 0\). Drückt man nun die \(1 + 3n\) Formen aus
+\(\mathcal{F}\) und \(B\) als affine Formen in \(\boldsymbol{t} \in \N^{r_1}\) aus, so bleiben
+alle Koeffizientenbeträge unter \(2 M_0 + 2 n M_0 R_1\). Satz~\ref{satz:affine_gcd} liefert ein
+beschränktes \(\boldsymbol{t}' \in \N^{r_1}\) mit
+\(t'_k \le R_{\mathrm{gcd}}(3n + 2, 1 + 3n, 2 M_0 + 2 n M_0 R_1)\), für das weiterhin
+\(\ggT_{F \in \mathcal{F}} F(\boldsymbol{l}') \mid B(\boldsymbol{l}')\) mit
+\(\boldsymbol{l}' := \boldsymbol{l}(\boldsymbol{t}') \in P_1\) gilt; insbesondere ist
+\(\abs{l'_i} \le R_{\mathrm{mix}}(n, M_0)\).
+
+Da \(\boldsymbol{l}' \in P_1\) liegt, gelten \(F_+(\boldsymbol{l}') \ge 1 > 0\) und
+\(F_-(\boldsymbol{l}') \le -1 < 0\) weiterhin unter den Formen in \(\mathcal{F}\).
+Lemma~\ref{lem:ars_and_monoid}\,(iii) liefert daher eine nichtnegative Darstellung
+\[
+  B(\boldsymbol{l}')
+  = c_0'\, g_0 + \sum_{i : l^*_i \ge 0} c_{i,a}'\, F_{i,a}(\boldsymbol{l}')
+    + \sum_{i : l^*_i \ge 0} c_{i,b}'\, F_{i,b}(\boldsymbol{l}')
+    + \sum_{i : l^*_i > 0} c_{i,c}'\, F_{i,c}(\boldsymbol{l}').
+\]
+Wir rekonstruieren daraus eine zulässige Lösung von~\eqref{eq:sat} mit \(s' := c_0'\): Für
+\(l^*_i < 0\) setzen wir \(a'_i = r'_i = 0\); für \(l^*_i = 0\) (wo \(l'_i \ge 0\) durch \(P_1\)
+garantiert ist) setzen wir \(a'_i := c'_{i,a} + c'_{i,b}\) und \(r'_i := c'_{i,b} l'_i\); und für
+\(l^*_i > 0\) (wo \(l'_i \ge 1\) durch \(P_1\) garantiert ist) setzen wir
+\(a'_i := c'_{i,a} + c'_{i,b} + c'_{i,c}\) sowie \(r'_i := c'_{i,b} l'_i + c'_{i,c}\). In jedem
+dieser drei Fälle prüft man unmittelbar \(0 \le a'_i\), \(0 \le r'_i \le a'_i l'_i\) sowie
+\(a'_i g_i^{\mathrm{sh}}(\boldsymbol{l}') - d_i r'_i = c'_{i,a} F_{i,a}(\boldsymbol{l}') + c'_{i,b} F_{i,b}(\boldsymbol{l}') + c'_{i,c} F_{i,c}(\boldsymbol{l}')\)
+(mit \(c'_{i,c} = 0\) für \(l^*_i = 0\)), sodass \((\boldsymbol{a}', \boldsymbol{r}', \boldsymbol{l}', s')\)
+das System~\eqref{eq:sat} löst.
+\end{proof}
+
+Nun wenden wir uns dem Herzstück des zweiten Falls zu: dem vollständig nichtnegativen bilinearen
+Kernproblem. Gegeben seien \(n, r \in \N\), eine Schranke \(M_2 \ge 1\) sowie nichtnegative ganze
+Zahlen \(B_0, g_0 \in \N\), \(B_L(k), A_0(i), T_0(i), c_i, A_L(i, k), T_L(i, k) \in \N\)
+(\(1 \le i \le n\), \(1 \le k \le r\)), die sämtlich \(\le M_2\) sind. Ein Tupel
+\((\boldsymbol{t}, \boldsymbol{a}, \boldsymbol{R}, s) \in \N^r \times \N^n \times \N^n \times \N\)
+heißt Lösung des \emph{Kernproblems} \(\operatorname{Core}\), wenn
+\begin{equation}\label{eq:core}
+\begin{aligned}
+  B_0 + \sum_{k=1}^r B_L(k)\, t_k
+  &= g_0 s + \sum_{i=1}^n \Biggl(a_i \biggl(A_0(i) + \sum_{k=1}^r A_L(i,k)\, t_k\biggr) + c_i R_i\Biggr), \\
+  R_i &\le a_i \biggl(T_0(i) + \sum_{k=1}^r T_L(i,k)\, t_k\biggr)
+  \qquad (1 \le i \le n).
+\end{aligned}
+\end{equation}
+Zu jedem \(\boldsymbol{a} \in \N^n\) und \(k \in \{1, \dots, r\}\) definieren wir die beiden
+Netto-Koeffizienten von \(t_k\):
+\[
+  \alpha_k(\boldsymbol{a}) := \sum_{i=1}^n a_i A_L(i, k) - B_L(k), \qquad
+  \beta_k(\boldsymbol{a}) := \sum_{i=1}^n a_i \bigl(A_L(i, k) + c_i T_L(i, k)\bigr) - B_L(k).
+\]
+Offenbar gilt stets \(\alpha_k(\boldsymbol{a}) \le \beta_k(\boldsymbol{a})\).
+
+\begin{proposition}[Kernproblem]\label{prop:core}
+Besitzt das nichtnegative bilineare Kernproblem~\eqref{eq:core} eine Lösung
+\((\boldsymbol{t}^*, \boldsymbol{a}^*, \boldsymbol{R}^*, s^*)\), so besitzt es auch eine Lösung
+\((\boldsymbol{t}, \boldsymbol{a}, \boldsymbol{R}, s)\) mit \(t_k \le R_{\mathrm{core}}(n, r, M_2)\)
+für alle \(k = 1, \dots, r\), wobei
+\begin{align*}
+  R_{\mathrm{lin}}(n, r, M_2, A_{\mathrm{bd}})
+    &:= R_{\mathrm{res}}\bigl(r + 1 + 3n,\; M_2 + (n + 1) A_{\mathrm{bd}} M_2 + A_{\mathrm{bd}}\bigr), \\
+  R'_2(n, M_2) &:= R_{\mathrm{poly}}\bigl(2n,\, 4n + 2,\, M_2 + M_2^2 + 1\bigr), \\
+  A_{\mathrm{bd},2}(n, r, M_2)
+    &:= R'_2 + (8n + 2)\, R_{\mathrm{gcd}}\bigl(8n + 2,\, 1 + r + n,\, M_2 + 2n M_2 R'_2\bigr)\, R'_2, \\
+  R_{\mathrm{core}}(n, r, M_2)
+    &:= M_2 + R_{\mathrm{lin}}(n, r, M_2, M_2) + R_{\mathrm{lin}}\bigl(n, r, M_2, A_{\mathrm{bd},2}(n, r, M_2)\bigr).
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Wir halten zunächst einen gemeinsamen Linearisierungsschritt fest: Existiert zu einer Lösung
+\((\boldsymbol{t}^*, \boldsymbol{a}^*, \boldsymbol{R}^*, s^*)\) von~\eqref{eq:core} ein Vektor
+\(\bar{\boldsymbol{a}} \in \N^n\) mit \(\bar{a}_i \le A_{\mathrm{bd}}\) derart, dass für jedes
+\(i\) entweder \(a^*_i = \bar{a}_i\) gilt oder aber \(\bar{a}_i = 0\) sowie
+\(A_L(i, k) = c_i T_L(i, k) = 0\) für alle \(k\) mit \(t^*_k > 0\), so liefert~\eqref{eq:core} ein
+lineares Gleichungssystem in den \(r + 1 + 3n\) nichtnegativen Variablen
+\((t_k,\, s,\, \tilde{a}_i,\, R_i,\, u_i)\) (wobei \(t_k = 0\) für inaktive \(k\) mit \(t^*_k = 0\),
+\(\tilde{a}_i = 0\) für feste Indizes \(a^*_i = \bar{a}_i\), und
+\(u_i = (\bar{a}_i + \tilde{a}_i) T_0(i) + \bar{a}_i \sum_k T_L(i,k) t_k - R_i \ge 0\) als
+Schlupfvariable für Indizes mit \(c_i > 0\); für \(c_i = 0\) setzt man \(R_i = 0\)). Da alle
+bilinearen Produkte \(\tilde{a}_i A_L(i,k) t_k\) und \(\tilde{a}_i c_i T_L(i,k) t_k\) nach
+Voraussetzung verschwinden, ist dieses System vollständig linear mit Koeffizientenbeträgen
+\(\le M_2 + (n + 1) A_{\mathrm{bd}} M_2 + A_{\mathrm{bd}}\). Satz~\ref{satz:int_cone} liefert
+daher sofort eine Lösung von~\eqref{eq:core} mit \(t_k \le R_{\mathrm{lin}}(n, r, M_2, A_{\mathrm{bd}})\).
+
+Wir unterscheiden nun drei erschöpfende Unterfälle bezüglich der Vorzeichen von
+\(\alpha_k(\boldsymbol{a}^*)\) und \(\beta_k(\boldsymbol{a}^*)\) auf den aktiven Indizes
+\(K_+ := \{k : t^*_k > 0\}\).
+
+\emph{Unterfall~2B: \(\forall k \in K_+ \colon \alpha_k(\boldsymbol{a}^*) \ge 0\).}
+Umstellen der Gleichung in~\eqref{eq:core} ergibt
+\[
+  \sum_{k \in K_+} \alpha_k(\boldsymbol{a}^*)\, t^*_k
+  + g_0 s^* + \sum_{i=1}^n \bigl(a^*_i A_0(i) + c_i R^*_i\bigr)
+  = B_0.
+\]
+Da alle Summanden nichtnegativ sind, gilt für jedes \(k \in K_+\) mit
+\(\alpha_k(\boldsymbol{a}^*) \ge 1\) bereits \(t^*_k \le B_0 \le M_2\), und für jedes \(i\) mit
+\(c_i \ge 1\) gilt \(R^*_i \le B_0\). Wir setzen daher \(t'_k := \min(t^*_k, B_0) \le M_2\) sowie
+\(R'_i := R^*_i\) für \(c_i \ge 1\) und \(R'_i := 0\) für \(c_i = 0\). Für jedes \(k\) mit
+\(\alpha_k(\boldsymbol{a}^*) \neq 0\) bleibt \(t'_k = t^*_k\), sodass die Gleichung in~\eqref{eq:core}
+unverändert gilt. Für die Ungleichung bei \(c_i \ge 1\) gilt entweder \(t'_k = t^*_k\) für alle
+\(k\) mit \(T_L(i, k) > 0\) (dann ist die rechte Seite identisch) oder es existiert ein \(k\) mit
+\(t'_k = B_0 < t^*_k\) und \(T_L(i, k) \ge 1\) -- dann ist \(a^*_i \ge 1\) (sonst \(R^*_i = 0\)) und
+damit bereits \(a^*_i T_L(i, k) t'_k \ge B_0 \ge R^*_i = R'_i\). Also löst
+\((\boldsymbol{t}', \boldsymbol{a}^*, \boldsymbol{R}', s^*)\) das Kernproblem mit \(t'_k \le M_2\).
+
+\emph{Unterfall~2C: \(\forall k \in K_+ \colon \beta_k(\boldsymbol{a}^*) \le 0\).}
+Dann gilt für jedes \(k \in K_+\):
+\[
+  \sum_{i=1}^n a^*_i \bigl(A_L(i, k) + c_i T_L(i, k)\bigr) \le B_L(k) \le M_2.
+\]
+Folglich muss jeder Index \(i\) mit \(a^*_i > M_2\) sowohl \(A_L(i, k) = 0\) als auch
+\(c_i T_L(i, k) = 0\) für alle \(k \in K_+\) erfüllen. Setzt man daher \(\bar{a}_i := a^*_i\) für
+\(a^*_i \le M_2\) und \(\bar{a}_i := 0\) für \(a^*_i > M_2\), so greift der obige
+Linearisierungsschritt mit \(A_{\mathrm{bd}} = M_2\) und liefert eine Lösung mit
+\(t_k \le R_{\mathrm{lin}}(n, r, M_2, M_2)\).
+
+\emph{Unterfall~2A: \(\exists k_-, k_+ \in K_+ \colon \alpha_{k_-}(\boldsymbol{a}^*) < 0\) und
+\(\beta_{k_+}(\boldsymbol{a}^*) > 0\).}
+Dies ist der zum Fall~1 duale Fall im Variablenraum \((\boldsymbol{a}, \boldsymbol{R}_0) \in \N^{2n}\).
+Wir spalten für jedes \(i\) die Variable \(R^*_i\) in ihren Konstantanteil
+\(R^*_{0,i} := \min(R^*_i,\, a^*_i T_0(i))\) und ihren Kegelanteil
+\(R^*_{\mathrm{rest},i} := R^*_i - R^*_{0,i} \in [0,\, a^*_i \sum_k T_L(i,k) t^*_k]\).
+Dann lässt sich die Hauptgleichung von~\eqref{eq:core} schreiben als
+\begin{equation}\label{eq:core_2a_id}
+  B_0 - \sum_{i=1}^n \bigl(a^*_i A_0(i) + c_i R^*_{0,i}\bigr)
+  = g_0 s^* + \sum_{k=1}^r \alpha_k(\boldsymbol{a}^*)\, t^*_k + \sum_{i=1}^n c_i R^*_{\mathrm{rest},i}.
+\end{equation}
+Wir schließen \((\boldsymbol{a}^*, \boldsymbol{R}^*_0) \in \Z^{2n}\) in ein Polyeder
+\(P_{\mathrm{core}} \subset \Z^{2n}\) ein, das durch die \(4n + 2\) Ungleichungen
+\[
+  \beta_{k_+}(\boldsymbol{a}) \ge 1, \qquad
+  \alpha_{k_-}(\boldsymbol{a}) \le -1, \qquad
+  \begin{cases}
+    a_i \ge 1 & (a^*_i > 0), \\
+    a_i \le 0 & (a^*_i = 0),
+  \end{cases}
+  \qquad
+  0 \le a_i, \quad 0 \le R_{0,i} \le a_i T_0(i)
+\]
+festgelegt ist (Koeffizientenbeträge \(\le M_2 + M_2^2 + 1\)). Nach Folgerung~\ref{folg:poly_cone}
+(aufgefüllt auf \(r_2 := 8n + 2\) Strahlen) existiert eine Kegelparametrisierung
+\((\boldsymbol{a}(\boldsymbol{\tau}), \boldsymbol{R}_0(\boldsymbol{\tau})) \in P_{\mathrm{core}}\)
+mit Koeffizientenbeträgen \(\le R'_2(n, M_2)\). Aus~\eqref{eq:core_2a_id} folgt, dass der größte
+gemeinsame Teiler der \(1 + r + n\) affinen Formen
+\[
+  g_0, \qquad
+  \alpha_k(\boldsymbol{a}) \quad (1 \le k \le r), \qquad
+  c_i \cdot \ind_{\{\exists k : a^*_i T_L(i,k) > 0\}} \quad (1 \le i \le n)
+\]
+die linke Seite \(B_0 - \sum_i (a_i A_0(i) + c_i R_{0,i})\) bei \((\boldsymbol{a}^*, \boldsymbol{R}^*_0)\)
+teilt. Satz~\ref{satz:affine_gcd} liefert ein beschränktes \(\boldsymbol{\tau}' \in \N^{8n+2}\)
+und somit einen Punkt \((\boldsymbol{a}', \boldsymbol{R}'_0) \in P_{\mathrm{core}}\) mit
+\(a'_i \le A_{\mathrm{bd},2}(n, r, M_2)\), der dieselbe Teilbarkeitsbedingung erfüllt.
+
+Um daraus eine echte Lösung von~\eqref{eq:core} mit \(\boldsymbol{a} = \boldsymbol{a}'\) zu
+konstruieren, erweitern wir die Generatorenliste um die positiven Elemente
+\(\beta_{k_+}(\boldsymbol{a}') \ge 1\) (die sich als
+\(\alpha_{k_+}(\boldsymbol{a}') + \sum_i c_i a'_i T_L(i, k_+)\) aus den vorhandenen Generatoren
+linear kombinieren, also den ggT nicht verändern) und erhalten wegen
+\(\alpha_{k_-}(\boldsymbol{a}') \le -1 < 0 < \beta_{k_+}(\boldsymbol{a}')\) gemischte Vorzeichen.
+Nach Lemma~\ref{lem:ars_and_monoid}\,(iii) existiert eine nichtnegative Darstellung
+\[
+  B_0 - \sum_{i=1}^n \bigl(a'_i A_0(i) + c_i R'_{0,i}\bigr)
+  = g_0 s' + \sum_{k=1}^r \alpha_k(\boldsymbol{a}')\, t_k^{(1)}
+    + \beta_{k_+}(\boldsymbol{a}')\, t_+^{(1)}
+    + \sum_{i=1}^n c_i R_{\mathrm{rest},i}^{(1)},
+\]
+wobei \(R_{\mathrm{rest},i}^{(1)} = 0\), sobald kein \(k\) mit \(a'_i T_L(i, k) > 0\) existiert.
+Damit auch alle Schranken \(R_{\mathrm{rest},i} \le a'_i \sum_k T_L(i, k) t_k\) erfüllt sind,
+wenden wir den ersten Teil von Lemma~\ref{lem:ars_and_monoid}\,(iii) auf die kleinere Familie
+\(\{\alpha_k(\boldsymbol{a}') : 1 \le k \le r\} \cup \{\beta_{k_+}(\boldsymbol{a}')\}\) an und
+erhalten eine strikt positive Nullrelation \((p_1, \dots, p_r, p_+)\) mit \(p_k \ge 1\) für alle
+\(k\) und \(\sum_k p_k \alpha_k(\boldsymbol{a}') + p_+ \beta_{k_+}(\boldsymbol{a}') = 0\).
+Durch Addition eines hinreichend großen Vielfachen
+\(K := \sum_i R_{\mathrm{rest},i}^{(1)}\) dieser Nullrelation setzt man
+\(t_k := t_k^{(1)} + K p_k + \delta_{k,k_+}\bigl(t_+^{(1)} + K p_+\bigr)\) sowie
+\(R_i := R'_{0,i} + R_{\mathrm{rest},i}^{(1)} + a'_i T_L(i, k_+)\bigl(t_+^{(1)} + K p_+\bigr)\).
+Für jedes \(i\) mit \(R_{\mathrm{rest},i}^{(1)} > 0\) existiert ein \(k\) mit
+\(a'_i T_L(i, k) \ge 1\), und wegen \(K p_k \ge K \ge R_{\mathrm{rest},i}^{(1)}\) gilt nun
+\(R_i \le a'_i (T_0(i) + \sum_k T_L(i, k) t_k)\); zugleich bleibt die Hauptgleichung wegen der
+Nullrelation exakt erfüllt. Damit existiert eine echte Lösung von~\eqref{eq:core} mit dem
+beschränkten Vektor \(\boldsymbol{a}'\) (\(a'_i \le A_{\mathrm{bd},2}\)). Der eingangs gezeigte
+Linearisierungsschritt mit \(\bar{\boldsymbol{a}} = \boldsymbol{a}'\) liefert schließlich eine
+Lösung mit \(t_k \le R_{\mathrm{lin}}(n, r, M_2, A_{\mathrm{bd},2}(n, r, M_2))\).
+\end{proof}
+
+\begin{satz}\label{satz:height_bound}
+Besitzt das normierte System~\eqref{eq:sat} mit Koeffizientenbeträgen \(\le M_0\) eine Lösung
+\((\boldsymbol{a}^*, \boldsymbol{r}^*, \boldsymbol{l}^*, s^*)\), so besitzt es auch eine Lösung
+\((\boldsymbol{a}', \boldsymbol{r}', \boldsymbol{l}', s')\) mit
+\[
+  \abs{l'_i} \le R_{\boldsymbol{l}}(n, M_0) := R_{\mathrm{mix}}(n, M_0) + R_{\mathrm{nn}}(n, M_0),
+  \qquad
+  \abs{a'_i}, \abs{r'_i}, \abs{s'} \le R_{\mathrm{sat}}(n, M_0),
+\]
+wobei \(R_2 := R_{\mathrm{poly}}(n, 3n + 2, 2 M_0)\), \(M_2 := 2 M_0 + 2 n M_0 R_2 + R_2\),
+\(R_{\mathrm{nn}}(n, M_0) := R_2 + (5n + 2)\, R_{\mathrm{core}}(n, 5n + 2, M_2)\, R_2\) und
+\(R_{\mathrm{sat}}(n, M_0) := R_{\boldsymbol{l}}(n, M_0) + R_{\mathrm{ars}}(n, M_0, R_{\boldsymbol{l}}(n, M_0))\).
+\end{satz}
+
+\begin{proof}
+Betrachte die Vorzeichen der \(1 + 2n\) extremalen Generatoren~\eqref{eq:ext_gen} bei
+\(\boldsymbol{l}^*\). Treten sowohl ein strikt positiver als auch ein strikt negativer Wert auf, so
+liefert Proposition~\ref{prop:case_mixed} unmittelbar eine Lösung mit
+\(\abs{l'_i} \le R_{\mathrm{mix}}(n, M_0)\).
+
+Andernfalls haben alle \(1 + 2n\) extremalen Generatoren bei \(\boldsymbol{l}^*\) dasselbe
+Vorzeichen: entweder alle \(\ge 0\) oder alle \(\le 0\). Der Fall „alle \(\le 0\)“ reduziert sich
+durch gleichzeitiges Negieren aller Koeffizienten der Hauptgleichung
+\((c_0, \boldsymbol{e}, g_0, \boldsymbol{L}_0, \boldsymbol{G}, \boldsymbol{d}) \mapsto (-c_0, -\boldsymbol{e}, -g_0, -\boldsymbol{L}_0, -\boldsymbol{G}, -\boldsymbol{d})\)
+(bei unveränderten Variablen und Schranken) sofort auf den Fall „alle \(\ge 0\)“.
+
+Seien also alle \(1 + 2n\) extremalen Generatoren bei \(\boldsymbol{l}^*\) nichtnegativ. Weil
+jeder Summand \(a^*_i g_i^{\mathrm{sh}}(\boldsymbol{l}^*) - d_i r^*_i\) mit
+\(0 \le r^*_i \le a^*_i l^*_i\) eine nichtnegative Kombination von \(F_{i,a}(\boldsymbol{l}^*)\)
+und \(F_{i,b}(\boldsymbol{l}^*)\) ist (bei \(l^*_i > 0\) als
+\(\frac{a^*_i l^*_i - r^*_i}{l^*_i} F_{i,a} + \frac{r^*_i}{l^*_i} F_{i,b}\)), gilt dann auch
+\(B(\boldsymbol{l}^*) \ge 0\). Wir schließen \(\boldsymbol{l}^*\) in das Polyeder
+\(P_2 \subset \Z^n\) aus den \(3n + 2\) Ungleichungen
+\[
+  B(\boldsymbol{l}) \ge 0, \qquad
+  F_0(\boldsymbol{l}) \ge 0, \qquad
+  F_{i,a}(\boldsymbol{l}) \ge 0, \qquad
+  F_{i,b}(\boldsymbol{l}) \ge 0, \qquad
+  \begin{cases}
+    l_i \le -1 & (l^*_i < 0), \\
+    l_i \ge 0  & (l^*_i \ge 0)
+  \end{cases}
+\]
+ein (Koeffizientenbeträge \(\le 2 M_0\)). Nach Folgerung~\ref{folg:poly_cone} (aufgefüllt auf
+\(5n + 2\) Strahlen) existiert eine Kegelparametrisierung
+\(\boldsymbol{l}(\boldsymbol{t}) = \boldsymbol{b}_0 + \sum_{k=1}^{5n+2} t_k \boldsymbol{u}_k \in P_2\)
+mit Einträgen vom Betrag \(\le R_2\) und \(\boldsymbol{l}(\boldsymbol{t}^*) = \boldsymbol{l}^*\).
+
+Für jeden Index \(i\) wählen wir die günstigere Extremalform
+\begin{align*}
+  \tilde{A}_i(\boldsymbol{l}) &:=
+  \begin{cases}
+    F_{i,b}(\boldsymbol{l}) & \text{falls } d_i > 0, \\
+    F_{i,a}(\boldsymbol{l}) & \text{falls } d_i \le 0,
+  \end{cases}
+  \qquad c_i := \abs{d_i} \ge 0, \\
+  R^*_i &:=
+  \begin{cases}
+    a^*_i l^*_i - r^*_i & \text{falls } l^*_i \ge 0 \text{ und } d_i > 0, \\
+    r^*_i               & \text{falls } l^*_i \ge 0 \text{ und } d_i \le 0, \\
+    0                   & \text{falls } l^*_i < 0,
+  \end{cases}
+\end{align*}
+und setzen \(T_i(\boldsymbol{l}) := l_i\) für \(l^*_i \ge 0\) sowie \(T_i(\boldsymbol{l}) := 0\)
+für \(l^*_i < 0\). Dann gilt für alle \(\boldsymbol{l} \in P_2\) identisch
+\(a_i g_i^{\mathrm{sh}}(\boldsymbol{l}) - d_i r_i = a_i \tilde{A}_i(\boldsymbol{l}) + c_i R_i\)
+mit \(0 \le R_i \le a_i T_i(\boldsymbol{l})\). Weil \(B(\boldsymbol{l}(\boldsymbol{t}))\),
+\(\tilde{A}_i(\boldsymbol{l}(\boldsymbol{t}))\) und \(T_i(\boldsymbol{l}(\boldsymbol{t}))\) auf ganz
+\(\N^{5n+2}\) nichtnegativ sind, garantiert Lemma~\ref{lem:ars_and_monoid}\,(ii), dass alle ihre
+Koeffizienten in \(\boldsymbol{t}\) selbst in \(\N\) liegen -- und dem Betrag nach durch \(M_2\)
+beschränkt sind. Damit liefert \((\boldsymbol{t}^*, \boldsymbol{a}^*, \boldsymbol{R}^*, s^*)\) eine
+Lösung des nichtnegativen Kernproblems~\eqref{eq:core}. Proposition~\ref{prop:core} ergibt eine
+Lösung \((\boldsymbol{t}', \boldsymbol{a}'', \boldsymbol{R}'', s'')\) mit
+\(t'_k \le R_{\mathrm{core}}(n, 5n + 2, M_2)\), deren Rückabbildung
+\(\boldsymbol{l}' := \boldsymbol{l}(\boldsymbol{t}') \in P_2\) sowohl \(\abs{l'_i} \le R_{\mathrm{nn}}(n, M_0)\)
+als auch~\eqref{eq:sat} erfüllt (für \(l^*_i < 0\) setzt man \(a'_i = r'_i = 0\); für \(l^*_i \ge 0\)
+gewinnt man \(r'_i\) durch Zurückrechnen von \(R''_i\)).
+
+In allen Fällen erhalten wir somit eine Lösung von~\eqref{eq:sat} mit
+\(\abs{l'_i} \le R_{\boldsymbol{l}}(n, M_0)\). Abschließend beschränkt
+Lemma~\ref{lem:ars_and_monoid}\,(i) bei diesem festen \(\boldsymbol{l}'\) auch
+\(\boldsymbol{a}', \boldsymbol{r}', s'\) durch \(R_{\mathrm{ars}}(n, M_0, R_{\boldsymbol{l}}(n, M_0)) \le R_{\mathrm{sat}}(n, M_0)\).
+\end{proof}
+
+\section{Primitiv-rekursive Entscheidbarkeit und Formalisierung in Lean~4}\label{sec:comp}
+
+\begin{proof}[Beweis von Satz~\ref{satz:main}]
+Gegeben sei eine Instanz des Systems~\eqref{eq:system} mit Dimension \(n\) und Koeffizientenmaß
+\(M \ge 1\). Nach Übergang zum normierten System~\eqref{eq:sat} (mit Koeffizientenbeträgen
+\(\le M_0 = 2M\)) liefert Satz~\ref{satz:height_bound} eine Lösung
+\((\boldsymbol{a}', \boldsymbol{r}', \boldsymbol{l}', s')\) mit Koordinatenbeträgen
+\(\le R_{\mathrm{sat}}(n, 2M)\). Setzt man \(k' := s' + \sum_{i=1}^n a'_i\), so erfüllt
+\((\boldsymbol{a}', \boldsymbol{r}', \boldsymbol{l}', k')\) das Ausgangssystem~\eqref{eq:system},
+und wegen \(\abs{k'} \le \abs{s'} + n \max_i \abs{a'_i} \le (n + 1)\, R_{\mathrm{sat}}(n, 2M)\)
+genügen alle Variablen der einheitlichen Schranke
+\[
+  B(n, M) := (n + 1)\, R_{\mathrm{sat}}(n, 2M).
+\]
+
+Die Funktion \((n, M) \mapsto B(n, M)\) entsteht ausschließlich durch endliche Komposition von
+Addition, Multiplikation, Fakultät und Potenzierung und ist daher primitiv-rekursiv in der
+Kodierung der Eingabe. Zur Entscheidung einer gegebenen Instanz mit \(B := B(n, M)\) kodiert man
+jedes ganzzahlige Tupel \((\boldsymbol{a}, \boldsymbol{r}, \boldsymbol{l}, k) \in [-B, B]^{3n+1}\)
+durch eine natürliche Zahl \(\mathrm{code} < (2B + 1)^{3n+1}\) in Basis \(2B + 1\), indem jede
+Ziffer \(d \in \{0, \dots, 2B\}\) die ganze Zahl \(d - B\) repräsentiert. Für jede Ziffernkodierung
+lassen sich sämtliche Bedingungen aus~\eqref{eq:system} -- die Summe \(\sum_i a_i \le k\), alle
+Ungleichungen \(0 \le a_i\) und \(0 \le r_i \le a_i l_i\) sowie die bilineare Gleichung -- rein in
+der Paar-Arithmetik auf \(\N \times \N\) (und damit primitiv-rekursiv) prüfen. Durch beschränkte
+Quantifizierung über \(\mathrm{code} \in \{0, \dots, (2B + 1)^{3n+1} - 1\}\) ist das
+Lösbarkeitsprädikat primitiv-rekursiv entscheidbar und insbesondere berechenbar entscheidbar.
+\end{proof}
+
+\subsection*{Formalisierung in Lean~4}
+
+Der gesamte Beweis ist in Lean~4 auf Basis von Mathlib~4 in der 4891-zeiligen Datei
+\nolinkurl{mo-156457.lean} vollständig formalisiert und im öffentlichen Projekt
+\nolinkurl{lefttosolve2/open-math-agents} ohne \texttt{sorry} und ausschließlich auf den
+Standardaxiomen (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) maschinell
+geprüft, akzeptiert und am 9.~Dezember 2026 in den Hauptzweig übernommen
+(Pull-Request~\#227894~\cite{mo156457_pr}).
+
+Die formale Datei folgt derselben Gliederung in vier Namensräume:
+\texttt{Mo156457.Part1} enthält die ganzzahlige Kegel- und Polyederzerlegung sowie den
+primitiv-rekursiven Suchrahmen \texttt{computablePred\_\pb feasible\_\pb of\_\pb primrec\_\pb bound};
+\texttt{Mo156457.Part2} beweist den Satz über affine ggT-Teilbarkeit
+(\texttt{affine\_gcd\_bounded}); \texttt{Mo156457.Part3} führt die Reduktion über das normierte
+System \texttt{Sat}, den gemischten Fall (\texttt{case\_mixed}), das nichtnegative Kernproblem
+(\texttt{core\_main}) und den nichtnegativen Fall (\texttt{case\_nonneg}) bis zur Gesamtschranke
+\texttt{feasible\_\pb has\_\pb bounded\_\pb witness}; und \texttt{Mo156457.Final} schließt mit
+\texttt{primrec\_B} sowie dem Haupttheorem \texttt{OMA.solution}. Die klassische Auswahl wird
+ausschließlich in den reinen Existenzbeweisen der Höheschranke eingesetzt, während das
+Entscheidungsverfahren selbst streng primitiv-rekursiv (\texttt{PrimrecPred Feasible}) ist. Die
+byteidentische Lean-4-Datei liegt diesem Datensatz bei und wird durch die Metadatendatei
+\nolinkurl{formalization.yaml} (Schema~\texttt{v0.4}) begleitet.
+
+\medskip
+{\small
+\begin{thebibliography}{5}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{mo156457_stmt} Open Math Agents (\texttt{@gabrielmontufar}).
+\emph{Statement \nolinkurl{statements/mo-156457.lean}} (Decidability of a structured system of
+integer constraints), \texttt{lefttosolve2/open-math-agents}, nach der MathOverflow-Frage~156457
+von E.~Fagerholm (\href{https://mathoverflow.net/questions/156457}{mathoverflow.net/questions/156457}).
+\bibitem{mo156457_pr} Dr.Jo (\texttt{@granaria}).
+\emph{Proof submission for \nolinkurl{mo-156457}}, Pull-Request~\#227894 (akzeptiert und
+zusammengeführt am 9.~Dezember 2026), \texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/227894}{github.com/lefttosolve2/open-math-agents/pull/227894}.
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Effektive Höheschranken und primitiv-rekursive Entscheidbarkeit für ein strukturiertes System nichtlinearer ganzzahliger Ungleichungen\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Erste Fassung vom 9.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc · Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

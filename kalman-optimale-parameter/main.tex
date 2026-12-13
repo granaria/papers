@@ -1,0 +1,618 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,booktabs,graphicx}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Choosing a constant Kalman gain by nonlinear Chebyshev approximation},pdfauthor={Dr.Jo}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter\newcommand{\tableinput}[1]{\@@input #1 }\makeatother
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\A}{\bm{A}}
+\newcommand{\C}{\bm{C}}
+\newcommand{\K}{\bm{K}}
+\newcommand{\Q}{\bm{Q}}
+\newcommand{\J}{\bm{J}}
+\newcommand{\F}{\bm{F}}
+\newcommand{\x}{\bm{x}}
+\newcommand{\y}{\bm{y}}
+\newcommand{\e}{\bm{e}}
+\newcommand{\dd}{\bm{d}}
+\newcommand{\tht}{\bm{\theta}}
+\newcommand{\ths}{\bm{\theta}^{*}}
+\newcommand{\xh}{\hat{\bm{x}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\T}{^{\mathsf{T}}}
+
+\title{Choosing a constant Kalman gain\\ by nonlinear Chebyshev approximation}
+\author{Dr.Jo\\[2pt] {\normalsize PAc @ F.R.Granaria AC}}
+\date{Twentieth version, 25 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a linear time-invariant state-space model and a finite record of scalar
+measurements we treat the gain of a constant-gain predictor as a free
+parameter and choose it so that the largest absolute one-step prediction
+error is as small as possible. The predictions are polynomials in the gain,
+so this is a discrete nonlinear Chebyshev approximation problem. We give an
+exact recursion for the derivative of the prediction errors with respect to
+the gain, solve the problem by the generalised Gauss--Newton method, whose
+steps are linear programmes, and recall the classical local convergence result of Cromme and of
+Jittorntrum and Osborne: at a strongly unique solution the iteration
+converges quadratically, for every norm. The result therefore also covers a
+composite criterion that adds a multiple of the largest second difference
+of the predictions. With the maximum norm on the errors and on the
+parameters, the largest constant in the linearised strong-uniqueness
+condition can be computed after the iteration by $2p$ small linear
+programmes, where $p$ is the number of parameters. In simulations with a constant-velocity model ($p=2$) this check is passed by 74 to 82.5 per cent of the computed solutions, and there the
+iteration needs six or seven steps in the median. In almost all other data
+sets the solution has only two extremal points; the theory does not apply
+there, and a safeguarded iteration needs about six times as many steps. For these solutions we add a second stage,
+Newton's method on the optimality conditions of the extremal set with
+exact second derivatives; in the simulations it reduces the work to about
+six linear programmes and four Newton steps in the median. Its switching
+rule is heuristic. In these simulations the median stationary standard deviation of
+the one-step prediction errors was larger for the minimax gain than for
+the least-squares gain, under both noise distributions.
+\end{abstract}
+
+\section{Introduction}
+
+The stationary Kalman filter for a time-invariant model is a linear
+recursion with a constant gain. If the noise covariances are known, the gain
+can be computed from an algebraic Riccati equation (under the usual
+detectability and stabilisability conditions; see, e.g.,
+\cite{andersonmoore}); the filter goes back to Kalman \cite{kalman1960}.
+If they are not known, a long-established alternative is to regard the gain
+itself as the unknown and to determine it from the measurements. Mehra
+\cite{mehra1970} and Carew and B\'elanger \cite{carew1973} obtain the
+stationary gain from the autocorrelation of the innovations of a suboptimal
+filter. In system identification the gain is a parameter of the innovations
+form of the model and is estimated by prediction-error methods \cite{ljung}; the
+variant relevant here uses a quadratic criterion. Recent work studies the mean-square prediction error as a function of the
+gain: gradient methods with convergence guarantees for the stationary cost
+\cite{talebi2022,talebi2023,belabbas2025} (see also \cite{bier2026} for
+unknown singular covariances), and consistency of the local
+minimisers of the finite-sample prediction-error criterion
+\cite{simpson2026}.
+
+All of these approaches rest on second-order quantities: correlations of
+the innovations or the mean-square prediction error. This paper keeps the
+parametrisation and changes the criterion: the gain is chosen to minimise
+the \emph{largest} absolute prediction error on the record. The problem then
+belongs to nonlinear Chebyshev approximation, and the natural algorithm is the generalised Gauss--Newton method, in which
+every step solves the linear Chebyshev problem of the linearisation; an
+early algorithm for nonlinear minimax approximation is due to Osborne and
+Watson \cite{osbornewatson1969}. Cromme \cite[Satz~1]{cromme1976} proved
+that the method converges locally quadratically at strongly unique
+solutions with a regular derivative, in the maximum norm, and later placed the result in an abstract
+framework \cite[Theorem~3.1 and Example~4]{cromme1978}. Jittorntrum and
+Osborne \cite{jittorntrum1980} proved it for an arbitrary norm
+(Theorem~2.1), showed that strong uniqueness of the problem and of its
+linearisation at the solution are equivalent (Lemma~2.1), and characterised
+strong uniqueness by subgradients of the norm (Theorems~2.2 and~2.3). The
+theory used below is therefore known. A web search carried out in November 2026 found no
+publication that applies this method to the choice of a filter gain; the
+search did not cover the subject databases or the literature on
+set-membership (bounded-error) estimation, so we do not claim that none
+exists.
+
+The contributions are modest and specific.
+\begin{enumerate}
+\item The prediction errors of a constant-gain predictor are polynomials in
+the gain, and their Jacobian is given exactly by a matrix recursion
+(Proposition~\ref{prop:sens}). For fixed $n$ its cost is, like that of the
+predictor, linear in the record length $N$; with dense matrices the
+predictor takes $O(Nn^{2})$ and the recursion $O(Nn^{3})$ operations.
+\item For the reader's convenience we give a short self-contained proof of
+the convergence theorem of Jittorntrum and Osborne
+\cite[Theorem~2.1]{jittorntrum1980} for an arbitrary norm, with the
+neighbourhood and the contraction factor expressed through a Lipschitz
+constant of the Jacobian (Theorem~\ref{thm:conv}). Its hypothesis is strong
+uniqueness of the linearised problem, which is equivalent to local strong
+uniqueness of the nonlinear problem \cite[Lemma~2.1]{jittorntrum1980};
+Lemma~\ref{lem:equiv} records the constants. This is not a new result.
+\item Since the theorem holds for every norm, it applies to a composite
+criterion with a smoothness term (Corollary~\ref{cor:lambda}). Strong uniqueness for
+the composite criterion is a separate hypothesis; it is not inherited from
+the plain maximum norm.
+\item For the maximum norm the known characterisation of strong uniqueness
+\cite[Theorems~2.2 and~2.3]{jittorntrum1980} is made quantitative: the
+largest constant in the linearised condition, with the maximum norm also on
+the parameter space, is the value of a small optimisation
+problem that can be solved by $2p$ linear programmes
+(Proposition~\ref{prop:cert}). This gives an a posteriori numerical check that a computed solution is
+consistent with the hypothesis of the theorem.
+\item For solutions with fewer than $p+1$ extremal points, where the
+theorem does not apply, we give the exact second derivatives of the
+prediction errors by a further recursion and use them in a second stage:
+Newton's method on the optimality conditions of the extremal set, started
+from the Gauss--Newton iterates (Section~\ref{sec:second}). Two-stage
+methods of this kind were described by Hald and Madsen
+\cite{haldmadsen1978,haldmadsen1981}, whose
+second stage is a quasi-Newton iteration; Newton's method with second
+derivatives on these equations is treated by Hettich and Zencke
+\cite[Section~5.4]{hettichzencke1982}, who refer to \cite{hettich1976} for
+Chebyshev approximation. The switching rule used here is heuristic and is
+not that of \cite{haldmadsen1981}.
+\item Simulations show how often the computed solutions pass the check of item~4, what happens when they
+do not, and what the minimax gain costs in mean-square terms
+(Section~\ref{sec:num}).
+\end{enumerate}
+
+We do not claim that the minimax gain predicts better in the mean-square
+sense than the least-squares gain. In the experiments of Section~\ref{sec:num} the median
+stationary standard deviation of its one-step prediction errors was larger
+than that of the least-squares gain, under Gaussian and under uniform
+noise. The maximum norm is appropriate when a bound on the worst
+prediction error over the record is what is wanted. It depends only on the
+largest errors, so single outlying measurements can change the solution
+strongly.
+
+\section{The approximation problem}\label{sec:problem}
+
+Let $\A\in\R^{n\times n}$ and $\C\in\R^{1\times n}$ be known and consider
+\begin{equation}\label{eq:model}
+\x_{k+1}=\A\x_k+\bm{w}_k,\qquad y_k=\C\x_k+v_k,\qquad k=0,1,\dots,
+\end{equation}
+with unobserved disturbances $\bm{w}_k$ and $v_k$. No distributional
+assumption is needed for the approximation problem; the assumptions on the
+disturbances used in the simulations are stated in Section~\ref{sec:num}. For a gain
+$\K\in\R^{n}$ and an initial estimate $\xh_0$ the constant-gain predictor is
+\begin{equation}\label{eq:pred}
+\xh_{k+1}=\A\xh_k+\K e_k,\qquad e_k=y_k-\C\xh_k .
+\end{equation}
+The numbers $e_k=e_k(\K)$ are the one-step prediction errors (innovations)
+and $\hat y_k=\C\xh_k$ the predictions. In filter form, with a gain
+$\bm{K}^{\mathrm{f}}$ applied to the measurement update, the same
+predictions arise for $\K=\A\bm{K}^{\mathrm{f}}$. Given a record $y_0,\dots,y_{N-1}$ and a fixed $\xh_0$, put
+\[
+\e(\K)=\bigl(e_0(\K),\dots,e_{N-1}(\K)\bigr)\T\in\R^{N}.
+\]
+With $\bm{A}_{\K}=\A-\K\C$ the recursion \eqref{eq:pred} reads
+$\xh_{k+1}=\bm{A}_{\K}\xh_k+\K y_k$, hence
+\begin{equation}\label{eq:poly}
+\xh_k=\bm{A}_{\K}^{\,k}\,\xh_0+\sum_{j=0}^{k-1}\bm{A}_{\K}^{\,k-1-j}\K\,y_j ,
+\end{equation}
+and $e_k$ is a polynomial of degree at most $k$ in the components of $\K$.
+
+\begin{definition}\label{def:problem}
+The \emph{Chebyshev gain problem} is
+\begin{equation}\label{eq:minimax}
+\min_{\K\in\R^{n}}\ \varphi(\K),\qquad
+\varphi(\K)=\norm{\e(\K)}_\infty=\max_{0\le k<N}\abs{e_k(\K)} .
+\end{equation}
+For $N\ge 3$ and $\lambda\ge 0$ the \emph{composite problem} is
+\begin{equation}\label{eq:lambda}
+\min_{\K\in\R^{n}}\ \varphi_\lambda(\K),\qquad
+\varphi_\lambda(\K)=\norm{\e(\K)}_\infty+\lambda\,\norm{\bm{D}\hat{\y}(\K)}_\infty ,
+\end{equation}
+where $\hat{\y}=\y-\e$ is the vector of predictions and
+$\bm{D}\in\R^{(N-2)\times N}$ is the second-difference matrix,
+$(\bm{D}\bm{z})_k=z_k-2z_{k+1}+z_{k+2}$.
+\end{definition}
+
+Both problems have the form $\min_{\tht}\norm{\F(\tht)}$ with a smooth map
+$\F$ and a norm: for \eqref{eq:minimax}, $\F=\e$ with the maximum norm; for
+\eqref{eq:lambda},
+\begin{equation}\label{eq:stack}
+\F_\lambda(\K)=\begin{pmatrix}\e(\K)\\ \bm{D}\hat{\y}(\K)\end{pmatrix}
+\in\R^{N}\times\R^{N-2},\qquad
+\norm{(\bm{u},\bm{v})}_{\lambda}=\norm{\bm{u}}_\infty+\lambda\norm{\bm{v}}_\infty .
+\end{equation}
+For $\lambda>0$ this is a norm on $\R^{2N-2}$. The smoothness term acts on
+the predictions $\hat{\y}$, not on the errors, and the two terms are added
+after the maxima have been taken, so the criterion is not the maximum norm
+of the stacked vector $(\bm{u},\lambda\bm{v})$. It can be written as a
+maximum norm of a longer vector, since
+$\norm{\bm{u}}_\infty+\lambda\norm{\bm{v}}_\infty=\max_{i,j}\max(\abs{u_i+\lambda v_j},\abs{u_i-\lambda v_j})$;
+this representation has $2N(N-2)$ components and is not used here.
+
+\begin{remark}[Why a maximum norm]
+If the errors $e_k$ were independent and uniformly distributed on an
+interval $[-a,a]$ with unknown $a$, the likelihood of a record would be
+$(2a)^{-N}$ for $a\ge\max_k\abs{e_k}$ and zero otherwise, and maximising it over the gain would be problem \eqref{eq:minimax} (the
+map from the measurements to the errors is unit lower triangular, so no
+Jacobian factor appears). This is only a motivation: the innovations of a
+linear predictor driven by uniformly distributed disturbances are weighted
+sums of such variables and are not uniform.
+The criterion is best read as a bound: the minimiser is the gain with the
+smallest worst-case prediction error on the record.
+\end{remark}
+
+\begin{remark}[Stability]\label{rem:stab}
+On a finite record $\varphi$ is defined for every $\K$, including gains for
+which $\bm{A}_{\K}$ has spectral radius $\ge 1$. A minimiser need not be
+stabilising. The spectral radius should be checked after the computation;
+it is given in Table~\ref{tab:gains}, and all minimax gains of Section~\ref{sec:num1} were stabilising. It was not checked in Sections~\ref{sec:num2} to~\ref{sec:num4}.
+\end{remark}
+
+\section{Derivatives}
+
+\begin{proposition}\label{prop:sens}
+Let $\bm{S}_k\in\R^{n\times n}$ be defined by
+\begin{equation}\label{eq:sens}
+\bm{S}_0=\bm{0},\qquad \bm{S}_{k+1}=(\A-\K\C)\,\bm{S}_k+e_k(\K)\,\bm{I}_n .
+\end{equation}
+Then $\partial\xh_k/\partial\K=\bm{S}_k$ and the gradient of $e_k$ with
+respect to $\K$ is the row vector $-\C\bm{S}_k$. Thus the Jacobian
+$\J(\K)\in\R^{N\times n}$ of $\e$ has the rows $-\C\bm{S}_k$,
+$k=0,\dots,N-1$. If $\xh_0$ is also treated as a parameter, then
+$\partial\xh_k/\partial\xh_0=(\A-\K\C)^k$ and
+$\partial e_k/\partial\xh_0=-\C(\A-\K\C)^k$.
+\end{proposition}
+
+\begin{proof}
+Differentiate $\xh_{k+1}=\A\xh_k+\K e_k$ in a direction $\bm{h}\in\R^n$ of
+the gain. With $\delta\xh_k=(\partial\xh_k/\partial\K)\bm{h}$ and
+$\delta e_k=-\C\,\delta\xh_k$,
+\[
+\delta\xh_{k+1}=\A\,\delta\xh_k+\bm{h}\,e_k+\K\,\delta e_k
+=(\A-\K\C)\,\delta\xh_k+e_k\,\bm{h},
+\]
+and $\delta\xh_0=\bm{0}$ because $\xh_0$ is fixed. This is \eqref{eq:sens}
+applied to $\bm{h}$. For the initial state, $\e$ depends on $\xh_0$ only
+through the first term of \eqref{eq:poly}.
+\end{proof}
+
+Since $\e$ is a polynomial map, $\J$ is Lipschitz continuous on every
+bounded set. The same holds for the Jacobian of $\F_\lambda$, which is
+obtained from $\J$ by $\partial(\bm{D}\hat{\y})/\partial\K=-\bm{D}\J$.
+
+\section{The Gauss--Newton method and its local convergence}\label{sec:gn}
+
+In this section $\F:U\to\R^{M}$ is continuously differentiable on an open
+convex set $U\subset\R^{p}$, with Jacobian $\J$; $\norm{\cdot}$ is an
+arbitrary norm on $\R^{M}$ and $\abs{\cdot}$ an arbitrary norm on $\R^{p}$.
+We write $\varphi(\tht)=\norm{\F(\tht)}$ and assume, with a constant $L>0$,
+\begin{equation}\label{eq:lip}
+\norm{(\J(\tht)-\J(\tht'))\dd}\le L\,\abs{\tht-\tht'}\,\abs{\dd}
+\qquad(\tht,\tht'\in U,\ \dd\in\R^{p}),
+\end{equation}
+which implies the Taylor estimate
+\begin{equation}\label{eq:taylor}
+\norm{\F(\tht+\dd)-\F(\tht)-\J(\tht)\dd}\le\tfrac{L}{2}\abs{\dd}^{2}
+\qquad(\tht,\ \tht+\dd\in U).
+\end{equation}
+
+\paragraph{Method.} Given $\tht_j$, let $\dd_j$ be a minimiser of the convex
+function
+\begin{equation}\label{eq:gn}
+g_{\tht_j}(\dd)=\norm{\F(\tht_j)+\J(\tht_j)\dd}
+\end{equation}
+and set $\tht_{j+1}=\tht_j+\dd_j$. For the maximum norm, \eqref{eq:gn} is the
+linear programme
+\[
+\min_{\dd,t}\ t\quad\text{subject to}\quad
+-t\le F_i(\tht_j)+(\J(\tht_j)\dd)_i\le t\quad(i=1,\dots,M),
+\]
+and for the norm \eqref{eq:stack} it is a linear programme with two bound
+variables, $\min\, t+\lambda s$, with the constraints $\abs{\cdot}\le t$ on
+the first block and $\abs{\cdot}\le s$ on the second.
+
+\begin{definition}\label{def:su}
+A point $\ths\in U$ satisfies \emph{linearised strong uniqueness} with
+constant $\gamma>0$ if
+\begin{equation}\label{eq:su}
+\norm{\F(\ths)+\J(\ths)\dd}\ \ge\ \varphi(\ths)+\gamma\,\abs{\dd}
+\qquad\text{for all }\dd\in\R^{p}.
+\end{equation}
+A point $\ths\in U$ is called a \emph{strongly unique} local minimiser of
+$\varphi$ if there is $\gamma>0$ with
+$\varphi(\tht)\ge\varphi(\ths)+\gamma\abs{\tht-\ths}$ for all $\tht$ in a
+neighbourhood of $\ths$. By Lemma~\ref{lem:equiv} below this holds if and
+only if $\ths$ satisfies linearised strong uniqueness with some constant.
+\end{definition}
+
+\begin{lemma}\label{lem:equiv}
+Let $\ths\in U$ and $\gamma>0$.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+\item If \eqref{eq:su} holds, then
+$\varphi(\tht)\ge\varphi(\ths)+\tfrac{\gamma}{2}\abs{\tht-\ths}$ for all
+$\tht\in U$ with $\abs{\tht-\ths}\le\gamma/L$. In particular $\ths$ is a
+strict local minimiser of $\varphi$.
+\item If $\varphi(\tht)\ge\varphi(\ths)+\gamma\abs{\tht-\ths}$ for all $\tht$
+in a neighbourhood of $\ths$, then \eqref{eq:su} holds with the same
+$\gamma$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $g_*(\dd)=\norm{\F(\ths)+\J(\ths)\dd}$ and $\varphi^*=\varphi(\ths)$.
+
+(i) Let $\bm{a}=\tht-\ths$. By \eqref{eq:taylor} and \eqref{eq:su},
+\[
+\varphi(\tht)\ \ge\ g_*(\bm{a})-\tfrac{L}{2}\abs{\bm{a}}^{2}
+\ \ge\ \varphi^*+\gamma\abs{\bm{a}}-\tfrac{L}{2}\abs{\bm{a}}^{2},
+\]
+and $\tfrac{L}{2}\abs{\bm{a}}^{2}\le\tfrac{\gamma}{2}\abs{\bm{a}}$ for
+$\abs{\bm{a}}\le\gamma/L$.
+
+(ii) Fix $\dd$. For small $t\in(0,1]$ the point $\ths+t\dd$ lies in the
+neighbourhood, so by \eqref{eq:taylor}
+\[
+g_*(t\dd)\ \ge\ \varphi(\ths+t\dd)-\tfrac{L}{2}t^{2}\abs{\dd}^{2}
+\ \ge\ \varphi^*+\gamma t\abs{\dd}-\tfrac{L}{2}t^{2}\abs{\dd}^{2}.
+\]
+The function $g_*$ is convex and $g_*(\bm{0})=\varphi^*$, so
+$g_*(t\dd)\le(1-t)\varphi^*+t\,g_*(\dd)$. Combining the two inequalities and
+dividing by $t$ gives
+$g_*(\dd)\ge\varphi^*+\gamma\abs{\dd}-\tfrac{L}{2}t\abs{\dd}^{2}$; let
+$t\to0$.
+\end{proof}
+
+\begin{theorem}[local quadratic convergence]\label{thm:conv}
+Let $\ths\in U$ satisfy \eqref{eq:su} with constant $\gamma$, let
+\eqref{eq:lip} hold, and let the ball
+$B=\{\tht:\abs{\tht-\ths}\le\gamma/(7L)\}$ be contained in $U$. Then for every
+$\tht_0\in B$ the Gauss--Newton iteration is well defined for every choice of
+the minimisers $\dd_j$, stays in $B$, and satisfies
+\begin{equation}\label{eq:quad}
+\abs{\tht_{j+1}-\ths}\ \le\ \frac{7L}{2\gamma}\,\abs{\tht_j-\ths}^{2}
+\ \le\ \tfrac12\,\abs{\tht_j-\ths}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\tht\in B$, $\bm{a}=\tht-\ths$, and
+$g_{\tht}(\dd)=\norm{\F(\tht)+\J(\tht)\dd}$, $g_*$ as before.
+
+\emph{Existence of a minimiser.} From \eqref{eq:su} and
+$g_*(\dd)\le\varphi^*+\norm{\J(\ths)\dd}$ we get
+$\norm{\J(\ths)\dd}\ge\gamma\abs{\dd}$, and with \eqref{eq:lip}
+$\norm{\J(\tht)\dd}\ge(\gamma-L\abs{\bm{a}})\abs{\dd}\ge\tfrac{6}{7}\gamma\abs{\dd}$.
+Hence $g_{\tht}(\dd)\to\infty$ as $\abs{\dd}\to\infty$, and the continuous
+function $g_{\tht}$ attains its minimum.
+
+\emph{Comparison of the two linearisations.} For every $\dd\in\R^{p}$,
+\[
+\F(\tht)+\J(\tht)\dd-\bigl[\F(\ths)+\J(\ths)(\bm{a}+\dd)\bigr]
+=\bigl[\F(\tht)-\F(\ths)-\J(\ths)\bm{a}\bigr]+\bigl[\J(\tht)-\J(\ths)\bigr]\dd ,
+\]
+so by \eqref{eq:taylor} and \eqref{eq:lip}
+\begin{equation}\label{eq:delta}
+\bigl\lvert g_{\tht}(\dd)-g_*(\bm{a}+\dd)\bigr\rvert
+\le\tfrac{L}{2}\abs{\bm{a}}^{2}+L\abs{\bm{a}}\abs{\dd}.
+\end{equation}
+
+\emph{Error estimate.} Let $\dd$ minimise $g_{\tht}$ and put
+$\bm{a}^{+}=\bm{a}+\dd$. Using \eqref{eq:su}, then \eqref{eq:delta}, then
+the minimality of $\dd$ against the competitor $-\bm{a}$, then
+\eqref{eq:delta} once more with $-\bm{a}$ in place of $\dd$, and
+$g_*(\bm{0})=\varphi^*$,
+\begin{align*}
+\varphi^*+\gamma\abs{\bm{a}^{+}}
+&\le g_*(\bm{a}+\dd)
+\le g_{\tht}(\dd)+\tfrac{L}{2}\abs{\bm{a}}^{2}+L\abs{\bm{a}}\abs{\dd}\\
+&\le g_{\tht}(-\bm{a})+\tfrac{L}{2}\abs{\bm{a}}^{2}+L\abs{\bm{a}}\abs{\dd}\\
+&\le\varphi^*+\tfrac{L}{2}\abs{\bm{a}}^{2}+L\abs{\bm{a}}^{2}
++\tfrac{L}{2}\abs{\bm{a}}^{2}+L\abs{\bm{a}}\abs{\dd}.
+\end{align*}
+With $\abs{\dd}\le\abs{\bm{a}^{+}}+\abs{\bm{a}}$ this gives
+$\gamma\abs{\bm{a}^{+}}\le3L\abs{\bm{a}}^{2}+L\abs{\bm{a}}\abs{\bm{a}^{+}}$,
+that is
+\[
+\abs{\bm{a}^{+}}\le\frac{3L\abs{\bm{a}}^{2}}{\gamma-L\abs{\bm{a}}}
+\le\frac{7L}{2\gamma}\abs{\bm{a}}^{2}\le\tfrac12\abs{\bm{a}},
+\]
+because $\gamma-L\abs{\bm{a}}\ge\tfrac67\gamma$ and
+$\abs{\bm{a}}\le\gamma/(7L)$. In particular $\tht+\dd\in B$, and the argument
+can be repeated.
+\end{proof}
+
+Theorem~\ref{thm:conv} is Theorem~2.1 of Jittorntrum and Osborne
+\cite{jittorntrum1980}, stated with a Lipschitz constant of the Jacobian in
+place of their constants. Their proof, like the one above, compares the
+linearisations at the iterate and at the solution and uses the solution as
+a competitor in the linear subproblem; they also note that the step need
+not be an exact minimiser, as long as it is no worse than that competitor.
+They describe the theorem as essentially the main result of Cromme
+\cite{cromme1978}; for the maximum norm on a space of continuous functions on a compact set and a regular derivative it is Satz~1 of
+\cite{cromme1976}. Lemma~\ref{lem:equiv} corresponds to
+\cite[Lemma~2.1]{jittorntrum1980}. The proof uses only the triangle
+inequality, \eqref{eq:taylor} and \eqref{eq:lip}, and therefore no property
+of the particular norm.
+
+The condition $B\subset U$ is no restriction when \eqref{eq:lip} holds on a
+ball $U$ of radius $r$ around $\ths$: a Lipschitz constant may be enlarged,
+and with $L>\gamma/(7r)$ the closed ball $B$ lies in the open ball $U$. The constants are not
+sharp. The theorem concerns the undamped iteration and says nothing about
+the size of the neighbourhood in a given application, since $L$ is rarely
+known.
+
+\begin{corollary}[composite criterion]\label{cor:lambda}
+Let $\lambda>0$ and let $\K^{*}$ satisfy linearised strong uniqueness
+\eqref{eq:su} for the map $\F_\lambda$ and the norm $\norm{\cdot}_\lambda$
+of \eqref{eq:stack}. Then the Gauss--Newton iteration for the composite
+problem \eqref{eq:lambda} converges quadratically to $\K^{*}$ from every
+starting point in a neighbourhood of $\K^{*}$, with the constants of
+Theorem~\ref{thm:conv}.
+\end{corollary}
+
+\begin{proof}
+$\F_\lambda$ is a polynomial map, so \eqref{eq:lip} holds on the unit ball
+$U$ around $\K^{*}$ with some constant $L_U$. Theorem~\ref{thm:conv}
+applies with $L=\max(L_U,2\gamma/7)$, for which $B$ has radius at most
+$\tfrac12$ and $B\subset U$.
+\end{proof}
+
+The hypothesis of the corollary concerns the composite problem itself. A
+minimiser of \eqref{eq:lambda} is in general different from a minimiser of
+\eqref{eq:minimax}, and strong uniqueness of one does not imply strong
+uniqueness of the other.
+
+\subsection{A computable certificate for the maximum norm}
+
+Let $\norm{\cdot}=\norm{\cdot}_\infty$, let $\varphi^*=\varphi(\ths)>0$, and
+let
+\[
+E=\{i:\abs{F_i(\ths)}=\varphi^*\},\qquad \sigma_i=\operatorname{sign}F_i(\ths)\quad(i\in E)
+\]
+be the extremal set and its signs. Denote by $\bm{j}_i$ the $i$-th row of
+$\J(\ths)$.
+
+\begin{proposition}\label{prop:cert}
+Define
+\begin{equation}\label{eq:gammaE}
+\gamma_E=\min_{\abs{\dd}=1}\ \max_{i\in E}\ \sigma_i\,\bm{j}_i\dd .
+\end{equation}
+Then \eqref{eq:su} holds for some $\gamma>0$ if and only if $\gamma_E>0$,
+and in that case $\gamma_E$ is the largest admissible constant. A necessary
+condition for $\gamma_E>0$ is $\abs{E}\ge p+1$. If
+$\abs{\cdot}=\norm{\cdot}_\infty$ on $\R^{p}$, then $\gamma_E$ is the
+smallest of the optimal values of the $2p$ linear programmes
+\[
+\min_{\dd,t}\ t\quad\text{subject to}\quad\sigma_i\bm{j}_i\dd\le t\ (i\in E),\quad
+d_l=\pm1,\quad -1\le d_m\le 1\ (m\ne l),
+\]
+for $l=1,\dots,p$ and both signs.
+\end{proposition}
+
+\begin{proof}
+For $i\in E$ and every $\dd$,
+$g_*(\dd)\ge\sigma_i\bigl(F_i(\ths)+\bm{j}_i\dd\bigr)=\varphi^*+\sigma_i\bm{j}_i\dd$,
+hence $g_*(\dd)\ge\varphi^*+\gamma_E\abs{\dd}$ by homogeneity. Conversely,
+for fixed $\dd$ and all sufficiently small $t>0$ the maximum in
+$g_*(t\dd)$ is attained on $E$ with the signs $\sigma_i$, so
+$g_*(t\dd)=\varphi^*+t\max_{i\in E}\sigma_i\bm{j}_i\dd$; if \eqref{eq:su}
+holds with $\gamma$, this gives $\max_{i\in E}\sigma_i\bm{j}_i\dd\ge\gamma\abs{\dd}$
+and thus $\gamma_E\ge\gamma$.
+
+Let $\bm{G}$ be the matrix with rows $\sigma_i\bm{j}_i$, $i\in E$, and
+suppose $\abs{E}\le p$. If $\operatorname{rank}\bm{G}<p$, there is
+$\dd\ne\bm{0}$ with $\bm{G}\dd=\bm{0}$, so $\gamma_E\le0$. Otherwise
+$\abs{E}=p$ and $\bm{G}$ is invertible; the solution of
+$\bm{G}\dd=-(1,\dots,1)\T$ gives a negative maximum, so $\gamma_E<0$.
+
+The unit sphere of $\norm{\cdot}_\infty$ is the union of the $2p$ faces
+$\{d_l=\pm1,\ \abs{d_m}\le1\}$, and on each face the inner maximum is
+minimised by the stated linear programme.
+\end{proof}
+
+The equivalence is the maximum-norm case of the subgradient
+characterisation of strong uniqueness in
+\cite[Theorem~2.2]{jittorntrum1980}, and the necessary condition
+$\abs{E}\ge p+1$ is the maximum-norm case of
+\cite[Theorem~2.3]{jittorntrum1980}. What is added here is the
+identification of $\gamma_E$ as the largest constant and its computation by
+linear programmes.
+
+If $\varphi^*=0$, condition \eqref{eq:su} reads
+$\norm{\J(\ths)\dd}\ge\gamma\abs{\dd}$ and holds for some $\gamma>0$ exactly
+when $\J(\ths)$ is injective.
+
+The certificate is a numerical check, not a proof. It is evaluated at a
+computed point, not at $\ths$; the set $E$ is determined with a tolerance; the linear programmes are
+solved in floating-point arithmetic with the tolerances of the solver, and
+no error bound for the computed value of $\gamma_E$ is available;
+and $\gamma_E$ does not depend continuously on the point, because $E$ can
+change. A positive value says that the computed solution is consistent with
+the hypothesis of Theorem~\ref{thm:conv}. It does not show that the
+iterates were inside the ball $B$.
+
+\begin{remark}[Solutions with fewer extremal points]\label{rem:singular}
+For a nonlinear map a local minimiser of $\varphi$ can have fewer than $p+1$
+extremal points. With $p=2$, for instance, $\varphi$ can have a minimum on
+the curve $\abs{e_i}=\abs{e_k}$ at a point where the two signed gradients
+are antiparallel; whether this point is a minimum is then decided by second
+derivatives. Such a solution is not strongly unique
+\cite[Theorem~2.3]{jittorntrum1980}, and Theorem~\ref{thm:conv} does not
+apply. Without strong uniqueness the undamped Gauss--Newton method can
+still converge quadratically in special cases
+\cite[Section~3]{jittorntrum1980}, but in general it can be slow, or fail
+to converge unless a line search is added
+\cite[remark on p.~454, for polyhedral norms]{jittorntrum1980};
+see also \cite[Example~5]{cromme1978}. Methods that use second-derivative information are a known remedy
+\cite[Example~6 and Lemma~4.2]{cromme1978}, \cite[p.~49]{haldmadsen1981};
+Section~\ref{sec:second} applies one to the present problem. Section~\ref{sec:num} shows
+that this case is not rare in the present application.
+\end{remark}
+
+\begin{remark}[Initial state as a parameter]\label{rem:x0}
+By Proposition~\ref{prop:sens}, $\xh_0$ can be appended to the parameter
+vector at the cost of one further matrix recursion, and $\e$ is affine in
+$\xh_0$ for fixed $\K$. For a stabilising gain, however,
+$\partial e_k/\partial\xh_0$ decays geometrically in $k$, so extremal
+points at late times contribute almost nothing in these directions. In the
+experiments (Section~\ref{sec:num}) the extremal set typically consisted of
+one or two of the earliest times, whose errors depend directly on $\xh_0$, and of late times,
+whose errors hardly depend on it; the early errors can then be changed
+through $\xh_0$ with little effect on the late ones, and this can lead to
+a very small computed constant $\gamma_E$; whether several early extremal
+errors can be lowered together depends on their signs and derivatives. We therefore keep $\xh_0$ fixed in the main
+experiments.
+\end{remark}
+
+\input{secondstage_section.tex}
+
+\input{experiments_section.tex}
+
+\begin{thebibliography}{99}
+\bibitem{andersonmoore} B. D. O. Anderson and J. B. Moore, \emph{Optimal
+Filtering}, Prentice-Hall, Englewood Cliffs, 1979.
+\bibitem{belabbas2025} M. A. Belabbas and A. Olshevsky, Interpretable
+gradient descent for Kalman gain, arXiv:2507.14354, 2025.
+\bibitem{bier2026} L. Bier and S. Talebi, Learning Kalman policy for singular
+unknown covariances via Riemannian regularization, arXiv:2604.05071, 2026.
+
+\bibitem{carew1973} B. Carew and P. R. B\'elanger, Identification of optimum
+filter steady-state gain for systems with unknown noise covariances,
+\emph{IEEE Trans.\ Automat.\ Control} 18 (1973), 582--587.
+\bibitem{cromme1976} L. Cromme, Eine Klasse von Verfahren zur Ermittlung
+bester nichtlinearer Tschebyscheff-Approximationen, \emph{Numer.\ Math.} 25
+(1976), 447--459.
+\bibitem{cromme1978} L. Cromme, Strong uniqueness. A far-reaching criterion
+for the convergence analysis of iterative procedures, \emph{Numer.\ Math.}
+29 (1978), 179--193.
+\bibitem{haldmadsen1978} J. Hald and K. Madsen, A 2-stage algorithm for
+minimax optimization, in: \emph{International Symposium on Systems
+Optimization and Analysis}, Lecture Notes in Control and Information
+Sciences 14, Springer, Berlin--Heidelberg, 225--239, doi:10.1007/BFb0002657; the year is
+given as 1978 in \cite{haldmadsen1981} and as 1979 in the
+Crossref record of the chapter under doi:10.1007/978-3-662-39921-7\_21.
+\bibitem{haldmadsen1981} J. Hald and K. Madsen, Combined LP and quasi-Newton
+methods for minimax optimization, \emph{Math. Programming} 20 (1981),
+49--62.
+\bibitem{hettich1976} R. Hettich, A Newton-method for nonlinear Chebyshev
+approximation, in: R. Schaback and K. Scherer (eds.), \emph{Approximation
+Theory}, Lecture Notes in Mathematics 556, Springer, Berlin, 1976,
+222--236.
+\bibitem{hettichzencke1982} R. Hettich and P. Zencke, \emph{Numerische
+Methoden der Approximation und semi-infiniten Optimierung}, Teubner,
+Stuttgart, 1982.
+\bibitem{jittorntrum1980} K. Jittorntrum and M. R. Osborne, Strong
+uniqueness and second order convergence in nonlinear discrete
+approximation, \emph{Numer.\ Math.} 34 (1980), 439--455.
+\bibitem{kalman1960} R. E. Kalman, A new approach to linear filtering and
+prediction problems, \emph{Trans.\ ASME J.\ Basic Eng.} 82 (1960), 35--45.
+\bibitem{ljung} L. Ljung, \emph{System Identification: Theory for the
+User}, 2nd ed., Prentice Hall, Upper Saddle River, 1999.
+\bibitem{mehra1970} R. K. Mehra, On the identification of variances and
+adaptive Kalman filtering, \emph{IEEE Trans.\ Automat.\ Control} 15 (1970),
+175--184.
+\bibitem{osbornewatson1969} M. R. Osborne and G. A. Watson, An algorithm
+for minimax approximation in the nonlinear case, \emph{Comput.\ J.} 12
+(1969), 63--68.
+\bibitem{simpson2026} L. Simpson and M. Diehl, Identification of a Kalman
+filter: consistency of local solutions, arXiv:2601.04198, 2026.
+\bibitem{talebi2022} S. Talebi, A. Taghvaei and M. Mesbahi, Duality-based
+stochastic policy optimization for estimation with unknown noise
+covariances, arXiv:2210.14878, 2022.
+\bibitem{talebi2023} S. Talebi, A. Taghvaei and M. Mesbahi, Data-driven
+optimal filtering for linear systems with unknown noise covariances,
+arXiv:2305.17836, 2023.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,749 @@
+% !TeX program = xelatex
+% Erste Fassung vom 8. Dezember 2026
+% Kompilieren:
+%   tectonic --keep-logs -o . mo_225299_oberer_schwanz_ldp.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Lineare obere Schwanzrate für minimal gewichtete Wurzelteilbäume}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Lineare Ratenfunktion für den oberen Schwanz minimal gewichteter Wurzelteilbäume im unendlichen d-ären Baum},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Erste Fassung vom 8. Dezember 2026},
+  pdfkeywords={Große Abweichungen, zufällig gewichtete Bäume, minimale Wurzelteilbäume, Exponentialverteilung, Subadditivität, Lean 4}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\pb}{\allowbreak}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Lineare Ratenfunktion für den oberen Schwanz minimal\\[0.18em]
+   gewichteter Wurzelteilbäume im unendlichen \(d\)-ären Baum\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 8.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 60F10 (primary); 05C05, 60C05, 68V20 (secondary).}
+\blfootnote{\textit{Schlüsselwörter.} Große Abweichungen, zufällig gewichtete Bäume, minimale Wurzelteilbäume, Exponentialverteilung, Subadditivität, Lean~4.}
+
+\vspace{0.4em}
+\begin{abstract}
+Sei \(T_d\) der unendliche gewurzelte \(d\)-äre Baum mit Verzweigungsgrad \(d \ge 2\), dessen
+Kanten mit unabhängigen, identisch \(\Exp(1/d)\)-verteilten Zufallsgewichten \(\omega_e\) (also
+mit Erwartungswert \(d\)) versehen seien. Bezeichne \(X_n\) das minimale mittlere Kantengewicht
+unter allen zusammenhängenden, die Wurzel enthaltenden Teilbäumen von \(T_d\) mit genau \(n\)
+Kanten, und setze \(c := \liminf_{n\to\infty} \E[X_n]\). Wir beweisen, dass der obere Schwanz
+von \(X_n\) für jedes \(x > c\) exakt die lineare exponentielle Abklingrate \(x - c\) besitzt:
+\(\lim_{n\to\infty} -\frac{1}{n}\log \Prob(X_n \ge x) = x - c\), unabhängig vom
+Verzweigungsgrad \(d \ge 2\). Für die obere Schranke verbinden wir eine Zweizweig-Subadditivität
+der momenterzeugenden Funktion bei kleinem Parameter \(t < 1/d\) mit einer iterierten
+Exponentenverstärkung über die \(d\) Wurzelzweige und erreichen so jedes \(s \in (0,1)\). Für die
+untere Schranke gewinnen wir aus dem oberen Schwanz und einer gleichmäßigen \(L^2\)-Schranke die
+Konzentration \(\Prob(X_n \ge c - \varepsilon) \ge \tfrac{1}{2}\) und verschieben anschließend alle
+\(d\) Wurzelkanten simultan nach oben, wobei sich die Faktoren \(1/d\) und \(d\) im
+Exponentialmaß gerade zu \(e^{-h}\) aufheben. Der gesamte Beweis ist in Lean~4 formalisiert und
+schließt den oberen Schwanzschritt \texttt{mo-225299.R1.H2} im Reduktionsbaum der
+MathOverflow-Frage~225299; der untere Schwanz (\texttt{H1}), der unäre Fall (\texttt{H3}) und das
+vollständige Prinzip großer Abweichungen bleiben offen.
+\end{abstract}
+
+\section{Einleitung}
+
+Sei \(d \ge 1\) eine natürliche Zahl. Wir modellieren die Kantenmenge des unendlichen gewurzelten
+\(d\)-ären Baumes \(T_d\) durch die Menge der nichtleeren endlichen Wörter über dem Alphabet
+\(\{1, \dots, d\}\):
+\[
+  E_d := \bigl\{w = (w_1, \dots, w_\ell) : \ell \ge 1,\; w_1, \dots, w_\ell \in \{1, \dots, d\}\bigr\},
+\]
+wobei jedes Wort \(w\) die Kante zu seinem Endknoten kodiert. Für \(i \in \{1, \dots, d\}\)
+bezeichnen wir die \(i\)-te Wurzelkante mit \(e_i := (i)\) und die Verschiebung einer Kante
+\(e = (w_1, \dots, w_\ell) \in E_d\) in den \(i\)-ten Teilbaum mit
+\(\operatorname{cons}_i(e) := (i, w_1, \dots, w_\ell)\). Eine endliche Kantenmenge
+\(T \subset E_d\) heißt \emph{gewurzelt}, wenn sie gegenüber dem Weglassen des letzten Buchstabens
+abgeschlossen ist: Für jedes \(e = (w_1, \dots, w_\ell) \in T\) mit \(\ell \ge 2\) liegt auch
+\((w_1, \dots, w_{\ell-1})\) in \(T\). Dies entspricht genau den Kantenmengen endlicher
+zusammenhängender Teilbäume von \(T_d\), welche die Wurzel enthalten. Bezeichne
+\(\mathcal{T}_{d,n}\) die Familie aller gewurzelten Kantenmengen \(T \subset E_d\) mit genau
+\(\abs{T} = n\) Kanten.
+
+Auf einem Wahrscheinlichkeitsraum \((\Omega, \mathcal{F}, \Prob)\) sei \((\omega_e)_{e\in E_d}\)
+eine Familie unabhängiger, identisch exponentialverteilter Zufallsvariablen mit Rate \(1/d\) (also
+mit Dichte \(\frac{1}{d} e^{-u/d} \ind_{[0,\infty)}(u)\) und Erwartungswert \(\E[\omega_e] = d\)).
+Für jedes \(n \in \N\) betrachten wir das minimale mittlere Kantengewicht eines gewurzelten
+\(n\)-Kanten-Teilbaums:
+\begin{equation}\label{eq:def_Xn}
+  X_n := \inf_{T \in \mathcal{T}_{d,n}} \frac{1}{n} \sum_{e\in T} \omega_e \quad (n \ge 1),
+  \qquad X_0 := 0,
+\end{equation}
+sowie das minimale Gesamtgewicht \(M_n := n X_n\). Wie wir in Abschnitt~\ref{sec:det} sehen, ist
+\(\mathcal{T}_{d,n}\) stets endlich und nichtleer, sodass das Infimum in~\eqref{eq:def_Xn} für
+jedes \(n \ge 1\) angenommen wird und \(X_n\) messbar ist. Ferner ist \(\E[X_n]\) gleichmäßig in
+\(n\) beschränkt, weshalb das asymptotische Zentrum
+\begin{equation}\label{eq:def_c}
+  c := \liminf_{n\to\infty} \E[X_n] \in [0, \infty)
+\end{equation}
+wohldefiniert und endlich ist.
+
+Gegenstand dieser Arbeit ist das exakte asymptotische Verhalten des oberen Schwanzes von \(X_n\)
+für verzweigende Bäume (\(d \ge 2\)).
+
+\begin{satz}\label{satz:main}
+Sei \(d \ge 2\) und seien \((\omega_e)_{e\in E_d}\) unabhängige, identisch
+\(\Exp(1/d)\)-verteilte Zufallsvariablen. Mit \(X_n\) aus~\eqref{eq:def_Xn} und \(c\)
+aus~\eqref{eq:def_c} gilt für jedes \(x > c\):
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für jedes \(a < x - c\) gilt schließlich \(\Prob(X_n \ge x) \le e^{-na}\).
+  \item Für jedes \(b > x - c\) gilt schließlich \(\Prob(X_n \ge x) \ge e^{-nb}\).
+\end{enumerate}
+Insbesondere besteht für jedes \(x > c\) der Grenzwert
+\[
+  \lim_{n\to\infty} -\frac{1}{n}\log \Prob(X_n \ge x) = x - c.
+\]
+\end{satz}
+
+Bemerkenswert ist der strukturelle Unterschied zwischen einem einzelnen Strahl (\(d = 1\)) und
+einem verzweigenden Baum (\(d \ge 2\)). Im Fall \(d = 1\) ist \(X_n\) lediglich das arithmetische
+Mittel von \(n\) unabhängigen \(\Exp(1)\)-verteilten Zufallsvariablen, sodass die Ratenfunktion
+für \(x > 1\) streng konvex durch \(J(x) = x - 1 - \log x\) gegeben ist. Sobald jedoch \(d \ge 2\)
+gilt, wird der obere Ast der Ratenfunktion rein linear mit Steigung~\(1\), unabhängig von \(d\).
+Der geometrische Grund ist ebenso einfach wie zwingend: Jeder gewurzelte Teilbaum mit mindestens
+einer Kante muss eine der \(d\) Wurzelkanten enthalten. Erhöht man simultan alle \(d\)
+Wurzelkantengewichte um \(h \ge 0\), so steigt das minimale Gesamtgewicht \(M_n\) um mindestens
+\(h\). Die Wahrscheinlichkeit einer solchen gleichzeitigen Verschiebung um \(h\) trägt bei Rate
+\(1/d\) pro Wurzelkante den Faktor \((e^{-h/d})^d = e^{-h}\), in dem sich \(d\) vollständig
+herauskürzt. Die eigentliche Aufgabe des Beweises besteht einerseits darin, für die obere Schranke
+die exponentielle Kontrolle der momenterzeugenden Funktion \(Z_n(s) = \E[e^{s M_n}]\) bis beliebig
+nahe an den kritischen Pol \(s = 1\) zu treiben, und andererseits für die untere Schranke ohne
+Kenntnis des unteren Schwanzes nachzuweisen, dass \(\Prob(X_n \ge c - \varepsilon)\) für große
+\(n\) nicht verschwindet.
+
+\subsection*{Einordnung und Abgrenzung}
+
+Die Fragestellung nach einem Prinzip großer Abweichungen sowie fast sicherer Konvergenz von
+\(X_n\) wurde auf MathOverflow (Frage~225299) gestellt und im Projekt
+\nolinkurl{lefttosolve2/open-math-agents} als \texttt{mo-225299} formalisiert.\footnote{Eingesehen
+in \nolinkurl{statements/mo-225299.lean}~\cite{mo_stmt} sowie der zugehörigen Reduktionsdatei
+\nolinkurl{reductions/mo-225299.R1.lean}~\cite{mo_red}.}
+Eine Reduktion \texttt{mo-225299.R1}~\cite{mo_red} zerlegt dieses Problem in drei getrennte
+Schwanzabschätzungen: die untere Schwanzrate für \(d \ge 2\) (\texttt{H1}), die lineare obere
+Schwanzrate für \(d \ge 2\) (\texttt{H2}) sowie den unären Cramér-Fall \(d = 1\) (\texttt{H3}).
+Satz~\ref{satz:main} beweist exakt die Hypothese \texttt{mo-225299.R1.H2}~\cite{mo_pr}. Der untere
+Schwanz \texttt{H1}, der Fall \(d = 1\) (\texttt{H3}) und damit der vollständige Abschluss des
+Prinzips großer Abweichungen bleiben offen.
+
+Der weitere Aufbau ist wie folgt. Abschnitt~\ref{sec:det} versammelt die rein kombinatorischen
+Pfropf- und Verschiebungsungleichungen auf \(T_d\) sowie die daraus folgenden Momenten- und
+Rekursionsungleichungen für \(Z_n(s)\). Abschnitt~\ref{sec:upper} leitet aus der Kombination von
+Zweizweig-Subadditivität, iterierter Exponentenverstärkung und dominierter Konvergenz die
+asymptotische Schranke \(\limsup_{n\to\infty} \frac{1}{n}\log Z_n(s) \le sc\) für alle
+\(s \in (0, 1)\) und damit Teil~(i) von Satz~\ref{satz:main} her. Abschnitt~\ref{sec:lower}
+beweist die Wurzelverschiebungsungleichung, erschließt aus dem oberen Schwanz und der
+gleichmäßigen \(L^2\)-Schranke die untere Konzentration \(\Prob(X_n \ge c - \varepsilon) \ge \tfrac{1}{2}\)
+und schließt den Beweis von Satz~\ref{satz:main}. Abschnitt~\ref{sec:lean} dokumentiert kurz die
+Lean-4-Formalisierung.
+
+\section{Kombinatorische Ungleichungen und Momente auf \texorpdfstring{\(T_d\)}{T\_d}}\label{sec:det}
+
+Wir fixieren zunächst die elementaren deterministischen Eigenschaften von Wurzelteilbäumen für eine
+beliebige Gewichtskonfiguration \(y \colon E_d \to \R\). Mit
+\[
+  m_n(y) := \inf_{T \in \mathcal{T}_{d,n}} \frac{1}{n} \sum_{e\in T} y(e) \quad (n \ge 1),
+  \qquad m_0(y) := 0,
+\]
+gilt \(X_n(\omega) = m_n(e \mapsto \omega_e(\omega))\) und \(M_n(\omega) = n\, m_n(e \mapsto \omega_e(\omega))\).
+Für \(i \in \{1, \dots, d\}\) bezeichne \(y^{(i)} \colon E_d \to \R\) die in den \(i\)-ten
+Teilbaum verschobene Konfiguration \(y^{(i)}(e) := y(\operatorname{cons}_i(e))\).
+
+\begin{lemma}\label{lem:det_basic}
+Sei \(d \ge 1\) und \(n \in \N\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Ist \(T \subset E_d\) gewurzelt und \(e \in T\), so gehört jedes nichtleere Präfix von
+        \(e\) zu \(T\). Insbesondere gilt \(\abs{e} \le \abs{T}\), und falls \(n \ge 1\) und
+        \(T \in \mathcal{T}_{d,n}\), so enthält \(T\) mindestens eine Wurzelkante \(e_i\).
+  \item Die Familie \(\mathcal{T}_{d,n}\) ist endlich und nichtleer. Insbesondere wird das Infimum
+        \(n\, m_n(y)\) für jede Konfiguration \(y \colon E_d \to \R\) von einem
+        \(T \in \mathcal{T}_{d,n}\) angenommen, und \(m_n\) ist bezüglich der Produkt-\(\sigma\)-Algebra
+        auf \(\R^{E_d}\) messbar.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Durch Induktion nach der Wortlänge \(\ell = \abs{e}\) folgt aus der Abgeschlossenheit von
+\(T\) unter dem Weglassen des letzten Buchstabens unmittelbar, dass alle \(\ell\) nichtleeren
+Präfixe von \(e\) (mit den paarweise verschiedenen Längen \(1, 2, \dots, \ell\)) in \(T\) liegen.
+Damit ist \(\ell \le \abs{T}\). Ist \(T \in \mathcal{T}_{d,n}\) mit \(n \ge 1\), so wählt man ein
+beliebiges \(e = (w_1, \dots, w_\ell) \in T\); sein Präfix der Länge~\(1\) ist die Wurzelkante
+\(e_{w_1} \in T\).
+
+(ii) Nach~(i) liegen alle Kanten jedes \(T \in \mathcal{T}_{d,n}\) in der endlichen Menge
+\(\{e \in E_d : \abs{e} \le n\}\), sodass \(\mathcal{T}_{d,n}\) endlich ist. Der linke Strahl
+\(R_n := \{r_0, \dots, r_{n-1}\}\) mit \(r_k := (1, \dots, 1)\) der Länge \(k + 1\) ist gewurzelt
+und hat genau \(n\) Kanten, also \(R_n \in \mathcal{T}_{d,n}\). Da \(\mathcal{T}_{d,n}\) endlich
+und nichtleer ist, nimmt \(T \mapsto \frac{1}{n}\sum_{e\in T} y(e)\) sein Minimum an, und als
+Minimum endlich vieler messbarer Funktionen ist \(m_n\) messbar.
+\end{proof}
+
+Für eine endliche Kantenmenge \(T \subset E_d\) und \(i \in \{1, \dots, d\}\) definieren wir den
+unter die Wurzelkante \(e_i\) gepfropften Teilbaum
+\[
+  \operatorname{graft}_i(T) := \{e_i\} \cup \bigl\{\operatorname{cons}_i(e) : e \in T\bigr\}.
+\]
+Da \(e_i\) die Länge~\(1\) und jedes \(\operatorname{cons}_i(e)\) mindestens die Länge~\(2\)
+besitzt und \(\operatorname{cons}_i\) injektiv ist, hat \(\operatorname{graft}_i(T)\) genau
+\(\abs{T} + 1\) Kanten mit Gewichtssumme
+\(\sum_{e\in\operatorname{graft}_i(T)} y(e) = y(e_i) + \sum_{e\in T} y^{(i)}(e)\); überdies
+ist \(\operatorname{graft}_i(T)\) gewurzelt, sobald \(T\) gewurzelt ist.
+
+\begin{lemma}\label{lem:det_ineq}
+Sei \(d \ge 1\) und \(y \colon E_d \to \R\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item \emph{(Einzweig-Abschätzung.)} Für alle \(n \in \N\) und \(i \in \{1, \dots, d\}\) gilt
+        \[
+          (n + 1)\, m_{n+1}(y) \le y(e_i) + n\, m_n(y^{(i)}).
+        \]
+  \item \emph{(Zweizweig-Subadditivität.)} Für \(d \ge 2\), beliebige \(m, k \in \N\) und zwei
+        verschiedene Indizes \(i \neq j\) in \(\{1, \dots, d\}\) gilt
+        \[
+          (m + k + 2)\, m_{m+k+2}(y) \le y(e_i) + y(e_j) + m\, m_m(y^{(i)}) + k\, m_k(y^{(j)}).
+        \]
+  \item \emph{(Wurzelverschiebung.)} Sei \(n \ge 1\) und \(h \ge 0\). Erfüllt
+        \(y' \colon E_d \to \R\) die Gleichung \(y'(e) = y(e) + h\,\ind_{\{\abs{e}=1\}}\) für alle
+        \(e \in E_d\), so gilt
+        \[
+          n\, m_n(y) + h \le n\, m_n(y').
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Wähle nach Lemma~\ref{lem:det_basic}\,(ii) einen optimalen Teilbaum \(T \in \mathcal{T}_{d,n}\)
+für \(y^{(i)}\), also \(\sum_{e\in T} y^{(i)}(e) = n\, m_n(y^{(i)})\). Dann liegt
+\(\operatorname{graft}_i(T)\) in \(\mathcal{T}_{d,n+1}\), woraus
+\[
+  (n + 1)\, m_{n+1}(y) \le \sum_{e\in\operatorname{graft}_i(T)} y(e) = y(e_i) + n\, m_n(y^{(i)})
+\]
+folgt.
+
+(ii) Wähle optimale Teilbäume \(T_1 \in \mathcal{T}_{d,m}\) für \(y^{(i)}\) und
+\(T_2 \in \mathcal{T}_{d,k}\) für \(y^{(j)}\). Da alle Wörter in \(\operatorname{graft}_i(T_1)\)
+mit dem Buchstaben \(i\) und alle Wörter in \(\operatorname{graft}_j(T_2)\) mit dem Buchstaben
+\(j \neq i\) beginnen, sind die beiden Mengen disjunkt. Ihre Vereinigung ist als Vereinigung zweier
+gewurzelter Mengen wieder gewurzelt und besitzt genau \((m + 1) + (k + 1) = m + k + 2\) Kanten.
+Summieren über diese Vereinigung ergibt unmittelbar die behauptete Ungleichung.
+
+(iii) Wähle \(T \in \mathcal{T}_{d,n}\) mit \(n\, m_n(y') = \sum_{e\in T} y'(e)\). Wegen
+\(n \ge 1\) enthält \(T\) nach Lemma~\ref{lem:det_basic}\,(i) mindestens eine Wurzelkante \(e_i\).
+Da \(h \ge 0\), folgt
+\[
+  n\, m_n(y') = \sum_{e\in T} y(e) + h\cdot \#\bigl\{e \in T : \abs{e} = 1\bigr\}
+  \ge n\, m_n(y) + h. \qedhere
+\]
+\end{proof}
+
+Wir übertragen nun diese deterministischen Ungleichungen auf das probabilistische Modell. Für
+\(\omega \sim \Exp(r)\) mit \(r > 0\) gelten bekanntlich \(\Prob(\omega < 0) = 0\),
+\(\E[\omega^2] = 2/r^2\) sowie \(\E[e^{t\omega}] = r/(r - t)\) für alle \(t < r\). Bei \(r = 1/d\)
+bedeutet dies insbesondere \(\E[\omega_e^2] = 2d^2\) und \(\E[e^{t\omega_e}] = (1 - dt)^{-1}\) für
+\(t < 1/d\). Wir schreiben fortan
+\[
+  Z_n(s) := \E\bigl[e^{s M_n}\bigr] = \E\bigl[e^{s n X_n}\bigr]
+\]
+für die momenterzeugende Funktion von \(M_n = n X_n\).
+
+\begin{proposition}\label{prop:mgf_props}
+Sei \(d \ge 2\) und seien \((\omega_e)_{e\in E_d}\) unabhängige, identisch
+\(\Exp(1/d)\)-verteilte Zufallsvariablen. Dann gelten:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für jedes \(n \in \N\) ist \(X_n\) messbar, fast sicher nichtnegativ und integrierbar; für
+        jedes \(n \ge 1\) gilt zudem \(\E[X_n^2] \le 2d^2\) und \(\E[X_n] \le 2d^2 + 1\).
+        Insbesondere liegt \(c = \liminf_{n\to\infty} \E[X_n]\) im Intervall \([0, 2d^2 + 1]\).
+  \item Für alle \(n \in \N\) und \(s \in [0, 1)\) ist \(e^{s M_n}\) integrierbar, also
+        \(1 \le Z_n(s) < \infty\).
+  \item Für alle \(n \in \N\) und \(s \in (0, 1)\) gilt die Einzweig-Rekursion
+        \begin{equation}\label{eq:mgf_step}
+          Z_{n+1}(s) \le (1 - s)^{-d}\, Z_n(s/d)^d.
+        \end{equation}
+  \item Für alle \(m, k \in \N\) und \(t \in [0, 1/d)\) gilt die Submultiplikativität
+        \begin{equation}\label{eq:mgf_subadd}
+          Z_{m+k+2}(t) \le (1 - dt)^{-2}\, Z_m(t)\, Z_k(t).
+        \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Die Messbarkeit folgt aus Lemma~\ref{lem:det_basic}\,(ii). Da \(E_d\) abzählbar ist und
+\(\Prob(\omega_e < 0) = 0\) für jedes \(e \in E_d\), gilt fast sicher \(\omega_e \ge 0\) für alle
+\(e \in E_d\) und somit \(X_n \ge 0\) fast sicher. Für \(n = 0\) ist \(X_0 = 0\). Für \(n \ge 1\)
+liefert der Vergleich mit dem linken Strahl \(R_n = \{r_0, \dots, r_{n-1}\}\) aus
+Lemma~\ref{lem:det_basic}\,(ii) die Abschätzung \(0 \le X_n \le \frac{1}{n}\sum_{k=0}^{n-1} \omega_{r_k}\)
+fast sicher, woraus sofort die Integrierbarkeit von \(X_n\) folgt. Mit der
+Cauchy--Schwarz-Ungleichung ergibt sich darüber hinaus
+\[
+  X_n^2 \le \Bigl(\frac{1}{n}\sum_{k=0}^{n-1} \omega_{r_k}\Bigr)^2
+  \le \frac{1}{n}\sum_{k=0}^{n-1} \omega_{r_k}^2 \qquad \text{fast sicher,}
+\]
+sodass \(X_n^2\) integrierbar ist mit \(\E[X_n^2] \le \frac{1}{n}\sum_{k=0}^{n-1} \E[\omega_{r_k}^2] = 2d^2\).
+Wegen \(X_n \le X_n^2 + 1\) gilt schließlich \(\E[X_n] \le 2d^2 + 1\).
+
+(ii) und (iii) Wir zeigen zunächst (ii) durch Induktion nach \(n\) gleichzeitig für jede Familie
+unabhängiger \(\Exp(1/d)\)-verteilter Kantengewichte. Für \(n = 0\) ist \(e^{s M_0} = 1\). Im
+Schritt von \(n\) auf \(n + 1\) summieren wir Lemma~\ref{lem:det_ineq}\,(i) über alle
+\(j \in \{1, \dots, d\}\), multiplizieren mit \(s/d \ge 0\) und exponentiieren:
+\begin{equation}\label{eq:exp_step_pt}
+  e^{s M_{n+1}}
+  \le \exp\!\Bigl(\frac{s}{d}\sum_{j=1}^{d}\bigl(\omega_{e_j} + M_n^{(j)}\bigr)\Bigr)
+  = \Bigl(\prod_{j=1}^{d} e^{(s/d)\omega_{e_j}}\Bigr)
+    \Bigl(\prod_{j=1}^{d} e^{(s/d) M_n^{(j)}}\Bigr),
+\end{equation}
+wobei \(M_n^{(j)} := n\, m_n(\omega^{(j)})\) das minimale \(n\)-Kantengewicht im \(j\)-ten
+Teilbaum bezeichnet. Die \(2d\) Kantenmengen \(\{e_1\}, \dots, \{e_d\}\) sowie
+\(\operatorname{cons}_1(E_d), \dots, \operatorname{cons}_d(E_d)\) sind paarweise disjunkt, sodass
+die \(2d\) Faktoren auf der rechten Seite von~\eqref{eq:exp_step_pt} gemeinsam unabhängig sind.
+Weil \(0 \le s/d < 1/d \le 1\) gilt, ist jeder der ersten \(d\) Faktoren integrierbar mit
+Erwartungswert \((1 - d\cdot(s/d))^{-1} = (1 - s)^{-1}\), und nach Induktionsannahme ist jeder der
+letzten \(d\) Faktoren integrierbar (mit identischer Verteilung zu \(e^{(s/d) M_n}\), da
+\(\operatorname{cons}_j \colon E_d \to E_d\) injektiv ist und die Gewichte i.i.d.\ sind). Als
+Produkt gemeinsam unabhängiger integrierbarer Zufallsvariablen ist die rechte Seite
+von~\eqref{eq:exp_step_pt} integrierbar; Dominierung liefert die Integrierbarkeit von
+\(e^{s M_{n+1}}\) (und \(Z_{n+1}(s) \ge 1\) wegen \(M_{n+1} \ge 0\) fast sicher).
+Erwartungswertbildung in~\eqref{eq:exp_step_pt} und Faktorisierung der Unabhängigkeit liefern
+unmittelbar~\eqref{eq:mgf_step}.
+
+(iv) Wegen \(d \ge 2\) können wir \(i = 1\) und \(j = 2\) in Lemma~\ref{lem:det_ineq}\,(ii) wählen.
+Multiplikation mit \(t \in [0, 1/d)\) und Exponentiieren geben
+\[
+  e^{t M_{m+k+2}} \le e^{t \omega_{e_1}}\, e^{t \omega_{e_2}}\, e^{t M_m^{(1)}}\, e^{t M_k^{(2)}}.
+\]
+Die vier Faktoren hängen von paarweise disjunkten Kantenmengen ab und sind daher gemeinsam
+unabhängig; wegen \(t < 1/d < 1\) sind nach~(ii) alle vier Faktoren integrierbar, wobei die beiden
+ersten den Erwartungswert \((1 - dt)^{-1}\) und die beiden letzten die Erwartungswerte \(Z_m(t)\)
+bzw.\ \(Z_k(t)\) besitzen. Erwartungswertbildung ergibt~\eqref{eq:mgf_subadd}.
+\end{proof}
+
+\section{Obere Schwanzschranke über die kumulantenerzeugende Funktion}\label{sec:upper}
+
+Für \(n \in \N\) und \(s \in [0, 1)\) definieren wir die kumulantenerzeugende Funktion
+\[
+  K_n(s) := \log Z_n(s) = \log \E\bigl[e^{s M_n}\bigr].
+\]
+Nach Proposition~\ref{prop:mgf_props}\,(ii) gilt stets \(Z_n(s) \ge 1\) und daher \(K_n(s) \ge 0\).
+Durch Logarithmieren gehen die beiden Ungleichungen~\eqref{eq:mgf_step} und~\eqref{eq:mgf_subadd}
+in die additiven Relationen
+\begin{align}
+  K_{n+1}(s) &\le d\log\!\bigl((1 - s)^{-1}\bigr) + d\, K_n(s/d) \qquad (s \in (0, 1)), \label{eq:K_step}\\
+  K_{m+k+2}(t) &\le 2\log\!\bigl((1 - dt)^{-1}\bigr) + K_m(t) + K_k(t) \qquad (t \in [0, 1/d)), \label{eq:K_sub}
+\end{align}
+über. Der folgende Hilfssatz zieht aus diesen beiden Ungleichungen zwei asymptotische
+Vergleichsaussagen.
+
+\begin{lemma}\label{lem:K_tools}
+Sei \(d \ge 2\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für jedes feste \(m \in \N\), jedes \(t \in [0, 1/d)\) und jedes \(\varepsilon' > 0\) gilt
+        schließlich für alle hinreichend großen \(n\):
+        \[
+          \frac{K_n(t)}{n} \le \frac{K_m(t) + 2\log\bigl((1 - dt)^{-1}\bigr)}{m + 2} + \varepsilon'.
+        \]
+  \item Seien \(s \in (0, 1)\), \(U \ge 0\), \(\eta > 0\) und \(j \in \N\). Gilt schließlich
+        \(K_n(s/d^j)/n \le U\), so gilt schließlich
+        \[
+          \frac{K_n(s)}{n} \le d^j U + \eta.
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Setze \(B := K_m(t) + 2\log((1 - dt)^{-1}) \ge 0\). Durch Induktion nach \(q \in \N\) folgt aus
+\eqref{eq:K_sub} für jeden Rest \(r \in \N\)
+\[
+  K_{q(m+2)+r}(t) \le q B + K_r(t),
+\]
+denn für \(q = 0\) ist dies trivial, und im Schritt \(q \to q + 1\) gilt
+\((q + 1)(m + 2) + r = m + (q(m + 2) + r) + 2\), also
+\(K_{(q+1)(m+2)+r}(t) \le B + K_{q(m+2)+r}(t) \le (q + 1) B + K_r(t)\).
+Mit \(R_{\max} := \max_{0 \le r < m+2} K_r(t) \ge 0\) schreiben wir ein beliebiges \(n \ge 1\) mit
+Division mit Rest als \(n = q(m + 2) + r\) (\(0 \le r < m + 2\)). Wegen \(q \le n/(m + 2)\) und
+\(B \ge 0\) folgt
+\[
+  \frac{K_n(t)}{n} \le \frac{B}{m + 2} + \frac{R_{\max}}{n}.
+\]
+Für alle \(n > R_{\max}/\varepsilon'\) ergibt sich die behauptete Abschätzung.
+
+(ii) Wir führen Induktion nach \(j\). Für \(j = 0\) ist die Aussage wegen \(\eta > 0\) trivial.
+Sei nun zunächst der Einzelschritt \(j = 1\) betrachtet: Gilt \(K_k(s/d)/k \le U\) für alle
+\(k \ge N_0\) (wobei für \(k = 0\) ohnehin \(K_0(s/d) = 0 = U \cdot 0\) gilt), so setzen wir
+\(C := d\log((1 - s)^{-1}) \ge 0\) und wählen \(N_1 > C/\eta\). Für jedes
+\(n = k + 1 \ge \max(N_0 + 1, N_1, 1)\) liefert~\eqref{eq:K_step} wegen \(k \le k + 1\) und
+\(U \ge 0\):
+\[
+  \frac{K_{k+1}(s)}{k + 1} \le \frac{C}{k + 1} + d\, U\, \frac{k}{k + 1} \le \eta + d U.
+\]
+Im allgemeinen Induktionsschritt von \(j\) auf \(j + 1\) wendet man die Induktionsannahme bei
+\(s/d \in (0, 1)\) mit Toleranz \(\eta/(2d)\) an, was schließlich
+\(K_n(s/d)/n \le d^j U + \eta/(2d)\) ergibt, und danach den Einzelschritt bei \(s\) mit Toleranz
+\(\eta/2\): Dies liefert schließlich
+\[
+  \frac{K_n(s)}{n} \le d\Bigl(d^j U + \frac{\eta}{2d}\Bigr) + \frac{\eta}{2} = d^{j+1} U + \eta. \qedhere
+\]
+\end{proof}
+
+Um den Anfangsterm \(K_m(t)/t\) bei kleinem \(t > 0\) gegen \(m\E[X_m]\) abzuschätzen, berechnen
+wir die rechtsseitige Ableitung von \(Z_m(t)\) bei \(t = 0\).
+
+\begin{lemma}\label{lem:K_deriv0}
+Für jedes feste \(m \in \N\) und jedes \(\delta > 0\) existiert ein \(t_0 > 0\) derart, dass für
+alle \(t \in (0, t_0)\) gilt:
+\[
+  \frac{K_m(t)}{t} \le m\,\E[X_m] + \delta.
+\]
+\end{lemma}
+
+\begin{proof}
+Für \(t \in (0, \tfrac{1}{4})\) betrachten wir die Differenzenquotienten
+\(F_t := (e^{t M_m} - 1)/t\). Wegen \(1 - u \le e^{-u}\) gilt \(e^u - 1 \le u e^u\) für alle
+\(u \in \R\), und aus \(\frac{1}{4} y \le e^{y/4}\) folgt \(y e^{y/4} \le 4 e^{y/2}\). Auf der
+vollen Ereignismenge \(\{M_m \ge 0\}\) gilt daher für alle \(t \in (0, \tfrac{1}{4})\):
+\[
+  0 \le F_t \le M_m e^{t M_m} \le M_m e^{\frac{1}{4} M_m} \le 4 e^{\frac{1}{2} M_m}.
+\]
+Die Majorante \(4 e^{\frac{1}{2} M_m}\) ist nach Proposition~\ref{prop:mgf_props}\,(ii)
+integrierbar (da \(\tfrac{1}{2} < 1\)), und punktweise gilt \(\lim_{t\downarrow 0} F_t = M_m\).
+Nach dem Satz von der dominierten Konvergenz folgt
+\[
+  \lim_{t\downarrow 0} \frac{Z_m(t) - 1}{t} = \lim_{t\downarrow 0} \E[F_t] = \E[M_m] = m\,\E[X_m].
+\]
+Somit existiert ein \(t_0 \in (0, \tfrac{1}{2}]\) derart, dass \((Z_m(t) - 1)/t < m\,\E[X_m] + \delta\)
+für alle \(t \in (0, t_0)\) gilt. Mit der elementaren Ungleichung \(\log z \le z - 1\) für
+\(z = Z_m(t) > 0\) erhalten wir schließlich
+\[
+  \frac{K_m(t)}{t} = \frac{\log Z_m(t)}{t} \le \frac{Z_m(t) - 1}{t} \le m\,\E[X_m] + \delta. \qedhere
+\]
+\end{proof}
+
+Durch Zusammensetzen der drei vorhergehenden Schritte erhalten wir nun die scharfe lineare
+Schranke für \(K_n(s)/n\) auf dem gesamten Intervall \(s \in (0, 1)\) und daraus den oberen
+Schwanz.
+
+\begin{satz}\label{satz:upper_tail}
+Sei \(d \ge 2\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für jedes \(s \in (0, 1)\) und jedes \(\varepsilon > 0\) gilt schließlich
+        \[
+          \frac{K_n(s)}{n} \le s(c + \varepsilon).
+        \]
+  \item Für jedes \(x > c\) und jedes \(a < x - c\) gilt schließlich
+        \[
+          \Prob(X_n \ge x) \le e^{-na}.
+        \]
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+(i) Da \(c = \liminf_{n\to\infty} \E[X_n]\) endlich ist, existiert ein hinreichend großes
+\(m \ge 1\) derart, dass sowohl
+\[
+  \frac{2d + 1}{m + 2} < \frac{\varepsilon}{4}
+  \qquad\text{als auch}\qquad
+  \E[X_m] < c + \frac{\varepsilon}{4}
+\]
+erfüllt sind. Nach Lemma~\ref{lem:K_deriv0} (mit \(\delta = \tfrac{1}{2}\)) existiert ein
+\(t_0 > 0\) mit \(K_m(t)/t \le m\,\E[X_m] + \tfrac{1}{2}\) für alle \(t \in (0, t_0)\).
+
+Weil \(d \ge 2\), gilt \(\lim_{j\to\infty} s/d^j = 0\). Wir wählen ein \(j \in \N\) so groß, dass
+\(t := s/d^j\) zugleich die drei Ungleichungen
+\[
+  t < t_0, \qquad t < \frac{1}{2d} \qquad\text{und}\qquad t < \frac{1}{4d^2 + 2d}
+\]
+erfüllt. Insbesondere ist \(dt < \tfrac{1}{2} < 1\), und aus \(\log u \le u - 1\) folgt
+\[
+  \frac{2\log\bigl((1 - dt)^{-1}\bigr)}{t}
+  \le \frac{2}{t}\Bigl(\frac{1}{1 - dt} - 1\Bigr)
+  = \frac{2d}{1 - dt}
+  \le 2d + \frac{1}{2},
+\]
+wobei der letzte Schritt auf \((4d^2 + d)t < (4d^2 + 2d)t < 1\) beruht. Zusammen mit
+\(K_m(t)/t \le m\,\E[X_m] + \tfrac{1}{2}\) ergibt sich
+\[
+  \frac{K_m(t) + 2\log\bigl((1 - dt)^{-1}\bigr)}{m + 2}
+  \le t\Bigl(\frac{m}{m + 2}\,\E[X_m] + \frac{2d + 1}{m + 2}\Bigr)
+  \le t\Bigl(\E[X_m] + \frac{\varepsilon}{4}\Bigr)
+  \le t\Bigl(c + \frac{\varepsilon}{2}\Bigr),
+\]
+da \(\E[X_m] \ge 0\) und \(m/(m+2) \le 1\). Wir setzen
+\[
+  U := \frac{K_m(t) + 2\log\bigl((1 - dt)^{-1}\bigr)}{m + 2} + t\frac{\varepsilon}{4}
+  \le t\Bigl(c + \frac{3\varepsilon}{4}\Bigr).
+\]
+Nach Lemma~\ref{lem:K_tools}\,(i) (mit \(\varepsilon' = t\varepsilon/4\)) gilt schließlich
+\(K_n(t)/n \le U\). Anwendung von Lemma~\ref{lem:K_tools}\,(ii) (mit \(\eta = s\varepsilon/4\))
+und der Identität \(d^j t = s\) liefert schließlich
+\[
+  \frac{K_n(s)}{n} \le d^j U + s\frac{\varepsilon}{4}
+  \le s\Bigl(c + \frac{3\varepsilon}{4}\Bigr) + s\frac{\varepsilon}{4}
+  = s(c + \varepsilon).
+\]
+
+(ii) Für \(a \le 0\) ist \(\Prob(X_n \ge x) \le 1 \le e^{-na}\) trivial. Sei also \(a > 0\). Wir
+setzen
+\[
+  \varepsilon := \frac{x - c - a}{2} > 0, \qquad
+  \Delta := x - c - \varepsilon = \frac{x - c + a}{2} > a,
+\]
+sodass \(r := a/\Delta \in (0, 1)\) gilt, und wählen \(s := (r + 1)/2 \in (r, 1)\). Dann ist
+\(s\Delta \ge r\Delta = a\). Nach Teil~(i) gilt schließlich \(K_n(s) \le n s(c + \varepsilon)\).
+Für jedes solche \(n \ge 1\) liefert die Markov-Ungleichung auf \(e^{s n X_n} \ge 0\):
+\[
+  \Prob(X_n \ge x)
+  \le e^{-snx}\,\E\bigl[e^{s n X_n}\bigr]
+  = \exp\bigl(K_n(s) - snx\bigr)
+  \le \exp\bigl(-ns(x - c - \varepsilon)\bigr)
+  = e^{-ns\Delta} \le e^{-na}. \qedhere
+\]
+\end{proof}
+
+\section{Wurzelverschiebung und untere Schwanzschranke}\label{sec:lower}
+
+Für die untere Schranke benötigen wir zwei Bausteine: eine exakte Verschiebungsungleichung der
+Schwanzwahrscheinlichkeit unter simultanem Anheben aller \(d\) Wurzelkanten sowie den Nachweis,
+dass die Verteilung von \(X_n\) nicht vollständig unterhalb von \(c - \varepsilon\) abwandert.
+
+\begin{proposition}\label{prop:root_shift}
+Sei \(d \ge 2\) und seien \((\omega_e)_{e\in E_d}\) unabhängige, identisch
+\(\Exp(1/d)\)-verteilte Zufallsvariablen. Dann gilt für alle \(n \ge 1\), \(u \in \R\) und
+\(h \ge 0\):
+\[
+  e^{-h}\,\Prob(M_n \ge u) \le \Prob(M_n \ge u + h).
+\]
+\end{proposition}
+
+\begin{proof}
+Für das eindimensionale Exponentialmaß \(\nu_r := \Exp(r)\) (\(r > 0\)) und \(h \ge 0\) ist das
+Bildmaß unter der Translation \(\tau_h(y) := y + h\) gegeben durch
+\[
+  (\tau_h)_*\nu_r = e^{rh}\,\nu_r\big|_{[h,\infty)},
+\]
+denn für jede Borel-Menge \(B \subset \R\) liefert die Substitution \(y = x + h\):
+\[
+  \nu_r(\tau_h^{-1}(B))
+  = \int_{0}^{\infty} \ind_B(x + h)\, r e^{-rx}\,\mathrm{d}x
+  = e^{rh} \int_{h}^{\infty} \ind_B(y)\, r e^{-ry}\,\mathrm{d}y
+  = e^{rh}\,\nu_r(B \cap [h, \infty)).
+\]
+Bildet man das \(d\)-fache Produktmaß \(\nu_{1/d}^{\otimes d}\) auf \(\R^d\) und verschiebt alle
+\(d\) Koordinaten simultan um \(h\) mittels \(\boldsymbol{\tau}_h(\boldsymbol{x}) := \boldsymbol{x} + h\mathbf{1}\)
+(wobei \(\mathbf{1} = (1, \dots, 1) \in \R^d\)), so multiplizieren sich die Faktoren zu
+\((e^{h/d})^d = e^h\), also
+\begin{equation}\label{eq:prod_shift}
+  (\boldsymbol{\tau}_h)_*\!\bigl(\nu_{1/d}^{\otimes d}\bigr)
+  = e^h\,\bigl(\nu_{1/d}^{\otimes d}\bigr)\big|_{[h,\infty)^d}.
+\end{equation}
+
+Wir zerlegen nun die Kantengewichte in den Vektor
+\(\boldsymbol{R} := (\omega_{e_1}, \dots, \omega_{e_d}) \in \R^d\) der \(d\) Wurzelkanten und den
+Block aller übrigen Kanten \(Z := (\omega_e)_{\abs{e}\ge 2}\). Da die zugehörigen Kantenmengen disjunkt sind, sind
+\(\boldsymbol{R}\) und \(Z\) unabhängig, und \(\boldsymbol{R}\) besitzt die Verteilung
+\(\nu_{1/d}^{\otimes d}\). Für jede feste Konfiguration \(z\) der Nicht-Wurzelkanten bezeichne
+\(G(\boldsymbol{x}, z)\) das minimale \(n\)-Kantengewicht \(n\, m_n\) der kombinierten
+Konfiguration aus \(\boldsymbol{x}\) und \(z\), und setze
+\(E_v(z) := \{\boldsymbol{x}\in\R^d : G(\boldsymbol{x}, z) \ge v\}\). Nach
+Lemma~\ref{lem:det_ineq}\,(iii) gilt \(E_u(z) \subseteq \boldsymbol{\tau}_h^{-1}(E_{u+h}(z))\).
+Mit~\eqref{eq:prod_shift} folgt für jedes feste \(z\):
+\begin{align*}
+  e^{-h}\,\nu_{1/d}^{\otimes d}\bigl(E_u(z)\bigr)
+  &\le e^{-h}\,\nu_{1/d}^{\otimes d}\bigl(\boldsymbol{\tau}_h^{-1}(E_{u+h}(z))\bigr) \\
+  &= e^{-h}\cdot e^h\,\nu_{1/d}^{\otimes d}\bigl(E_{u+h}(z) \cap [h, \infty)^d\bigr)
+   \le \nu_{1/d}^{\otimes d}\bigl(E_{u+h}(z)\bigr).
+\end{align*}
+Integration über \(z\) bezüglich der Verteilung von \(Z\) (nach dem Satz von Tonelli) ergibt
+\(e^{-h}\,\Prob(M_n \ge u) \le \Prob(M_n \ge u + h)\).
+\end{proof}
+
+Das nächste Lemma nutzt den bereits bewiesenen oberen Schwanz zusammen mit der gleichmäßigen
+\(L^2\)-Schranke, um ohne Kenntnis des unteren Schwanzes eine gleichmäßige untere
+Wahrscheinlichkeitsschranke oberhalb von \(c - \varepsilon\) zu erzwingen.
+
+\begin{lemma}\label{lem:lower_conc}
+Sei \(d \ge 2\). Für jedes \(\varepsilon > 0\) gilt schließlich
+\[
+  \Prob(X_n \ge c - \varepsilon) \ge \frac{1}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Ist \(c - \varepsilon \le 0\), so gilt wegen \(X_n \ge 0\) fast sicher sogar
+\(\Prob(X_n \ge c - \varepsilon) = 1 \ge \tfrac{1}{2}\). Sei also \(c - \varepsilon > 0\). Wir
+setzen
+\[
+  \eta := \frac{\varepsilon}{8} > 0, \qquad
+  \delta := \frac{\varepsilon}{16 d^2} > 0,
+\]
+und betrachten die Ereignisse \(A_n := \{X_n \ge c - \varepsilon\}\) sowie
+\(B_n := \{X_n \ge c + \eta\}\). Auf der vollen Menge \(\{X_n \ge 0\}\) gilt die punktweise
+Abschätzung
+\begin{equation}\label{eq:pointwise_split}
+  X_n \le (c - \varepsilon) + (\varepsilon + \eta)\,\ind_{A_n} + \delta X_n^2 + \frac{1}{4\delta}\,\ind_{B_n}.
+\end{equation}
+Dies prüft man unmittelbar durch Fallunterscheidung:
+\begin{itemize}[leftmargin=1.8em,itemsep=0.12ex,topsep=0.25ex]
+  \item Gilt \(X_n < c - \varepsilon\), so genügt der erste Term, da alle übrigen Terme
+        nichtnegativ sind.
+  \item Gilt \(c - \varepsilon \le X_n < c + \eta\), so ist \(\ind_{A_n} = 1\) und bereits die
+        Summe der ersten beiden Terme beträgt \((c - \varepsilon) + (\varepsilon + \eta) = c + \eta > X_n\).
+  \item Gilt \(X_n \ge c + \eta\), so ist \(\ind_{B_n} = 1\), und wegen
+        \(\delta X_n^2 + \frac{1}{4\delta} - X_n = \frac{(2\delta X_n - 1)^2}{4\delta} \ge 0\)
+        dominiert bereits die Summe der beiden letzten Terme (bei \(c - \varepsilon > 0\)).
+\end{itemize}
+
+Wir bilden nun in~\eqref{eq:pointwise_split} den Erwartungswert für hinreichend große \(n \ge 1\):
+Nach Definition von \(c = \liminf_{n\to\infty} \E[X_n]\) gilt schließlich
+\(\E[X_n] > c - \tfrac{\varepsilon}{8}\). Nach Proposition~\ref{prop:mgf_props}\,(i) ist
+\(\delta\,\E[X_n^2] \le \frac{\varepsilon}{16 d^2}\cdot 2d^2 = \frac{\varepsilon}{8}\). Schließlich
+liefert Satz~\ref{satz:upper_tail}\,(ii) (angewandt auf \(c + \eta > c\) mit
+\(a = \eta/2 < \eta\)) schließlich \(\Prob(B_n) \le e^{-n\eta/2} \to 0\), sodass schließlich auch
+\(\frac{1}{4\delta}\Prob(B_n) \le \frac{\varepsilon}{8}\) gilt. Einsetzen in den Erwartungswert
+von~\eqref{eq:pointwise_split} ergibt für alle hinreichend großen \(n\):
+\[
+  c - \frac{\varepsilon}{8}
+  < \E[X_n]
+  \le (c - \varepsilon) + \frac{9}{8}\varepsilon\,\Prob(A_n) + \frac{\varepsilon}{8} + \frac{\varepsilon}{8},
+\]
+also \(\frac{5}{8}\varepsilon \le \frac{9}{8}\varepsilon\,\Prob(A_n)\) und mithin
+\(\Prob(A_n) \ge \frac{5}{9} > \frac{1}{2}\).
+\end{proof}
+
+\begin{proof}[Beweis von Satz~\ref{satz:main}]
+Teil~(i) ist genau Satz~\ref{satz:upper_tail}\,(ii). Für Teil~(ii) seien \(x > c\) und
+\(b > x - c\) gegeben. Setze
+\[
+  \varepsilon := \frac{b - (x - c)}{2} > 0.
+\]
+Nach Lemma~\ref{lem:lower_conc} gilt schließlich \(\Prob(X_n \ge c - \varepsilon) \ge \tfrac{1}{2}\),
+und wegen \(\varepsilon > 0\) gilt schließlich \(e^{-n\varepsilon} \le \tfrac{1}{2}\). Für jedes
+solche \(n \ge 1\) setzen wir
+\[
+  u := n(c - \varepsilon)
+  \qquad\text{und}\qquad
+  h := n(x - c + \varepsilon) > 0.
+\]
+Dann ist \(u + h = nx\) und \(-h - n\varepsilon = -n(x - c + 2\varepsilon) = -nb\).
+Proposition~\ref{prop:root_shift} liefert daher
+\[
+  e^{-nb}
+  = e^{-h}\, e^{-n\varepsilon}
+  \le e^{-h}\cdot \frac{1}{2}
+  \le e^{-h}\,\Prob(M_n \ge u)
+  \le \Prob(M_n \ge u + h)
+  = \Prob(X_n \ge x). \qedhere
+\]
+\end{proof}
+
+\section{Formalisierung in Lean~4}\label{sec:lean}
+
+Der in den Abschnitten~\ref{sec:det} bis~\ref{sec:lower} dargestellte Beweis wurde vollständig in
+Lean~4 auf Basis von Mathlib~4 in der 1917-zeiligen Datei \nolinkurl{mo-225299.R1.H2.lean}
+formalisiert und im öffentlichen Projekt \nolinkurl{lefttosolve2/open-math-agents} ohne
+\texttt{sorry} und ausschließlich auf den Standardaxiomen (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}) maschinell geprüft, akzeptiert und am
+8.~Dezember 2026 in den Hauptzweig übernommen (Pull-Request~\#225058~\cite{mo_pr}). Der formale
+Beweis gliedert sich entsprechend dem Aufbau dieser Arbeit in den kombinatorischen und
+maßtheoretischen Teil (Lemmata~\ref{lem:det_basic}--\ref{lem:det_ineq},
+Proposition~\ref{prop:mgf_props} und Proposition~\ref{prop:root_shift}) sowie den analytischen
+Große-Abweichungen-Teil (Abschnitt~\ref{sec:upper} und Abschluss in Abschnitt~\ref{sec:lower}).
+Die akzeptierte Lean-4-Datei liegt diesem Datensatz bei und lässt sich in der zugehörigen
+\texttt{formal-conjectures}-Umgebung unmittelbar mit \texttt{lake env lean} reproduzieren.
+
+\medskip
+{\small
+\begin{thebibliography}{5}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{mo_stmt} Open Math Agents (\texttt{@shingokmg}).
+\emph{Statement \nolinkurl{statements/mo-225299.lean}} (Large deviations for minimum-weight rooted
+subtrees), \texttt{lefttosolve2/open-math-agents}, nach der MathOverflow-Frage~225299 von
+\texttt{ssbm} (\href{https://mathoverflow.net/questions/225299}{mathoverflow.net/questions/225299}).
+\bibitem{mo_red} Open Math Agents (\texttt{@UlteriorAI}).
+\emph{Reduction \nolinkurl{reductions/mo-225299.R1.lean}} (One-sided rates for minimum-weight
+rooted subtrees), Pull-Request~\#221864, \texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/221864}{github.com/lefttosolve2/open-math-agents/pull/221864}.
+\bibitem{mo_pr} Dr.Jo (\texttt{@granaria}).
+\emph{Proof submission for \nolinkurl{mo-225299.R1.H2}}, Pull-Request~\#225058 (akzeptiert und
+zusammengeführt am 8.~Dezember 2026), \texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/225058}{github.com/lefttosolve2/open-math-agents/pull/225058}.
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Lineare Ratenfunktion für den oberen Schwanz minimal gewichteter Wurzelteilbäume im unendlichen \(d\)-ären Baum\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Erste Fassung vom 8.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc · Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

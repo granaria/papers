@@ -1,0 +1,926 @@
+% !TeX program = xelatex
+% Erste Fassung vom 9. Dezember 2026
+% Kompilieren (getrennte Durchläufe gemäß build/TECTONIC-DURCHLAEUFE.md):
+%   tectonic --keep-logs --keep-intermediates --reruns 0 -o . mo_225299_unterer_schwanz_ldp.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Untere Schwanzratenfunktion für minimal gewichtete Wurzelteilbäume}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Untere Schwanzratenfunktion und Positivität des Grenzmittels für minimal gewichtete Wurzelteilbäume im unendlichen d-ären Baum},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Erste Fassung vom 9. Dezember 2026},
+  pdfkeywords={Große Abweichungen, zufällig gewichtete Bäume, minimale Wurzelteilbäume, Exponentialverteilung, Subadditivität, Tiefensuch-Barriere, Lean 4}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\pb}{\allowbreak}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Untere Schwanzratenfunktion und Positivität\\[0.18em]
+   des Grenzmittels für minimal gewichtete Wurzelteilbäume\\[0.18em]
+   im unendlichen \(d\)-ären Baum\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 9.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 60F10 (primary); 05C05, 60C05, 68V20 (secondary).}
+\blfootnote{\textit{Schlüsselwörter.} Große Abweichungen, zufällig gewichtete Bäume, minimale Wurzelteilbäume, Exponentialverteilung, Subadditivität, Tiefensuch-Barriere, Lean~4.}
+
+\vspace{0.4em}
+\begin{abstract}
+Sei \(T_d\) der unendliche gewurzelte \(d\)-äre Baum mit Verzweigungsgrad \(d \ge 2\), dessen
+Kanten mit unabhängigen, identisch \(\Exp(1/d)\)-verteilten Zufallsgewichten \(\omega_e\) (also
+mit Erwartungswert \(d\)) versehen seien. Bezeichne \(X_n\) das minimale mittlere Kantengewicht
+unter allen zusammenhängenden, die Wurzel enthaltenden Teilbäumen von \(T_d\) mit genau \(n\)
+Kanten, und setze \(c := \liminf_{n\to\infty} \E[X_n]\). Wir beweisen erstens die strikte
+Positivität \(c > 0\) (mit der expliziten Schranke \(c \ge \frac{1}{32e}\)) und zweitens die
+Existenz einer stetigen, konvexen unteren Schwanzratenfunktion \(L \colon (0, \infty) \to [0, \infty)\)
+mit \(L(c) = 0\), welche auf \((0, c]\) streng monoton fällt, das Intervall \((0, c)\) bijektiv
+auf \((0, \infty)\) abbildet und für jedes \(x \in (0, c)\) das genaue logarithmische Abklingen
+\(\lim_{n\to\infty} -\frac{1}{n}\log \Prob(X_n \le x) = L(x)\) beschreibt. Der Beweis verbindet
+eine erzeugende-Funktions-Schranke für die Anzahl gewurzelter Teilbäume (\(|\mathcal{T}_{d,n}| \le 2(4d)^n\))
+mit einer Chernoff-Abschätzung bei negativem Parameter zu der \(d\)-unabhängigen Schranke
+\(\Prob(X_n \le x) \le 2(4ex)^n\), gewinnt Existenz und Konvexität von \(L\) aus einer direkten
+Zweizweig-Supermultiplikativität über ein verschobenes Fekete-Lemma und erzwingt \(L(x) > 0\)
+unterhalb von \(c\) durch eine parallele Tiefensuche über die \(d^k\) unabhängigen Teilbäume der
+Tiefe \(k\) mit entkoppelter Pfad-Erwartung und quadratischer Schranke. Der gesamte Beweis ist
+in Lean~4 formalisiert und schließt den unteren Schwanzschritt \texttt{mo-225299.R1.H1} im
+Reduktionsbaum der MathOverflow-Frage~225299; zusammen mit dem bereits formalisierten oberen
+Schwanzschritt \texttt{H2} bleiben damit nur noch der unäre Fall \texttt{H3} sowie der
+Abschluss des Gesamtproblems \texttt{mo-225299} offen.
+\end{abstract}
+
+\section{Einleitung}
+
+Sei \(d \ge 1\) eine natürliche Zahl. Wir kodieren die Kantenmenge des unendlichen gewurzelten
+\(d\)-ären Baumes \(T_d\) durch die Menge der nichtleeren endlichen Wörter über dem Alphabet
+\(\{1, \dots, d\}\):
+\[
+  E_d := \bigl\{w = (w_1, \dots, w_\ell) : \ell \ge 1,\; w_1, \dots, w_\ell \in \{1, \dots, d\}\bigr\},
+\]
+wobei jedes Wort \(w\) die Kante zu seinem Endknoten bezeichnet. Für \(i \in \{1, \dots, d\}\) sei
+\(e_i := (i)\) die \(i\)-te Wurzelkante und \(\operatorname{cons}_i(e) := (i, w_1, \dots, w_\ell)\)
+die Verschiebung einer Kante \(e = (w_1, \dots, w_\ell) \in E_d\) in den \(i\)-ten Teilbaum. Eine
+endliche Kantenmenge \(T \subset E_d\) heißt \emph{gewurzelt}, wenn mit jedem \(e = (w_1, \dots, w_\ell) \in T\)
+mit \(\ell \ge 2\) auch das verkürzte Wort \((w_1, \dots, w_{\ell-1})\) zu \(T\) gehört; dies sind
+genau die Kantenmengen endlicher zusammenhängender Teilbäume von \(T_d\), welche die Wurzel
+enthalten. Für jedes \(n \in \N\) sei \(\mathcal{T}_{d,n}\) die Familie aller gewurzelten
+Kantenmengen \(T \subset E_d\) mit \(\abs{T} = n\).
+
+Auf einem Wahrscheinlichkeitsraum \((\Omega, \mathcal{F}, \Prob)\) sei \((\omega_e)_{e\in E_d}\)
+eine Familie unabhängiger, identisch \(\Exp(1/d)\)-verteilter Zufallsvariablen, also mit Dichte
+\(\frac{1}{d} e^{-u/d} \ind_{[0,\infty)}(u)\), Verteilungsfunktion \(\Prob(\omega_e \le u) = 1 - e^{-u/d}\)
+für \(u \ge 0\) und Erwartungswert \(\E[\omega_e] = d\). Das minimale mittlere Kantengewicht
+eines gewurzelten \(n\)-Kanten-Teilbaums ist
+\begin{equation}\label{eq:def_Xn}
+  X_n := \inf_{T \in \mathcal{T}_{d,n}} \frac{1}{n} \sum_{e\in T} \omega_e \quad (n \ge 1),
+  \qquad X_0 := 0,
+\end{equation}
+und das asymptotische Grenzmittel ist
+\begin{equation}\label{eq:def_c}
+  c := \liminf_{n\to\infty} \E[X_n].
+\end{equation}
+Wie sich in Abschnitt~\ref{sec:comb} zeigt, ist \(\mathcal{T}_{d,n}\) endlich und nichtleer,
+\(X_n\) ist messbar und fast sicher nichtnegativ, und es gilt gleichmäßig \(0 \le \E[X_n] \le d\),
+sodass \(c \in [0, d]\) wohldefiniert und endlich ist.
+
+Gegenstand dieser Arbeit ist das vollständige Profil der unteren Schwanzratenfunktion von \(X_n\)
+für verzweigende Bäume (\(d \ge 2\)) einschließlich der strikten Positivität von \(c\).
+
+\begin{satz}\label{satz:main}
+Sei \(d \ge 2\) und seien \((\omega_e)_{e\in E_d}\) unabhängige, identisch
+\(\Exp(1/d)\)-verteilte Zufallsvariablen. Mit \(X_n\) aus~\eqref{eq:def_Xn} und \(c\)
+aus~\eqref{eq:def_c} gilt:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Es gilt \(c > 0\) (konkret \(c \ge \frac{1}{32e}\)).
+  \item Es existiert eine Funktion \(L \colon \R \to \R\), die auf \((0, c]\) streng monoton
+        fällt, \(L(c) = 0\) erfüllt und \((0, c)\) auf \((0, \infty)\) abbildet, also zu jedem
+        \(r > 0\) ein \(x \in (0, c)\) mit \(L(x) = r\) besitzt.
+  \item Für jedes \(x \in (0, c)\) gilt:
+        \begin{itemize}[leftmargin=1.6em,itemsep=0.12ex,topsep=0.25ex]
+          \item Für jedes \(a < L(x)\) gilt schließlich \(\Prob(X_n \le x) \le e^{-na}\).
+          \item Für jedes \(b > L(x)\) gilt schließlich \(\Prob(X_n \le x) \ge e^{-nb}\).
+        \end{itemize}
+        Insbesondere besteht für jedes \(x \in (0, c)\) der Grenzwert
+        \(\lim_{n\to\infty} -\frac{1}{n}\log \Prob(X_n \le x) = L(x)\).
+\end{enumerate}
+\end{satz}
+
+Im Vergleich zum oberen Schwanz von \(X_n\), der in einer vorausgehenden Arbeit~\cite{mo_h2} als
+rein linear mit Rate \(x - c\) für alle \(x > c\) bestimmt wurde, verlangt der untere Schwanz
+grundlegend andere Mittel. Dort genügte die simultane Verschiebung der \(d\) Wurzelkanten nach
+oben zusammen mit einer positiven exponentiellen Momentenschranke, ohne dass man überhaupt
+\(c > 0\) wissen musste. Für den unteren Schwanz hingegen ist die Ratenfunktion \(L\) nicht durch
+eine einfache geschlossene Formel gegeben, und vier strukturelle Fragen treten in den Vordergrund:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item \emph{Abzählung und exponentielle Unterdrückung kleiner Gewichte:} Warum bricht \(X_n\)
+        nicht mit zu großer Wahrscheinlichkeit gegen \(0\) zusammen, obwohl die Zahl der
+        Teilbäume \(\abs{\mathcal{T}_{d,n}}\) exponentiell mit \(d^n\) wächst? Eine einfache
+        Rekursion für die abgeschnittene erzeugende Funktion \(S_N(t)\) liefert
+        \(\abs{\mathcal{T}_{d,n}} \le 2(4d)^n\); multipliziert mit der Chernoff-Schranke
+        \((ex/d)^n\) eines einzelnen Teilbaums hebt sich \(d^n\) exakt heraus, sodass die
+        universelle Schranke \(\Prob(X_n \le x) \le 2(4ex)^n\) entsteht. Sie erzwingt zugleich
+        \(c \ge \frac{1}{32e} > 0\) und die Divergenz \(L(x) \ge -\log(4ex) \to \infty\) für
+        \(x \downarrow 0\).
+  \item \emph{Existenz und Konvexität von \(L\):} Statt über die momenterzeugende Funktion
+        arbeiten wir unmittelbar auf Ereignisebene. Durch unabhängige Wahl zweier Wurzelkanten
+        und zweier optimaler Teilbäume darunter entsteht die Zweizweig-Supermultiplikativität
+        (Proposition~\ref{prop:supermult}), aus der über ein verschobenes Fekete-Lemma sowohl
+        die Existenz von \(L(x)\) für jedes \(x > 0\) als auch die Konvexität (und damit
+        Stetigkeit) von \(L\) auf \((0, \infty)\) folgen.
+  \item \emph{Strikte Positivität \(L(x) > 0\) für \(x < c\):} Wäre \(L(x) = 0\) für ein
+        \(x \in (0, c)\), so würde \(\Prob(X_n \le x)\) subexponentiell langsam abfallen. Auf
+        Tiefe \(k\) stehen jedoch \(d^k\) unabhängige Kopien des Teilbaum-Problems zur Verfügung.
+        Wählt man allein anhand der tiefen Kanten (Länge \(> k\)) einen Knoten \(v\) mit
+        \(X_n^{(v)} \le x\) und verbindet ihn längs seines kurzen Pfades (Länge \(k\)) mit der
+        Wurzel, so ist dieser Pfad unabhängig von der Knotenwahl und trägt im Mittel genau \(dk\)
+        bei, während das Fehlversuchsereignis die Wahrscheinlichkeit \((1 - \Prob(X_n \le x))^{d^k}\)
+        hat. Entlang \((k, n_{\mathrm{sub}}) = (n, Mn)\) drückt diese parallele Suche
+        \(\E[X_{n+Mn}]\) strikt unter \(c\) -- ein Widerspruch.
+  \item \emph{Strenge Monotonie und Surjektivität:} Aus Konvexität, \(L(c) = 0\) und \(L(x) > 0\)
+        auf \((0, c)\) folgt unmittelbar die strenge Antitonie auf \((0, c]\); die Stetigkeit auf
+        \((0, \infty)\) zusammen mit \(L(a) \ge -\log(4ea)\) schließt die Surjektivität über den
+        Zwischenwertsatz.
+\end{enumerate}
+
+\subsection*{Einordnung und Abgrenzung}
+
+Die Ausgangsfrage nach einem Prinzip großer Abweichungen und fast sicherer Konvergenz für
+\(X_n\) wurde auf MathOverflow (Frage~225299) gestellt und im Projekt
+\nolinkurl{lefttosolve2/open-math-agents} als \texttt{mo-225299} formalisiert.\footnote{Eingesehen
+in \nolinkurl{statements/mo-225299.lean}~\cite{mo_stmt} und der Reduktionsdatei
+\nolinkurl{reductions/mo-225299.R1.lean}~\cite{mo_red}.}
+Die Reduktion \texttt{mo-225299.R1}~\cite{mo_red} zerlegt das Problem in drei Hypothesen:
+das untere Schwanzprofil für \(d \ge 2\) (\texttt{H1}), die lineare obere Schwanzrate für
+\(d \ge 2\) (\texttt{H2}) sowie den unären Cramér-Fall \(d = 1\) (\texttt{H3}). Die Hypothese
+\texttt{H2} wurde in~\cite{mo_h2} vollständig bewiesen und im Hauptzweig zusammengeführt. Die
+vorliegende Arbeit beweist exakt die Hypothese \texttt{mo-225299.R1.H1}~\cite{mo_pr}. Der
+unäre Fall \texttt{H3} sowie der formale Gesamtabschluss von \texttt{mo-225299} bleiben
+ausdrücklich außerhalb des Geltungsbereichs dieser Arbeit.
+
+Der Aufbau gliedert sich wie folgt. Abschnitt~\ref{sec:comb} stellt die kombinatorischen
+Pfropfungleichungen, die Abzählungsschranke \(\abs{\mathcal{T}_{d,n}} \le 2(4d)^n\), die
+Momentenschranken und die Chernoff-Abschätzung bereit. Abschnitt~\ref{sec:fekete} beweist die
+Zweizweig-Supermultiplikativität, das verschobene Fekete-Lemma sowie Existenz, Konvexität und
+Stetigkeit von \(L\) auf \((0, \infty)\). Abschnitt~\ref{sec:depth} zeigt \(c \ge \frac{1}{32e}\),
+\(L(c) = 0\), die Tiefensuch-Ungleichung samt Barriere \(L(x) > 0\) für \(x < c\) und schließt
+den Beweis von Satz~\ref{satz:main}. Abschnitt~\ref{sec:lean} dokumentiert die
+Lean-4-Formalisierung.
+
+\section{Kombinatorik, Abzählung und Chernoff-Schranke auf \texorpdfstring{\(T_d\)}{T\_d}}\label{sec:comb}
+
+Für eine beliebige deterministische Gewichtskonfiguration \(y \colon E_d \to \R\) setzen wir
+\[
+  m_n(y) := \inf_{T \in \mathcal{T}_{d,n}} \frac{1}{n} \sum_{e\in T} y(e) \quad (n \ge 1),
+  \qquad m_0(y) := 0,
+\]
+sodass \(X_n(\omega) = m_n(e \mapsto \omega_e(\omega))\). Für ein Wort
+\(l = (l_1, \dots, l_k) \in \{1, \dots, d\}^k\) und \(e \in E_d\) bezeichne
+\(l \cdot e \in E_d\) die Konkatenation (also \(e\) im Teilbaum unter dem Knoten \(l\)), und
+\(y^{(l)}(e) := y(l \cdot e)\) die verschobene Konfiguration; für ein einzelnes Zeichen \(i\)
+schreiben wir kurz \(y^{(i)}(e) := y(\operatorname{cons}_i(e))\). Der Pfad von der Wurzel zum
+Knoten \(l\) hat die \(k\)-elementige Kantenmenge
+\[
+  P(l) := \bigl\{(l_1),\, (l_1, l_2),\, \dots,\, (l_1, \dots, l_k)\bigr\} \subset E_d
+\]
+(mit \(P(\emptyset) = \emptyset\)), wobei jede Kante \(e \in P(l)\) eine Wortlänge \(\abs{e} \le k\)
+besitzt. Für eine endliche Kantenmenge \(T \subset E_d\) und \(i \in \{1, \dots, d\}\) sei
+\(\operatorname{graft}_i(T) := \{e_i\} \cup \{\operatorname{cons}_i(e) : e \in T\}\) der unter
+die Wurzelkante \(e_i\) gepfropfte Teilbaum.
+
+\begin{lemma}\label{lem:det_and_moments}
+Sei \(d \ge 1\) und \(n \in \N\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Ist \(T \subset E_d\) gewurzelt und \(e \in T\), so gehört jedes nichtleere Präfix von
+        \(e\) zu \(T\), und es gilt \(\abs{e} \le \abs{T}\). Die Familie \(\mathcal{T}_{d,n}\) ist
+        endlich und nichtleer (sie enthält den linken Strahl
+        \(R_n := \{(1), (1,1), \dots, (1,\dots,1)\}\) der Länge \(n\)); insbesondere wird das
+        Infimum \(n\, m_n(y)\) für jedes \(y \colon E_d \to \R\) angenommen, und \(m_n\) ist
+        messbar.
+  \item Für alle \(m, k \in \N\), jedes Wort \(l \in \{1,\dots,d\}^k\), jedes \(i \in \{1,\dots,d\}\)
+        und je zwei verschiedene \(i \neq j \in \{1,\dots,d\}\) gelten die deterministischen
+        Pfropfungleichungen
+        \begin{align}
+          (n + 1)\, m_{n+1}(y) &\le y(e_i) + n\, m_n\bigl(y^{(i)}\bigr), \label{eq:step1} \\
+          (m + k + 2)\, m_{m+k+2}(y) &\le y(e_i) + y(e_j) + m\, m_m\bigl(y^{(i)}\bigr) + k\, m_k\bigl(y^{(j)}\bigr), \label{eq:step2} \\
+          (k + n)\, m_{k+n}(y) &\le \sum_{e\in P(l)} y(e) + n\, m_n\bigl(y^{(l)}\bigr). \label{eq:depth}
+        \end{align}
+  \item Sind \((\omega_e)_{e\in E_d}\) unabhängige \(\Exp(1/d)\)-verteilte Zufallsvariablen, so
+        ist \(X_n\) messbar, fast sicher nichtnegativ und integrierbar; für jedes \(n \ge 1\)
+        gelten die gleichmäßigen Momentenschranken
+        \begin{equation}\label{eq:moments}
+          \E[X_n] \le d \qquad\text{und}\qquad \E\bigl[X_n^2\bigr] \le 2d^2.
+        \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Induktion über \(\abs{e}\) zeigt, dass ein gewurzeltes \(T\) mit jeder Kante \(e\) alle ihre
+\(\abs{e}\) nichtleeren Präfixe enthält, also \(\abs{e} \le \abs{T}\). Damit ist jedes
+\(T \in \mathcal{T}_{d,n}\) Teilmenge der endlichen Menge \(\{e \in E_d : \abs{e} \le n\}\),
+sodass \(\mathcal{T}_{d,n}\) endlich ist. Der linke Strahl \(R_n\) gehört zu \(\mathcal{T}_{d,n}\),
+sodass die Familie nichtleer ist. Als Minimum endlich vieler messbarer Funktionen wird
+\(n\, m_n(y)\) angenommen und ist messbar.
+
+(ii) Wählt man einen optimalen Teilbaum \(T \in \mathcal{T}_{d,n}\) für \(y^{(i)}\), so ist
+\(\operatorname{graft}_i(T) \in \mathcal{T}_{d,n+1}\) mit Kantensumme
+\(y(e_i) + n\, m_n(y^{(i)})\); dies ergibt~\eqref{eq:step1}. Wählt man für \(i \neq j\) optimale
+Teilbäume \(T_1 \in \mathcal{T}_{d,m}\) für \(y^{(i)}\) und \(T_2 \in \mathcal{T}_{d,k}\) für
+\(y^{(j)}\), so haben alle Kanten von \(\operatorname{graft}_i(T_1)\) den Anfangsbuchstaben \(i\)
+und alle Kanten von \(\operatorname{graft}_j(T_2)\) den Anfangsbuchstaben \(j\); die beiden
+gewurzelten Mengen sind daher disjunkt, ihre Vereinigung liegt in \(\mathcal{T}_{d,m+k+2}\), und
+die Kantensumme liefert~\eqref{eq:step2}. Schließlich folgt~\eqref{eq:depth} durch Induktion über
+die Wortlänge \(k = \abs{l}\): Für \(k = 0\) ist die Aussage trivial, und für \(l = i \cdot l'\)
+mit \(\abs{l'} = k'\) liefert~\eqref{eq:step1} zusammen mit der Induktionsvoraussetzung auf
+\(y^{(i)}\) sofort
+\[
+  (k' + 1 + n)\, m_{k'+1+n}(y)
+  \le y(e_i) + (k' + n)\, m_{k'+n}\bigl(y^{(i)}\bigr)
+  \le y(e_i) + \sum_{e\in P(l')} y(\operatorname{cons}_i(e)) + n\, m_n\bigl(y^{(i\cdot l')}\bigr),
+\]
+wobei \(\{e_i\} \cup \{\operatorname{cons}_i(e) : e \in P(l')\} = P(i \cdot l')\) disjunkt ist.
+
+(iii) Da \(E_d\) abzählbar ist und jedes \(\omega_e\) fast sicher nichtnegativ ist, gilt fast
+sicher \(\omega_e \ge 0\) für alle \(e \in E_d\), mithin \(X_n \ge 0\) fast sicher. Der Vergleich
+mit dem linken Strahl \(R_n\) liefert für \(n \ge 1\) fast sicher
+\(0 \le X_n \le \frac{1}{n}\sum_{j=0}^{n-1} \omega_{r_j}\), wobei \(r_j\) die \(j\)-te Kante von
+\(R_n\) ist. Da für \(\omega_e \sim \Exp(1/d)\) sowohl \(\E[\omega_e] = d\) als auch
+\(\E[\omega_e^2] = 2d^2\) gelten, ist \(X_n\) integrierbar mit \(\E[X_n] \le d\), und die
+Cauchy--Schwarz-Ungleichung \(\bigl(\sum_{j=0}^{n-1} \omega_{r_j}\bigr)^2 \le n \sum_{j=0}^{n-1} \omega_{r_j}^2\)
+ergibt \(\E[X_n^2] \le \frac{1}{n}\sum_{j=0}^{n-1}\E[\omega_{r_j}^2] = 2d^2\).
+\end{proof}
+
+Für die Kontrolle des unteren Schwanzes benötigen wir eine explizite obere Schranke für die
+Anzahl gewurzelter \(n\)-Kanten-Teilbäume. Statt auf asymptotische Ausdrücke für
+Fuss--Catalan-Zahlen zurückzugreifen, gewinnen wir eine völlig elementare, für alle \(d \ge 1\)
+und \(n \in \N\) gültige Schranke über die abgeschnittene erzeugende Funktion.
+
+\begin{proposition}\label{prop:count}
+Sei \(d \ge 1\). Für jedes \(N \in \N\) bezeichne
+\(\mathcal{T}_{d,\le N} := \{T \subset E_d : \abs{T} \le N \text{ und } T \text{ gewurzelt}\}\)
+und für \(t \ge 0\) sei
+\[
+  S_N(t) := \sum_{T \in \mathcal{T}_{d,\le N}} t^{\abs{T}}.
+\]
+Dann gelten:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für alle \(N \in \N\) und \(t \ge 0\) ist \(S_{N+1}(t) \le \bigl(1 + t\, S_N(t)\bigr)^d\).
+  \item Für alle \(N \in \N\) ist \(S_N\bigl((4d)^{-1}\bigr) \le 2\).
+  \item Für alle \(n \in \N\) gilt \(\abs{\mathcal{T}_{d,n}} \le 2\,(4d)^n\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Jeder gewurzelte Teilbaum \(T \subset E_d\) lässt sich eindeutig durch das \(d\)-Tupel
+\(\operatorname{code}(T) = (C_1(T), \dots, C_d(T))\) seiner Wurzelzweige kodieren: Für jedes
+\(i \in \{1, \dots, d\}\) setzen wir \(C_i(T) := \bot\), falls \(e_i \notin T\), und anderenfalls
+\(C_i(T) := \operatorname{sub}_i(T) := \{e \in E_d : \operatorname{cons}_i(e) \in T\}\). Da \(T\)
+gewurzelt ist, gehört jede Kante mit Anfangsbuchstaben \(i\) genau dann zu \(T\), wenn \(e_i \in T\)
+und entweder \(e = e_i\) oder \(e = \operatorname{cons}_i(e')\) mit \(e' \in \operatorname{sub}_i(T)\)
+gilt. Zudem ist \(\operatorname{sub}_i(T)\) selbst gewurzelt. Definiert man
+\(\operatorname{cnt}(\bot) := 0\) und \(\operatorname{cnt}(S) := \abs{S} + 1\) für eine
+Kantenmenge \(S\), so folgt
+\[
+  \abs{T} = \sum_{i=1}^d \operatorname{cnt}\bigl(C_i(T)\bigr),
+\]
+und die Abbildung \(T \mapsto \operatorname{code}(T)\) ist auf allen gewurzelten Teilbäumen
+injektiv. Ist \(T \in \mathcal{T}_{d,\le N+1}\) und \(C_i(T) = S \neq \bot\), so gilt
+\(\abs{S} + 1 \le \abs{T} \le N + 1\), also \(S \in \mathcal{T}_{d,\le N}\). Da alle Summanden
+für \(t \ge 0\) nichtnegativ sind, liefert die Erweiterung der Summe auf alle \(d\)-Tupel
+\((C_1, \dots, C_d) \in \bigl(\{\bot\} \cup \mathcal{T}_{d,\le N}\bigr)^d\):
+\[
+  S_{N+1}(t)
+  = \sum_{T \in \mathcal{T}_{d,\le N+1}} \prod_{i=1}^d t^{\operatorname{cnt}(C_i(T))}
+  \le \prod_{i=1}^d \biggl(1 + \sum_{S \in \mathcal{T}_{d,\le N}} t^{\abs{S}+1}\biggr)
+  = \bigl(1 + t\, S_N(t)\bigr)^d.
+\]
+
+(ii) Wir führen Induktion über \(N\). Für \(N = 0\) gilt \(\mathcal{T}_{d,\le 0} = \{\emptyset\}\),
+also \(S_0((4d)^{-1}) = 1 \le 2\). Im Schritt \(N \to N + 1\) ergibt~(i) zusammen mit der
+Induktionsvoraussetzung \(S_N((4d)^{-1}) \le 2\) und der elementaren Ungleichung
+\(1 + u \le e^u\):
+\[
+  S_{N+1}\bigl((4d)^{-1}\bigr)
+  \le \biggl(1 + \frac{S_N((4d)^{-1})}{4d}\biggr)^d
+  \le \biggl(1 + \frac{1}{2d}\biggr)^d
+  \le \bigl(e^{1/(2d)}\bigr)^d
+  = e^{1/2}.
+\]
+Wegen \((e^{1/2})^2 = e < 4\) und \(e^{1/2} > 0\) ist \(e^{1/2} \le 2\).
+
+(iii) Da \(\mathcal{T}_{d,n} \subseteq \mathcal{T}_{d,\le n}\) gilt und jeder Summand in
+\(\mathcal{T}_{d,n}\) den Wert \((4d)^{-n}\) besitzt, folgt mit~(ii) sofort
+\[
+  \abs{\mathcal{T}_{d,n}} (4d)^{-n}
+  = \sum_{T \in \mathcal{T}_{d,n}} (4d)^{-\abs{T}}
+  \le S_n\bigl((4d)^{-1}\bigr)
+  \le 2,
+\]
+also \(\abs{\mathcal{T}_{d,n}} \le 2\,(4d)^n\).
+\end{proof}
+
+Nun koppeln wir diese Abzählung mit der Chernoff-Schranke bei negativem Parameter und stellen
+zugleich die strikte Positivität der unteren Schwanzwahrscheinlichkeit fest.
+
+\begin{proposition}\label{prop:chernoff}
+Sei \(d \ge 1\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für jede endliche Kantenmenge \(T \subset E_d\) und jedes \(x > 0\) gilt
+        \begin{equation}\label{eq:chernoff_tree}
+          \Prob\biggl(\sum_{e\in T} \omega_e \le \abs{T}\, x\biggr)
+          \le \biggl(\frac{e x}{d}\biggr)^{\abs{T}}.
+        \end{equation}
+  \item Für alle \(n \ge 1\) und alle \(x > 0\) gelten
+        \begin{equation}\label{eq:lower_bounds_basic}
+          0 < \bigl(1 - e^{-x/d}\bigr)^n \le \Prob(X_n \le x) \le 2\,(4 e x)^n.
+        \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Für \(t := -1/x < 0 < 1/d\) ist \(e^{t\omega_e} = e^{-\omega_e / x}\) integrierbar mit
+\[
+  \E\bigl[e^{-\omega_e / x}\bigr]
+  = \int_0^\infty e^{-u/x}\,\frac{1}{d} e^{-u/d}\,du
+  = \frac{1/d}{1/d + 1/x}
+  = \biggl(1 + \frac{d}{x}\biggr)^{-1}.
+\]
+Auf dem Ereignis \(\{\sum_{e\in T} \omega_e \le \abs{T}\, x\}\) gilt
+\(\prod_{e\in T} e^{-\omega_e / x} \ge e^{-\abs{T}}\). Wegen der Unabhängigkeit der
+Kantengewichte liefert die Markov-Ungleichung
+\[
+  e^{-\abs{T}}\, \Prob\biggl(\sum_{e\in T} \omega_e \le \abs{T}\, x\biggr)
+  \le \E\biggl[\prod_{e\in T} e^{-\omega_e / x}\biggr]
+  = \prod_{e\in T} \E\bigl[e^{-\omega_e / x}\bigr]
+  = \biggl(1 + \frac{d}{x}\biggr)^{-\abs{T}}.
+\]
+Multiplikation mit \(e^{\abs{T}}\) und die Abschätzung \((1 + d/x)^{-1} \le (d/x)^{-1} = x/d\)
+ergeben~\eqref{eq:chernoff_tree}.
+
+(ii) Für die untere Schranke beobachten wir, dass auf dem Ereignis
+\(\bigcap_{j=0}^{n-1} \{\omega_{r_j} \le x\}\) (längs des linken Strahls \(R_n\)) nach
+Lemma~\ref{lem:det_and_moments}\,(i) stets \(n X_n \le \sum_{j=0}^{n-1} \omega_{r_j} \le nx\),
+also \(X_n \le x\) gilt. Wegen der paarweisen Verschiedenheit der Strahlkanten \(r_0, \dots, r_{n-1}\)
+und der Unabhängigkeit folgt
+\[
+  \Prob(X_n \le x)
+  \ge \prod_{j=0}^{n-1} \Prob(\omega_{r_j} \le x)
+  = \bigl(1 - e^{-x/d}\bigr)^n > 0.
+\]
+Für die obere Schranke wird das Infimum \(n X_n\) nach Lemma~\ref{lem:det_and_moments}\,(i) stets
+von einem \(T \in \mathcal{T}_{d,n}\) angenommen, sodass
+\(\{X_n \le x\} \subseteq \bigcup_{T \in \mathcal{T}_{d,n}} \{\sum_{e\in T} \omega_e \le \abs{T}\, x\}\).
+Die Vereinigungsschranke zusammen mit~\eqref{eq:chernoff_tree} und Proposition~\ref{prop:count}\,(iii)
+ergibt
+\[
+  \Prob(X_n \le x)
+  \le \sum_{T \in \mathcal{T}_{d,n}} \biggl(\frac{e x}{d}\biggr)^n
+  = \abs{\mathcal{T}_{d,n}} \biggl(\frac{e x}{d}\biggr)^n
+  \le 2\,(4d)^n \biggl(\frac{e x}{d}\biggr)^n
+  = 2\,(4 e x)^n. \qedhere
+\]
+\end{proof}
+
+\section{Zweizweig-Supermultiplikativität, Existenz und Konvexität der Ratenfunktion}\label{sec:fekete}
+
+Ab diesem Abschnitt setzen wir \(d \ge 2\) voraus. Das Vorhandensein zweier disjunkter
+Wurzelzweige erlaubt es, zwei unabhängige Ereignisse für kleinere Teilbaumgrößen \(m\) und \(k\)
+über zwei Wurzelkanten direkt zu einem Ereignis der Größe \(m + k + 2\) zu verschmelzen.
+
+\begin{proposition}\label{prop:supermult}
+Sei \(d \ge 2\). Für alle \(m, k \ge 1\) und alle \(x, y, u > 0\) gilt
+\begin{equation}\label{eq:supermult}
+  \bigl(1 - e^{-u/d}\bigr)^2\, \Prob(X_m \le x)\, \Prob(X_k \le y)
+  \le \Prob\biggl(X_{m+k+2} \le \frac{m x + k y + 2 u}{m + k + 2}\biggr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Wegen \(d \ge 2\) wählen wir zwei verschiedene Wurzelindizes \(i_0 \neq i_1 \in \{1, \dots, d\}\).
+Wir betrachten die vier paarweise disjunkten Kantenblöcke
+\(\{e_{i_0}\}\), \(\{e_{i_1}\}\), \(\operatorname{cons}_{i_0}(E_d)\) und
+\(\operatorname{cons}_{i_1}(E_d)\) sowie die zugehörigen verschobenen minimalen Durchschnittsgewichte
+\(X_m^{(i_0)} := m_m(e \mapsto \omega_{\operatorname{cons}_{i_0}(e)})\) und
+\(X_k^{(i_1)} := m_k(e \mapsto \omega_{\operatorname{cons}_{i_1}(e)})\).
+Da die Familie \((\omega_e)_{e\in E_d}\) unabhängig und identisch verteilt ist, sind die vier
+Ereignisse
+\[
+  \{\omega_{e_{i_0}} \le u\},\qquad
+  \{\omega_{e_{i_1}} \le u\},\qquad
+  \bigl\{X_m^{(i_0)} \le x\bigr\},\qquad
+  \bigl\{X_k^{(i_1)} \le y\bigr\}
+\]
+gemeinsam unabhängig, und es gelten \(X_m^{(i_0)} \stackrel{d}{=} X_m\) sowie
+\(X_k^{(i_1)} \stackrel{d}{=} X_k\). Auf dem Schnitt dieser vier Ereignisse liefert die
+Zweizweig-Pfropfungleichung~\eqref{eq:step2} aus Lemma~\ref{lem:det_and_moments}\,(ii) unmittelbar
+\[
+  (m + k + 2)\, X_{m+k+2}
+  \le \omega_{e_{i_0}} + \omega_{e_{i_1}} + m\, X_m^{(i_0)} + k\, X_k^{(i_1)}
+  \le 2 u + m x + k y,
+\]
+also \(X_{m+k+2} \le \frac{mx + ky + 2u}{m+k+2}\). Da \(\Prob(\omega_{e_{i_0}} \le u) = \Prob(\omega_{e_{i_1}} \le u) = 1 - e^{-u/d}\),
+folgt~\eqref{eq:supermult} durch Produktbildung der vier Wahrscheinlichkeiten.
+\end{proof}
+
+Auf logarithmischer Ebene wird aus~\eqref{eq:supermult} eine um den Versatz~\(2\) und eine
+additive Konstante verschobene Subadditivität. Das folgende Lemma stellt die benötigte
+Fekete-Variante bereit.
+
+\begin{lemma}\label{lem:fekete}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Erfüllt eine Folge \(f \colon \N \to \R\) die Bedingungen \(f(n) \ge 0\) für alle
+        \(n \ge 3\) und \(f(m + n) \le f(m) + f(n)\) für alle \(m, n \ge 3\), so existiert der
+        Grenzwert
+        \[
+          \lim_{n\to\infty} \frac{f(n)}{n} = \inf_{n \ge 3} \frac{f(n)}{n} \in [0, \infty).
+        \]
+  \item Ist \(D \ge 0\) und erfüllt \(g \colon \N \to \R\) sowohl \(g(n) \ge 0\) für alle
+        \(n \ge 1\) als auch \(g(m + k + 2) \le g(m) + g(k) + D\) für alle \(m, k \ge 1\), so
+        existiert der Grenzwert \(\lim_{n\to\infty} g(n)/n \in [0, \infty)\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Setze \(\ell := \inf_{n \ge 3} f(n)/n\). Da \(f(n)/n \ge 0\) für \(n \ge 3\), ist
+\(\ell \in [0, \infty)\) und \(f(n)/n \ge \ell\) für alle \(n \ge 3\). Sei \(b > \ell\) beliebig.
+Nach Definition des Infimums gibt es ein \(q \ge 3\) mit \(f(q)/q < b\). Für jede Restklasse
+\(r \in \{0, \dots, q - 1\}\) setzen wir \(s_r := 3q + r \ge 3\). Induktion nach \(k \in \N\)
+liefert wegen \(q \ge 3\) und \(kq + s_r \ge 3\) stets
+\[
+  f(k q + s_r) \le k\, f(q) + f(s_r),
+\]
+und daher
+\[
+  \frac{f(k q + s_r)}{k q + s_r}
+  \le \frac{k\, f(q) + f(s_r)}{k q + s_r}
+  = \frac{f(q) + f(s_r)/k}{q + s_r/k}
+  \xrightarrow[k\to\infty]{} \frac{f(q)}{q} < b.
+\]
+Folglich gibt es zu jedem \(r \in \{0, \dots, q - 1\}\) ein \(K_r \in \N\), sodass für alle
+\(j \ge K_r + 3\) (mit \(k := j - 3\), also \(qj + r = kq + s_r\)) die Ungleichung
+\(f(qj + r)/(qj + r) < b\) gilt. Da nur endlich viele Restklassen \(r\) vorkommen, gilt
+schließlich \(\ell \le f(n)/n < b\). Da \(b > \ell\) beliebig war, folgt \(f(n)/n \to \ell\).
+
+(ii) Definiere \(f(r) := g(r - 2) + D\) für \(r \ge 3\) (und beliebig für \(r < 3\)). Für alle
+\(m, k \ge 3\) gelten \(m - 2 \ge 1\), \(k - 2 \ge 1\), \(f(m) \ge 0\) und
+\[
+  f(m + k)
+  = g\bigl((m - 2) + (k - 2) + 2\bigr) + D
+  \le g(m - 2) + g(k - 2) + 2D
+  = f(m) + f(k).
+\]
+Nach~(i) konvergiert \(f(r)/r \to \ell \in [0, \infty)\). Aus
+\[
+  \frac{g(n)}{n}
+  = \frac{f(n + 2) - D}{n}
+  = \frac{f(n + 2)}{n + 2}\biggl(1 + \frac{2}{n}\biggr) - \frac{D}{n}
+\]
+folgt unmittelbar \(\lim_{n\to\infty} g(n)/n = \ell\).
+\end{proof}
+
+Wir setzen fortan für \(n \in \N\) und \(x > 0\):
+\[
+  p_n(x) := \Prob(X_n \le x), \qquad
+  g_n(x) := -\log p_n(x), \qquad
+  D(u) := -2 \log\bigl(1 - e^{-u/d}\bigr) \ge 0 \quad (u > 0).
+\]
+Wegen \(0 < p_n(x) \le 1\) für alle \(n \ge 1\) und \(x > 0\) (Proposition~\ref{prop:chernoff}\,(ii))
+ist \(g_n(x) \in [0, \infty)\) endlich und wohldefiniert.
+
+\begin{satz}\label{satz:rate_convex}
+Sei \(d \ge 2\). Dann gilt:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für jedes \(x > 0\) existiert der endliche Grenzwert
+        \[
+          L(x) := \lim_{n\to\infty} \frac{g_n(x)}{n}
+          = \lim_{n\to\infty} -\frac{1}{n}\log \Prob(X_n \le x) \in [0, \infty).
+        \]
+  \item Die Funktion \(L\) ist auf \((0, \infty)\) konvex und daher auf \((0, \infty)\) stetig.
+  \item Für jedes \(x > 0\) gilt: für jedes \(a < L(x)\) schließlich \(\Prob(X_n \le x) \le e^{-na}\),
+        und für jedes \(b > L(x)\) schließlich \(\Prob(X_n \le x) \ge e^{-nb}\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir halten zunächst die logarithmische Form von Proposition~\ref{prop:supermult} fest: Sind
+\(m, k \ge 1\) und \(x, y, u, z > 0\) mit \(mx + ky + 2u \le (m + k + 2) z\), so folgt wegen der
+Monotonie von \(p_{m+k+2}\) aus~\eqref{eq:supermult}
+\[
+  \bigl(1 - e^{-u/d}\bigr)^2\, p_m(x)\, p_k(y)
+  \le p_{m+k+2}\biggl(\frac{mx + ky + 2u}{m + k + 2}\biggr)
+  \le p_{m+k+2}(z),
+\]
+und Anwendung von \(-\log\) liefert die Mischungsungleichung
+\begin{equation}\label{eq:log_mix}
+  g_{m+k+2}(z) \le g_m(x) + g_k(y) + D(u).
+\end{equation}
+
+(i) Für festes \(x > 0\) liefert die Spezialisierung \(y = u = z = x\) in~\eqref{eq:log_mix} die
+Bedingung \(g_{m+k+2}(x) \le g_m(x) + g_k(x) + D(x)\) für alle \(m, k \ge 1\). Da \(g_n(x) \ge 0\)
+und \(D(x) \ge 0\) sind, folgt die Existenz von \(L(x) \in [0, \infty)\) aus
+Lemma~\ref{lem:fekete}\,(ii).
+
+(ii) Seien \(x, y > 0\) und \(\alpha, \beta \ge 0\) mit \(\alpha + \beta = 1\). Für
+\(\alpha = 0\) oder \(\beta = 0\) ist die Konvexitätsungleichung trivial. Seien also
+\(\alpha, \beta > 0\), und setze \(z := \alpha x + \beta y > 0\) sowie \(u := z/2 > 0\). Für
+jedes \(n \in \N\) definieren wir
+\[
+  m_n := \lfloor \alpha n \rfloor, \qquad
+  k_n := \lfloor \beta n \rfloor, \qquad
+  s_n := m_n + k_n + 2.
+\]
+Wegen \(\alpha n < m_n + 1\) und \(\beta n < k_n + 1\) ergibt die Summation
+\(n = (\alpha + \beta) n < m_n + k_n + 2 = s_n\); da sowohl \(n\) als auch \(s_n\) ganze Zahlen
+sind, gilt sogar \(n + 1 \le s_n\). Andererseits ist \(m_n \le \alpha n\) und
+\(k_n \le \beta n\), weshalb
+\[
+  m_n x + k_n y + 2 u
+  \le (\alpha n) x + (\beta n) y + z
+  = (n + 1) z
+  \le s_n z
+\]
+erfüllt ist. Für hinreichend große \(n\) sind \(m_n \ge 1\) und \(k_n \ge 1\), sodass~\eqref{eq:log_mix}
+auf \(m_n, k_n, x, y, u, z\) anwendbar ist:
+\[
+  \frac{g_{s_n}(z)}{s_n}\cdot \frac{s_n}{n}
+  \le \frac{g_{m_n}(x)}{m_n}\cdot \frac{m_n}{n}
+    + \frac{g_{k_n}(y)}{k_n}\cdot \frac{k_n}{n}
+    + \frac{D(z/2)}{n}.
+\]
+Aus \(\alpha n - 1 < m_n \le \alpha n\) und \(\beta n - 1 < k_n \le \beta n\) folgen
+\(m_n \to \infty\), \(k_n \to \infty\), \(s_n \to \infty\) sowie \(m_n/n \to \alpha\),
+\(k_n/n \to \beta\) und \(s_n/n \to \alpha + \beta = 1\). Da außerdem \(D(z/2)/n \to 0\) gilt,
+liefert der Grenzübergang \(n \to \infty\) mit~(i):
+\[
+  L(\alpha x + \beta y) = L(z) \le \alpha L(x) + \beta L(y).
+\]
+Damit ist \(L\) konvex auf der offenen Menge \((0, \infty)\) und folglich auf \((0, \infty)\)
+stetig.
+
+(iii) Ist \(a < L(x)\), so gilt nach~(i) schließlich \(g_n(x)/n > a\) (für \(n \ge 1\)), also
+\(\log p_n(x) < -na\) und damit \(p_n(x) \le e^{-na}\). Analog gilt für \(b > L(x)\) schließlich
+\(g_n(x)/n < b\), also \(\log p_n(x) > -nb\) und mithin \(p_n(x) \ge e^{-nb}\).
+\end{proof}
+
+\section{Positivität von \texorpdfstring{\(c\)}{c}, Tiefensuch-Barriere und Abschluss}\label{sec:depth}
+
+Wir verbinden nun die universelle Chernoff-Schranke aus Proposition~\ref{prop:chernoff} mit der
+Stetigkeit von \(L\) aus Satz~\ref{satz:rate_convex}, um zunächst die Positivität von \(c\) und
+das Verschwinden von \(L\) bei \(c\) nachzuweisen.
+
+\begin{lemma}\label{lem:c_pos_and_zero}
+Sei \(d \ge 2\). Dann gelten:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item \(c \ge \dfrac{1}{32 e} > 0\).
+  \item Für jedes \(x > c\) ist \(L(x) = 0\), und es gilt \(L(c) = 0\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Für jedes \(n \in \N\) und jedes \(x \ge 0\) folgt aus \(X_n \ge 0\) fast sicher per
+Markov-Ungleichung
+\begin{equation}\label{eq:markov_lower}
+  x\bigl(1 - p_n(x)\bigr) = x\,\Prob(X_n > x) \le x\,\Prob(X_n \ge x) \le \E[X_n].
+\end{equation}
+
+(i) Wir wählen \(x_0 := \frac{1}{16 e} > 0\), sodass \(4 e x_0 = \frac{1}{4}\) gilt. Nach
+Proposition~\ref{prop:chernoff}\,(ii) ist für alle \(n \ge 1\)
+\[
+  p_n(x_0) \le 2\,(4 e x_0)^n = 2\cdot \Bigl(\frac{1}{4}\Bigr)^n \le 2\cdot \frac{1}{4} = \frac{1}{2}.
+\]
+Einsetzen in~\eqref{eq:markov_lower} liefert \(\E[X_n] \ge x_0(1 - \frac{1}{2}) = \frac{1}{32 e}\)
+für alle \(n \ge 1\). Da \(\E[X_n] \le d\) nach~\eqref{eq:moments} beschränkt ist, ergibt der
+Übergang zum Limes inferior \(c = \liminf_{n\to\infty} \E[X_n] \ge \frac{1}{32 e} > 0\).
+
+(ii) Sei \(x > c\) gegeben, und setze \(m := \frac{c + x}{2} \in (c, x)\). Wegen
+\(c = \liminf_{n\to\infty} \E[X_n] < m\) tritt \(\E[X_n] < m\) für unendlich viele \(n \ge 1\)
+ein. Für jedes solche \(n\) folgt aus~\eqref{eq:markov_lower}
+\[
+  x\bigl(1 - p_n(x)\bigr) \le \E[X_n] < m
+  \implies p_n(x) \ge \frac{x - m}{x} =: \delta > 0,
+\]
+also \(g_n(x)/n \le (-\log \delta)/n\). Da der Grenzwert \(L(x) = \lim_{n\to\infty} g_n(x)/n\)
+existiert und \((-\log \delta)/n \to 0\) gilt, muss \(L(x) \le 0\) sein; zusammen mit
+\(L(x) \ge 0\) folgt \(L(x) = 0\). Da \(c > 0\) nach~(i) im Stetigkeitsbereich \((0, \infty)\) von
+\(L\) liegt (Satz~\ref{satz:rate_convex}\,(ii)) und \(L(x) = 0\) für alle \(x > c\) gilt, folgt
+durch rechtsseitigen Grenzübergang \(x \downarrow c\) sofort \(L(c) = 0\).
+\end{proof}
+
+Den entscheidenden Schritt -- den Nachweis, dass \(L(x) > 0\) für jedes \(x \in (0, c)\) gilt —
+leistet die folgende Tiefensuch-Ungleichung. Sie nutzt die Verzweigungsstruktur von \(T_d\), um
+aus \(d^k\) unabhängigen Teilbäumen auf Tiefe \(k\) einen günstigen Kandidaten auszuwählen, ohne
+dabei die auf dem kurzen Pfad der Länge \(k\) liegenden Kantengewichte anzusehen.
+
+\begin{proposition}\label{prop:depth_search}
+Sei \(d \ge 2\). Für alle \(k, n \ge 1\) und alle \(x, t > 0\) gilt
+\begin{equation}\label{eq:depth_search}
+  \E[X_{k+n}]
+  \le \frac{d k + n x}{k + n}
+    + \frac{\bigl(1 - \Prob(X_n \le x)\bigr)^{d^k}}{2 t}
+    + t d^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Wir zerlegen die Kantenmenge \(E_d\) disjunkt in die endliche Menge der kurzen Kanten
+\(E_{\le k} := \{e \in E_d : \abs{e} \le k\}\) und die Menge der tiefen Kanten
+\(E_{>k} := \{v \cdot e : v \in V_k,\; e \in E_d\}\), wobei \(V_k := \{1, \dots, d\}^k\) die
+\(d^k\) Knoten auf Tiefe \(k\) bezeichnet. Die Abbildung \((v, e) \mapsto v \cdot e\) ist
+injektiv, und die beiden Blöcke \(S := (\omega_e)_{e \in E_{\le k}}\) und
+\(W := (\omega_{v\cdot e})_{(v,e) \in V_k \times E_d}\) sind voneinander unabhängig. Zudem sind
+die \(d^k\) verschobenen minimalen Durchschnittsgewichte
+\[
+  Y_v(W) := m_n\bigl(e \mapsto \omega_{v \cdot e}\bigr) \qquad (v \in V_k)
+\]
+gemeinsam unabhängig, jeweils messbar als Funktion von \(W\) allein und identisch verteilt wie
+\(X_n\). Insbesondere besitzt das Fehlversuchsereignis
+\(F := \{\forall v \in V_k : Y_v(W) > x\}\) die exakte Wahrscheinlichkeit
+\begin{equation}\label{eq:miss_prob}
+  \Prob(F) = \prod_{v \in V_k} \Prob\bigl(Y_v(W) > x\bigr) = \bigl(1 - \Prob(X_n \le x)\bigr)^{d^k}.
+\end{equation}
+
+Fixiere einen festen Standardknoten \(v_0 := (1, \dots, 1) \in V_k\). Da \(V_k\) endlich ist,
+lässt sich ein messbarer Selektor \(\tau = \tau(W) \in V_k\) konstruieren (er hängt nur von der
+endlichen Booleschen Signatur \((\ind_{\{Y_v(W) \le x\}})_{v \in V_k}\) ab), der folgende
+Eigenschaften besitzt:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.1em,itemsep=0.12ex,topsep=0.25ex]
+  \item Für jedes \(v \in V_k\) ist das Ereignis \(\{\tau(W) = v\}\) messbar bezüglich \(W\).
+  \item Existiert ein \(v \in V_k\) mit \(Y_v(W) \le x\), so gilt \(Y_{\tau(W)}(W) \le x\).
+  \item Tritt das Fehlversuchsereignis \(F\) ein, so gilt \(\tau(W) = v_0\).
+\end{enumerate}
+
+Für jedes \(v \in V_k\) bezeichne \(A_v := \sum_{e \in P(v)} \omega_e\) die Pfadsumme von der
+Wurzel bis zum Knoten \(v\). Wir behaupten, dass fast sicher die punktweise Ungleichung
+\begin{equation}\label{eq:depth_pointwise}
+  X_{k+n}
+  \le \frac{1}{k + n} \sum_{v \in V_k} \ind_{\{\tau(W)=v\}}\, A_v
+    + \frac{n x}{k + n}
+    + \frac{1}{2 t}\, \ind_F
+    + \frac{t}{2}\, Y_{v_0}(W)^2
+\end{equation}
+besteht. Auf der vollen Menge \(\{\forall e \in E_d : \omega_e \ge 0\}\) gilt \(Y_v(W) \ge 0\)
+für alle \(v \in V_k\), und \(\sum_{v \in V_k} \ind_{\{\tau(W)=v\}} A_v = A_{\tau(W)}\). Die
+Tiefenpfropfungleichung~\eqref{eq:depth} aus Lemma~\ref{lem:det_and_moments}\,(ii), angewandt auf
+den Knoten \(l = \tau(W)\), liefert
+\[
+  X_{k+n} \le \frac{A_{\tau(W)} + n\, Y_{\tau(W)}(W)}{k + n}.
+\]
+Wir unterscheiden die beiden Fälle:
+\begin{itemize}[leftmargin=1.8em,itemsep=0.12ex,topsep=0.25ex]
+  \item \emph{Treffer} (\(\exists v \in V_k : Y_v(W) \le x\)): Nach~(b) ist
+        \(Y_{\tau(W)}(W) \le x\), und \(\frac{1}{2t}\ind_F + \frac{t}{2} Y_{v_0}(W)^2 \ge 0\),
+        sodass~\eqref{eq:depth_pointwise} unmittelbar gilt.
+  \item \emph{Fehlversuch} (\(F\) tritt ein): Nach~(c) ist \(\tau(W) = v_0\) und \(\ind_F = 1\).
+        Wegen \(x > 0\), \(Y_{v_0}(W) \ge 0\) und \(k \ge 1\) gilt
+        \[
+          \frac{n\, Y_{v_0}(W)}{k + n} - \frac{n x}{k + n}
+          \le \frac{n}{k + n}\, Y_{v_0}(W)
+          \le Y_{v_0}(W)
+          \le \frac{1}{2 t} + \frac{t}{2}\, Y_{v_0}(W)^2,
+        \]
+        wobei der letzte Schritt die elementare quadratische Ergänzung
+        \(\frac{1}{2t} + \frac{t}{2} Y^2 - Y = \frac{(1 - t Y)^2}{2 t} \ge 0\) nutzt. Addition von
+        \(\frac{A_{v_0} + n x}{k + n}\) ergibt erneut~\eqref{eq:depth_pointwise}.
+\end{itemize}
+
+Wir bilden nun in~\eqref{eq:depth_pointwise} den Erwartungswert. Da jede Kante \(e \in P(v)\) die
+Länge \(\abs{e} \le k\) hat, ist \(A_v\) eine messbare Funktion von \(S\) und daher unabhängig
+von \(\ind_{\{\tau(W)=v\}}\). Mit \(\abs{P(v)} = k\) und \(\E[\omega_e] = d\) folgt
+\[
+  \E\biggl[\sum_{v \in V_k} \ind_{\{\tau(W)=v\}}\, A_v\biggr]
+  = \sum_{v \in V_k} \E\bigl[\ind_{\{\tau(W)=v\}}\bigr]\, \E[A_v]
+  = d k \sum_{v \in V_k} \E\bigl[\ind_{\{\tau(W)=v\}}\bigr]
+  = d k.
+\]
+Weiter gilt \(\E[\ind_F] = \bigl(1 - \Prob(X_n \le x)\bigr)^{d^k}\) nach~\eqref{eq:miss_prob},
+und da \(Y_{v_0}(W)\) dieselbe Verteilung wie \(X_n\) hat, liefert~\eqref{eq:moments} aus
+Lemma~\ref{lem:det_and_moments}\,(iii) die Schranke
+\(\frac{t}{2}\,\E[Y_{v_0}(W)^2] \le \frac{t}{2}\cdot 2 d^2 = t d^2\). Zusammenführen aller Terme
+ergibt~\eqref{eq:depth_search}.
+\end{proof}
+
+\begin{lemma}\label{lem:L_pos}
+Sei \(d \ge 2\). Für jedes \(x \in (0, c)\) gilt \(L(x) > 0\).
+\end{lemma}
+
+\begin{proof}
+Angenommen, für ein \(x \in (0, c)\) wäre \(L(x) \le 0\). Da \(L(x) \ge 0\) gilt, wäre
+\(L(x) = 0\). Wir setzen
+\[
+  \varepsilon := \frac{c - x}{4} > 0, \qquad
+  t := \frac{\varepsilon}{d^2} > 0,
+\]
+wählen eine ganze Zahl \(M \in \N\) mit \(M > d / \varepsilon\) (insbesondere \(M \ge 1\)) und
+setzen
+\[
+  b := \frac{\log d}{2 M} > 0.
+\]
+Wegen \(d < M \varepsilon\) sowie \(x, \varepsilon > 0\) gilt
+\begin{equation}\label{eq:ratio_eps}
+  \frac{d + M x}{1 + M}
+  = x + \frac{d - x}{1 + M}
+  < x + \frac{M \varepsilon}{1 + M}
+  < x + \varepsilon.
+\end{equation}
+Da \(L(x) = 0 < b\) angenommen wurde, liefert Satz~\ref{satz:rate_convex}\,(iii) schließlich
+\(p_m(x) \ge e^{-m b}\), insbesondere für alle hinreichend großen \(n \ge 1\):
+\[
+  p_{Mn}(x) \ge e^{-M n b} = e^{-n (\log d)/2} = d^{-n/2},
+\]
+und damit
+\[
+  d^n\, p_{Mn}(x) \ge d^{n/2} = e^{n (\log d)/2} \xrightarrow[n\to\infty]{} \infty.
+\]
+Folglich strebt \(e^{-d^n p_{Mn}(x)} \to 0\), sodass schließlich
+\(e^{-d^n p_{Mn}(x)} < 2 t \varepsilon\) gilt. Andererseits ist \(x + 3\varepsilon = c - \varepsilon < c\),
+weshalb nach Definition von \(c = \liminf_{m\to\infty} \E[X_m]\) schließlich auch
+\(\E[X_{n + Mn}] > x + 3\varepsilon\) besteht.
+
+Wir wählen ein \(n \ge 1\), für das beide Ungleichungen gleichzeitig gelten. Mit
+\(0 \le 1 - p_{Mn}(x) \le e^{-p_{Mn}(x)}\) folgt
+\[
+  \bigl(1 - p_{Mn}(x)\bigr)^{d^n}
+  \le e^{-d^n p_{Mn}(x)}
+  < 2 t \varepsilon,
+\]
+also \(\frac{(1 - p_{Mn}(x))^{d^n}}{2 t} < \varepsilon\). Setzt man nun \((k, n_{\mathrm{sub}}) = (n, M n)\)
+und \(t = \varepsilon / d^2\) in Proposition~\ref{prop:depth_search} ein, so erhält man unter
+Verwendung von~\eqref{eq:ratio_eps} und \(t d^2 = \varepsilon\):
+\begin{align*}
+  \E[X_{n + Mn}]
+  &\le \frac{d n + (M n) x}{n + M n}
+     + \frac{\bigl(1 - p_{Mn}(x)\bigr)^{d^n}}{2 t}
+     + t d^2 \\
+  &= \frac{d + M x}{1 + M}
+     + \frac{\bigl(1 - p_{Mn}(x)\bigr)^{d^n}}{2 t}
+     + \varepsilon
+   < (x + \varepsilon) + \varepsilon + \varepsilon
+   = x + 3\varepsilon,
+\end{align*}
+im Widerspruch zu \(\E[X_{n + Mn}] > x + 3\varepsilon\). Daher ist \(L(x) > 0\).
+\end{proof}
+
+Nun lassen sich alle Teile von Satz~\ref{satz:main} kurz und direkt zusammenführen.
+
+\begin{proof}[Beweis von Satz~\ref{satz:main}]
+Teil~(i) ist Lemma~\ref{lem:c_pos_and_zero}\,(i), und Teil~(iii) ist bereits in
+Satz~\ref{satz:rate_convex}\,(iii) für alle \(x > 0\) (also insbesondere für \(x \in (0, c)\))
+bewiesen. Es bleibt Teil~(ii) zu zeigen.
+
+Nach Lemma~\ref{lem:c_pos_and_zero}\,(ii) gilt \(L(c) = 0\). Für die strenge Antitonie auf
+\((0, c]\) seien \(0 < x < y \le c\) gegeben. Dann liegt \(x\) in \((0, c)\), sodass
+\(L(x) > 0\) nach Lemma~\ref{lem:L_pos} gilt. Mit
+\[
+  \beta := \frac{y - x}{c - x} \in (0, 1]
+\]
+gilt \(y = (1 - \beta) x + \beta c\). Die Konvexität von \(L\) auf \((0, \infty)\)
+(Satz~\ref{satz:rate_convex}\,(ii)) zusammen mit \(L(c) = 0\) ergibt
+\[
+  L(y)
+  \le (1 - \beta) L(x) + \beta L(c)
+  = L(x) - \beta L(x)
+  < L(x).
+\]
+
+Für die Surjektivität auf \((0, \infty)\) sei ein beliebiges \(r > 0\) gegeben. Wir setzen
+\[
+  a := \min\biggl(\frac{c}{2},\; \frac{e^{-(r+1)}}{4 e}\biggr).
+\]
+Wegen \(c > 0\) gilt \(0 < a < c\) und \(4 e a \le e^{-(r+1)}\). Anwendung von \(-\frac{1}{n}\log\)
+auf die Chernoff-Schranke \(p_n(a) \le 2(4 e a)^n\) aus Proposition~\ref{prop:chernoff}\,(ii)
+ergibt für jedes \(n \ge 1\):
+\[
+  -\frac{\log 2}{n} - \log(4 e a)
+  \le -\frac{\log p_n(a)}{n}
+  = \frac{g_n(a)}{n}.
+\]
+Der Grenzübergang \(n \to \infty\) liefert
+\[
+  L(a) \ge -\log(4 e a) \ge -\log\bigl(e^{-(r+1)}\bigr) = r + 1 > r.
+\]
+Da \(L\) auf dem kompakten Intervall \([a, c] \subset (0, \infty)\) stetig ist und
+\(L(c) = 0 < r < L(a)\) gilt, liefert der Zwischenwertsatz ein \(x \in [a, c]\) mit \(L(x) = r\).
+Wegen \(a > 0\) ist \(x > 0\), und wegen \(L(c) = 0 < r\) ist \(x \neq c\), also \(x \in (0, c)\).
+\end{proof}
+
+\section{Formalisierung in Lean~4}\label{sec:lean}
+
+Der gesamte in den Abschnitten~\ref{sec:comb} bis~\ref{sec:depth} ausgeführte Beweis wurde in
+Lean~4 auf Basis von Mathlib~4 in der 1913-zeiligen Datei \nolinkurl{mo-225299.R1.H1.lean}
+formalisiert und im öffentlichen Projekt \nolinkurl{lefttosolve2/open-math-agents} ohne
+\texttt{sorry} sowie ausschließlich auf den Standardaxiomen (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}) maschinell geprüft, akzeptiert und am
+9.~Dezember 2026 in den Hauptzweig übernommen (Pull-Request~\#226825~\cite{mo_pr}).
+
+Die formale Datei trennt zwischen dem baumspezifischen kombinatorischen und
+wahrscheinlichkeitstheoretischen Teil (\texttt{TeamClaude\pb LowerTree}: Pfropfungleichungen,
+Abzählung gewurzelter Teilbäume, Chernoff-Schranke, Supermultiplikativität und Tiefensuche) sowie
+einer abstrakten analytischen Maschine für untere Schwanzraten (\texttt{TeamCodex\pb LowerLDP}:
+verschobenes Fekete-Lemma, Konvexität, Tiefensuch-Barriere und Profilsatz
+\texttt{lower\_\pb ldp\_\pb profile}), die über acht Schnittstellen-Sätze in
+\texttt{OMA.solution} zusammengeführt werden. Die zugehörige Lean-4-Datei liegt diesem Datensatz
+byteidentisch bei und wird durch die maschinenlesbare Metadatendatei \nolinkurl{formalization.yaml}
+(Schema~\texttt{v0.4}) begleitet.
+
+\medskip
+{\small
+\begin{thebibliography}{5}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{mo_stmt} Open Math Agents (\texttt{@shingokmg}).
+\emph{Statement \nolinkurl{statements/mo-225299.lean}} (Large deviations for minimum-weight rooted
+subtrees), \texttt{lefttosolve2/open-math-agents}, nach der MathOverflow-Frage~225299 von
+\texttt{ssbm} (\href{https://mathoverflow.net/questions/225299}{mathoverflow.net/questions/225299}).
+\bibitem{mo_red} Open Math Agents (\texttt{@UlteriorAI}).
+\emph{Reduction \nolinkurl{reductions/mo-225299.R1.lean}} (One-sided rates for minimum-weight
+rooted subtrees), Pull-Request~\#221864, \texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/221864}{github.com/lefttosolve2/open-math-agents/pull/221864}.
+\bibitem{mo_h2} Dr.Jo.
+\emph{Lineare Ratenfunktion für den oberen Schwanz minimal gewichteter Wurzelteilbäume im
+unendlichen \(d\)-ären Baum} (Erste Fassung vom 8.~Dezember 2026), Zenodo-Preprint,
+DOI~\href{https://doi.org/10.5281/zenodo.24977240}{10.5281/zenodo.24977240}; zugehörige
+Lean-4-Einreichung \nolinkurl{mo-225299.R1.H2} in Pull-Request~\#225058
+(\href{https://github.com/lefttosolve2/open-math-agents/pull/225058}{github.com/lefttosolve2/open-math-agents/pull/225058}).
+\bibitem{mo_pr} Dr.Jo (\texttt{@granaria}).
+\emph{Proof submission for \nolinkurl{mo-225299.R1.H1}}, Pull-Request~\#226825 (akzeptiert und
+zusammengeführt am 9.~Dezember 2026), \texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/226825}{github.com/lefttosolve2/open-math-agents/pull/226825}.
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Untere Schwanzratenfunktion und Positivität des Grenzmittels für minimal gewichtete Wurzelteilbäume im unendlichen \(d\)-ären Baum\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Erste Fassung vom 9.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc · Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

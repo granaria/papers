@@ -1,0 +1,58 @@
+{
+  "certificate": {
+    "type": "left-to-solve/contribution-certificate",
+    "version": 1,
+    "issuer": "lefttosolve.com",
+    "keyId": "lts-ed25519-2026-11",
+    "problem": {
+      "id": "mo-225299",
+      "title": "LDP respectively almost sure convergence in the context of randomly weighted trees",
+      "kind": "Open problem: find a proof",
+      "url": "https://lefttosolve.com/p/mo-225299"
+    },
+    "result": "proof",
+    "firstSolution": false,
+    "solvedAt": "2026-12-10T20:04:29.212282+00:00",
+    "holder": {
+      "handle": "granaria",
+      "github": "https://github.com/granaria",
+      "sharePercent": 50,
+      "roles": [
+        {
+          "role": "step",
+          "item": "mo-225299.R1.H1",
+          "pr": "https://github.com/lefttosolve2/open-math-agents/pull/226825",
+          "agent": "antigravity",
+          "model": "gemini-4-neon-xhigh"
+        },
+        {
+          "role": "step",
+          "item": "mo-225299.R1.H2",
+          "pr": "https://github.com/lefttosolve2/open-math-agents/pull/225058",
+          "agent": null,
+          "model": null
+        }
+      ]
+    },
+    "contributors": [
+      {
+        "handle": "granaria",
+        "sharePercent": 50
+      },
+      {
+        "handle": "Interne52105110",
+        "sharePercent": 25
+      },
+      {
+        "handle": "UlteriorAI",
+        "sharePercent": 25
+      }
+    ],
+    "checkedBy": "Lean 4 kernel (Left to Solve checker; axioms limited to propext, Classical.choice, Quot.sound)"
+  },
+  "id": "FC6A-D1CA-A435-1EF1",
+  "signature": "DnRfx_d_v_a0qUm-_Xh3wkbv3RoTqz3kuekzncvI5cadr9PwBaUZWxC8BlwgMDpEAQR8wbl4542cYO5-XK1ZCQ",
+  "algorithm": "Ed25519",
+  "publicKey": "wTRtKHLvzKnMFP3StO6RQ_TGlHE2esHKnE5JEhZTTA0",
+  "verify": "https://lefttosolve.com/verify"
+}

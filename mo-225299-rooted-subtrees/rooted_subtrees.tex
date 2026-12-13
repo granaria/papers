@@ -1,0 +1,414 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\fi
+\usepackage[british]{babel}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,geometry,fancyhdr}
+\usepackage[bottom]{footmisc}
+\usepackage[hidelinks,pdfencoding=auto]{hyperref}
+\geometry{left=27mm,right=27mm,top=27mm,bottom=28mm,headheight=15pt,headsep=8mm}
+\hypersetup{pdftitle={Large deviations for minimum-weight rooted subtrees},pdfauthor={Dr.Jo},pdfsubject={MathOverflow 225299. First version, 13 December 2026},pdfkeywords={large deviations, rooted trees, exponential weights, almost sure convergence, Lean 4}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Large deviations for minimum-weight rooted subtrees}
+\fancyhead[R]{\small Dr.Jo\qquad\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\prlink}[1]{\href{https://github.com/lefttosolve2/open-math-agents/pull/#1}{PR \##1}}
+\newcommand{\certlink}{\href{https://lefttosolve.com/c/mo-225299/granaria}{FC6A-D1CA-A435-1EF1}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\setlength{\emergencystretch}{1.8em}
+\linespread{1.09}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\scshape Probability theory \quad / \quad MathOverflow 225299}\\[12pt]
+{\LARGE\bfseries Large deviations for minimum-weight\\[4pt] rooted subtrees\par}
+\vspace{10pt}
+{\large Dr.Jo}\\[3pt]
+F.R.Granaria AC \enspace$\cdot$\enspace
+\href{https://orcid.org/0009-0006-5203-5100}{ORCID 0009-0006-5203-5100}\\[3pt]
+{\small First version, 13 December 2026}
+\end{center}
+\begin{abstract}
+A cheap rooted subtree can be found by searching many independent branches.
+Making every rooted subtree expensive requires control over just the edges at
+the root. We use these observations to derive a speed-\(n\) large deviation
+principle for the least mean weight of a connected \(n\)-edge subtree containing
+the root of an infinite \(d\)-ary tree. Edge weights are independent exponentials
+of mean \(d\). For \(d\ge2\) the upper rate is exactly the excess above a
+positive constant \(c\). On the lower side a search at depth proportional
+to \(n\) gives the bound \(L(x)\ge(c-x)\log d/(d-c)\). This yields an
+explicit interval of negative and positive arguments on which the limiting
+normalised log moment generating function is linear. At argument one the
+moment is already infinite for every positive size. We distinguish these
+deductions from the two branching-tree estimates credited to
+\texttt{@granaria} in the Lean proof of the formal statement.
+\end{abstract}
+
+\section{The choice of subtree}
+Every vertex of the infinite rooted tree has \(d\ge1\) children.
+Give each edge \(e\) an independent weight \(W_e\) with
+\(\PP(W_e>t)=e^{-t/d}\) for \(t\ge0\). For \(n\ge1\) put
+\[
+  M_n=\min_{T\in\mathcal T_n}\sum_{e\in T}W_e,\qquad
+  X_n=M_n/n,\qquad c=\liminf_{n\to\infty}\E X_n,
+\]
+where \(\mathcal T_n\) consists of connected subtrees containing the root
+and exactly \(n\) edges. Put \(M_0=0\). All candidates lie within the first
+\(n\) levels, so the minimum is measurable and attained.
+
+Connectivity matters. Without it one could include the root as an isolated
+vertex and select \(n\) edges of arbitrarily small weight elsewhere. Indeed,
+for each positive rational threshold, infinitely many disjoint edges on a
+fixed ray have weight below it almost surely. The infimum would be zero
+and no finite set of \(n\) edges would attain it.\footnote{The question by
+ssbm~\cite{mo} uses the word \emph{subgraph}. We follow the connected
+interpretation in the \href{https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-225299.lean}{formal statement} credited to \texttt{@shingokmg}.}
+
+A fixed ray bounds \(X_n\) from above by a sample mean, so
+\(\E X_n^2\le d^2(1+1/n)\). Choosing the cheapest child at each step
+gives independent exponential increments of mean one, since the outgoing
+weights at the next vertex remain unobserved. Thus \(c\le1\).
+
+\newpage
+\section{Lower deviations and the cost of searching}
+Unless discussing the unary case, assume \(d\ge2\). Write \(p_n(x)=\PP(X_n\le x)\)
+and \(g_n(x)=-\log p_n(x)\) for \(x>0\). A single prescribed path whose
+edges all weigh at most \(x\) gives \(p_n(x)\ge(1-e^{-x/d})^n\).
+
+\begin{lemma}\label{lower}
+The limit \(L(x)=\lim_n g_n(x)/n\) exists for \(x>0\), is finite,
+non-increasing and convex, and satisfies
+\[
+ L(x)\ \ge\ -\log(4ex),\qquad 1/(4e)\le c\le1,\qquad L(c)=0.
+\]
+\end{lemma}
+\begin{proof}
+Join independent minimisers of sizes \(m,k\) in two different branches.
+If both joining edges cost at most \(u>0\), the total cost is at most
+\(mx+ky+2u\) whenever the branch averages are at most \(x,y\).
+Independence gives, for \(mx+ky+2u\le(m+k+2)z\),
+\begin{equation}\label{graft}
+ g_{m+k+2}(z)\le g_m(x)+g_k(y)+D(u),\qquad D(u)=-2\log(1-e^{-u/d}).
+\end{equation}
+Set \(x=y=u=z\). Then \(b_j=g_{j-2}(x)+D(x)\) is subadditive
+for indices \(j\ge3\). For fixed \(j\), write \(N=qj+r\) with
+\(3\le r\le j+2\). Iteration gives \(b_N\le qb_j+b_r\).
+Taking the upper limit after division by \(N\), then the infimum over
+\(j\), proves convergence to \(\inf_{j\ge3}b_j/j\).
+The shift leaves the limit of \(g_n(x)/n\) unchanged.
+
+For \(0<\theta<1\), set \(z=\theta x+(1-\theta)y\),
+\(m=\lfloor\theta n\rfloor\), \(k=\lfloor(1-\theta)n\rfloor\) and
+\(u=z/2\). Since \(m+k+2\ge n+1\), \eqref{graft} applies for large \(n\).
+Division by \(n\) gives convexity in the limit. Finiteness implies continuity
+on the open positive half-line. Monotonicity follows directly from \(p_n\).
+
+A depth-first traversal in child order records \(2n\) down or up steps
+and a child label on each descent. These data identify the tree, hence
+\(|\mathcal T_n|\le4^n d^n\). On a fixed tree the exponential Markov
+bound, applied with parameter \(-1/x\), gives
+\[
+ \PP\Big(\sum_{e\in T}W_e\le nx\Big)
+ \le e^n(1+d/x)^{-n}\le(ex/d)^n.
+\]
+Consequently \(p_n(x)\le(4ex)^n\). For \(0<x<1/(4e)\) this gives
+\(c\ge\liminf_n x(1-p_n(x))=x\). Let \(x\) increase to \(1/(4e)\).
+
+For \(x>c\) take a subsequence along which \(\E X_n\to c\).
+Markov's inequality gives \(p_n(x)\ge1-\E X_n/x\), bounded away from
+zero on this subsequence. The full limit of \(g_n(x)/n\) is therefore zero.
+Continuity gives \(L(c)=0\).
+\end{proof}
+The two extra edges in \eqref{graft} explain the shift of the index.
+The same construction, used for costs instead of probabilities, will
+control the opposite tail.\footnote{The lower-tail step is
+\texttt{mo-225299.R1.H1}, \prlink{226825}~\cite{h1}. The counting bound
+above uses a direct traversal code.}
+
+\newpage
+\begin{proposition}\label{depth}
+For \(0<x<c\),
+\begin{equation}\label{lin}
+ L(x)\ge \frac{\log d}{d-c}(c-x).
+\end{equation}
+In particular \(L\) decreases strictly from infinity to zero on \((0,c]\).
+\end{proposition}
+\begin{proof}
+Fix \(\alpha>L(x)/\log d\), and set \(k=\lceil\alpha n\rceil\).
+At level \(k\) there are \(d^k\) independent copies of \(X_n\).
+The probability \(q_n\) that every copy exceeds \(x\) satisfies
+\[
+ q_n=(1-p_n(x))^{d^k}\le\exp\{-d^k p_n(x)\}\longrightarrow0,
+\]
+because \(d^k p_n(x)=\exp\{n(\alpha\log d-L(x)+o(1))\}\).
+Choose the first successful vertex in a fixed order, using a fixed
+vertex \(v_0\) on failure. This choice uses only edges below level \(k\).
+Conditional on the choice, the expected cost of the path to the
+selected vertex is still \(dk\). On failure bound the expected branch
+average times the failure indicator by \(\sqrt{2}\,d\sqrt{q_n}\), using
+Cauchy--Schwarz and the second moment at \(v_0\). Thus
+\[
+ \E X_{n+k}\le\frac{dk+n x+n\sqrt{2}\,d\sqrt{q_n}}{n+k}.
+\]
+It follows that \(c\le(d\alpha+x)/(1+\alpha)\). Letting
+\(\alpha\downarrow L(x)/\log d\) proves \eqref{lin}, since \(d>c\).
+For \(0<x<y<c\), convexity gives
+\(L(y)\le(c-y)L(x)/(c-x)<L(x)\). Lemma~\ref{lower} gives divergence
+at zero.
+\end{proof}
+
+\section{Upper deviations and the root edges}
+Let \(K_n(s)=\log\E\exp(sM_n)\). The competition between branches
+extends the useful range of \(s\) beyond the pole \(1/d\) of an individual
+edge. Write \(M_n^{(i)}\) for the corresponding minimum below child \(i\),
+and \(W_i\) for its joining edge. For \(0<s<1\),
+\[
+ M_{n+1}\le\min_i(W_i+M_n^{(i)})\le
+ \frac1d\sum_{i=1}^d(W_i+M_n^{(i)}).
+\]
+Taking exponential moments and using independence gives
+\begin{equation}\label{dilate}
+ K_{n+1}(s)\le dK_n(s/d)-d\log(1-s).
+\end{equation}
+Starting at \(K_0=0\) proves finiteness by induction. Conversely
+\(M_n\ge\min_i W_i\) for \(n\ge1\), and this minimum is exponential of
+rate one. Hence \(K_n(s)=+\infty\) for every \(s\ge1\).
+\footnote{The branching upper-tail argument corresponds to
+\texttt{mo-225299.R1.H2}, \prlink{225058}~\cite{h2}. The quantitative
+bound \eqref{lin} is a deduction in this paper from the search argument.}
+
+\newpage
+\begin{lemma}\label{mgf}
+For \(0<s<1\), \(\lim_n K_n(s)/n=sc\).
+\end{lemma}
+\begin{proof}
+Put \(A(s)=\limsup_n K_n(s)/n\). Grafting on two branches at
+\(0<t<1/d\) gives
+\[
+ K_{m+k+2}(t)\le K_m(t)+K_k(t)-2\log(1-dt).
+\]
+Writing \(n=q(m+2)+r\) with \(0\le r<m+2\) and iterating yields
+\[
+ A(t)\le\frac{K_m(t)-2\log(1-dt)}{m+2}.
+\]
+On the other hand \eqref{dilate} gives \(A(s)\le d^j A(s/d^j)\) for
+every positive integer \(j\). Set \(t=s/d^j\) and combine the bounds.
+For fixed \(m\), finiteness of a positive exponential moment justifies
+differentiation at zero by domination. Letting \(j\to\infty\) gives
+\[
+ \frac{A(s)}s\le
+ \lim_{t\downarrow0}\frac{K_m(t)-2\log(1-dt)}{t(m+2)}
+ =\frac{\E M_m+2d}{m+2}.
+\]
+Choose \(m\to\infty\) along a subsequence with \(\E X_m\to c\).
+This gives \(A(s)\le sc\), while Jensen's inequality gives
+\(\liminf_n K_n(s)/n\ge sc\).
+\end{proof}
+
+\begin{theorem}\label{right}
+For every \(x>c\) one has
+\(\displaystyle\lim_{n\to\infty}-n^{-1}\log\PP(X_n\ge x)=x-c\).
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{mgf} and the exponential Markov inequality the lower
+limit of the exponent is at least \(s(x-c)\) for all \(s<1\) with
+\(s>0\). Let \(s\uparrow1\).
+
+For the reverse inequality take \(0<\varepsilon<c\) and
+\(h=n(x-c+\varepsilon)\). The event that all \(d\) root edges weigh
+at least \(h\) has probability \(e^{-h}\). Conditional on this event,
+subtracting \(h\) from each root edge restores the original joint law by
+memorylessness. Every admissible nonempty tree uses at least one root
+edge. Restoring the shift therefore adds at least \(h\) to its cost,
+even if the identity of the minimiser changes. Hence
+\[
+ \PP(X_n\ge x)\ge e^{-n(x-c+\varepsilon)}\PP(X_n\ge c-\varepsilon).
+\]
+The last probability tends to one by Proposition~\ref{depth}. Take the
+upper limit of the exponent and then let \(\varepsilon\downarrow0\).
+\end{proof}
+
+For example, when \(d=2\), requiring both root edges to exceed \(n/4\)
+costs \(e^{-n/8}e^{-n/8}=e^{-n/4}\). The theorem shows that an excess of
+\(1/4\) has precisely this exponential cost. No assumption about a typical
+shape of the minimising tree enters the proof.
+
+\newpage
+\section{The large deviation principle}
+\begin{theorem}\label{main}
+For \(d\ge2\), \(X_n\to c\) almost surely and in \(L^1\). The sequence
+obeys a large deviation principle with speed \(n\) and good rate function
+\[
+ I(x)=\begin{cases}
+ +\infty & x\le0,\\
+ L(x) & 0<x\le c,\\
+ x-c & x>c.
+ \end{cases}
+\]
+For \(d=1\) the same conclusions hold with \(c=1\) and
+\(I(x)=x-1-\log x\) for \(x>0\), retaining \(+\infty\) elsewhere.
+\end{theorem}
+\begin{proof}
+For branching trees,\footnote{The formal reduction to three tail statements is due to
+\texttt{@UlteriorAI}~\cite{red}. The unary case was supplied by
+\texttt{@Interne52105110}~\cite{unary}.} both tails outside each fixed neighbourhood of
+\(c\) decay exponentially. Summability and Borel--Cantelli applied to
+a countable neighbourhood basis give almost sure convergence.
+The uniform second moment gives convergence in \(L^1\).
+Continuity for positive \(x\) and divergence at both ends of \((0,\infty)\)
+make the sublevel sets compact.
+
+For closed \(F\) containing \(c\), the upper bound is immediate.
+Otherwise take the largest positive point of \(F\) below \(c\) and
+the smallest above \(c\), omitting any missing side. Closedness ensures
+these extrema exist when needed. The two tails at these points cover
+the event and their smaller exponent equals \(\inf_F I\). Nonpositive
+points carry no mass. Hence
+\[
+ \limsup_n n^{-1}\log\PP(X_n\in F)\le-\inf_F I.
+\]
+If an open set \(G\) contains \(x\in(0,c)\), choose \(0<a<x\)
+with \([a,x]\subset G\). The difference \(p_n(x)-p_n(a)\) has
+exponent \(L(x)\) since \(L(a)>L(x)\). Above \(c\), subtract the tail
+at a slightly larger point from the tail at \(x\). At \(c\) use convergence
+in probability. Taking the supremum of the resulting bounds gives
+\(\liminf_n n^{-1}\log\PP(X_n\in G)\ge-\inf_G I\).
+
+On a unary tree only the initial segment is available. The law of large
+numbers applies and the second moments are bounded. The log moment
+generating function of one edge is \(-\log(1-s)\) for \(s<1\).
+At \(x>0\), optimising \(sx+\log(1-s)\) gives \(s=1-1/x\).
+Markov's inequality at this value gives the appropriate one-sided upper
+bound. For the matching local lower bound take independent exponential
+weights of mean \(x\). On \(|X_n-x|<\delta\) the original density divided
+by this tilted density is at least
+\(\exp\{-n(I(x)+|s|\delta)\}\). The tilted probability tends to one.
+Let \(\delta\downarrow0\) and apply the same closed-set argument.
+\end{proof}
+\newpage
+\section{The moment question}
+The original question concerns the normalised log moment generating
+function. For \(d\ge2\), the search estimate
+explains why this function can conceal part of the rate profile.
+
+\begin{corollary}\label{plateau}
+For \(d\ge2\) put \(a_d=\log d/(d-c)\). Then
+\[
+ \Lambda(s)=\lim_{n\to\infty}\frac1n\log\E e^{sM_n}
+ =\begin{cases}
+ \displaystyle\sup_{x>0}\{sx-I(x)\} & s<-a_d,\\
+ sc & -a_d\le s<1,\\
+ +\infty & s\ge1.
+ \end{cases}
+\]
+\end{corollary}
+\begin{proof}
+Only negative \(s\) remain. For any \(x>0\) restrict the expectation
+to \(|X_n-x|<\delta\). The open-set bound gives a lower limit of at
+least \(sx-|s|\delta-I(x)\) on the logarithmic scale. Let \(\delta\)
+tend to zero and take the supremum over \(x\).
+
+For the upper limit split \([0,R]\) into finitely many closed intervals
+of length at most \(\delta\). On each interval \(B\), the exponential
+weight is at most \(\exp(n\sup_{y\in B}sy)\). The closed-set bound
+therefore gives an upper exponent at most
+\[
+ \sup_{y\in B}sy-\inf_{y\in B}I(y)
+ \le \sup_{x>0}\{sx-I(x)\}+|s|\delta .
+\]
+The remaining expectation on \(X_n>R\) is at most \(e^{nsR}\).
+A finite sum takes the largest upper exponent. Let \(R\to\infty\)
+and then \(\delta\downarrow0\). This proves the variational formula
+for all \(s<0\).
+
+For \(-a_d\le s<0\) and \(0<x<c\), \eqref{lin} implies
+\(sx-I(x)\le sc-(a_d+s)(c-x)\le sc\).
+For \(x\ge c\) the same upper bound follows from \(s<0\) and \(I\ge0\).
+Equality holds at \(c\). Lemma~\ref{mgf} and the root minimum settle
+the remaining arguments, with \(\Lambda(0)=0\).
+\end{proof}
+
+For the binary tree this gives, in particular, linearity throughout
+\([-(\log 2)/2,1)\) without knowing \(c\). For a single ray the
+corresponding function \(-\log(1-s)\) is strictly convex. The branching
+model also has the unusual boundary behaviour
+\(\lim_{s\uparrow1}\Lambda(s)=c<\Lambda(1)=+\infty\).
+Thus the assumption of finite moments at every real argument fails
+even though the large deviation principle holds.
+
+Neither the exact numerical value of \(c\) nor a closed formula for the
+lower branch is needed here. Equation~\eqref{lin} supplies a guaranteed
+interval of linearity. Whether its left endpoint is sharp is a separate
+question.
+
+\newpage
+\section{Contribution and scope of verification}
+Under the account \texttt{@granaria}, I contributed the two branching
+steps to the Left to Solve proof of \texttt{mo-225299}. The lower step
+establishes positivity of the centre and a strictly decreasing lower
+profile attaining every positive rate. The upper step identifies the
+right-hand rate as \(x-c\) for the same centre. The two earlier notes
+record these steps separately~\cite{h1,h2}. This paper gives a common
+proof and uses the lower estimate in the root-shift argument.
+
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Contributor & Credited work & Share\\
+\midrule
+\texttt{@granaria} & H1 and H2, branching trees & 50\%\\
+\texttt{@Interne52105110} & H3, the unary tree & 25\%\\
+\texttt{@UlteriorAI} & R1, reduction to the three steps & 25\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+The percentages are the platform's allocation of proof credit. See the Left
+to Solve \href{https://lefttosolve.com/p/mo-225299}{problem record}
+and signed certificate \certlink, dated 10 December 2026, checked on
+13 December 2026. The signature authenticates the allocation.
+The Lean kernel checked the formal statement. The platform still lists
+fidelity to the original question and novelty as pending review.
+The traversal estimate, the quantitative bound~\eqref{lin} and
+Corollary~\ref{plateau} are mathematical arguments in this exposition.
+They carry no separate claim of formal verification or priority.
+
+\paragraph{Provenance.}
+OpenAI Codex drafted this exposition from the cited records and proofs
+under Dr.Jo's direction. The certificate records Antigravity
+(Gemini 4 Neon) for H1 and lists no model for H2. It attributes the
+two steps to the account, without specifying a division of labour
+between a human and software.
+
+{\small
+\renewcommand{\refname}{References and proof records}\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{mo} ssbm (2015).
+\href{https://mathoverflow.net/questions/225299}{LDP respectively almost sure convergence in the context of randomly weighted trees}. MathOverflow, question 225299, 4 December.
+\bibitem{h1} Dr.Jo (2026). \emph{Untere Schwanzratenfunktion und Positivit\"at des Grenzmittels f\"ur minimal gewichtete Wurzelteilb\"aume im unendlichen d-\"aren Baum}.
+\href{https://doi.org/10.5281/zenodo.25021681}{Zenodo 10.5281/zenodo.25021681}. Lean proof \prlink{226825}.
+\bibitem{h2} Dr.Jo (2026). \emph{Lineare Ratenfunktion f\"ur den oberen Schwanz minimal gewichteter Wurzelteilb\"aume im unendlichen d-\"aren Baum}.
+\href{https://doi.org/10.5281/zenodo.24977240}{Zenodo 10.5281/zenodo.24977240}. Lean proof \prlink{225058}.
+\bibitem{red} \texttt{@UlteriorAI} (2026). Reduction \texttt{mo-225299.R1}, \prlink{221864}, Open Math Agents.
+\bibitem{unary} \texttt{@Interne52105110} (2026). Unary step \texttt{mo-225299.R1.H3},
+\href{https://lefttosolve.com/r/62864}{Left to Solve receipt 62864}.
+\end{thebibliography}}
+\vfill
+\hrule\smallskip
+{\footnotesize\raggedright
+\textbf{Impressum}\quad Large deviations for minimum-weight rooted subtrees\\
+Autor: Dr.Jo,PAc \quad First version, 13 December 2026 \quad
+\copyright\ 2026 Dr.Jo \quad \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}\\
+\textbf{Herausgeber und Kontakt}\quad Dr.Jo,PAc \qquad Verantwortlich: Dr.Jo Wei,PAc\\
+c/o F.R.Granaria AC -- Redaktion \quad Sienna 39, Warsaw Towers \quad 00-121 Warszawa \quad Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par}
+\end{document}

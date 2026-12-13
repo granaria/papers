@@ -1,0 +1,1211 @@
+% !TeX program = xelatex
+% First English version, 8 December 2026
+% Compile:
+%   tectonic --keep-logs -o . square_lattice_site_percolation_upper_bound.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[british]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\addto\captionsbritish{\renewcommand{\refname}{References}}
+\addto\captionsbritish{\renewcommand{\proofname}{Proof}}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins,tikz}
+\usetikzlibrary{patterns}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Upper bound for site percolation on the square lattice}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={A Certified Upper Bound for Site Percolation on Z² via Shifted Half-Tile Substitution},
+  pdfauthor={Dr.Jo},
+  pdfsubject={First English version, 8 December 2026},
+  pdfkeywords={site percolation, square lattice, substitution method, stochastic dominance, boundary partition poset, exact integer certification}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\pcs}{p_c^{\mathrm{site}}}
+\newcommand{\pcb}{p_c^{\mathrm{bond}}}
+\newcommand{\Ber}{\mathrm{Bernoulli}}
+\newcommand{\Cpos}{\mathcal{C}_{12}}
+\newcommand{\Dtwo}{D_{2,xy}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\zero}{\symbfup{0}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries A Certified Upper Bound for Site Percolation on \(\Z^2\)\\[0.2em]
+   via Shifted Half-Tile Substitution\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 8~December 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 60K35, 82B43 (primary); 06A07, 90C35 (secondary).}
+\blfootnote{\textit{Keywords.} Site percolation, square lattice, substitution method, stochastic dominance, boundary partition poset, exact integer certification.}
+
+\vspace{0.4em}
+\begin{abstract}
+We prove the rigorous upper bound \(\pcs(\Z^2) \le \frac{613}{1000} = 0.613\) for the critical
+probability of independent Bernoulli site percolation on the two-dimensional square lattice.
+Compared with the best refereed upper bound \(0.666894\) of Wierman and Oberly~(2024), this narrows
+the gap to the numerical threshold \(p_c \approx 0.59275\) by \(0.053894\), while also improving
+upon the recent unrefereed 2026 preprint bounds (\(0.6463\), \(0.63345\) and \(0.6275\)). The
+construction compares the line-graph starting lattice \(G_0 \cong L(\Z^2)\) at the rational density
+\(q_0 = \frac{50001}{100000} > \frac{1}{2}\) with \(\Z^2\) through a four-step chain of shifted
+\(4\times 4\) tilings. Three structural ingredients drive the improvement: axis-aligned half-tile
+shifts by \((+2,0)\) or \((0,+2) \pmod 4\), whose common refinement splits each \(4\times 4\) tile
+into only two \(2\times 4\) half-tiles and thus severs \(4\) rather than \(8\) internal lattice
+edges; simultaneously \(\Dtwo\)-invariant product measures on these half-tiles with exactly \(136\)
+reflection orbits per intermediate step; and a deferred face-deletion schedule \([1,1,5,1]\) in
+which the four corner faces are removed only at the third step, between two correlated intermediate
+fields. The entire certificate consists of \(3\times 136 = 408\) non-negative integers and is
+verified in full by a standalone Python program using no floating-point arithmetic and no
+third-party libraries, explicitly lifting each orbit flow onto all \(33{,}474\) unquotiented states
+of the boundary partition poset \(\Cpos\). Combined with the refereed lower bound \(0.556\) of van
+den Berg and Ermakov~(1996), this yields the rigorous enclosure \(\pcs(\Z^2) \in [0.556,\, 0.613]\).
+\end{abstract}
+
+\section{Introduction}
+
+In independent Bernoulli site percolation on the two-dimensional square lattice \(\Z^2\) (with edges
+joining vertices at Euclidean distance~\(1\)), each lattice vertex \(\boldsymbol{v} \in \Z^2\) is
+declared \emph{open} independently with probability \(p \in [0,1]\) and \emph{closed} with
+probability \(1 - p\). Let \(\Prob_p := \Ber(p)^{\otimes \Z^2}\) denote the resulting product
+measure on \(\{0,1\}^{\Z^2}\), and write
+\[
+  \theta_{\Z^2}(p) := \Prob_p\bigl(\zero \leftrightarrow \infty \text{ in } \Z^2\bigr)
+\]
+for the probability that the origin \(\zero = (0,0)\) lies in an infinite connected component of
+open vertices. The critical site percolation threshold is defined as
+\[
+  \pcs(\Z^2) := \sup\bigl\{p \in [0,1] : \theta_{\Z^2}(p) = 0\bigr\}.
+\]
+Whereas the exact bond percolation threshold \(\pcb(\Z^2) = \tfrac{1}{2}\) has been known since the
+Harris--Kesten theorem~\cite{kesten1980}, the lack of self-duality prevents any closed-form
+determination of \(\pcs(\Z^2)\). High-precision numerical studies yield
+\(\pcs(\Z^2) = 0.59274621(13)\) from Monte Carlo simulation~(Newman and Ziff~\cite{newman_ziff2000})
+and \(\pcs(\Z^2) = 0.59274605079210(2)\) from transfer matrices and periodic Temperley--Lieb
+algebras~(Jacobsen~\cite{jacobsen2015}).
+
+Rigorous mathematical bounds on \(\pcs(\Z^2)\), by contrast, have remained substantially wider for
+decades. On the lower side, van den Berg and Ermakov~\cite{vdb_ermakov1996} established the
+refereed bound \(\pcs(\Z^2) > 0.556\). On the upper side, Wierman~\cite{wierman1995} adapted the
+substitution method to site percolation and proved \(\pcs(\Z^2) \le 0.679492\), which Wierman and
+Oberly~\cite{wierman_oberly2024} tightened to \(\pcs(\Z^2) \le 0.666894\). In the autumn and winter
+of~2026, computer-assisted developments using shifted \(4\times 4\) tilings produced several
+unrefereed preprints bringing the upper bound down to \(0.6275\)~\cite{niedbala2026,xu2026,seung2026}.
+The main result of the present paper is a further substantial tightening of the rigorous upper
+bound.
+
+\begin{theorem}\label{thm:main}
+For the critical probability of independent Bernoulli site percolation on the square lattice
+\(\Z^2\),
+\[
+  \pcs(\Z^2) \le \frac{613}{1000} = 0.613.
+\]
+\end{theorem}
+
+Combining Theorem~\ref{thm:main} with the refereed lower bound \(\pcs(\Z^2) > 0.556\) of van den
+Berg and Ermakov~\cite{vdb_ermakov1996} nearly halves the width of the rigorous enclosure compared
+with the previous refereed window \([0.556,\, 0.666894]\) of width \(0.110894\).
+
+\begin{corollary}\label{cor:enclosure}
+The site percolation threshold satisfies the rigorous rational enclosure
+\[
+  \pcs(\Z^2) \in \Bigl[\frac{139}{250},\; \frac{613}{1000}\Bigr] = [0.556,\, 0.613],
+\]
+of interval width \(0.057\).
+\end{corollary}
+
+Table~\ref{tab:comparison} places Theorem~\ref{thm:main} alongside previous rigorous upper bounds,
+explicitly separating refereed publications from unrefereed 2026 preprints.
+
+\begin{table}[htb]
+\centering
+\caption{Progression of rigorous upper bounds on \(\pcs(\Z^2)\) compared with the numerical
+reference value \(p_c \approx 0.592746\)~\cite{jacobsen2015}.}
+\label{tab:comparison}
+\vspace{0.4ex}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Source & Status & Upper bound & Gap to \(p_c\) \\
+\midrule
+Wierman (1995)~\cite{wierman1995} & refereed & \(0.679492\) & \(0.08675\) \\
+Wierman and Oberly (2024)~\cite{wierman_oberly2024} & refereed & \(0.666894\) & \(0.07415\) \\
+\midrule
+Niedbala Giraudin (Nov.~2026)~\cite{niedbala2026} & unrefereed preprint & \(0.6463\phantom{00}\) & \(0.05355\) \\
+Xu (Nov.~2026)~\cite{xu2026} & unrefereed preprint & \(0.63345\phantom{0}\) & \(0.04070\) \\
+Seung (Dec.~2026)~\cite{seung2026} & unrefereed preprint & \(0.6275\phantom{00}\) & \(0.03475\) \\
+\midrule
+\textbf{Present work (Theorem~\ref{thm:main})} & \textbf{exact integer certificate} & \textbf{0.613}\phantom{\textbf{000}} & \textbf{0.02025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Main idea and organisation}
+
+The classical substitution method embeds \(\Z^2\) as a spanning subgraph of the starting lattice
+\(G_0 \cong L(\Z^2)\), obtained from \(\Z^2\) by inserting both diagonals into every black square of
+a checkerboard colouring. Because \(\pcs(G_0) = \pcb(\Z^2) = \tfrac{1}{2}\), open vertices in
+\(G_0\) percolate with positive probability at every initial density \(q_0 > \tfrac{1}{2}\). To
+transfer this to \(\Z^2\), one removes the diagonal edges progressively inside finite \(4\times 4\)
+tiles while compensating for the loss of internal connectivity through a locally stochastically
+dominating site distribution.
+
+The bottleneck in shifted substitution chains lies in the common refinement of two consecutive
+tilings \(\mathcal{T}_k\) and \(\mathcal{T}_{k+1}\): for an intermediate measure \(\Prob_{k+1}\) to
+remain simultaneously a product measure across the tiles of \(\mathcal{T}_k\) and across the tiles
+of \(\mathcal{T}_{k+1}\), it must factorise across the cells of their common refinement. When
+\(4\times 4\) tiles are shifted diagonally by \((+1,+1) \pmod 4\), the common refinement cuts each
+\(4\times 4\) tile into four independent sub-blocks of sizes \((9, 3, 3, 1)\), severing~\(8\) of
+the~\(24\) internal nearest-neighbour edges (four horizontal and four vertical edges along the two
+cut lines). Correlations across those severed edges are lost at the transition.
+
+The present paper mitigates this loss through three coordinated constructions:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.2ex,topsep=0.35ex]
+  \item \emph{Axis-aligned half-tile shifts:} Consecutive \(4\times 4\) tilings are shifted
+        strictly along a coordinate axis by \((+2,0)\) or \((0,+2) \pmod 4\), alternating
+        \(\mathrm{H} \to \mathrm{V} \to \mathrm{H}\). The common refinement bisects each
+        \(4\times 4\) tile into just two congruent \(2\times 4\) or \(4\times 2\) half-tiles of
+        sizes \((8, 8)\). Only~\(4\) internal lattice edges are severed instead of~\(8\), leaving
+        twenty of the twenty-four internal nearest-neighbour edges available to carry local
+        correlations.
+  \item \emph{Simultaneously \(\Dtwo\)-invariant half-tile product measures:} On each half-tile we
+        place a probability measure \(\nu_k\) on \(\{0,1\}^{2\times 4}\) invariant under vertical
+        reflection \(f_y\) (\(136\) reflection orbits), and on the complementary half-tile its
+        horizontal mirror \(f_x(\nu_k)\). A direct coordinate calculation shows that the resulting
+        global product measure \(\Prob_{k+1}\) induces a tile marginal invariant under the Klein
+        four-group \(\Dtwo = \{\mathrm{id}, f_x, f_y, r_{180}\}\) on every tile of
+        \(\mathcal{T}_k\) and simultaneously on every shifted tile of \(\mathcal{T}_{k+1}\).
+  \item \emph{Deferred corner-face deletion \([1,1,5,1]\):} Rather than deleting the four corner faces
+        at the first step against an uncorrelated Bernoulli input field, steps~\(0\) and~\(1\) each
+        delete only a single centrally located black face, building correlated intermediate fields
+        \(\nu_0\) and \(\nu_1\). Only at step~\(2\) are all four corner faces removed together with
+        the central face, when both the input (\(\nu_1\)) and the output (\(\nu_2\)) are freely
+        optimisable correlated half-tile distributions; step~\(3\) then deletes the final remaining
+        interior face into the target field \(\Ber(0.613)^{\otimes \Z^2}\).
+\end{enumerate}
+
+The sole objective of this paper is the upper bound in Theorem~\ref{thm:main}. We do not prove a
+new lower bound; the lower endpoint in Corollary~\ref{cor:enclosure} is taken from the refereed
+literature~\cite{vdb_ermakov1996}, and the exact value of \(\pcs(\Z^2)\) remains open.
+
+The remainder of the paper is organised as follows. Section~\ref{sec:lattice} constructs the
+starting lattice \(G_0 \cong L(\Z^2)\), the four-step tiling sequence \(\mathcal{T}_0,\dots,\mathcal{T}_3\)
+and the graph chain \(G_0 \supset \dots \supset G_4 = \Z^2\). Section~\ref{sec:halftiles}
+introduces the half-tile product measures \(\Prob_1, \Prob_2, \Prob_3\), establishes their
+simultaneous product structure and \(\Dtwo\)-invariance, and examines their site-density profile.
+Section~\ref{sec:poset} studies the
+boundary partition poset \(\Cpos\), gives a constructive proof that an exact rational flow yields a
+monotone coupling, and justifies the unquotiented orbit lifting via the orbit--stabiliser theorem.
+Section~\ref{sec:proof} combines the local couplings into global monotonicity of percolation events
+and completes the proofs of Theorem~\ref{thm:main} and Corollary~\ref{cor:enclosure}.
+Section~\ref{sec:certificate} documents the pure integer Python verification and reproducibility.
+
+\section{Starting lattice and four-step tiling chain}\label{sec:lattice}
+
+On the vertex set \(\Z^2\), let \(E(\Z^2)\) denote the set of nearest-neighbour edges, that is, all
+unordered pairs \(\{\boldsymbol{u}, \boldsymbol{v}\}\) with \(\|\boldsymbol{u} - \boldsymbol{v}\|_1 = 1\).
+A unit square \(Q_{x,y} := [x, x+1] \times [y, y+1]\) (\(x, y \in \Z\)) is called \emph{black} if
+\(x + y \equiv 0 \pmod 2\); its lower-left corner \((x,y)\) serves as its coordinate. We form the
+graph \(G_0\) on vertex set \(\Z^2\) by adding to \(E(\Z^2)\) both diagonal edges
+\[
+  \bigl\{(x,y),\, (x+1, y+1)\bigr\}
+  \qquad\text{and}\qquad
+  \bigl\{(x+1,y),\, (x, y+1)\bigr\}
+\]
+in every black square \(Q_{x,y}\). Each black square therefore induces a complete clique \(K_4\) on
+its four vertices in \(G_0\).
+
+\begin{lemma}\label{lem:linegraph}
+The graph \(G_0\) is isomorphic to the line graph \(L(\Z^2)\) of the square lattice. In particular,
+\(\pcs(G_0) = \pcb(\Z^2) = \tfrac{1}{2}\).
+\end{lemma}
+
+\begin{proof}
+Let \(B := \{(x,y) \in \Z^2 : x + y \equiv 0 \pmod 2\}\) index the black squares, and form a graph
+\(H\) on vertex set \(B\) by joining \((x,y), (x',y') \in B\) whenever
+\(\abs{x - x'} = \abs{y - y'} = 1\). The map \(\varphi \colon \Z^2 \to B\),
+\(\varphi(u, v) := (u + v,\, u - v)\), is bijective with inverse
+\((x,y) \mapsto \bigl(\tfrac{x+y}{2}, \tfrac{x-y}{2}\bigr)\), and two vertices
+\((u,v), (u',v') \in \Z^2\) are at \(\ell_1\)-distance~\(1\) if and only if
+\(\abs{(u+v)-(u'+v')} = \abs{(u-v)-(u'-v')} = 1\). Hence \(H \cong \Z^2\).
+
+Every lattice vertex \(\boldsymbol{v} = (a,b) \in \Z^2\) is a corner of exactly two black squares:
+\(Q_{a,b}\) and \(Q_{a-1,b-1}\) when \(a + b\) is even, and \(Q_{a-1,b}\) and \(Q_{a,b-1}\) when
+\(a + b\) is odd. In both cases the indices of these two black squares form an edge
+\(e(\boldsymbol{v}) \in E(H)\), and \(\boldsymbol{v}\) is their unique common corner. Conversely,
+any two black squares adjacent in \(H\) share a unique vertex of \(\Z^2\), so
+\(\boldsymbol{v} \mapsto e(\boldsymbol{v})\) defines a bijection \(\Z^2 \xrightarrow{\sim} E(H)\).
+Furthermore, every nearest-neighbour edge of \(\Z^2\) lies on the boundary of a unique black
+square, and every diagonal edge of \(G_0\) connects two opposite corners of a unique black square.
+Two distinct vertices \(\boldsymbol{v}, \boldsymbol{w} \in \Z^2\) are therefore adjacent in \(G_0\)
+if and only if they belong to a common black square, which holds if and only if the corresponding
+edges \(e(\boldsymbol{v})\) and \(e(\boldsymbol{w})\) of \(H\) share an endpoint. This shows
+\(G_0 \cong L(H) \cong L(\Z^2)\).
+
+Under this isomorphism, Bernoulli site percolation on \(G_0\) coincides with Bernoulli bond
+percolation on \(\Z^2\). By Kesten's theorem~\cite{kesten1980}, \(\pcb(\Z^2) = \tfrac{1}{2}\), and
+thus \(\pcs(G_0) = \tfrac{1}{2}\).
+\end{proof}
+
+We fix the strict rational starting density
+\[
+  q_0 := \frac{50001}{100000} > \frac{1}{2}
+\]
+and set \(\Prob_0 := \Ber(q_0)^{\otimes \Z^2}\). For any spanning subgraph \(G \subseteq G_0\), let
+\(A_\infty(G) \subseteq \{0,1\}^{\Z^2}\) denote the event that the subgraph of \(G\) induced by the
+open vertices (the \emph{open subgraph} of \(G\)) contains an infinite connected component. Because \(G\) is locally finite, each event
+\(\{\boldsymbol{v} \leftrightarrow \infty \text{ in } G\}\) is a countable intersection of cylinder
+events (namely that \(\boldsymbol{v}\) is connected by an open path in \(G\) to the boundary of the
+box \(\boldsymbol{v} + [-R, R]^2\) for every \(R \in \N\)); taking the countable union over
+\(\boldsymbol{v} \in \Z^2\) shows that \(A_\infty(G)\) is measurable with respect to the product
+\(\sigma\)-algebra. By Lemma~\ref{lem:linegraph} and \(q_0 > \pcs(G_0)\), we have
+\(\theta_{G_0}(q_0) > 0\) and hence
+\begin{equation}\label{eq:start_pos}
+  \Prob_0\bigl(A_\infty(G_0)\bigr) \ge \theta_{G_0}(q_0) > 0.
+\end{equation}
+Choosing a strict rational \(q_0 > \tfrac{1}{2}\) avoids any continuity or limiting argument at the
+critical point \(q = \tfrac{1}{2}\).
+
+Modulo \(4\Z^2\), the black squares partition into exactly eight periodic classes:
+\[
+  \mathcal{B}_4 := \bigl\{(0,0),\,(0,2),\,(2,0),\,(2,2),\,(1,1),\,(1,3),\,(3,1),\,(3,3)\bigr\}
+  \subset (\Z/4\Z)^2.
+\]
+For any shift vector \(\boldsymbol{s} = (s_x, s_y) \in \{0,1,2,3\}^2\), let
+\(\mathcal{T}(\boldsymbol{s})\) denote the partition of \(\Z^2\) into pairwise disjoint
+\(4\times 4\) vertex blocks (tiles)
+\[
+  T_{a,b}(\boldsymbol{s})
+  := \bigl\{(4a + s_x + \ell_x,\, 4b + s_y + \ell_y) : 0 \le \ell_x, \ell_y \le 3\bigr\},
+  \qquad (a, b) \in \Z^2.
+\]
+The local coordinates of a vertex in \(T_{a,b}(\boldsymbol{s})\) are
+\((\ell_x, \ell_y) \in \{0,1,2,3\}^2\); the twelve boundary vertices
+\[
+  \partial T_{a,b}(\boldsymbol{s})
+  := \bigl\{(4a + s_x + \ell_x,\, 4b + s_y + \ell_y) :
+    \ell_x \in \{0,3\} \text{ or } \ell_y \in \{0,3\}\bigr\}
+\]
+form the tile perimeter, while the four remaining vertices with \((\ell_x, \ell_y) \in \{1,2\}^2\)
+form the tile interior. A black square \(Q_{g_x, g_y}\) lies with all four corners inside a single
+tile of \(\mathcal{T}(\boldsymbol{s})\) if and only if its reduced local coordinates
+\(\ell_x := (g_x - s_x) \bmod 4\) and \(\ell_y := (g_y - s_y) \bmod 4\) satisfy
+\(0 \le \ell_x, \ell_y \le 2\).
+
+We define a four-step sequence of tilings \(\mathcal{T}_k := \mathcal{T}(\boldsymbol{s}_k)\)
+(\(k = 0, 1, 2, 3\)) with shift vectors
+\[
+  \boldsymbol{s}_0 = (0,0), \qquad
+  \boldsymbol{s}_1 = (2,0), \qquad
+  \boldsymbol{s}_2 = (2,2), \qquad
+  \boldsymbol{s}_3 = (0,2),
+\]
+together with the descending chain of graphs \(G_0 \supset G_1 \supset G_2 \supset G_3 \supset G_4\),
+where \(G_{k+1}\) is obtained from \(G_k\) by deleting the two diagonal edges of every black square
+belonging to the periodic classes \(R_k \subset \mathcal{B}_4\) chosen as
+\begin{align*}
+  R_0 &= \{(1,1)\}, &
+  R_1 &= \{(3,1)\}, \\
+  R_2 &= \{(0,0), (0,2), (2,0), (2,2), (3,3)\}, &
+  R_3 &= \{(1,3)\}.
+\end{align*}
+The nearest-neighbour edges in \(E(\Z^2)\) are never deleted.
+
+\begin{proposition}\label{prop:chain_geom}
+The tiling sequence \(\mathcal{T}_0, \dots, \mathcal{T}_3\) and the graph chain
+\(G_0 \supset G_1 \supset G_2 \supset G_3 \supset G_4\) have the following properties:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item For every \(k \in \{0,1,2,3\}\), every diagonal edge removed at step~\(k\) has both
+        endpoints in the same tile of \(\mathcal{T}_k\). In particular, \(G_k\) and \(G_{k+1}\)
+        have precisely the same inter-tile edges (edges joining vertices in two distinct tiles of
+        \(\mathcal{T}_k\)).
+  \item For every \(k \in \{0,1,2,3\}\) and every tile \(T \in \mathcal{T}_k\), no edge of \(G_k\)
+        connects an interior vertex in \(\{1,2\}^2\) to any vertex in \(\Z^2 \setminus T\); every
+        inter-tile edge joins two perimeter vertices in \(\partial T\) and \(\partial T'\) of
+        distinct tiles.
+  \item The sets \(R_0, R_1, R_2, R_3\) form a disjoint partition of \(\mathcal{B}_4\), so
+        \(G_4 = \Z^2\).
+  \item For every \(k \in \{0,1,2,3\}\), the sets of black squares contained in a tile
+        \(T \in \mathcal{T}_k\) before and after step~\(k\), expressed in local coordinates
+        \((\ell_x, \ell_y) \in \{0,1,2\}^2\), are given by
+        \begin{center}
+        \footnotesize\upshape
+        \setlength{\tabcolsep}{5pt}
+        \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        Step \(k\) & \(\boldsymbol{s}_k\) & Transition & Local faces before step \(k\) & Local faces after step \(k\) \\
+        \midrule
+        \(0\) & \((0,0)\) & \(\mathrm{H}\) & \(\{(0,0),(0,2),(1,1),(2,0),(2,2)\}\) & \(\{(0,0),(0,2),(2,0),(2,2)\}\) \\
+        \(1\) & \((2,0)\) & \(\mathrm{V}\) & \(\{(0,0),(0,2),(1,1),(2,0),(2,2)\}\) & \(\{(0,0),(0,2),(2,0),(2,2)\}\) \\
+        \(2\) & \((2,2)\) & \(\mathrm{H}\) & \(\{(0,0),(0,2),(1,1),(2,0),(2,2)\}\) & \(\emptyset\) \\
+        \(3\) & \((0,2)\) & final & \(\{(1,1)\}\) & \(\emptyset\) \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+        In particular, both \(G_k[T]\) and \(G_{k+1}[T]\) are invariant under the Klein four-group
+        \(\Dtwo\) of tile reflections for every \(k\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts~(i) and~(iv) follow by direct reduction modulo~\(4\). At \(k = 0\) with
+\(\boldsymbol{s}_0 = (0,0)\), exactly the five classes \((0,0),(0,2),(1,1),(2,0),(2,2)\) lie in
+\(\{0,1,2\}^2\); deleting \(R_0 = \{(1,1)\}\) removes the central face \((\ell_x, \ell_y) = (1,1)\)
+and leaves the four corner faces. At \(k = 1\) with \(\boldsymbol{s}_1 = (2,0)\), a local face
+\((\ell_x, \ell_y) \in \{0,1,2\}^2\) corresponds to the global class \(((2+\ell_x) \bmod 4,\, \ell_y)\).
+The seven remaining classes in \(\mathcal{B}_4 \setminus R_0\) intersect \(\{0,1,2\}^2\) in the
+five local coordinates \((0,0) \mapsto (2,0)\), \((0,2) \mapsto (2,2)\), \((1,1) \mapsto (3,1)\),
+\((2,0) \mapsto (0,0)\) and \((2,2) \mapsto (0,2)\); deleting \(R_1 = \{(3,1)\}\) again removes the
+local central face \((1,1)\). At \(k = 2\) with \(\boldsymbol{s}_2 = (2,2)\), six classes remain in
+\(\mathcal{B}_4 \setminus (R_0 \cup R_1)\), five of which lie locally in \(\{0,1,2\}^2\), namely
+\((0,0) \mapsto (2,2)\), \((0,2) \mapsto (2,0)\), \((1,1) \mapsto (3,3)\), \((2,0) \mapsto (0,2)\)
+and \((2,2) \mapsto (0,0)\); all five are deleted by \(R_2\). After step~\(2\) only the class
+\((1,3)\) remains, which sits at local coordinate \((1,1)\) under \(\boldsymbol{s}_3 = (0,2)\) and
+is deleted by \(R_3 = \{(1,3)\}\). Every removed face thus satisfies \(0 \le \ell_x, \ell_y \le 2\),
+lying strictly inside a tile of \(\mathcal{T}_k\), so no inter-tile edge is affected. Since every
+local face set appearing in the table is stable under \(\ell_x \mapsto 2 - \ell_x\) and
+\(\ell_y \mapsto 2 - \ell_y\), every induced graph \(G_k[T]\) and \(G_{k+1}[T]\) is
+\(\Dtwo\)-invariant on \(\{0,1,2,3\}^2\).
+
+(ii) Every edge of \(G_0\) (and hence of every \(G_k \subseteq G_0\)) has \(\ell_\infty\)-length~\(1\),
+since nearest-neighbour edges and diagonals of unit squares alter each coordinate by at most~\(1\).
+If \(\boldsymbol{u} \in T\) is an interior vertex with local coordinates
+\((\ell_x, \ell_y) \in \{1,2\}^2\), every neighbour \(\boldsymbol{v}\) of \(\boldsymbol{u}\) in
+\(G_k\) has local coordinates in \(\{0,1,2,3\}^2\) and therefore belongs to the same tile \(T\).
+
+(iii) The four sets \(R_0, R_1, R_2, R_3\) are pairwise disjoint and contain
+\(1 + 1 + 5 + 1 = 8 = \abs{\mathcal{B}_4}\) elements in total; hence all diagonal edges of \(G_0\)
+have been removed after step~\(3\), leaving precisely \(G_4 = \Z^2\).
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.74]
+  % --- Panel (a): Diagonal shift (+1,+1) -> (9,3,3,1), 8 cut edges ---
+  \begin{scope}[xshift=0cm]
+    \foreach \x in {0,1,2,3} {
+      \draw[gray!65,line width=0.5pt] (\x,0) -- (\x,3);
+      \draw[gray!65,line width=0.5pt] (0,\x) -- (3,\x);
+    }
+    % Severed edges (8 total: 4 horizontal across x=0.5, 4 vertical across y=0.5)
+    \foreach \y in {0,1,2,3} {
+      \draw[black,line width=1.15pt] (0,\y) -- (1,\y);
+    }
+    \foreach \x in {0,1,2,3} {
+      \draw[black,line width=1.15pt] (\x,0) -- (\x,1);
+    }
+    % Cut lines
+    \draw[dashed,line width=0.8pt] (0.5,-0.35) -- (0.5,3.35);
+    \draw[dashed,line width=0.8pt] (-0.35,0.5) -- (3.35,0.5);
+    % Vertices
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \fill[black] (\x,\y) circle (2.2pt);
+      }
+    }
+    \node[font=\footnotesize] at (1.5,-0.88) {(a) Diagonal \((+1,+1)\): blocks \((9,3,3,1)\)};
+    \node[font=\footnotesize] at (1.5,-1.38) {\(8\) severed internal edges};
+  \end{scope}
+
+  % --- Panel (b): Half-tile shift (+2,0) -> (8,8), 4 cut edges ---
+  \begin{scope}[xshift=10.0cm]
+    \fill[gray!12] (-0.22,-0.22) rectangle (1.22,3.22);
+    \fill[gray!22] (1.78,-0.22) rectangle (3.22,3.22);
+    \foreach \x in {0,1,2,3} {
+      \draw[gray!65,line width=0.5pt] (\x,0) -- (\x,3);
+      \draw[gray!65,line width=0.5pt] (0,\x) -- (3,\x);
+    }
+    % Severed edges (only 4 horizontal across x=1.5)
+    \foreach \y in {0,1,2,3} {
+      \draw[black,line width=1.15pt] (1,\y) -- (2,\y);
+    }
+    % Cut line
+    \draw[dashed,line width=0.8pt] (1.5,-0.35) -- (1.5,3.35);
+    % Vertices
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \fill[black] (\x,\y) circle (2.2pt);
+      }
+    }
+    \node[font=\scriptsize,anchor=east] at (1.32,3.58) {\(L_{a,b} \sim \nu_k\)};
+    \node[font=\scriptsize,anchor=west] at (1.68,3.58) {\(R_{a,b} \sim f_x(\nu_k)\)};
+    \node[font=\footnotesize] at (1.5,-0.88) {(b) Half-tile \((+2,0)\): blocks \((8,8)\)};
+    \node[font=\footnotesize] at (1.5,-1.38) {\(4\) severed internal edges};
+  \end{scope}
+\end{tikzpicture}
+\caption{Common refinement of two consecutive \(4\times 4\) tilings. Thick edges join distinct
+sub-blocks and lose their direct coupling across the product transition. The axis-aligned half-tile
+shift~\textup{(b)} halves the number of severed internal nearest-neighbour edges from~\(8\)
+to~\(4\).}
+\label{fig:split}
+\end{figure}
+
+Figure~\ref{fig:split} illustrates the geometric advantage of the half-tile refinement over the
+diagonal \((+1,+1)\) shift, while Figure~\ref{fig:schedule} depicts the full four-step deletion
+schedule \([1,1,5,1]\) together with the local black faces and the half-tile cuts
+\(\mathrm{H} \to \mathrm{V} \to \mathrm{H}\).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  % Step 0: 5->4, removed (1,1), H cut
+  \begin{scope}[xshift=0cm]
+    \foreach \fx/\fy in {0/0, 0/2, 2/0, 2/2} {
+      \fill[gray!18] (\fx,\fy) rectangle (\fx+1,\fy+1);
+      \draw[gray!75,line width=0.45pt] (\fx,\fy) -- (\fx+1,\fy+1) (\fx+1,\fy) -- (\fx,\fy+1);
+    }
+    \fill[gray!42] (1,1) rectangle (2,2);
+    \draw[black,line width=0.95pt] (1,1) -- (2,2) (2,1) -- (1,2);
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    \draw[dashed,line width=0.8pt] (1.5,-0.32) -- (1.5,3.32);
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Step \(0\): \(\boldsymbol{s}_0=(0,0)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(5 \to 4\), \(\mathrm{H}\) transition};
+  \end{scope}
+
+  % Step 1: 5->4, removed (1,1), V cut
+  \begin{scope}[xshift=5.3cm]
+    \foreach \fx/\fy in {0/0, 0/2, 2/0, 2/2} {
+      \fill[gray!18] (\fx,\fy) rectangle (\fx+1,\fy+1);
+      \draw[gray!75,line width=0.45pt] (\fx,\fy) -- (\fx+1,\fy+1) (\fx+1,\fy) -- (\fx,\fy+1);
+    }
+    \fill[gray!42] (1,1) rectangle (2,2);
+    \draw[black,line width=0.95pt] (1,1) -- (2,2) (2,1) -- (1,2);
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    \draw[dashed,line width=0.8pt] (-0.32,1.5) -- (3.32,1.5);
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Step \(1\): \(\boldsymbol{s}_1=(2,0)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(5 \to 4\), \(\mathrm{V}\) transition};
+  \end{scope}
+
+  % Step 2: 5->0, removed all 5, H cut
+  \begin{scope}[xshift=10.6cm]
+    \foreach \fx/\fy in {0/0, 0/2, 1/1, 2/0, 2/2} {
+      \fill[gray!42] (\fx,\fy) rectangle (\fx+1,\fy+1);
+      \draw[black,line width=0.95pt] (\fx,\fy) -- (\fx+1,\fy+1) (\fx+1,\fy) -- (\fx,\fy+1);
+    }
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    \draw[dashed,line width=0.8pt] (1.5,-0.32) -- (1.5,3.32);
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Step \(2\): \(\boldsymbol{s}_2=(2,2)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(5 \to 0\), \(\mathrm{H}\) transition};
+  \end{scope}
+
+  % Step 3: 1->0, removed (1,1), final Z^2
+  \begin{scope}[xshift=15.9cm]
+    \fill[gray!42] (1,1) rectangle (2,2);
+    \draw[black,line width=0.95pt] (1,1) -- (2,2) (2,1) -- (1,2);
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Step \(3\): \(\boldsymbol{s}_3=(0,2)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(1 \to 0\), target \(\Z^2\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Four-step deletion schedule \([1,1,5,1]\) in local tile coordinates. Light shading marks
+remaining black \(K_4\) faces, while darker shading with thick diagonals marks faces deleted at
+that step. Filled circles denote the twelve-vertex perimeter \(\partial T\) and open circles the
+interior \(\{1,2\}^2\); dashed lines indicate the half-tile split into the next step.}
+\label{fig:schedule}
+\end{figure}
+
+\section{\texorpdfstring{\(\Dtwo\)}{D\_\{2,xy\}}-invariant half-tile product measures}\label{sec:halftiles}
+
+Let \(H_{2\times 4} := \{0,1\} \times \{0,1,2,3\}\) be the canonical \(2\times 4\) half-tile grid.
+Vertical reflection \(\tau_y(h_x, h_y) := (h_x,\, 3 - h_y)\) acts as an involution on the
+configuration space \(\{0,1\}^{H_{2\times 4}}\) of \(2^8 = 256\) elements. Exactly \(2^4 = 16\)
+configurations are symmetric and form fixed points (orbits of size~\(1\)); the remaining \(240\)
+configurations pair into \(120\) orbits of size~\(2\). Altogether, \(\{0,1\}^{H_{2\times 4}}\)
+splits under \(\tau_y\) into precisely \(136\) orbits \(O_0, \dots, O_{135}\).
+
+A \(\tau_y\)-invariant rational probability measure \(\nu_j\) (\(j \in \{0,1,2\}\)) on
+\(\{0,1\}^{H_{2\times 4}}\) with common denominator \(S := 10^7\) is specified completely by a
+non-negative integer vector \(\boldsymbol{w}_j = (w_j[0], \dots, w_j[135]) \in \Z_{\ge 0}^{136}\)
+satisfying the normalisation identity
+\begin{equation}\label{eq:half_norm}
+  \sum_{o=0}^{135} \abs{O_o}\, w_j[o] = S,
+\end{equation}
+where each individual configuration \(\eta \in O_o\) receives exact probability
+\(\nu_j(\eta) := w_j[o]/S\).
+
+From the three laws \(\nu_0, \nu_1, \nu_2\) we construct three global probability measures
+\(\Prob_1, \Prob_2, \Prob_3\) on \(\{0,1\}^{\Z^2}\) as follows:
+\begin{itemize}[leftmargin=1.9em,itemsep=0.2ex,topsep=0.3ex]
+  \item \emph{Horizontal transition} (\(\mathrm{H}\), steps \(k \in \{0, 2\}\), shift
+        \(\boldsymbol{s}_{k+1} \equiv \boldsymbol{s}_k + (2,0) \pmod 4\)): Every tile
+        \(T_{a,b}^{(k)} \in \mathcal{T}_k\) with origin
+        \((o_x, o_y) := (4a + s_x^{(k)},\, 4b + s_y^{(k)})\) decomposes disjointly into its left
+        \(2\times 4\) half \(L_{a,b} := \{(o_x + x,\, o_y + y) : x \in \{0,1\},\, 0 \le y \le 3\}\)
+        and its right half \(R_{a,b} := \{(o_x + x,\, o_y + y) : x \in \{2,3\},\, 0 \le y \le 3\}\).
+        Under \(\Prob_{k+1}\), all half-tiles \(\{L_{a,b}, R_{a,b}\}_{(a,b)\in\Z^2}\) are sampled
+        independently: \(\nu_k\) is placed on \(L_{a,b}\) via
+        \((h_x, h_y) \mapsto (o_x + h_x,\, o_y + h_y)\), and its horizontal reflection on
+        \(R_{a,b}\) via \((h_x, h_y) \mapsto (o_x + 3 - h_x,\, o_y + h_y)\).
+  \item \emph{Vertical transition} (\(\mathrm{V}\), step \(k = 1\), shift
+        \(\boldsymbol{s}_2 \equiv \boldsymbol{s}_1 + (0,2) \pmod 4\)): Analogously, every tile
+        \(T_{a,b}^{(1)} \in \mathcal{T}_1\) splits into its bottom \(4\times 2\) half \(B_{a,b}\)
+        (\(y \in \{0,1\}\)) and its top half \(U_{a,b}\) (\(y \in \{2,3\}\)). All half-tiles are
+        sampled independently, embedding \(\nu_1\) into \(B_{a,b}\) via
+        \((h_x, h_y) \mapsto (o_x + h_y,\, o_y + h_x)\) and into \(U_{a,b}\) via
+        \((h_x, h_y) \mapsto (o_x + h_y,\, o_y + 3 - h_x)\).
+\end{itemize}
+Finally, we set \(\Prob_4 := \Ber(p)^{\otimes \Z^2}\) with \(p := \frac{613}{1000}\).
+
+\begin{proposition}\label{prop:simultaneous_prod}
+For every \(k \in \{0,1,2\}\), the measure \(\Prob_{k+1}\) is simultaneously an independent product
+measure across the tiles of \(\mathcal{T}_k\) and an independent product measure across the tiles
+of \(\mathcal{T}_{k+1}\). Moreover, the corresponding single-tile marginals
+\(\Phi_k^{\mathrm{out}}(\nu_k)\) on \(\mathcal{T}_k\) and \(\Phi_k^{\mathrm{in}}(\nu_k)\) on
+\(\mathcal{T}_{k+1}\) are both invariant under the Klein four-group
+\(\Dtwo = \{\mathrm{id}, f_x, f_y, r_{180}\}\) on \(\{0,1\}^{\{0,1,2,3\}^2}\).
+\end{proposition}
+
+\begin{proof}
+We carry out the verification for the horizontal case \(k \in \{0, 2\}\); the vertical case
+\(k = 1\) follows by exchanging \(x\) and \(y\). By construction,
+\(\mathcal{H}_k := \{L_{a,b}, R_{a,b} : (a,b) \in \Z^2\}\) is a disjoint partition of \(\Z^2\)
+across which \(\Prob_{k+1}\) factorises independently. Since every tile
+\(T_{a,b}^{(k)} \in \mathcal{T}_k\) is the disjoint union \(L_{a,b} \sqcup R_{a,b}\) of two
+elements of \(\mathcal{H}_k\), \(\Prob_{k+1}\) factorises across \(\mathcal{T}_k\). A tile
+configuration \(\omega \in \{0,1\}^{\{0,1,2,3\}^2}\) splits into the two half-tile configurations
+\(\eta_1(h_x, h_y) := \omega(h_x, h_y)\) and \(\eta_2(h_x, h_y) := \omega(3 - h_x, h_y)\), and the
+single-tile marginal \(\Phi_k^{\mathrm{out}}(\nu_k)\) assigns it probability
+\(\nu_k(\eta_1)\,\nu_k(\eta_2)\).
+
+In the shifted tiling \(\mathcal{T}_{k+1}\), the origin of \(T_{a,b}^{(k+1)}\) lies at
+\((o_x + 2,\, o_y)\) (for \(k = 0\)) or at \((o_x - 2,\, o_y) = (4(a-1) + s_x^{(2)} + 2,\, o_y)\)
+(for \(k = 2\), upon reindexing \(a \mapsto a - 1\)). Each tile of \(\mathcal{T}_{k+1}\) is
+therefore precisely the disjoint union \(R_{a,b} \sqcup L_{a+1,b}\) of two independent half-tiles
+from \(\mathcal{H}_k\), so the very same global measure \(\Prob_{k+1}\) also factorises
+independently across \(\mathcal{T}_{k+1}\). Computing local coordinates \((x', y') \in \{0,1,2,3\}^2\) relative to the
+shifted tile origin \((o_x + 2, o_y)\), vertices in \(R_{a,b}\) satisfy
+\(o_x + 3 - h_x = (o_x + 2) + (1 - h_x)\), giving \(x' = 1 - h_x \in \{0,1\}\), while vertices in
+\(L_{a+1,b}\) satisfy \((o_x + 4) + h_x = (o_x + 2) + (2 + h_x)\), giving
+\(x' = 2 + h_x \in \{2,3\}\). The induced single-tile marginal \(\Phi_k^{\mathrm{in}}(\nu_k)\)
+thus assigns a configuration \(\omega' \in \{0,1\}^{\{0,1,2,3\}^2}\) probability
+\(\nu_k(\eta'_1)\,\nu_k(\eta'_2)\), where \(\eta'_1(h_x, h_y) := \omega'(1 - h_x, h_y)\) and
+\(\eta'_2(h_x, h_y) := \omega'(2 + h_x, h_y)\).
+
+For \(\Dtwo\)-invariance it suffices to check the two generators \(f_x(x,y) = (3 - x, y)\) and
+\(f_y(x,y) = (x, 3 - y)\). Under \(f_x\), the two factors \(\eta_1\) and \(\eta_2\) in
+\(\Phi_k^{\mathrm{out}}(\nu_k)\) are swapped, since
+\((f_x\omega)(h_x, h_y) = \omega(3 - h_x, h_y) = \eta_2(h_x, h_y)\) and
+\((f_x\omega)(3 - h_x, h_y) = \omega(h_x, h_y) = \eta_1(h_x, h_y)\), leaving
+\(\nu_k(\eta_1)\nu_k(\eta_2)\) unchanged. Likewise, \(f_x\) swaps \(\eta'_1\) and \(\eta'_2\) in
+\(\Phi_k^{\mathrm{in}}(\nu_k)\) because \(3 - (1 - h_x) = 2 + h_x\) and
+\(3 - (2 + h_x) = 1 - h_x\). Finally, under \(f_y\) each of the four half-tile configurations
+\(\eta_1, \eta_2, \eta'_1, \eta'_2\) is sent to its \(\tau_y\)-image; as \(\nu_k\) is
+\(\tau_y\)-invariant by definition, both product probabilities are preserved under \(f_y\) as well,
+and hence under \(r_{180} = f_x \circ f_y\).
+\end{proof}
+
+Since both \(\Prob_0 = \Ber(q_0)^{\otimes \Z^2}\) and \(\Prob_4 = \Ber(p)^{\otimes \Z^2}\)
+factorise independently over individual lattice sites, they are a fortiori \(\Dtwo\)-invariant
+product measures across \(\mathcal{T}_0\) and \(\mathcal{T}_3\), respectively. By
+Proposition~\ref{prop:simultaneous_prod}, for \emph{every} step \(k \in \{0,1,2,3\}\), both
+\(\Prob_k\) and \(\Prob_{k+1}\) are product measures across the same tiling \(\mathcal{T}_k\) with
+\(\Dtwo\)-invariant single-tile marginals.
+
+\begin{remark}\label{rem:density}
+The intermediate half-tile measures \(\nu_0, \nu_1, \nu_2\) embedded in the certificate reflect the
+progressive removal of black faces directly in their single-site marginals. The mean open-site
+density increases monotonically from \(q_0 = 0.50001\) through
+\(\bar{\rho}(\nu_0) = \frac{2{,}645{,}477}{5{,}000{,}000} \approx 0.52910\) and
+\(\bar{\rho}(\nu_1) = \frac{22{,}207{,}857}{40{,}000{,}000} \approx 0.55520\) to
+\(\bar{\rho}(\nu_2) = \frac{12{,}069{,}711}{20{,}000{,}000} \approx 0.60349\) after the five-face
+deletion, before reaching \(p = 0.613\). This probability mass is distributed noticeably
+non-uniformly across the four symmetry classes of the \(2\times 4\) half-tile: in \(\nu_0\), the
+inner central sites \((1,1), (1,2)\) directly adjacent to the deleted central face carry the
+highest occupancy probability \(0.55252\) (compared with \(0.50581\) at the outer corners
+\((0,0), (0,3)\)); in \(\nu_1\), the density at the inner perimeter sites \((1,0), (1,3)\) already
+rises to \(0.59364\) in anticipation of the simultaneous deletion of all four corner faces at
+step~\(2\).
+\end{remark}
+
+\section{Boundary partition poset, exact flows and lifting}\label{sec:poset}
+
+Let \(T_0 := \{0,1,2,3\}^2\) be the standard \(4\times 4\) tile with its twelve-vertex perimeter
+ordered anticlockwise as
+\[
+  \partial T_0 = \bigl((0,0),(1,0),(2,0),(3,0),(3,1),(3,2),(3,3),(2,3),(1,3),(0,3),(0,2),(0,1)\bigr).
+\]
+Given a graph \(G[T_0]\) on \(T_0\) containing all \(24\) nearest-neighbour edges of \(T_0\) and a
+configuration \(\omega \in \{0,1\}^{T_0}\), we associate with \(\omega\) the \emph{boundary
+partition} \(\pi_{G[T_0]}(\omega)\) of \(\partial T_0\): its support is the set of open perimeter
+vertices in \(\omega\), and two open perimeter vertices belong to the same block of
+\(\pi_{G[T_0]}(\omega)\) if and only if they are joined by an open path inside
+\((G[T_0], \omega)\). Because consecutive vertices along the \(12\)-cycle \(\partial T_0\) are
+already joined by lattice edges of \(G[T_0]\), adjacent open perimeter vertices always lie in the
+same block.
+
+Let \(\Cpos\) denote the set of all partial partitions of the \(12\)-cycle in which cyclically
+adjacent vertices of the support lie in the same block. We equip \(\Cpos\) with the natural partial
+order \(\pi \le \pi'\) defined by the two conditions:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.3ex]
+  \item every perimeter vertex open in \(\pi\) is also open in \(\pi'\);
+  \item every pair of perimeter vertices in the same block of \(\pi\) also lies in the same block
+        of \(\pi'\).
+\end{enumerate}
+
+\begin{lemma}\label{lem:c12_comb}
+The relation \(\le\) makes \(\Cpos\) a finite poset of exact cardinality \(\abs{\Cpos} = 33{,}474\).
+The canonical action of \(\Dtwo\) on \(\partial T_0\) induces order automorphisms of
+\((\Cpos, \le)\) and partitions \(\Cpos\) into exactly \(8{,}555\) orbits (\(20\) of size~\(1\),
+\(343\) of size~\(2\) and \(8{,}192\) of size~\(4\)).
+\end{lemma}
+
+\begin{proof}
+Reflexivity and transitivity of \(\le\) are immediate from the definition. If \(\pi \le \pi'\) and
+\(\pi' \le \pi\), then both partial partitions have the same support, and two vertices of the
+support lie in the same block of \(\pi\) if and only if they lie in the same block of \(\pi'\);
+hence \(\pi = \pi'\).
+
+To count \(\Cpos\), decompose the support \(U \subseteq \partial T_0\) of a partial partition
+\(\pi \in \Cpos\) into \(r \in \{0, 1, \dots, 6\}\) maximal cyclically contiguous runs of open
+vertices. Since all vertices within a single run must lie in the same block, the admissible block
+structures on a fixed support \(U\) with \(r\) runs are in bijection with the \(B_r\) set
+partitions of an \(r\)-element set (\(B_r\) being the \(r\)-th Bell number, with
+\(B_0, \dots, B_6 = 1, 1, 2, 5, 15, 52, 203\)). The number \(N_r\) of subsets
+\(U \subseteq \partial T_0\) having exactly \(r\) runs is \(N_0 = 1\) (the empty set),
+\(N_1 = 1 + 12 \cdot 11 = 133\) (the full cycle together with proper contiguous arcs), and in
+general \(N_r = \frac{12}{r}\binom{11}{2r-1} + \delta_{r,1}\) for \(1 \le r \le 6\), yielding
+\((N_0, \dots, N_6) = (1, 133, 990, 1848, 990, 132, 2)\). Summing over \(r\) gives
+\[
+  \abs{\Cpos}
+  = \sum_{r=0}^{6} N_r B_r
+  = 1\cdot 1 + 133\cdot 1 + 990\cdot 2 + 1{,}848\cdot 5 + 990\cdot 15 + 132\cdot 52 + 2\cdot 203
+  = 33{,}474.
+\]
+Every \(h \in \Dtwo\) permutes \(\partial T_0\) while preserving cyclic adjacency, so it preserves
+support inclusion and block membership and acts by order automorphisms on \(\Cpos\). Direct
+enumeration of the fixed-point sets (checked in the verification program) yields
+\(20 + 343 + 8{,}192 = 8{,}555\) orbits, with \(20\cdot 1 + 343\cdot 2 + 8{,}192\cdot 4 = 33{,}474\).
+\end{proof}
+
+\begin{remark}\label{rem:noncrossing}
+Of the \(33{,}474\) elements of \(\Cpos\), exactly \(31{,}022\) are non-crossing and \(2{,}452\) are
+crossing. Notably, site percolation on every tile graph \(G_k[T_0]\) reaches only non-crossing
+boundary partitions (\(16{,}977\) reachable states with five black faces, \(13{,}777\) on
+\(\Z^2[T_0]\)): although the two diagonal edges of a black \(K_4\) face cross geometrically, in
+site percolation they immediately merge all four open corners of that square into a single
+connected component and can never carry two disjoint open paths across one another. We nevertheless
+work deliberately in the full combinatorial poset \(\Cpos\): because any monotone transport between
+two measures supported on the reachable subset already defines a monotone coupling with respect to
+the identical induced order, working on all of \(\Cpos\) frees the verification program from any
+planarity assumption.
+\end{remark}
+
+The bridge between a finitely checkable network flow and stochastic dominance is provided by the
+following constructive lemma (in the general setting, a finite instance of Strassen's
+theorem~\cite{strassen1965}).
+
+\begin{lemma}\label{lem:flow_coupling}
+Let \((\mathcal{P}, \le)\) be a finite poset and let \(\mu_{\mathrm{lo}}, \mu_{\mathrm{hi}}\) be
+probability measures on \(\mathcal{P}\). Suppose there exists a non-negative function
+\(F \colon \{(x,y) \in \mathcal{P}^2 : x < y\} \to \Q_{\ge 0}\) satisfying exact flow conservation
+at every state \(x \in \mathcal{P}\),
+\begin{equation}\label{eq:flow_cons}
+  \sum_{y \in \mathcal{P} :\, x < y} F(x, y)
+  - \sum_{y \in \mathcal{P} :\, y < x} F(y, x)
+  = \mu_{\mathrm{lo}}(x) - \mu_{\mathrm{hi}}(x).
+\end{equation}
+Then there exists a coupling matrix \(\boldsymbol{J} = (J(x,y))_{x,y \in \mathcal{P}}\) with
+entries \(J(x,y) \ge 0\), supported solely on \(\{(x,y) : x \le y\}\), whose marginals satisfy
+\(\sum_y J(x,y) = \mu_{\mathrm{lo}}(x)\) and \(\sum_x J(x,y) = \mu_{\mathrm{hi}}(y)\).
+\end{lemma}
+
+\begin{proof}
+Initialise the matrix \(\boldsymbol{J}\) by setting
+\(J(x,x) := \min(\mu_{\mathrm{lo}}(x), \mu_{\mathrm{hi}}(x))\) for \(x \in \mathcal{P}\) and
+\(J(x,y) := 0\) for \(x \neq y\), together with residual supplies and demands
+\[
+  r^+(x) := \bigl(\mu_{\mathrm{lo}}(x) - \mu_{\mathrm{hi}}(x)\bigr)_+,
+  \qquad
+  r^-(x) := \bigl(\mu_{\mathrm{hi}}(x) - \mu_{\mathrm{lo}}(x)\bigr)_+.
+\]
+Initially, for all \(x \in \mathcal{P}\), the three invariants
+\begin{gather}
+  \sum_{y \in \mathcal{P}} J(x, y) + r^+(x) = \mu_{\mathrm{lo}}(x), \qquad
+  \sum_{y \in \mathcal{P}} J(y, x) + r^-(x) = \mu_{\mathrm{hi}}(x), \label{eq:inv_marg}\\
+  \sum_{y :\, x < y} F(x, y) - \sum_{y :\, y < x} F(y, x) = r^+(x) - r^-(x), \label{eq:inv_flow}
+\end{gather}
+hold with \(\boldsymbol{J}\), \(r^+\), \(r^-\) and \(F\) non-negative and \(J(x,y) > 0 \implies x \le y\).
+While \(\sum_{x \in \mathcal{P}} r^+(x) > 0\), choose \(x_0 \in \mathcal{P}\) with
+\(r^+(x_0) > 0\). We build a strictly ascending chain \(x_0 < x_1 < \dots < x_\ell\) inductively:
+as long as the current endpoint \(x_i\) still satisfies \(r^-(x_i) = 0\), equation~\eqref{eq:inv_flow}
+gives, for \(i = 0\),
+\[
+  \sum_{y :\, x_0 < y} F(x_0, y) = r^+(x_0) + \sum_{y :\, y < x_0} F(y, x_0) \ge r^+(x_0) > 0,
+\]
+and for \(i \ge 1\) (using the positive incoming flow \(F(x_{i-1}, x_i) > 0\)),
+\[
+  \sum_{y :\, x_i < y} F(x_i, y) = r^+(x_i) + \sum_{y :\, y < x_i} F(y, x_i) \ge F(x_{i-1}, x_i) > 0.
+\]
+In either case there exists a successor \(x_{i+1} > x_i\) with \(F(x_i, x_{i+1}) > 0\). Because
+\((\mathcal{P}, <)\) is a finite strict partial order, no vertex can be repeated; the chain must
+therefore terminate after finitely many steps \(\ell \ge 1\) at some \(x_\ell\) with
+\(r^-(x_\ell) > 0\) (note that \(r^+(x_0) > 0 \implies r^-(x_0) = 0\), so \(\ell \ge 1\)). By
+transitivity of the partial order, \(x_0 < x_\ell\).
+
+Set
+\[
+  \delta := \min\Bigl(r^+(x_0),\; r^-(x_\ell),\; \min_{0 \le i < \ell} F(x_i, x_{i+1})\Bigr) > 0
+\]
+and update \(J(x_0, x_\ell) \leftarrow J(x_0, x_\ell) + \delta\),
+\(r^+(x_0) \leftarrow r^+(x_0) - \delta\), \(r^-(x_\ell) \leftarrow r^-(x_\ell) - \delta\), and
+\(F(x_i, x_{i+1}) \leftarrow F(x_i, x_{i+1}) - \delta\) for all \(0 \le i < \ell\). Non-negativity
+is preserved, \(\boldsymbol{J}\) increases only on the valid pair \((x_0, x_\ell)\) with \(x_0 < x_\ell\), and
+both marginal invariants~\eqref{eq:inv_marg} as well as flow conservation~\eqref{eq:inv_flow}
+remain preserved at \(x_0\), at \(x_\ell\) and at every intermediate vertex
+\(x_1, \dots, x_{\ell-1}\). Since \(\delta\) reduces at least one strictly positive quantity among
+\(\{r^+(x)\}\), \(\{r^-(x)\}\) or \(\{F(x,y)\}\) to zero and no zero entry becomes positive, the
+procedure terminates in finitely many steps with \(r^+ \equiv 0\). Since
+\(\sum_x r^-(x) = \sum_x r^+(x) = 0\), we also have \(r^- \equiv 0\), and~\eqref{eq:inv_marg}
+shows that \(\boldsymbol{J}\) is the required monotone coupling.
+\end{proof}
+
+To speed up network computation without placing any abstract quotient theorem inside the trusted
+verification core, we first solve the flow problem on the \(8{,}555\)-node orbit quotient
+\(\Cpos / \Dtwo\) via the exact integer Dinic algorithm~\cite{dinic1970}, and then explicitly lift
+the resulting solution back onto all \(33{,}474\) unquotiented states of \(\Cpos\).
+
+\begin{proposition}\label{prop:lift}
+Let \(\mu_{\mathrm{lo}}, \mu_{\mathrm{hi}}\) be two \(\Dtwo\)-invariant rational probability
+measures on \(\Cpos\) with common denominator \(D \in \N_{>0}\), so that
+\(n_{\mathrm{lo}}(x) := D\,\mu_{\mathrm{lo}}(x) \in \Z_{\ge 0}\) and
+\(n_{\mathrm{hi}}(x) := D\,\mu_{\mathrm{hi}}(x) \in \Z_{\ge 0}\) for all \(x \in \Cpos\). For
+each orbit \(O \in \Cpos/\Dtwo\), set \(N_{\mathrm{lo}}(O) := \sum_{x \in O} n_{\mathrm{lo}}(x)\)
+and \(N_{\mathrm{hi}}(O) := \sum_{x \in O} n_{\mathrm{hi}}(x)\). Let \(E_{\mathrm{act}}\) be a
+finite set of ordered orbit pairs \((O_u, O_v)\), each equipped with an integer flow value
+\(f(O_u, O_v) \in \Z_{>0}\) and a concrete witness pair \((u_0, v_0) \in O_u \times O_v\)
+satisfying \(u_0 < v_0\), such that orbit flow conservation
+\begin{equation}\label{eq:orb_cons}
+  \sum_{O_v :\, (O_u, O_v) \in E_{\mathrm{act}}} f(O_u, O_v)
+  - \sum_{O_w :\, (O_w, O_u) \in E_{\mathrm{act}}} f(O_w, O_u)
+  = N_{\mathrm{lo}}(O_u) - N_{\mathrm{hi}}(O_u)
+\end{equation}
+holds for every orbit \(O_u \in \Cpos/\Dtwo\). Define the lifted integer flow on pairs
+\((x, y) \in \Cpos^2\) with \(x < y\) by summing over the full group \(\Dtwo\):
+\begin{equation}\label{eq:lift_def}
+  F_{\mathrm{lift}}(x, y)
+  := \sum_{\substack{(O_u, O_v) \in E_{\mathrm{act}},\; h \in \Dtwo \\ (h(u_0),\, h(v_0)) = (x, y)}}
+     f(O_u, O_v).
+\end{equation}
+Then \(F_{\mathrm{lift}}\) is non-negative, positive only on pairs \((x, y)\) with \(x < y\), and
+the scaled rational flow \(F := F_{\mathrm{lift}} / (4D)\) satisfies exact flow
+conservation~\eqref{eq:flow_cons} at all \(33{,}474\) unquotiented states of \(\Cpos\).
+\end{proposition}
+
+\begin{proof}
+Since each \(h \in \Dtwo\) is an order automorphism of \(\Cpos\) by Lemma~\ref{lem:c12_comb},
+\(u_0 < v_0\) always implies \(h(u_0) < h(v_0)\). Every summand in~\eqref{eq:lift_def} is positive;
+whenever two distinct group elements \(h_1 \neq h_2\) yield the same ordered pair
+\((h_1(u_0), h_1(v_0)) = (h_2(u_0), h_2(v_0))\) (which occurs precisely when \(u_0\) and \(v_0\)
+share a non-trivial stabiliser element), their positive contributions simply add on the same
+directed pair \((x, y)\).
+
+Now let \(x \in \Cpos\) be arbitrary and let \(O := \Dtwo \cdot x\) be its orbit. For any fixed
+witness pair \((u_0, v_0)\) with \(u_0 \in O\), as \(h\) runs over all \(\abs{\Dtwo} = 4\) elements
+of \(\Dtwo\), the orbit--stabiliser theorem guarantees that \(h(u_0)\) hits each point of \(O\)
+exactly \(\abs{\Dtwo}/\abs{O} = 4/\abs{O}\) times; the same applies to \(h(v_0)\) when
+\(v_0 \in O\). By \(\Dtwo\)-invariance of \(\mu_{\mathrm{lo}}\) and \(\mu_{\mathrm{hi}}\), the
+integer weights \(n_{\mathrm{lo}}\) and \(n_{\mathrm{hi}}\) are constant on \(O\), so
+\(N_{\mathrm{lo}}(O) = \abs{O}\, n_{\mathrm{lo}}(x)\) and
+\(N_{\mathrm{hi}}(O) = \abs{O}\, n_{\mathrm{hi}}(x)\). Combining~\eqref{eq:lift_def}
+and~\eqref{eq:orb_cons} gives
+\begin{align*}
+  \sum_{y :\, x < y} F_{\mathrm{lift}}(x, y) - \sum_{y :\, y < x} F_{\mathrm{lift}}(y, x)
+  &= \frac{4}{\abs{O}} \Biggl(\sum_{(O, O_v) \in E_{\mathrm{act}}} f(O, O_v)
+     - \sum_{(O_w, O) \in E_{\mathrm{act}}} f(O_w, O)\Biggr) \\
+  &= \frac{4}{\abs{O}} \bigl(N_{\mathrm{lo}}(O) - N_{\mathrm{hi}}(O)\bigr) \\
+  &= 4\,\bigl(n_{\mathrm{lo}}(x) - n_{\mathrm{hi}}(x)\bigr)
+   = 4D\,\bigl(\mu_{\mathrm{lo}}(x) - \mu_{\mathrm{hi}}(x)\bigr).
+\end{align*}
+Dividing through by \(4D\) recovers~\eqref{eq:flow_cons}.
+\end{proof}
+
+Crucially for verification integrity, our checking program need not even rely on the abstract
+argument of Proposition~\ref{prop:lift}: it explicitly forms every lifted term
+\((h(u_0), h(v_0), f)\) for each active orbit edge and every \(h \in \Dtwo\), directly checks
+positivity \(f > 0\) and strict dominance \(h(u_0) < h(v_0)\) element by element in \(\Cpos\), and
+then verifies the exact integer identity
+\[
+  \sum_{y :\, x < y} F_{\mathrm{lift}}(x, y) - \sum_{y :\, y < x} F_{\mathrm{lift}}(y, x)
+  = 4\,\bigl(n_{\mathrm{lo}}(x) - n_{\mathrm{hi}}(x)\bigr)
+\]
+at every single one of the \(33{,}474\) states \(x \in \Cpos\). Neither the Dinic solver nor the
+symmetry reduction therefore sits inside the trusted verification core.
+
+\section{Global coupling and proof of the main theorem}\label{sec:proof}
+
+For each step \(k \in \{0,1,2,3\}\), let \(\mu_k^{\mathrm{lo}}\) denote the pushforward of the
+single-tile law \(\Prob_k|_{T_0}\) under the boundary partition map \(\pi_{G_k[T_0]}\), and let
+\(\mu_k^{\mathrm{hi}}\) denote the pushforward of \(\Prob_{k+1}|_{T_0}\) under
+\(\pi_{G_{k+1}[T_0]}\). Once an exact rational flow in the sense of Lemma~\ref{lem:flow_coupling}
+is certified for step~\(k\), that lemma produces a monotone coupling matrix \(\boldsymbol{J}_k\) of
+\(\mu_k^{\mathrm{lo}}\) and \(\mu_k^{\mathrm{hi}}\) on \(\Cpos\).
+
+Because the single-tile configuration space \(\{0,1\}^{T_0}\) is finite (\(2^{16} = 65{,}536\)
+elements), any pair \((x, y)\) with \(J_k(x, y) > 0\) automatically satisfies
+\(\mu_k^{\mathrm{lo}}(x) > 0\) and \(\mu_k^{\mathrm{hi}}(y) > 0\), so the elementary discrete
+conditional laws \(\Prob_k|_{T_0}(\,\cdot \mid \pi_{G_k[T_0]} = x)\) and
+\(\Prob_{k+1}|_{T_0}(\,\cdot \mid \pi_{G_{k+1}[T_0]} = y)\) are well defined. The formula
+\[
+  Q_k(\omega_T, \omega'_T)
+  := \sum_{\substack{x, y \in \Cpos \\ x \le y}} J_k(x, y)\,
+     \Prob_k|_{T_0}\bigl(\omega_T \mid \pi_{G_k[T_0]} = x\bigr)\,
+     \Prob_{k+1}|_{T_0}\bigl(\omega'_T \mid \pi_{G_{k+1}[T_0]} = y\bigr)
+\]
+then defines a probability measure on \(\{0,1\}^{T_0} \times \{0,1\}^{T_0}\) with marginals
+\(\Prob_k|_{T_0}\) and \(\Prob_{k+1}|_{T_0}\) whose support satisfies
+\(\pi_{G_k[T_0]}(\omega_T) \le \pi_{G_{k+1}[T_0]}(\omega'_T)\) everywhere.
+
+By Proposition~\ref{prop:simultaneous_prod}, both \(\Prob_k\) and \(\Prob_{k+1}\) are independent
+product measures across the countable family of pairwise disjoint tiles \(T \in \mathcal{T}_k\).
+Taking the countable product measure \(\mathcal{Q}_k := \bigotimes_{T \in \mathcal{T}_k} Q_k\) on
+\(\{0,1\}^{\Z^2} \times \{0,1\}^{\Z^2}\) therefore yields a global coupling
+\((\omega^{(k)}, \omega^{(k+1)})\) of \(\Prob_k\) and \(\Prob_{k+1}\) such that, almost surely,
+\begin{equation}\label{eq:global_dom}
+  \pi_{G_k[T]}\bigl(\omega^{(k)}|_T\bigr)
+  \le \pi_{G_{k+1}[T]}\bigl(\omega^{(k+1)}|_T\bigr)
+  \qquad \text{simultaneously for all } T \in \mathcal{T}_k.
+\end{equation}
+
+\begin{lemma}\label{lem:path_lift}
+If a pair of configurations \((\omega^{(k)}, \omega^{(k+1)}) \in \{0,1\}^{\Z^2} \times \{0,1\}^{\Z^2}\)
+satisfies~\eqref{eq:global_dom} simultaneously for all tiles \(T \in \mathcal{T}_k\), then
+\(\omega^{(k)} \in A_\infty(G_k)\) implies \(\omega^{(k+1)} \in A_\infty(G_{k+1})\).
+\end{lemma}
+
+\begin{proof}
+Suppose \(\omega^{(k)} \in A_\infty(G_k)\). Since \(G_k\) is locally finite, the open subgraph
+\((G_k, \omega^{(k)})\) contains an infinite simple open path
+\(\gamma = (\boldsymbol{v}_0, \boldsymbol{v}_1, \boldsymbol{v}_2, \dots)\) with pairwise distinct
+vertices. Let \(T^{(0)} \in \mathcal{T}_k\) be the tile containing \(\boldsymbol{v}_0\). Because
+every tile has only \(16\) vertices, \(\gamma\) must leave \(T^{(0)}\) after finitely many steps;
+let \(m \ge 0\) be the smallest index with \(\boldsymbol{v}_m \in T^{(0)}\) and
+\(\boldsymbol{v}_{m+1} \notin T^{(0)}\). By Proposition~\ref{prop:chain_geom}\,(ii),
+\(\{\boldsymbol{v}_m, \boldsymbol{v}_{m+1}\}\) is an inter-tile edge joining two perimeter
+vertices, so \(\boldsymbol{v}_{m+1}\) lies on the perimeter \(\partial T^{(1)}\) of some tile
+\(T^{(1)} \in \mathcal{T}_k\). Discarding the finite prefix \((\boldsymbol{v}_0, \dots, \boldsymbol{v}_m)\)
+leaves an infinite simple open path \(\tilde{\gamma} = (\boldsymbol{u}_0, \boldsymbol{u}_1, \dots)\)
+starting at \(\boldsymbol{u}_0 = \boldsymbol{v}_{m+1} \in \partial T^{(1)}\).
+
+Since each tile has only \(16\) vertices and all vertices of \(\tilde{\gamma}\) are distinct,
+\(\tilde{\gamma}\) decomposes uniquely into an infinite sequence of maximal contiguous excursions
+within single tiles \(T^{(1)}, T^{(2)}, T^{(3)}, \ldots \in \mathcal{T}_k\), joined by inter-tile
+edges of \(G_k\): the \(r\)-th excursion enters \(T^{(r)}\) at an open perimeter vertex
+\(\boldsymbol{a}_r \in \partial T^{(r)}\), stays inside the open subgraph
+\((G_k[T^{(r)}], \omega^{(k)}|_{T^{(r)}})\) until an open perimeter vertex
+\(\boldsymbol{b}_r \in \partial T^{(r)}\) (allowing \(\boldsymbol{a}_r = \boldsymbol{b}_r\) for a
+single-vertex visit), and exits via the inter-tile edge
+\(e_r = \{\boldsymbol{b}_r, \boldsymbol{a}_{r+1}\} \in E(G_k)\) into the next tile
+\(T^{(r+1)} \neq T^{(r)}\). Because \(\tilde{\gamma}\) is simple, the entry vertices
+\(\{\boldsymbol{a}_r : r \ge 1\}\) include infinitely many pairwise distinct vertices of \(\Z^2\)
+(as any given tile can be entered and exited only finitely many times).
+
+For every \(r \ge 1\), the vertices \(\boldsymbol{a}_r\) and \(\boldsymbol{b}_r\) lie in the same
+block of \(\pi_{G_k[T^{(r)}]}(\omega^{(k)}|_{T^{(r)}})\). By~\eqref{eq:global_dom}, both vertices
+remain open in \(\omega^{(k+1)}|_{T^{(r)}}\) and lie in the same block of
+\(\pi_{G_{k+1}[T^{(r)}]}(\omega^{(k+1)}|_{T^{(r)}})\); hence there exists a finite open path
+\(\alpha_r\) from \(\boldsymbol{a}_r\) to \(\boldsymbol{b}_r\) inside
+\((G_{k+1}[T^{(r)}], \omega^{(k+1)}|_{T^{(r)}})\). Moreover, by
+Proposition~\ref{prop:chain_geom}\,(i), every inter-tile edge
+\(e_r = \{\boldsymbol{b}_r, \boldsymbol{a}_{r+1}\}\) of \(G_k\) is also an edge of \(G_{k+1}\).
+Concatenating the paths \(\alpha_1, \alpha_2, \dots\) via the edges \(e_1, e_2, \dots\) produces an
+infinite open walk in \((G_{k+1}, \omega^{(k+1)})\) passing through all vertices
+\(\boldsymbol{a}_r\) (\(r \ge 1\)) and thus visiting infinitely many distinct vertices of \(\Z^2\).
+The open connected component of \(\boldsymbol{a}_1\) in \((G_{k+1}, \omega^{(k+1)})\) is therefore
+infinite, so \(\omega^{(k+1)} \in A_\infty(G_{k+1})\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:enclosure}]
+The exact integer computation documented in Section~\ref{sec:certificate} verifies the hypotheses
+of Lemma~\ref{lem:flow_coupling} on all \(33{,}474\) unquotiented states of \(\Cpos\) for each of
+the four steps \(k \in \{0,1,2,3\}\) (with \(q_0 = \frac{50001}{100000}\), \(S = 10^7\) and
+\(p = \frac{613}{1000}\)). For every \(k \in \{0,1,2,3\}\), the global coupling \(\mathcal{Q}_k\)
+together with Lemma~\ref{lem:path_lift} yields
+\[
+  \Prob_k\bigl(A_\infty(G_k)\bigr) \le \Prob_{k+1}\bigl(A_\infty(G_{k+1})\bigr).
+\]
+Chaining this inequality across \(k = 0, 1, 2, 3\) and applying~\eqref{eq:start_pos} together with
+Proposition~\ref{prop:chain_geom}\,(iii) (\(G_4 = \Z^2\)), we obtain
+\[
+  0 < \theta_{G_0}(q_0)
+  \le \Prob_0\bigl(A_\infty(G_0)\bigr)
+  \le \Prob_1\bigl(A_\infty(G_1)\bigr)
+  \le \Prob_2\bigl(A_\infty(G_2)\bigr)
+  \le \Prob_3\bigl(A_\infty(G_3)\bigr)
+  \le \Prob_4\bigl(A_\infty(\Z^2)\bigr).
+\]
+Since \(\Prob_4 = \Ber(p)^{\otimes \Z^2}\) is translation-invariant and \(\Z^2\) is countable,
+countable subadditivity gives
+\[
+  0 < \Prob_4\bigl(A_\infty(\Z^2)\bigr)
+  = \Prob_4\Biggl(\bigcup_{\boldsymbol{v} \in \Z^2} \{\boldsymbol{v} \leftrightarrow \infty \text{ in } \Z^2\}\Biggr)
+  \le \sum_{\boldsymbol{v} \in \Z^2} \theta_{\Z^2}(p),
+\]
+forcing \(\theta_{\Z^2}(p) > 0\) for \(p = \frac{613}{1000}\). Because \(r \mapsto \theta_{\Z^2}(r)\)
+is non-decreasing (by the standard coupling with independent random variables uniform on
+\([0,1]\)), it follows that \(\theta_{\Z^2}(r) > 0\) for all \(r \ge p\) and hence
+\(\pcs(\Z^2) \le p = \frac{613}{1000}\), proving Theorem~\ref{thm:main}.
+
+Pairing this upper bound with the refereed lower bound
+\(\pcs(\Z^2) > 0.556 = \frac{139}{250}\) of van den Berg and Ermakov~\cite{vdb_ermakov1996} gives
+Corollary~\ref{cor:enclosure}.
+\end{proof}
+
+\section{Exact integer certification and reproducibility}\label{sec:certificate}
+
+The complete computational certificate for Theorem~\ref{thm:main} consists of the three
+\(136\)-component integer vectors \(\boldsymbol{w}_0, \boldsymbol{w}_1, \boldsymbol{w}_2\)
+(\(408\) non-negative integers in total with common denominator \(S = 10^7\)), embedded directly in
+the standalone verification program \nolinkurl{run.py} (\(639\)~lines,
+\(23{,}878\)~bytes).\footnote{The exact files \nolinkurl{run.py} and \nolinkurl{claim.json}
+accompany this manuscript record and were submitted in pull request~\#228631 to the public
+repository \nolinkurl{lefttosolve2/open-math-agents}~\cite{granaria_pr228631}.} The weights
+\(\boldsymbol{w}_j\) were discovered offline by sequential linear programming and maximum-flow
+computations; however, the validity of Theorem~\ref{thm:main} does not rely on that search in any
+way, resting solely on the exact integer identities reconstructed and verified from scratch by
+\nolinkurl{run.py}.
+
+The verification program imports only five modules from the Python~3.12 standard library
+(\texttt{collections}, \texttt{fractions}, \texttt{json}, \texttt{math}, \texttt{sys}) and contains
+no floating-point literals and no floating-point division anywhere. It performs five consecutive
+verification stages:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.16ex,topsep=0.3ex]
+  \item \emph{Parameter and distribution checks:} Verification of
+        \(q_0 = \frac{50001}{100000} > \frac{1}{2}\), \(p = \frac{613}{1000}\), non-negativity of
+        all \(408\) entries of \(\boldsymbol{w}_0, \boldsymbol{w}_1, \boldsymbol{w}_2\), and exact
+        normalisation~\eqref{eq:half_norm} with \(S = 10^7\).
+  \item \emph{Geometry and deletion schedule checks:} Verification that each of the four steps
+        deletes only strictly interior faces (\(0 \le \ell_x, \ell_y \le 2\)), that consecutive
+        shifts form axis-aligned half-tile transitions (\(\mathrm{H}\) or \(\mathrm{V}\)), and that
+        no periodic black-square class remains after step~\(3\).
+  \item \emph{Construction of \(\Cpos\) and tile maps:} Exhaustive enumeration of all \(33{,}474\)
+        states of \(\Cpos\), construction of the \(\Dtwo\) action (\(8{,}555\)~orbits,
+        \(66{,}770\)~directed orbit edges with concrete witness pairs \((u_0, v_0)\)), and exact
+        evaluation of the boundary partition maps \(\pi_{G_k[T_0]}\) and \(\pi_{G_{k+1}[T_0]}\)
+        over all \(2^{16} = 65{,}536\) tile configurations.
+  \item \emph{Exact integer boundary marginals:} Summation of integer numerators over all
+        \(65{,}536\) configurations with exact denominators \(100{,}000^{16} = 10^{80}\) (for
+        \(\Prob_0\)), \(S^2 = 10^{14}\) (for \(\Prob_1, \Prob_2, \Prob_3\)) and
+        \(1{,}000^{16} = 10^{48}\) (for \(\Prob_4\)), assertion of the exact total sum, and
+        state-by-state verification of \(\Dtwo\)-invariance across all \(33{,}474\) states.
+  \item \emph{Exact Dinic flow and unquotiented lifting:} Computation of a zero-deficit integer
+        maximum flow on the \(8{,}555\)-node orbit network, explicit lifting of every active orbit
+        edge over all four elements of \(\Dtwo\) onto \(\Cpos\), direct element-by-element checks
+        of \(f > 0\) and \(h(u_0) < h(v_0)\) on every lifted term, and verification of exact
+        integer flow conservation at every single one of the \(33{,}474\) states of \(\Cpos\).
+\end{enumerate}
+
+Table~\ref{tab:steps} records the exact verification figures for all four transitions. On a single
+CPU core under Python~3.12.16, the entire verification runs deterministically in roughly
+\(10\)~seconds with a peak memory footprint of about \(80\,\mathrm{MB}\), printing the exact
+rational enclosure \mbox{\texttt{["0.556", "0.613"]}}.
+
+\begin{table}[htb]
+\centering
+\caption{Exact figures of the four-step integer certification in \nolinkurl{run.py}. Listed are the
+shift \(\boldsymbol{s}_k\), number of internal black faces before and after step~\(k\), common
+denominator \(D_k = \lcm(d_{\mathrm{lo}}, d_{\mathrm{hi}})\), number of active orbit edges
+\(\abs{E_{\mathrm{act}}}\), number of lifted group terms \(4\abs{E_{\mathrm{act}}}\) (and distinct
+directed pairs in \(\Cpos\)), and orbit total-variation transport mass \(d_{\mathrm{TV}}\).}
+\label{tab:steps}
+\vspace{0.4ex}
+\small
+\begin{tabular}{@{}cccccrrr@{}}
+\toprule
+\(k\) & \(\boldsymbol{s}_k\) & Transition & Faces & \(D_k\) & \(\abs{E_{\mathrm{act}}}\) & Lifted (distinct) & \(d_{\mathrm{TV}}\) \\
+\midrule
+\(0\) & \((0,0)\) & \(\mathrm{H}\) & \(5 \to 4\) & \(10^{80}\) & \(5{,}755\) & \(23{,}020\) (\(23{,}014\)) & \(0.167343\) \\
+\(1\) & \((2,0)\) & \(\mathrm{V}\) & \(5 \to 4\) & \(10^{14}\) & \(5{,}416\) & \(21{,}664\) (\(21{,}648\)) & \(0.229858\) \\
+\(2\) & \((2,2)\) & \(\mathrm{H}\) & \(5 \to 0\) & \(10^{14}\) & \(6{,}504\) & \(26{,}016\) (\(26{,}004\)) & \(0.328208\) \\
+\(3\) & \((0,2)\) & final          & \(1 \to 0\) & \(10^{48}\) & \(4{,}612\) & \(18{,}448\) (\(18{,}436\)) & \(0.101440\) \\
+\midrule
+\multicolumn{5}{@{}l}{Total across all four steps} & \(22{,}287\) & \(89{,}148\) (\(89{,}102\)) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}\label{rem:outlook}
+The certified bound \(0.613\) still lies approximately \(0.02025\) above the numerical threshold
+\(p_c \approx 0.59275\). Two structural limitations govern this remaining gap: the \(4\times 4\)
+tile size, at which each transition severs correlations across a half-tile boundary, and the short
+chain length \(M = 4\). Extending the half-tile chain (with additional intermediate steps that
+redistribute the correlated field across alternating \(\mathrm{H}\) and \(\mathrm{V}\) cuts without
+deleting faces) or passing to larger tiles can be expected to push the upper bound closer to
+\(0.59275\), though the cardinality of the boundary partition poset grows rapidly with the tile
+perimeter. The complementary problem of sharpening the lower bound beyond existing methods remains
+separate.
+\end{remark}
+
+\medskip
+{\small
+\begin{thebibliography}{12}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{kesten1980} H.~Kesten.
+\emph{The critical probability of bond percolation on the square lattice equals \(1/2\)}.
+Communications in Mathematical Physics~74 (1980), pp.~41--59.
+\bibitem{vdb_ermakov1996} J.~van den Berg and A.~B.~Ermakov.
+\emph{A new lower bound for the critical probability of site percolation on the square lattice}.
+Random Structures \& Algorithms~8 (1996), no.~3, pp.~199--212.
+\bibitem{wierman1995} J.~C.~Wierman.
+\emph{Substitution method critical probability bounds for the square lattice site percolation model}.
+Combinatorics, Probability and Computing~4 (1995), no.~2, pp.~181--188.
+\bibitem{wierman_oberly2024} J.~C.~Wierman and S.~P.~Oberly.
+\emph{A New Upper Bound for the Site Percolation Threshold of the Square Lattice}.
+In: \emph{Combinatorics, Graph Theory and Computing}, Springer Proceedings in Mathematics \&
+Statistics~462, Springer (2024), pp.~129--138,
+DOI~\href{https://doi.org/10.1007/978-3-031-62166-6_9}{\texttt{10.1007/978-3-031-62166-6\_9}}.
+\bibitem{strassen1965} V.~Strassen.
+\emph{The existence of probability measures with given marginals}.
+The Annals of Mathematical Statistics~36 (1965), no.~2, pp.~423--439.
+\bibitem{dinic1970} E.~A.~Dinic.
+\emph{Algorithm for solution of a problem of maximum flow in networks with power estimation}.
+Soviet Mathematics Doklady~11 (1970), pp.~1277--1280.
+\bibitem{newman_ziff2000} M.~E.~J.~Newman and R.~M.~Ziff.
+\emph{Efficient Monte Carlo algorithm and high-precision results for percolation}.
+Physical Review Letters~85 (2000), no.~19, pp.~4104--4107.
+\bibitem{jacobsen2015} J.~L.~Jacobsen.
+\emph{Critical points of Potts and \(O(N)\) models from eigenvalue identities in periodic
+Temperley--Lieb algebras}.
+Journal of Physics A: Mathematical and Theoretical~48 (2015), 454003.
+\bibitem{niedbala2026} D.~Niedbala Giraudin.
+\emph{Computer-assisted bounds \(0.556921 \le p_c \le 0.6463\) for site percolation on the square
+lattice}.
+Hexagon Preprint \texttt{2611.00065} (November 2026, unrefereed; cited via problem catalogue and
+preprint metadata).
+\href{https://hexagonmath.org/2611.00065v1}{hexagonmath.org/2611.00065v1}.
+\bibitem{xu2026} S.~Xu.
+\emph{Two-sided bounds for site percolation on the square lattice}.
+Hexagon Preprint \texttt{2611.01212} (November 2026, unrefereed; cited via problem catalogue and
+preprint metadata).
+\href{https://hexagonmath.org/2611.01212v1}{hexagonmath.org/2611.01212v1}.
+\bibitem{seung2026} D.~Seung.
+\emph{Formally verified bounds \(0.56275 \le p_c \le 0.6275\) for site percolation on the square
+lattice}.
+Hexagon Preprint \texttt{2612.00400} (December 2026, unrefereed; cited via preprint metadata).
+\href{https://hexagonmath.org/2612.00400v2}{hexagonmath.org/2612.00400v2}.
+\bibitem{granaria_pr228631} Dr.Jo (\texttt{@granaria}).
+\emph{Physics result: \nolinkurl{square-lattice-site-percolation-threshold}}
+(\nolinkurl{evidence/physics/square-lattice-site-percolation-threshold/granaria-1/}),
+pull request~\#228631 (commit \texttt{47599a42}, submitted 8~December 2026),
+\texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/228631}{github.com/lefttosolve2/open-math-agents/pull/228631}.
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Publication Details}\\
+A Certified Upper Bound for Site Percolation on \(\Z^2\) via Shifted Half-Tile Substitution\\
+Author: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · First English version, 8~December 2026 (based on the first German version of 8~December 2026)\\
+Translation and language editing: F.R.G Oxford English Team · Team lead: Resa Rengsberger\par\smallskip\nobreak
+\noindent\textbf{Editor and Contact}\\
+Dr.Jo Weil, PAc · Responsible: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Poland\\
+Email: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rights to the author's own protected contributions are reserved. Rights to cited works and typefaces remain with their respective rights holders.\par}
+\end{minipage}
+
+\end{document}

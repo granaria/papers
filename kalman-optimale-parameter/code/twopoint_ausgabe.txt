@@ -1,0 +1,127 @@
+1.0 200 gauss {"three_point": 153, "three_point_certified": 153, "two_point": 47, "two_point_certified": 47, "other": 0, "two_point_by_newton": 47, "two_point_lp_gn_median": 45.0, "two_point_lp_gn_max": 64, "two_point_lp_hy_median": 7.0, "two_point_lp_hy_max": 23, "two_point_newton_median": 4.0, "two_point_newton_max": 7, "three_point_lp_gn_median": 8.0, "three_point_lp_hy_median": 8.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 9.0, "rejected_newton_max_all": 188, "mu_quartiles": [3.875537041430425, 6.418472583878876, 10.797523067601245], "mu_min": 0.31638574709590683, "lam_min_min": 0.03475649414484844, "max_rel_excess_over_slsqp": 4.532879033323129e-12, "max_rel_excess_over_gn": 4.2598887322858064e-12, "max_rel_gain_over_gn": 9.328627900853115e-13, "gn_hit_200": 0, "hy_hit_200": 0}
+1.0 200 uniform {"three_point": 157, "three_point_certified": 157, "two_point": 43, "two_point_certified": 43, "other": 0, "two_point_by_newton": 43, "two_point_lp_gn_median": 43.0, "two_point_lp_gn_max": 54, "two_point_lp_hy_median": 8.0, "two_point_lp_hy_max": 15, "two_point_newton_median": 4.0, "two_point_newton_max": 6, "three_point_lp_gn_median": 8.0, "three_point_lp_hy_median": 8.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 7.0, "rejected_newton_max_all": 70, "mu_quartiles": [1.9983684264272843, 4.423631651402159, 7.008296211030901], "mu_min": 0.4298520958142676, "lam_min_min": 0.002944127365459933, "max_rel_excess_over_slsqp": 8.309513981224227e-13, "max_rel_excess_over_gn": 0.0, "max_rel_gain_over_gn": 8.138402772141705e-13, "gn_hit_200": 0, "hy_hit_200": 0}
+1.0 1000 gauss {"three_point": 165, "three_point_certified": 165, "two_point": 35, "two_point_certified": 35, "other": 0, "two_point_by_newton": 35, "two_point_lp_gn_median": 45.0, "two_point_lp_gn_max": 51, "two_point_lp_hy_median": 7.0, "two_point_lp_hy_max": 13, "two_point_newton_median": 4.0, "two_point_newton_max": 6, "three_point_lp_gn_median": 8.0, "three_point_lp_hy_median": 8.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 3.0, "rejected_newton_max_all": 51, "mu_quartiles": [2.6997153931992575, 4.435456150702374, 8.007530965222514], "mu_min": 0.5160472960539266, "lam_min_min": 0.07978507947621696, "max_rel_excess_over_slsqp": 1.1824932592046536e-12, "max_rel_excess_over_gn": 2.1450549082387124e-13, "max_rel_gain_over_gn": 8.745391578210851e-13, "gn_hit_200": 0, "hy_hit_200": 0}
+1.0 1000 uniform {"three_point": 160, "three_point_certified": 160, "two_point": 40, "two_point_certified": 40, "other": 0, "two_point_by_newton": 40, "two_point_lp_gn_median": 44.5, "two_point_lp_gn_max": 51, "two_point_lp_hy_median": 7.0, "two_point_lp_hy_max": 13, "two_point_newton_median": 4.0, "two_point_newton_max": 6, "three_point_lp_gn_median": 8.0, "three_point_lp_hy_median": 8.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 2.0, "rejected_newton_max_all": 86, "mu_quartiles": [1.8988669045523292, 4.336269437307882, 7.156089352067054], "mu_min": 0.4429594789933905, "lam_min_min": 0.03829472312330189, "max_rel_excess_over_slsqp": 4.903270732394144e-12, "max_rel_excess_over_gn": 4.508135362018059e-12, "max_rel_gain_over_gn": 8.671183566611479e-13, "gn_hit_200": 0, "hy_hit_200": 0}
+0.1 200 gauss {"three_point": 153, "three_point_certified": 153, "two_point": 46, "two_point_certified": 46, "other": 1, "two_point_by_newton": 46, "two_point_lp_gn_median": 45.0, "two_point_lp_gn_max": 52, "two_point_lp_hy_median": 6.0, "two_point_lp_hy_max": 11, "two_point_newton_median": 4.0, "two_point_newton_max": 9, "three_point_lp_gn_median": 7.0, "three_point_lp_hy_median": 7.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 9.0, "rejected_newton_max_all": 927, "mu_quartiles": [3.3333180637046778, 7.772283357972686, 22.081477123099166], "mu_min": 0.8808928918219766, "lam_min_min": 0.04978725500949894, "max_rel_excess_over_slsqp": 0.05783644187766079, "max_rel_excess_over_gn": 3.196458932801949e-13, "max_rel_gain_over_gn": 4.417085197347133e-06, "gn_hit_200": 1, "hy_hit_200": 1}
+0.1 200 uniform {"three_point": 158, "three_point_certified": 158, "two_point": 42, "two_point_certified": 42, "other": 0, "two_point_by_newton": 42, "two_point_lp_gn_median": 43.0, "two_point_lp_gn_max": 71, "two_point_lp_hy_median": 6.0, "two_point_lp_hy_max": 22, "two_point_newton_median": 4.0, "two_point_newton_max": 9, "three_point_lp_gn_median": 7.0, "three_point_lp_hy_median": 7.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 10.0, "rejected_newton_max_all": 157, "mu_quartiles": [3.2328471022382064, 4.86599886680083, 8.222796624913364], "mu_min": 0.41929776040320144, "lam_min_min": 0.0018534653771845712, "max_rel_excess_over_slsqp": 9.813037911243361e-13, "max_rel_excess_over_gn": 0.0211370849284542, "max_rel_gain_over_gn": 9.265170323846003e-13, "gn_hit_200": 0, "hy_hit_200": 0}
+0.1 1000 gauss {"three_point": 148, "three_point_certified": 148, "two_point": 52, "two_point_certified": 52, "other": 0, "two_point_by_newton": 52, "two_point_lp_gn_median": 43.0, "two_point_lp_gn_max": 68, "two_point_lp_hy_median": 5.0, "two_point_lp_hy_max": 28, "two_point_newton_median": 4.0, "two_point_newton_max": 10, "three_point_lp_gn_median": 7.0, "three_point_lp_hy_median": 7.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 3.5, "rejected_newton_max_all": 152, "mu_quartiles": [4.9908211597148, 11.582214606121722, 23.65372929590962], "mu_min": 0.1090802598344085, "lam_min_min": 0.03888617408067478, "max_rel_excess_over_slsqp": 1.182329416935945e-12, "max_rel_excess_over_gn": 2.231313550325436e-14, "max_rel_gain_over_gn": 8.492720801855732e-13, "gn_hit_200": 0, "hy_hit_200": 0}
+0.1 1000 uniform {"three_point": 161, "three_point_certified": 161, "two_point": 38, "two_point_certified": 38, "other": 1, "two_point_by_newton": 38, "two_point_lp_gn_median": 42.0, "two_point_lp_gn_max": 56, "two_point_lp_hy_median": 6.0, "two_point_lp_hy_max": 18, "two_point_newton_median": 4.0, "two_point_newton_max": 9, "three_point_lp_gn_median": 7.0, "three_point_lp_hy_median": 7.0, "three_point_lp_changed": 0, "three_point_by_newton": 0, "rejected_newton_median_all": 1.0, "rejected_newton_max_all": 902, "mu_quartiles": [2.0442944383634183, 5.76975298794302, 8.784957459634654], "mu_min": 0.2679716906698057, "lam_min_min": 0.08894436722973868, "max_rel_excess_over_slsqp": 5.178924433137718e-07, "max_rel_excess_over_gn": 4.192732499623532e-13, "max_rel_gain_over_gn": 9.056109102467392e-09, "gn_hit_200": 1, "hy_hit_200": 1}
+{
+ "config": [
+  1.0,
+  200,
+  "gauss",
+  10
+ ],
+ "K": [
+  0.9107112222042235,
+  0.4546048842472234
+ ],
+ "phi": 4.462292253142735,
+ "gn_errors": [
+  0.4107112222042235,
+  0.27843479638483243,
+  0.12296054129241418,
+  0.144641922666847,
+  0.018507983993248933,
+  0.018507983993248933,
+  0.06222648178057055,
+  0.006176325763953161,
+  0.006176325763953161,
+  0.021848752244355507,
+  0.006176325763953161,
+  0.006176325763953161,
+  0.007836213240201173,
+  0.007836213240201173,
+  0.000829943738124006,
+  0.000829943738124006,
+  0.0026731910129145775,
+  0.000829943738124006,
+  0.000829943738124006,
+  0.0009216236373952857,
+  0.0009216236373952857,
+  4.5839949635639865e-05,
+  4.5839949635639865e-05,
+  0.0003920518942441831,
+  4.5839949635639865e-05,
+  4.5839949635639865e-05,
+  0.00017310597230429936,
+  4.5839949635639865e-05,
+  4.5839949635639865e-05,
+  6.363301133432975e-05,
+  6.363301133432975e-05,
+  8.896530849344941e-06,
+  8.896530849344941e-06,
+  1.8471709393119706e-05,
+  8.896530849344941e-06,
+  8.896530849344941e-06,
+  4.787589271915138e-06,
+  4.787589271915138e-06,
+  2.0544707887149016e-06,
+  2.0544707887149016e-06,
+  1.3665592416001182e-06,
+  1.3665592416001182e-06,
+  3.4395577352963613e-07,
+  3.4395577352963613e-07,
+  5.113017340629966e-07,
+  3.4395577352963613e-07,
+  3.4395577352963613e-07,
+  8.367298026668024e-08
+ ],
+ "hybrid_errors": [
+  [
+   "G",
+   0.4107112222042235
+  ],
+  [
+   "G",
+   0.27843479638483243
+  ],
+  [
+   "G",
+   0.12296054129241418
+  ],
+  [
+   "G",
+   0.144641922666847
+  ],
+  [
+   "G",
+   0.018507983993248933
+  ],
+  [
+   "G",
+   0.018507983993248933
+  ],
+  [
+   "N",
+   0.00017084731824268395
+  ],
+  [
+   "N",
+   3.5144854998447883e-07
+  ],
+  [
+   "N",
+   0.0
+  ]
+ ],
+ "active": [
+  31,
+  53
+ ],
+ "signs": [
+  1.0,
+  1.0
+ ],
+ "lam": [
+  0.32180547316752683,
+  0.6781945268324733
+ ],
+ "mu": 13.460694532351972,
+ "gap": 0.2581786741066736,
+ "lp_gn": 48,
+ "lp_hy": 6,
+ "newton": 3,
+ "newton_rejected": 0
+}

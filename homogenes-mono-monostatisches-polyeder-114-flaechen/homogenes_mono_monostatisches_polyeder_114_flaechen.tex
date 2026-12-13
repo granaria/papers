@@ -1,0 +1,1518 @@
+% !TeX program = xelatex
+% Erste Fassung vom 10. Dezember 2026
+% Kompilieren (getrennte Durchläufe gemäß build/TECTONIC-DURCHLAEUFE.md):
+%   tectonic --keep-logs --keep-intermediates --reruns 0 -o . homogenes_mono_monostatisches_polyeder_114_flaechen.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins,tikz}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Homogenes mono-monostatisches Polyeder mit \(114\) Flächen}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Ein homogenes mono-monostatisches konvexes Polyeder mit 114 Flächen und exakter Ganzzahl-Zertifizierung},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Erste Fassung vom 10. Dezember 2026},
+  pdfkeywords={Mono-monostatisches Polyeder, polyedrischer Gömböc, homogene Gleichgewichtspunkte, Satz von Balinski, exakte Ganzzahl-Zertifizierung, konvexe Polytope}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\zero}{\symbfup{0}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\ggT}{\operatorname{ggT}}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Ein homogenes mono-monostatisches konvexes Polyeder\\[0.18em]
+   mit \(114\) Flächen und exakter Ganzzahl-Zertifizierung\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 10.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 52B10, 70C20 (primary); 52B05, 52B55, 68W30 (secondary).}
+\blfootnote{\textit{Schlüsselwörter.} Mono-monostatisches Polyeder, polyedrischer Gömböc, homogene Gleichgewichtspunkte, Satz von Balinski, exakte Ganzzahl-Zertifizierung, konvexe Polytope.}
+
+\vspace{0.4em}
+\begin{abstract}
+Wir konstruieren und zertifizieren ein explizites, einfaches, streng nicht-degeneriertes
+homogenes mono-monostatisches konvexes Polyeder \(P_{114} \subset \R^3\) mit genau
+\(F = 114\)~Flächen, \(V = 224\)~Ecken und \(E = 336\)~Kanten (\(V - E + F = 2\)). Im
+homogenen Schwerefeld besitzt \(P_{114}\) bezüglich seines exakten Volumenschwerpunktes
+\(\boldsymbol{G}\) genau eine stabile Auflagefläche (\(S = 1\)), genau eine instabile Ecke
+(\(U = 1\)) und keine Sattelkante (\(H = 0\)). Dies verschärft die strenge obere Schranke für
+die kleinstmögliche Flächenzahl \(F^\ast\) eines homogenen mono-monostatischen Polyeders
+gegenüber dem ersten expliziten Beispiel der Literatur (\(56\,946\)~Flächen, Schettini
+Gherardini, September~2026) um nahezu drei Größenordnungen und beantwortet die dort gestellte
+offene Frage, ob ein solches Polyeder mit weniger als \(1\,000\)~Flächen existiert, positiv.
+Zusammen mit der bekannten unteren Schranke \(F^\ast \ge 6\) (Bozóki, Domokos, Papp und
+Regős,~2024) ergibt sich der strenge ganzzahlige Einschluss \(6 \le F^\ast \le 114\). Das
+Polyeder ist durch \(114\) rationale Halbräume über dem gemeinsamen Nenner \(D = 10^7\)
+festgelegt. Ein eigenständiges Python-Programm (ausschließlich Standardbibliothek, ohne
+Fließkommaarithmetik und ohne \texttt{assert}-Anweisungen) prüft in unter \(0{,}2\)~Sekunden
+(sowie in \(1{,}25\)~Sekunden im erschöpfenden Alle-Paare-Modus) in beliebiger
+Ganzzahlpräzision die Beschränktheit, die kombinatorische Vollständigkeit des \(1\)-Skeletts
+nach dem Satz von Balinski, die nach außen orientierte Fächertriangulierung, das exakte Volumen
+und den Schwerpunkt \(\boldsymbol{G}\) (reduzierter Nenner mit \(7\,634\)~Dezimalstellen) sowie
+sämtliche strengen Gleichgewichts- und Nicht-Degeneriertheitsbedingungen.
+\end{abstract}
+
+\section{Einleitung}
+
+Legt man ein konvexes, gleichmäßig dichtes (homogenes) Polyeder \(P \subset \R^3\) mit
+nichtleerem Inneren auf eine waagerechte Ebene unter dem Einfluss einer konstanten
+Schwerkraft, so entsprechen seine statischen Gleichgewichtslagen den kritischen Punkten des
+Abstandsquadrats \(\boldsymbol{x} \mapsto \norm{\boldsymbol{x} - \boldsymbol{G}}^2\) auf dem
+Rand \(\partial P\) bezüglich des homogenen Volumenschwerpunktes
+\[
+  \boldsymbol{G} := \frac{1}{\Vol(P)} \int_P \boldsymbol{x}\,\mathrm{d}^3\boldsymbol{x}.
+\]
+Man unterscheidet drei Typen von Gleichgewichtspunkten:
+\begin{itemize}[leftmargin=1.8em,itemsep=0.2ex,topsep=0.3ex]
+  \item Eine Fläche \(f\) von \(P\) heißt \emph{stabil}, wenn die Orthogonalprojektion von
+        \(\boldsymbol{G}\) auf die Trägerebene von \(f\) im relativen Inneren \(\relint(f)\)
+        liegt.
+  \item Eine Ecke \(\boldsymbol{v}\) von \(P\) heißt \emph{instabil}, wenn
+        \(\boldsymbol{v} - \boldsymbol{G}\) im Inneren des äußeren Normalkegels von \(P\) bei
+        \(\boldsymbol{v}\) liegt, also
+        \((\boldsymbol{v} - \boldsymbol{G}) \cdot (\boldsymbol{w} - \boldsymbol{v}) < 0\) für
+        jede andere Ecke \(\boldsymbol{w} \neq \boldsymbol{v}\) von \(P\) gilt.
+  \item Eine Kante \(e\) von \(P\) heißt \emph{Sattel}, wenn die Orthogonalprojektion
+        \(\boldsymbol{p}\) von \(\boldsymbol{G}\) auf die Trägergerade von \(e\) in
+        \(\relint(e)\) liegt und zugleich \(\boldsymbol{p} - \boldsymbol{G}\) im relativen
+        Inneren des Normalkegels von \(P\) längs \(e\) liegt.
+\end{itemize}
+Das Polyeder \(P\) heißt \emph{nicht-degeneriert}, wenn keine Orthogonalprojektion von
+\(\boldsymbol{G}\) auf eine Flächenebene bzw.\ Kantengerade auf den relativen Rand der
+betreffenden Fläche bzw.\ Kante fällt und kein Vektor \(\boldsymbol{v} - \boldsymbol{G}\) auf
+dem Rand des Normalkegels an einer Ecke \(\boldsymbol{v}\) liegt. Für jedes nicht-degenerierte
+konvexe Polyeder gilt die Poincaré--Hopf-Beziehung \(S - H + U = 2\) zwischen der Zahl \(S\)
+stabiler Flächen, der Zahl \(H\) von Sattelkanten und der Zahl \(U\) instabiler Ecken. Ein
+nicht-degeneriertes konvexes Polyeder heißt \emph{mono-monostatisch}, falls \(S = 1\) und
+\(U = 1\) (und damit notwendig \(H = 0\)) gilt. Bezeichne \(F^\ast\) die kleinstmögliche
+Flächenzahl eines homogenen mono-monostatischen konvexen Polyeders in \(\R^3\).
+
+Die Frage nach der minimalen Zahl statischer Gleichgewichte konvexer Körper hat eine reiche
+Geschichte. Für \emph{monostabile} Polyeder (\(S = 1\), bei beliebiger Zahl instabiler Ecken)
+gaben Conway und Guy~\cite{conway_guy1969} bereits~1969 eine Konstruktion mit \(19\)~Flächen an
+und zeigten, dass kein homogenes Tetraeder monostabil ist; Reshetov~\cite{reshetov2014}
+senkte die beste bekannte Flächenzahl eines homogenen monostabilen Polyeders auf~\(14\). Auf
+eine Vermutung von W.~I.~Arnold hin bewiesen Várkonyi und
+Domokos~\cite{varkonyi_domokos2006} die Existenz glatter homogener mono-monostatischer Körper
+(des sogenannten \emph{Gömböc}). Für Polyeder mit ungleichmäßiger Massenverteilung (Punktmassen
+an den Ecken) konstruierten Domokos und Kovács~\cite{domokos_kovacs2021} ein
+mono-monostatisches Polyeder mit \(21\)~Ecken und \(21\)~Flächen, zeigten zugleich jedoch, dass
+ihre Spiralbauweise im homogenen Fall versagt.
+
+Erst Lángi~\cite{langi2022} bewies die Existenz \emph{homogener} mono-monostatischer
+konvexer Polyeder durch Approximation glatter Körper, allerdings ohne ein explizites Exemplar
+anzugeben. Auf der unteren Seite bewiesen Bozóki, Domokos, Papp und
+Regős~\cite{bozoki_etal2024} mithilfe semidefiniter Optimierungszertifikate, dass jedes
+homogene mono-instabile konvexe Polyeder mindestens \(7\)~Ecken besitzt, woraus unmittelbar
+\(F^\ast \ge 6\) folgt (da ein konvexes Polyeder mit \(F \le 5\)~Flächen höchstens \(6\)~Ecken
+hat). Die ersten expliziten, exakt zertifizierten homogenen mono-monostatischen Polyeder
+wurden erst im September~2026 von Schettini Gherardini~\cite{schettini2026} vorgelegt; das
+kleinere der beiden Beispiele hat \(56\,946\)~Flächen. Der Autor stellt dort ausdrücklich
+als offene Frage, ob ein homogenes mono-monostatisches Polyeder mit weniger als
+\(10^3\)~Flächen existiert, und hält fest, dass eine feine Approximation eines glatten Gömböc
+kaum weit unter etwa \(5 \cdot 10^4\)~Flächen vordringen kann.
+
+Hauptergebnis dieser Arbeit ist eine direkte, von Grund auf entwickelte polyedrische
+Konstruktion mit \(114\)~Flächen, die diese Lücke nahezu um den Faktor~\(500\) schließt.
+
+\begin{satz}\label{satz:main}
+Es existiert ein explizites, einfaches, streng nicht-degeneriertes homogenes
+mono-monostatisches konvexes Polyeder \(P_{114} \subset \R^3\) mit \(F = 114\)~Flächen,
+\(V = 224\)~Ecken und \(E = 336\)~Kanten (\(V - E + F = 2\)). Insbesondere besitzt \(P_{114}\)
+bezüglich seines exakten Volumenschwerpunktes \(\boldsymbol{G}\) genau eine stabile Fläche
+(\(S = 1\)), keine Sattelkante (\(H = 0\)) und genau eine instabile Ecke (\(U = 1\)).
+\end{satz}
+
+\begin{folgerung}\label{folg:bound}
+Die Frage aus~\cite{schettini2026}, ob ein homogenes mono-monostatisches konvexes Polyeder mit
+weniger als \(1\,000\)~Flächen existiert, ist mit Ja beantwortet. In Verbindung mit der unteren
+Schranke \(F^\ast \ge 6\) aus~\cite{bozoki_etal2024} gilt der strenge ganzzahlige Einschluss
+\[
+  6 \le F^\ast \le 114.
+\]
+\end{folgerung}
+
+Entscheidend für die mathematische Beweiskraft ist die strikte Trennung zwischen
+\emph{Konstruktionssuche} und \emph{Verifikation}: Die numerische Suche nach \(P_{114}\)
+(Abschnitt~\ref{sec:konstruktion}) dient ausschließlich als unvertraute Heuristik zur
+Auffindung der \(114\) rationalen Halbraum-Normalen. Der eigentliche Beweis von
+Satz~\ref{satz:main} ruht allein auf den exakten algebraischen Kriterien der
+Abschnitte~\ref{sec:kriterien} und~\ref{sec:kombinatorik} sowie deren fließkommafreier
+Ausführung in reiner Ganzzahlarithmetik (Abschnitt~\ref{sec:zertifikat}). In
+Abschnitt~\ref{sec:geometrie} analysieren wir die geometrische Architektur und das
+Margenspektrum von \(P_{114}\).
+
+\section{Geometrische Formulierung und exakte Gleichgewichtskriterien}\label{sec:kriterien}
+
+Ein Polyeder \(P \subset \R^3\), das den Ursprung \(\zero\) streng in seinem Inneren enthält,
+lässt sich eindeutig in normierter Halbraumform als
+\begin{equation}\label{eq:poly_def}
+  P := \bigl\{\boldsymbol{x} \in \R^3 : \boldsymbol{b}_i \cdot \boldsymbol{x} \le 1
+              \text{ für alle } i \in \{0, \dots, F-1\}\bigr\}
+\end{equation}
+schreiben, wobei \(\boldsymbol{b}_i \in \R^3 \setminus \{\zero\}\) die äußeren Dualvektoren der
+\(F\) begrenzenden Halbräume sind. Der euklidische Abstand der Trägerebene
+\(H_i := \{\boldsymbol{x} \in \R^3 : \boldsymbol{b}_i \cdot \boldsymbol{x} = 1\}\) vom Ursprung
+beträgt \(1 / \norm{\boldsymbol{b}_i}\), und ihr äußerer Einheitsnormalenvektor ist
+\(\hat{\boldsymbol{b}}_i := \boldsymbol{b}_i / \norm{\boldsymbol{b}_i}\). In unserem Zertifikat
+sind alle \(\boldsymbol{b}_i\) rationale Vektoren mit gemeinsamem ganzzahligem Nenner
+\(D := B_{\mathrm{DEN}} \in \N_{>0}\):
+\begin{equation}\label{eq:b_rat}
+  \boldsymbol{b}_i = \frac{1}{D}\,\boldsymbol{B}_i,
+  \qquad \boldsymbol{B}_i \in \Z^3 \setminus \{\zero\}.
+\end{equation}
+
+Liegt der exakte Volumenschwerpunkt \(\boldsymbol{G} = \boldsymbol{G}_V / G_W \in \Q^3\)
+(\(\boldsymbol{G}_V = (G_X, G_Y, G_Z) \in \Z^3\), \(G_W \in \N_{>0}\)) streng im Inneren von
+\(P\), so gilt \(\boldsymbol{b}_i \cdot \boldsymbol{G} < 1\) für alle \(i\), äquivalent
+\begin{equation}\label{eq:Dn_def}
+  D_n(i) := D\, G_W - \boldsymbol{B}_i \cdot \boldsymbol{G}_V > 0
+  \qquad \text{für alle } i \in \{0, \dots, F-1\}.
+\end{equation}
+Verschiebt man den Ursprung in den Schwerpunkt durch \(\boldsymbol{y} := \boldsymbol{x} - \boldsymbol{G}\),
+so erhält man die zentrierte Darstellung
+\begin{equation}\label{eq:shifted_dual}
+  P - \boldsymbol{G}
+  = \bigl\{\boldsymbol{y} \in \R^3 : \boldsymbol{a}_i \cdot \boldsymbol{y} \le 1
+           \text{ für alle } i\bigr\},
+  \qquad
+  \boldsymbol{a}_i := \frac{\boldsymbol{b}_i}{1 - \boldsymbol{b}_i \cdot \boldsymbol{G}}
+                    = \frac{G_W}{D_n(i)}\,\boldsymbol{B}_i.
+\end{equation}
+Analog bezeichne \(\boldsymbol{u}_k := \boldsymbol{v}_k - \boldsymbol{G}\) den zentrierten
+Ortsvektor der \(k\)-ten Ecke \(\boldsymbol{v}_k = \boldsymbol{X}_k / W_k\)
+(\(\boldsymbol{X}_k \in \Z^3\), \(W_k \in \N_{>0}\)); mit dem ganzzahligen Vektor
+\begin{equation}\label{eq:Pk_def}
+  \boldsymbol{P}_k := G_W \boldsymbol{X}_k - W_k \boldsymbol{G}_V \in \Z^3
+\end{equation}
+gilt dann \(\boldsymbol{u}_k = \boldsymbol{P}_k / (G_W W_k)\).
+
+Die folgenden drei Resultate übersetzen alle statischen Gleichgewichts- und
+Nicht-Degeneriertheitsbedingungen vollständig in elementare Vorzeichenabfragen auf ganzen
+Zahlen.
+
+\begin{lemma}[Exaktes Flächenkriterium]\label{lem:face_crit}
+Sei \(P\) ein kompaktes konvexes Polyeder mit redundanzfreier Halbraumdarstellung~\eqref{eq:poly_def}
+und Schwerpunkt \(\boldsymbol{G} \in \operatorname{int}(P)\). Für jedes Paar
+\(i, j \in \{0,\dots,F-1\}\) mit \(j \neq i\) sei
+\begin{equation}\label{eq:face_sign_int}
+  \Phi(i, j) := D_n(i)\,\bigl(\boldsymbol{B}_i \cdot \boldsymbol{B}_j\bigr)
+                - D_n(j)\,\norm{\boldsymbol{B}_i}^2 \in \Z.
+\end{equation}
+Bezeichne \(\boldsymbol{y}_i := \boldsymbol{a}_i / \norm{\boldsymbol{a}_i}^2\) die
+Orthogonalprojektion von \(\zero\) auf die verschobene Ebene \(H_i - \boldsymbol{G}\). Dann
+gilt:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=0.16ex,topsep=0.3ex]
+  \item Es besteht die Vorzeichengleichheit
+        \(\sgn\bigl(\boldsymbol{a}_j \cdot \boldsymbol{y}_i - 1\bigr)
+          = \sgn\bigl(\boldsymbol{a}_i \cdot (\boldsymbol{a}_j - \boldsymbol{a}_i)\bigr)
+          = \sgn\bigl(\Phi(i, j)\bigr)\).
+  \item Existiert ein Index \(j \neq i\) mit \(\Phi(i, j) > 0\), so liegt \(\boldsymbol{y}_i\)
+        strikt außerhalb von \(P - \boldsymbol{G}\); die Fläche \(f_i\) ist weder ein stabiles
+        noch ein degeneriertes Randgleichgewicht.
+  \item Gilt \(\Phi(i, j) < 0\) für alle \(j \neq i\), so liegt \(\boldsymbol{y}_i\) im
+        strikten relativen Inneren \(\relint(f_i - \boldsymbol{G})\); die Fläche \(f_i\) ist
+        streng stabil und nicht-degeneriert.
+  \item Gilt \(\Phi(i, j) \le 0\) für alle \(j \neq i\) und \(\Phi(i, j_0) = 0\) für mindestens
+        ein \(j_0 \neq i\), so liegt \(\boldsymbol{y}_i\) auf dem relativen Rand von
+        \(f_i - \boldsymbol{G}\) (degeneriertes Gleichgewicht).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Da \(\boldsymbol{y}_i\) orthogonal zu \(H_i - \boldsymbol{G}\) steht und
+\(\boldsymbol{a}_i \cdot \boldsymbol{y}_i = 1\) erfüllt, ist \(\boldsymbol{y}_i\) tatsächlich
+der Lotfußpunkt von \(\zero\) auf \(H_i - \boldsymbol{G}\). Einsetzen von
+\(\boldsymbol{y}_i = \boldsymbol{a}_i / \norm{\boldsymbol{a}_i}^2\) und~\eqref{eq:shifted_dual}
+liefert wegen \(G_W > 0\), \(D_n(i) > 0\), \(D_n(j) > 0\) und \(\norm{\boldsymbol{B}_i}^2 > 0\):
+\[
+  \boldsymbol{a}_j \cdot \boldsymbol{y}_i - 1
+  = \frac{\boldsymbol{a}_i \cdot (\boldsymbol{a}_j - \boldsymbol{a}_i)}{\norm{\boldsymbol{a}_i}^2}
+  = \frac{D_n(i)\,(\boldsymbol{B}_i \cdot \boldsymbol{B}_j) - D_n(j)\,\norm{\boldsymbol{B}_i}^2}%
+         {D_n(j)\,\norm{\boldsymbol{B}_i}^2}
+  = \frac{\Phi(i, j)}{D_n(j)\,\norm{\boldsymbol{B}_i}^2}.
+\]
+Da der Nenner strikt positiv ist, folgt~(i). Weil die Darstellung~\eqref{eq:poly_def}
+redundanzfrei ist, wird die Fläche \(f_i - \boldsymbol{G}\) in ihrer Trägerebene
+\(H_i - \boldsymbol{G}\) genau durch die Ungleichungen \(\boldsymbol{a}_j \cdot \boldsymbol{y} \le 1\)
+(\(j \neq i\)) ausgeschnitten, und ihr relatives Inneres genau durch die strikten Ungleichungen
+\(\boldsymbol{a}_j \cdot \boldsymbol{y} < 1\) (\(j \neq i\)). Aus~(i) ergeben sich damit
+unmittelbar die Aussagen~(ii), (iii) und~(iv).
+\end{proof}
+
+\begin{lemma}[Exaktes Eckenkriterium]\label{lem:vert_crit}
+Sei \(\mathcal{V} = \{\boldsymbol{v}_0, \dots, \boldsymbol{v}_{V-1}\}\) die vollständige
+Eckenmenge von \(P\) mit \(\boldsymbol{v}_k = \boldsymbol{X}_k / W_k\) (\(W_k > 0\)) und
+\(\boldsymbol{G} \in \operatorname{int}(P)\). Für jedes Paar \(k, l \in \{0, \dots, V-1\}\) mit
+\(l \neq k\) definiere
+\begin{equation}\label{eq:vert_sign_int}
+  \Psi(k, l) := \boldsymbol{P}_k \cdot \bigl(W_k \boldsymbol{X}_l - W_l \boldsymbol{X}_k\bigr) \in \Z.
+\end{equation}
+Dann gilt:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=0.16ex,topsep=0.3ex]
+  \item Es besteht die Vorzeichengleichheit
+        \(\sgn\bigl((\boldsymbol{v}_k - \boldsymbol{G}) \cdot (\boldsymbol{v}_l - \boldsymbol{v}_k)\bigr)
+          = \sgn\bigl(\Psi(k, l)\bigr)\).
+  \item Existiert ein Index \(l \neq k\) mit \(\Psi(k, l) > 0\), so liegt
+        \(\boldsymbol{v}_k - \boldsymbol{G}\) strikt außerhalb des abgeschlossenen Normalkegels
+        von \(P\) bei \(\boldsymbol{v}_k\); die Ecke \(\boldsymbol{v}_k\) ist kein (auch kein
+        degeneriertes) Gleichgewicht.
+  \item Gilt \(\Psi(k, l) < 0\) für alle \(l \neq k\), so liegt
+        \(\boldsymbol{v}_k - \boldsymbol{G}\) im strikten Inneren des Normalkegels bei
+        \(\boldsymbol{v}_k\); die Ecke \(\boldsymbol{v}_k\) ist streng instabil und
+        nicht-degeneriert.
+  \item Gilt \(\Psi(k, l) \le 0\) für alle \(l \neq k\) mit Gleichheit für mindestens ein
+        \(l_0 \neq k\), so liegt \(\boldsymbol{v}_k - \boldsymbol{G}\) auf dem Rand des
+        Normalkegels (degeneriertes Gleichgewicht).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Mit \(\boldsymbol{u}_k = \boldsymbol{P}_k / (G_W W_k)\) und
+\(\boldsymbol{v}_l - \boldsymbol{v}_k = (W_k \boldsymbol{X}_l - W_l \boldsymbol{X}_k)/(W_k W_l)\)
+erhalten wir
+\[
+  (\boldsymbol{v}_k - \boldsymbol{G}) \cdot (\boldsymbol{v}_l - \boldsymbol{v}_k)
+  = \frac{\boldsymbol{P}_k \cdot (W_k \boldsymbol{X}_l - W_l \boldsymbol{X}_k)}{G_W W_k^2 W_l}
+  = \frac{\Psi(k, l)}{G_W W_k^2 W_l},
+\]
+wobei \(G_W W_k^2 W_l > 0\), also~(i). Nach der Definition des äußeren Normalkegels
+\(N_P(\boldsymbol{v}_k) := \{\boldsymbol{z} \in \R^3 : \boldsymbol{z} \cdot (\boldsymbol{x} - \boldsymbol{v}_k) \le 0 \;\forall \boldsymbol{x} \in P\}\)
+und wegen \(P = \conv(\mathcal{V})\) ist \(\boldsymbol{z} \in N_P(\boldsymbol{v}_k)\) äquivalent
+zu \(\boldsymbol{z} \cdot (\boldsymbol{v}_l - \boldsymbol{v}_k) \le 0\) für alle \(l \neq k\),
+und \(\boldsymbol{z} \in \operatorname{int} N_P(\boldsymbol{v}_k)\) äquivalent zu
+\(\boldsymbol{z} \cdot (\boldsymbol{v}_l - \boldsymbol{v}_k) < 0\) für alle \(l \neq k\). Damit
+folgen~(ii), (iii) und~(iv) direkt aus~(i).
+\end{proof}
+
+\begin{proposition}[Ausschluss innerer und degenerierter Sattelkanten]\label{prop:edge_crit}
+Sei \(e = [\boldsymbol{v}_{k_1}, \boldsymbol{v}_{k_2}]\) eine Kante von \(P\), die genau die
+beiden nichtparallelen Flächen \(f_a\) und \(f_b\) trennt. Gilt mindestens eine der vier
+strikten Ungleichungen
+\begin{equation}\label{eq:edge_four_signs}
+  \Psi(k_1, k_2) > 0, \qquad
+  \Psi(k_2, k_1) > 0, \qquad
+  \Phi(f_a, f_b) > 0, \qquad
+  \Phi(f_b, f_a) > 0,
+\end{equation}
+so ist \(e\) weder eine innere Sattelkante noch ein degeneriertes Kanten-Gleichgewicht von \(P\).
+\end{proposition}
+
+\begin{proof}
+Verschiebe den Ursprung nach \(\boldsymbol{G}\), sodass \(e - \boldsymbol{G} = [\boldsymbol{u}_{k_1}, \boldsymbol{u}_{k_2}]\)
+auf der Schnittgeraden
+\(L_e := \{\boldsymbol{y} \in \R^3 : \boldsymbol{a}_{f_a} \cdot \boldsymbol{y} = 1,\; \boldsymbol{a}_{f_b} \cdot \boldsymbol{y} = 1\}\)
+liegt. Sei \(\boldsymbol{p} \in L_e\) der Orthogonalprojektionspunkt von \(\zero\) auf \(L_e\).
+
+\emph{Erster Fall: \(\Psi(k_1, k_2) > 0\) oder \(\Psi(k_2, k_1) > 0\).}
+Die Projektion \(\boldsymbol{p}\) liegt genau dann im abgeschlossenen Segment
+\([\boldsymbol{u}_{k_1}, \boldsymbol{u}_{k_2}]\), wenn die skalare Parameterkoordinate
+\(t^\ast := -\boldsymbol{u}_{k_1} \cdot (\boldsymbol{u}_{k_2} - \boldsymbol{u}_{k_1}) / \norm{\boldsymbol{u}_{k_2} - \boldsymbol{u}_{k_1}}^2\)
+die Bedingung \(0 \le t^\ast \le 1\) erfüllt. Nun ist \(t^\ast < 0\) äquivalent zu
+\(\boldsymbol{u}_{k_1} \cdot (\boldsymbol{u}_{k_2} - \boldsymbol{u}_{k_1}) > 0\), nach
+Lemma~\ref{lem:vert_crit}\,(i) also zu \(\Psi(k_1, k_2) > 0\). Symmetrisch ist \(t^\ast > 1\)
+äquivalent zu \(\boldsymbol{u}_{k_2} \cdot (\boldsymbol{u}_{k_1} - \boldsymbol{u}_{k_2}) > 0\),
+also zu \(\Psi(k_2, k_1) > 0\). Tritt eine der ersten beiden Ungleichungen
+in~\eqref{eq:edge_four_signs} ein, so liegt \(\boldsymbol{p}\) strikt außerhalb des
+abgeschlossenen Segments \([\boldsymbol{u}_{k_1}, \boldsymbol{u}_{k_2}]\), weshalb \(e\) kein
+(auch kein degeneriertes) Kanten-Gleichgewicht sein kann.
+
+\emph{Zweiter Fall: \(\Phi(f_a, f_b) > 0\) oder \(\Phi(f_b, f_a) > 0\).}
+Weil die beiden Flächen \(f_a, f_b\) nicht parallel sind, sind \(\boldsymbol{a}_1 := \boldsymbol{a}_{f_a}\)
+und \(\boldsymbol{a}_2 := \boldsymbol{a}_{f_b}\) linear unabhängig, und der abgeschlossene
+Normalkegel von \(P\) längs der Kante \(e\) ist genau der zweidimensionale konvexe Kegel
+\(N_P(e) = \{c_1 \boldsymbol{a}_1 + c_2 \boldsymbol{a}_2 : c_1 \ge 0,\; c_2 \ge 0\}\). Da
+\(\boldsymbol{p} \in L_e\) senkrecht auf dem Richtungsvektor von \(L_e\) steht, liegt
+\(\boldsymbol{p}\) in \(\operatorname{span}\{\boldsymbol{a}_1, \boldsymbol{a}_2\}\), besitzt also
+eine eindeutige Darstellung \(\boldsymbol{p} = c_1 \boldsymbol{a}_1 + c_2 \boldsymbol{a}_2\) mit
+\(c_1, c_2 \in \R\). Einsetzen in die beiden Ebenengleichungen
+\(\boldsymbol{a}_1 \cdot \boldsymbol{p} = 1\) und \(\boldsymbol{a}_2 \cdot \boldsymbol{p} = 1\)
+liefert das \(2 \times 2\)-System
+\[
+  \begin{pmatrix}
+    \norm{\boldsymbol{a}_1}^2 & \boldsymbol{a}_1 \cdot \boldsymbol{a}_2 \\
+    \boldsymbol{a}_1 \cdot \boldsymbol{a}_2 & \norm{\boldsymbol{a}_2}^2
+  \end{pmatrix}
+  \begin{pmatrix} c_1 \\ c_2 \end{pmatrix}
+  = \begin{pmatrix} 1 \\ 1 \end{pmatrix},
+\]
+dessen Gramsche Determinante
+\(\Delta := \norm{\boldsymbol{a}_1}^2 \norm{\boldsymbol{a}_2}^2 - (\boldsymbol{a}_1 \cdot \boldsymbol{a}_2)^2\)
+nach Cauchy--Schwarz strikt positiv ist. Die Cramersche Regel ergibt
+\[
+  c_1 = \frac{\norm{\boldsymbol{a}_2}^2 - \boldsymbol{a}_1 \cdot \boldsymbol{a}_2}{\Delta}
+      = -\frac{\boldsymbol{a}_2 \cdot (\boldsymbol{a}_1 - \boldsymbol{a}_2)}{\Delta},
+  \qquad
+  c_2 = \frac{\norm{\boldsymbol{a}_1}^2 - \boldsymbol{a}_1 \cdot \boldsymbol{a}_2}{\Delta}
+      = -\frac{\boldsymbol{a}_1 \cdot (\boldsymbol{a}_2 - \boldsymbol{a}_1)}{\Delta}.
+\]
+Nach Lemma~\ref{lem:face_crit}\,(i) gilt daher \(c_1 < 0 \iff \Phi(f_b, f_a) > 0\) sowie
+\(c_2 < 0 \iff \Phi(f_a, f_b) > 0\). Tritt also eine der letzten beiden Ungleichungen
+in~\eqref{eq:edge_four_signs} ein, so ist mindestens ein Kegel-Koeffizient strikt negativ,
+\(\boldsymbol{p}\) liegt strikt außerhalb des abgeschlossenen Normalkegels \(N_P(e)\), und \(e\)
+ist weder eine innere noch eine degenerierte Sattelkante.
+\end{proof}
+
+\begin{bemerkung}
+Die vier Bedingungen in~\eqref{eq:edge_four_signs} verwenden exakt dieselben beiden ganzzahligen
+Hilfsfunktionen \(\Phi\) und \(\Psi\) wie Lemma~\ref{lem:face_crit} und
+Lemma~\ref{lem:vert_crit}. Umgekehrt ist eine Kante \(e\) genau dann ein (inneres oder
+degeneriertes) Gleichgewicht, wenn alle vier Zeichen \(\le 0\) sind. Proposition~\ref{prop:edge_crit}
+erfasst daher ohne jeden Spielraum sowohl innere Sättel als auch sämtliche Grenzfälle, in denen
+\(\boldsymbol{p}\) auf einen Endpunkt fällt oder \(\boldsymbol{p} - \boldsymbol{G}\) auf einem
+Randstrahl von \(N_P(e)\) liegt.
+\end{bemerkung}
+
+\section{Kombinatorische Vollständigkeit, Orientierung und exakter Schwerpunkt}\label{sec:kombinatorik}
+
+Bei einem durch \(114\) Halbräume gegebenen Polyeder reicht es nicht aus, eine vorgelegte Liste
+von Ecken zu testen: Man muss exakt beweisen, dass \(P\) beschränkt ist, keine einzige Ecke
+fehlt, keine der \(114\) Flächen redundant ist und die zur Volumen- und Schwerpunktberechnung
+benutzte Zerlegung der Oberfläche eine geschlossene, nach außen orientierte Mannigfaltigkeit
+bildet.
+
+\begin{lemma}[Exaktes Kompaktheitszertifikat]\label{lem:compact}
+Existieren vier paarweise verschiedene Indizes \((i_0, i_1, i_2, i_3)\) in \(\{0,\dots,F-1\}\)
+mit \(\det(\boldsymbol{B}_{i_1}, \boldsymbol{B}_{i_2}, \boldsymbol{B}_{i_3}) \neq 0\) sowie
+strikt positive ganze Zahlen \(D_b, n_1, n_2, n_3 \in \N_{>0}\), sodass
+\begin{equation}\label{eq:pos_dep}
+  D_b \boldsymbol{B}_{i_0} + n_1 \boldsymbol{B}_{i_1}
+  + n_2 \boldsymbol{B}_{i_2} + n_3 \boldsymbol{B}_{i_3} = \zero,
+\end{equation}
+so ist das durch~\eqref{eq:poly_def}--\eqref{eq:b_rat} definierte Polyeder \(P\) ein
+kompaktes konvexes Polytop mit \(\zero \in \operatorname{int}(P)\).
+\end{lemma}
+
+\begin{proof}
+Als endlicher Durchschnitt abgeschlossener Halbräume ist \(P\) abgeschlossen und konvex, und
+wegen \(\boldsymbol{b}_i \cdot \zero = 0 < 1\) für alle \(i\) liegt eine offene Kugel um
+\(\zero\) in \(P\). Wäre \(P\) unbeschränkt, so gäbe es wegen der Konvexität einen von \(\zero\)
+verschiedenen Rezessionsvektor \(\boldsymbol{r} \in \R^3 \setminus \{\zero\}\) mit
+\(\boldsymbol{b}_i \cdot \boldsymbol{r} \le 0\) für alle \(i\), insbesondere
+\(\boldsymbol{B}_{i_m} \cdot \boldsymbol{r} \le 0\) für \(m \in \{0,1,2,3\}\). Bildet man das
+Skalarprodukt von~\eqref{eq:pos_dep} mit \(\boldsymbol{r}\), so folgt
+\[
+  D_b (\boldsymbol{B}_{i_0} \cdot \boldsymbol{r})
+  + n_1 (\boldsymbol{B}_{i_1} \cdot \boldsymbol{r})
+  + n_2 (\boldsymbol{B}_{i_2} \cdot \boldsymbol{r})
+  + n_3 (\boldsymbol{B}_{i_3} \cdot \boldsymbol{r}) = 0.
+\]
+Weil alle vier Gewichte strikt positiv und alle vier Skalarprodukte \(\le 0\) sind, muss
+\(\boldsymbol{B}_{i_m} \cdot \boldsymbol{r} = 0\) für alle \(m \in \{0,1,2,3\}\) gelten. Da
+\(\boldsymbol{B}_{i_1}, \boldsymbol{B}_{i_2}, \boldsymbol{B}_{i_3}\) nach Voraussetzung eine
+Basis von \(\R^3\) bilden, erzwingt dies \(\boldsymbol{r} = \zero\) im Widerspruch zur Annahme.
+Also ist \(P\) beschränkt und damit kompakt.
+\end{proof}
+
+Für unser Polyeder \(P_{114}\) zertifizieren die vier Indizes
+\(\texttt{BOUND\_IDX} = (76, 106, 2, 12)\) die Kompaktheit durch die exakte teilerfremde
+positive Relation (\(\ggT(D_b, n_1, n_2, n_3) = 1\)) mit
+\begin{align*}
+  D_b &= 220\,354\,765\,228\,077\,982\,909, &
+  n_1 &= 240\,860\,184\,722\,031\,171\,869, \\
+  n_2 &= 103\,014\,346\,495\,770\,480\,963, &
+  n_3 &= 115\,658\,389\,014\,204\,425\,542.
+\end{align*}
+
+\begin{proposition}[Vollständigkeit des \(1\)-Skeletts über den Satz von Balinski]\label{prop:balinski}
+Sei \(P \subset \R^3\) ein kompaktes konvexes Polytop in der
+Halbraumdarstellung~\eqref{eq:poly_def}--\eqref{eq:b_rat}. Vorgelegt sei eine Liste
+\(\mathcal{T} = \{T_0, \dots, T_{V-1}\}\) paarweise verschiedener Dreiertupel
+\(T_k = (i_0, i_1, i_2)\) (\(0 \le i_0 < i_1 < i_2 < F\)) mit folgenden Eigenschaften:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.16ex,topsep=0.3ex]
+  \item Für jedes \(k \in \{0,\dots,V-1\}\) gilt \(\det(\boldsymbol{B}_{i_0}, \boldsymbol{B}_{i_1}, \boldsymbol{B}_{i_2}) \neq 0\),
+        und die eindeutige rationale Lösung \(\boldsymbol{v}_k = \boldsymbol{X}_k / W_k\) (\(W_k > 0\))
+        des linearen Systems \(\boldsymbol{B}_r \cdot \boldsymbol{v}_k = D\) (\(r \in T_k\))
+        erfüllt \(\boldsymbol{B}_j \cdot \boldsymbol{X}_k < D W_k\) für alle \(j \notin T_k\).
+  \item Jedes ungeordnete Indexpaar \(\{f_a, f_b\}\), das als Teilmenge mindestens eines
+        Tupels \(T_k \in \mathcal{T}\) auftritt, kommt in genau zwei verschiedenen Tupeln
+        \(T_{k_1}, T_{k_2} \in \mathcal{T}\) vor.
+  \item Der zugehörige Graph \(G_{\mathcal{T}} = (\{0,\dots,V-1\}, E_{\mathcal{T}})\), dessen
+        Kanten genau diese Paare \(\{k_1, k_2\}\) sind, ist zusammenhängend.
+  \item Jeder Index \(i \in \{0, \dots, F-1\}\) tritt in mindestens drei Tupeln aus
+        \(\mathcal{T}\) auf.
+\end{enumerate}
+Dann gilt: \(P\) ist ein einfaches konvexes \(3\)-Polytop, \(\{\boldsymbol{v}_0, \dots, \boldsymbol{v}_{V-1}\}\)
+ist die \emph{vollständige} Eckenmenge von \(P\), \(G_{\mathcal{T}}\) ist isomorph zum
+vollständigen \(1\)-Skelett von \(P\) (insbesondere \(3\)-regulär mit \(2E = 3V\) und
+\(V - E + F = 2\)), und jede der \(F\) Halbraum-Ungleichungen bestimmt genau eine nichtredundante
+\(2\)-dimensionale Facette \(f_i\) von \(P\).
+\end{proposition}
+
+\begin{proof}
+Nach Bedingung~(1) sind an jedem Punkt \(\boldsymbol{v}_k\) genau drei linear unabhängige
+Ungleichungen aus~\eqref{eq:poly_def} aktiv und alle übrigen \(F - 3\) Ungleichungen strikt
+erfüllt. Daher ist jedes \(\boldsymbol{v}_k\) eine echte \emph{einfache} Ecke des wahren
+Polytops \(P\): Im wahren \(1\)-Skelett \(G(P)\) besitzt \(\boldsymbol{v}_k\) genau den
+Grad~\(3\), und seine drei inzidenten Kanten von \(P\) liegen exakt auf den drei
+Schnittgeraden \(L_{\{i_0, i_1\}}\), \(L_{\{i_1, i_2\}}\) und \(L_{\{i_0, i_2\}}\).
+Verschiedene Tupel \(T_k \neq T_{k'}\) ergeben wegen der Eindeutigkeit der aktiven Indexmenge
+stets paarweise verschiedene Ecken \(\boldsymbol{v}_k \neq \boldsymbol{v}_{k'}\).
+
+Betrachte nun eine beliebige echte Kante \(e\) von \(P\), die von einer gelisteten Ecke
+\(\boldsymbol{v}_{k_1}\) ausgeht; sie liegt auf einer Schnittgeraden \(L_{\{f_a, f_b\}}\) mit
+\(\{f_a, f_b\} \subset T_{k_1}\). Da \(P\) kompakt ist, schneidet \(L_{\{f_a, f_b\}}\) das
+Polytop \(P\) in einer abgeschlossenen Strecke, deren genau zwei Endpunkte die einzigen
+Punkte von \(P\) sind, an denen \(\{f_a, f_b\}\) zusammen mit mindestens einer weiteren Ebene
+aktiv ist. Nach Bedingung~(2) enthält \(\mathcal{T}\) einen zweiten Index \(k_2 \neq k_1\) mit
+\(\{f_a, f_b\} \subset T_{k_2}\); die zugehörige echte Ecke \(\boldsymbol{v}_{k_2} \in P \cap L_{\{f_a, f_b\}}\)
+muss daher exakt der zweite Endpunkt der Kante \(e\) sein. Folglich liegt \emph{jeder} Nachbar
+einer gelisteten Ecke im wahren \(1\)-Skelett \(G(P)\) wieder in \(\{\boldsymbol{v}_0, \dots, \boldsymbol{v}_{V-1}\}\),
+und die gelisteten Kanten \(E_{\mathcal{T}}\) stimmen auf dieser Knotenmenge mit allen
+inzidenten Kanten von \(G(P)\) überein.
+
+Damit bildet \(G_{\mathcal{T}}\) eine nichtleere Vereinigung von Zusammenhangskomponenten von
+\(G(P)\). Nach dem Satz von Balinski~\cite{balinski1961} ist das \(1\)-Skelett jedes
+kompakten \(3\)-Polytops \(3\)-zusammenhängend und insbesondere zusammenhängend. Also gilt
+\(G_{\mathcal{T}} = G(P)\), die Liste \(\{\boldsymbol{v}_0, \dots, \boldsymbol{v}_{V-1}\}\)
+enthält sämtliche Ecken von \(P\), und jede Ecke ist einfach (\(2E = 3V\)). Nach
+Bedingung~(4) liegen auf jeder Trägerebene \(H_i\) mindestens drei Ecken von \(P\); weil an
+jeder Ecke genau drei Ebenen aktiv sind und zwei Ecken einer Kante nur zwei Ebenen teilen,
+können drei Ecken auf \(H_i\) nicht alle kollinear sein (sonst läge auf einer Kanten-Geraden
+eine dritte Ecke). Mithin ist \(f_i := P \cap H_i\) für jedes \(i \in \{0,\dots,F-1\}\) eine
+nichtredundante zweidimensionale Facette von \(P\), und die Eulersche Polyederformel liefert
+\(V - E + F = 2\).
+\end{proof}
+
+\begin{proposition}[Geschlossene Orientierung, exaktes Volumen und Schwerpunkt]\label{prop:vol_centroid}
+Unter den Voraussetzungen von Lemma~\ref{lem:compact} und Proposition~\ref{prop:balinski} sei
+für jede Facette \(f_i\) (\(i = 0, \dots, F-1\)) ihr Randzyklus
+\(C_i = (k_{i,0}, k_{i,1}, \dots, k_{i,m_i - 1})\) im \(1\)-Skelett so orientiert, dass für
+alle \(t \in \{1, \dots, m_i - 2\}\) mit \(a = k_{i,0}\), \(b = k_{i,t}\), \(c = k_{i,t+1}\)
+die ganzzahlige Drehsinns- und Tetraederbedingung
+\begin{equation}\label{eq:turn_det}
+  \bigl((W_a \boldsymbol{X}_b - W_b \boldsymbol{X}_a)
+        \times (W_a \boldsymbol{X}_c - W_c \boldsymbol{X}_a)\bigr)
+  \cdot \boldsymbol{B}_i > 0,
+  \qquad
+  d_{i,t} := \det(\boldsymbol{X}_a, \boldsymbol{X}_b, \boldsymbol{X}_c) > 0
+\end{equation}
+gilt, und es trete jede der \(2E\) gerichteten Kanten genau einmal als gerichtete Randkante
+eines Zyklus \(C_i\) auf, wobei die entgegengesetzte Kante zu einer anderen Facette gehört.
+Setze \(\Pi := \prod_{k=0}^{V-1} W_k \in \N_{>0}\) sowie
+\begin{align}
+  S_6 &:= \sum_{i=0}^{F-1} \sum_{t=1}^{m_i - 2} d_{i,t}\,
+          \frac{\Pi}{W_{k_{i,0}} W_{k_{i,t}} W_{k_{i,t+1}}} \in \N_{>0},
+          \label{eq:S6_int} \\
+  \boldsymbol{T} &:= \sum_{i=0}^{F-1} \sum_{t=1}^{m_i - 2}
+          d_{i,t}\, \frac{\Pi^2}{\bigl(W_{k_{i,0}} W_{k_{i,t}} W_{k_{i,t+1}}\bigr)^2}\,
+          \bigl(W_b W_c \boldsymbol{X}_a + W_a W_c \boldsymbol{X}_b
+                + W_a W_b \boldsymbol{X}_c\bigr) \in \Z^3.
+          \label{eq:T_int}
+\end{align}
+Dann besitzt \(P\) das exakte Volumen und den exakten homogenen Schwerpunkt
+\begin{equation}\label{eq:vol_G_exact}
+  \Vol(P) = \frac{S_6}{6\,\Pi} > 0,
+  \qquad
+  \boldsymbol{G} = \frac{\boldsymbol{T}}{4\, S_6\, \Pi} \in \Q^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Jede Facette \(f_i\) ist ein konvexes \(m_i\)-Eck in \(H_i\); mit \(a = k_{i,0}\),
+\(b = k_{i,t}\) und \(c = k_{i,t+1}\) zerlegen die Fächerdreiecke
+\(\Delta_{i,t} := \conv\{\boldsymbol{v}_a, \boldsymbol{v}_b, \boldsymbol{v}_c\}\)
+(\(1 \le t \le m_i - 2\)) die Facette \(f_i\) in paarweise innen-disjunkte Dreiecke. Da
+\(W_a, W_b, W_c > 0\) gilt, besitzt das erste Skalarprodukt in~\eqref{eq:turn_det} dasselbe
+Vorzeichen wie
+\[
+  \bigl((\boldsymbol{v}_b - \boldsymbol{v}_a) \times (\boldsymbol{v}_c - \boldsymbol{v}_a)\bigr)
+  \cdot \boldsymbol{b}_i > 0,
+\]
+sodass jedes Dreieck \(\Delta_{i,t}\) konsistent nach außen (in Richtung \(\boldsymbol{b}_i\))
+orientiert ist. Weil alle \(2E\) gerichteten Kanten paarweise entgegengesetzt an benachbarten
+Facetten auftreten und \(\zero \in \operatorname{int}(P)\) liegt, zerlegen die
+\(\sum_{i=0}^{F-1}(m_i - 2) = 2E - 2F = 2V - 4\) Ursprungstetraeder
+\(K_{i,t} := \conv\{\zero, \boldsymbol{v}_a, \boldsymbol{v}_b, \boldsymbol{v}_c\}\) das
+Polytop \(P\) ohne Überlappung im Inneren.
+
+Für jedes einzelne Tetraeder \(K_{i,t}\) gelten wegen \(d_{i,t} > 0\) die elementaren
+Formeln für Volumen und erstes Moment (Schwerpunkt \(\tfrac{1}{4}(\zero + \boldsymbol{v}_a + \boldsymbol{v}_b + \boldsymbol{v}_c)\)):
+\[
+  \Vol(K_{i,t})
+  = \frac{\det(\boldsymbol{v}_a, \boldsymbol{v}_b, \boldsymbol{v}_c)}{6}
+  = \frac{d_{i,t}}{6\, W_a W_b W_c},
+\]
+\[
+  \int_{K_{i,t}} \boldsymbol{x}\,\mathrm{d}^3\boldsymbol{x}
+  = \Vol(K_{i,t})\,\frac{\boldsymbol{v}_a + \boldsymbol{v}_b + \boldsymbol{v}_c}{4}
+  = \frac{d_{i,t}\,\bigl(W_b W_c \boldsymbol{X}_a + W_a W_c \boldsymbol{X}_b + W_a W_b \boldsymbol{X}_c\bigr)}%
+         {24\,(W_a W_b W_c)^2}.
+\]
+Da die drei Ecken \(a, b, c\) paarweise verschieden sind, teilt das Produkt \(W_a W_b W_c\)
+das Gesamtprodukt \(\Pi = \prod_{k=0}^{V-1} W_k\) exakt in \(\Z\), und \((W_a W_b W_c)^2\)
+teilt \(\Pi^2\) exakt in \(\Z\). Summieren über alle \(i\) und \(t\) liefert folglich
+\(\Vol(P) = S_6 / (6\Pi)\) und
+\(\int_P \boldsymbol{x}\,\mathrm{d}^3\boldsymbol{x} = \boldsymbol{T} / (24\Pi^2)\), woraus
+\(\boldsymbol{G} = \bigl(\boldsymbol{T} / (24\Pi^2)\bigr) / \bigl(S_6 / (6\Pi)\bigr) = \boldsymbol{T} / (4 S_6 \Pi)\)
+folgt.
+\end{proof}
+
+\begin{bemerkung}
+Die gemeinsame Nenner-Akkumulation über \(\Pi\) vermeidet jeden rationalen Kürzungsschritt
+innerhalb der Schleife über alle \(444\) Tetraeder: Erst ganz am Ende wird genau ein einziges
+Mal durch \(g := \ggT(4 S_6 \Pi, \abs{T_0}, \abs{T_1}, \abs{T_2})\) gekürzt. Für \(P_{114}\)
+besitzt \(\Pi\) genau \(13\,610\)~Bit (\(4\,097\)~Dezimalstellen), und der reduzierte
+Schwerpunkt-Nenner \(G_W = 4 S_6 \Pi / g\) besitzt nach Kürzung eines \(1\,870\)-Bit-Faktors
+genau \(25\,359\)~Bit (\(7\,634\)~Dezimalstellen).
+\end{bemerkung}
+
+\section{Geometrie und Struktur des 114-Flächners \texorpdfstring{\(P_{114}\)}{P114}}\label{sec:geometrie}
+
+Um die räumliche Gestalt von \(P_{114}\) unmittelbar anschaulich zu machen, überführen wir das
+Polyeder durch eine reine Drehung und Schwerpunktverschiebung in ein physikalisches
+Ruhe-Koordinatensystem \((\boldsymbol{e}_x, \boldsymbol{e}_y, \boldsymbol{e}_z)\): Die
+\(z\)-Achse weist senkrecht nach oben (\(\boldsymbol{e}_z := -\hat{\boldsymbol{a}}_0\)),
+sodass die eindeutige stabile Auflagefläche \(f_0\) waagerecht bei \(z = -h_0 \approx -1{,}0000\)
+aufliegt und der Schwerpunkt \(\boldsymbol{G}\) im Ursprung \(z = 0\) schwebt; die \(+x\)-Achse
+weist in der Waagerechten zur eindeutigen instabilen Ecke \(\boldsymbol{v}_1\).
+Abbildung~\ref{fig:polyeder} zeigt zwei exakte orthographische Parallelprojektionen von
+\(P_{114}\) unmittelbar aus den rationalen Daten von \nolinkurl{run.py}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  % --- Linke Tafel: Seitenansicht in Ruhelage ---
+  \begin{scope}[shift={(-3.85,0.0)}]
+    \node[anchor=south west,font=\footnotesize\bfseries] at (-3.15,2.52) {(a) Seitenansicht (Ruhelage auf \(f_0\))};
+    % Waagerechte Auflageebene z = -h0
+    \draw[line width=0.55pt,black!55,densely dashed] (-3.15,-1.648) -- (3.15,-1.648);
+    \node[anchor=north west,font=\scriptsize,black!65] at (-3.15,-1.70) {\(z = -h_0\)};
+  \filldraw[fill=black!25,draw=black!80,line width=0.45pt,line join=round] (2.984,-1.334) -- (2.979,-1.260) -- (2.970,-1.191) -- (2.958,-1.141) -- (2.939,-1.072) -- (2.914,-1.001) -- (2.887,-0.934) -- (2.857,-0.868) -- (2.823,-0.801) -- (2.784,-0.730) -- (2.764,-0.697) -- (2.745,-0.669) -- (2.695,-0.601) -- (2.642,-0.534) -- (2.587,-0.466) -- (2.526,-0.397) -- (2.462,-0.327) -- (2.395,-0.258) -- (2.324,-0.188) -- (2.248,-0.117) -- (2.164,-0.043) -- (2.072,0.035) -- (1.970,0.115) -- (1.888,0.177) -- (1.843,0.204) -- (1.737,0.261) -- (1.620,0.320) -- (1.491,0.380) -- (1.355,0.436) -- (1.219,0.486) -- (1.087,0.527) -- (0.963,0.558) -- (0.866,0.576) -- (0.741,0.557) -- (0.633,0.526) -- (0.545,0.487) -- (0.475,0.439) -- (0.426,0.388) -- (0.978,-1.739) -- (2.882,-1.656) -- (2.927,-1.597) -- (2.963,-1.506) -- (2.979,-1.417) -- cycle;
+  \filldraw[fill=black!14,draw=black!80,line width=0.28pt,line join=round] (-2.698,-1.685) -- (-2.164,0.947) -- (-2.256,1.105) -- (-2.589,0.592) -- (-2.984,-1.160) -- (-2.976,-1.244) -- (-2.963,-1.337) -- (-2.795,-1.669) -- (-2.765,-1.681) -- (-2.733,-1.686) -- cycle;
+  \filldraw[fill=black!29,draw=black!80,line width=0.28pt,line join=round] (-2.844,-1.654) -- (-2.838,-1.661) -- (-2.920,-1.477) -- (-2.886,-1.561) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (0.426,0.388) -- (0.475,0.439) -- (-0.535,0.813) -- (-0.561,0.806) -- (-0.641,0.758) -- (0.418,0.385) -- cycle;
+  \filldraw[fill=black!12,draw=black!80,line width=0.28pt,line join=round] (-2.557,-1.700) -- (-2.070,0.876) -- (-2.164,0.947) -- (-2.698,-1.685) -- (-2.651,-1.697) -- (-2.605,-1.702) -- cycle;
+  \filldraw[fill=black!22,draw=black!80,line width=0.28pt,line join=round] (-2.946,-1.402) -- (-2.822,-1.668) -- (-2.808,-1.672) -- (-2.795,-1.669) -- (-2.963,-1.337) -- cycle;
+  \filldraw[fill=black!8,draw=black!80,line width=0.28pt,line join=round] (-1.404,0.782) -- (-1.510,0.803) -- (-1.848,-1.739) -- (-1.753,-1.748) -- (-1.621,-1.751) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (0.545,0.487) -- (-0.424,0.853) -- (-0.535,0.813) -- (0.475,0.439) -- cycle;
+  \filldraw[fill=black!14,draw=black!80,line width=0.28pt,line join=round] (0.148,0.212) -- (-0.245,0.336) -- (-0.168,0.234) -- (0.080,0.083) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (0.277,0.274) -- (0.333,0.335) -- (-0.506,0.613) -- (-0.419,0.514) -- (-0.375,0.474) -- (0.259,0.271) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (-0.297,0.381) -- (-0.245,0.336) -- (0.148,0.212) -- (0.259,0.271) -- (-0.375,0.474) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (0.714,-1.748) -- (0.978,-1.739) -- (0.426,0.388) -- (0.418,0.385) -- (0.333,0.335) -- (0.277,0.274) -- cycle;
+  \filldraw[fill=black!8,draw=black!80,line width=0.28pt,line join=round] (-1.848,-1.739) -- (-1.510,0.803) -- (-1.538,0.812) -- (-1.670,0.801) -- (-1.937,-1.735) -- cycle;
+  \filldraw[fill=black!8,draw=black!80,line width=0.28pt,line join=round] (-1.485,-1.755) -- (-1.315,0.769) -- (-1.404,0.782) -- (-1.621,-1.751) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (-2.107,-1.735) -- (-2.024,-1.738) -- (-1.937,-1.735) -- (-1.670,0.801) -- (-1.729,0.801) -- (-2.198,-1.723) -- cycle;
+  \filldraw[fill=black!14,draw=black!80,line width=0.28pt,line join=round] (-0.162,0.949) -- (0.831,0.593) -- (0.762,0.627) -- (0.312,0.835) -- (-0.126,0.991) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (-0.506,0.613) -- (0.333,0.335) -- (0.418,0.385) -- (-0.641,0.758) -- (-0.642,0.757) -- (-0.535,0.640) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (-0.238,0.919) -- (-0.330,0.903) -- (-0.342,0.893) -- (0.633,0.526) -- (0.741,0.557) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (-2.651,-1.697) -- (-2.698,-1.685) -- (-2.733,-1.686) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (0.633,0.526) -- (-0.342,0.893) -- (-0.424,0.853) -- (0.545,0.487) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (-2.498,-1.711) -- (-2.557,-1.700) -- (-2.605,-1.702) -- cycle;
+  \filldraw[fill=black!14,draw=black!80,line width=0.28pt,line join=round] (0.866,0.576) -- (0.831,0.593) -- (-0.162,0.949) -- (-0.238,0.919) -- (0.741,0.557) -- cycle;
+  \filldraw[fill=black!14,draw=black!80,line width=0.28pt,line join=round] (-0.126,0.991) -- (0.312,0.835) -- (-0.138,1.089) -- cycle;
+  \filldraw[fill=black!8,draw=black!80,line width=0.28pt,line join=round] (-1.224,0.761) -- (-1.315,0.769) -- (-1.485,-1.755) -- (-1.344,-1.758) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (-1.131,0.759) -- (-1.199,-1.760) -- (-1.052,-1.762) -- (-1.037,0.761) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (-2.107,-1.735) -- (-2.198,-1.723) -- (-2.282,-1.716) -- (-2.360,-1.713) -- (-2.432,-1.716) -- cycle;
+  \filldraw[fill=black!8,draw=black!80,line width=0.28pt,line join=round] (-1.199,-1.760) -- (-1.131,0.759) -- (-1.224,0.761) -- (-1.344,-1.758) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (-1.037,0.761) -- (-1.052,-1.762) -- (-0.892,-1.764) -- (-0.945,0.767) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (0.048,-1.761) -- (0.203,-1.759) -- (-0.168,0.234) -- (-0.245,0.336) -- (-0.297,0.381) -- cycle;
+  \filldraw[fill=black!11,draw=black!80,line width=0.28pt,line join=round] (-0.419,0.514) -- (-0.506,0.613) -- (-0.535,0.640) -- (-0.265,-1.764) -- (-0.108,-1.763) -- cycle;
+  \filldraw[fill=black!12,draw=black!80,line width=0.28pt,line join=round] (0.048,-1.761) -- (-0.297,0.381) -- (-0.375,0.474) -- (-0.419,0.514) -- (-0.108,-1.763) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (-0.945,0.767) -- (-0.892,-1.764) -- (-0.736,-1.765) -- (-0.841,0.763) -- (-0.918,0.771) -- cycle;
+  \filldraw[fill=black!10,draw=black!80,line width=0.28pt,line join=round] (-0.841,0.763) -- (-0.736,-1.765) -- (-0.580,-1.765) -- (-0.743,0.758) -- cycle;
+  \filldraw[fill=black!11,draw=black!80,line width=0.28pt,line join=round] (-0.265,-1.764) -- (-0.535,0.640) -- (-0.642,0.757) -- (-0.645,0.757) -- (-0.422,-1.765) -- cycle;
+  \filldraw[fill=black!21,draw=black!80,line width=0.28pt,line join=round] (-0.733,1.595) -- (1.620,0.320) -- (1.737,0.261) -- (-0.828,1.652) -- (-0.821,1.647) -- (-0.811,1.641) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (-0.257,1.234) -- (0.963,0.558) -- (1.087,0.527) -- (-0.362,1.322) -- cycle;
+  \filldraw[fill=black!18,draw=black!80,line width=0.28pt,line join=round] (-0.446,1.393) -- (1.219,0.486) -- (1.355,0.436) -- (-0.535,1.461) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (-2.765,-1.681) -- (-2.795,-1.669) -- (-2.808,-1.672) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (-0.386,1.339) -- (-0.362,1.322) -- (1.087,0.527) -- (1.219,0.486) -- (-0.446,1.393) -- cycle;
+  \filldraw[fill=black!10,draw=black!80,line width=0.28pt,line join=round] (-0.743,0.758) -- (-0.580,-1.765) -- (-0.422,-1.765) -- (-0.645,0.757) -- cycle;
+  \filldraw[fill=black!19,draw=black!80,line width=0.28pt,line join=round] (-0.535,1.461) -- (1.355,0.436) -- (1.491,0.380) -- (-0.642,1.534) -- cycle;
+  \filldraw[fill=black!20,draw=black!80,line width=0.28pt,line join=round] (-0.647,1.538) -- (-0.642,1.534) -- (1.491,0.380) -- (1.620,0.320) -- (-0.733,1.595) -- cycle;
+  \filldraw[fill=black!16,draw=black!80,line width=0.28pt,line join=round] (-0.182,1.156) -- (0.762,0.627) -- (0.831,0.593) -- (0.866,0.576) -- (0.963,0.558) -- (-0.257,1.234) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (-1.729,0.801) -- (-1.848,0.812) -- (-2.282,-1.716) -- (-2.198,-1.723) -- cycle;
+  \filldraw[fill=black!15,draw=black!80,line width=0.28pt,line join=round] (-0.138,1.089) -- (0.312,0.835) -- (0.762,0.627) -- (-0.182,1.156) -- cycle;
+  \filldraw[fill=black!10,draw=black!80,line width=0.28pt,line join=round] (-0.330,0.903) -- (-0.386,1.339) -- (-0.446,1.393) -- (-0.535,1.461) -- (-0.642,1.534) -- (-0.647,1.538) -- (-0.561,0.806) -- (-0.535,0.813) -- (-0.424,0.853) -- (-0.342,0.893) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (-0.918,0.771) -- (-0.841,0.763) -- (-0.743,0.758) -- (-0.645,0.757) -- (-0.642,0.757) -- (-0.641,0.758) -- (-0.561,0.806) -- (-0.647,1.538) -- (-0.733,1.595) -- (-0.811,1.641) -- cycle;
+  \filldraw[fill=black!8,draw=black!80,line width=0.28pt,line join=round] (-1.538,0.812) -- (-0.821,1.647) -- (-0.828,1.652) -- (-0.881,1.680) -- (-0.942,1.707) -- (-1.000,1.727) -- (-1.133,1.765) -- (-1.840,1.559) -- (-2.256,1.105) -- (-2.164,0.947) -- (-2.070,0.876) -- (-1.957,0.835) -- (-1.848,0.812) -- (-1.729,0.801) -- (-1.670,0.801) -- cycle;
+  \filldraw[fill=black!10,draw=black!80,line width=0.28pt,line join=round] (-2.360,-1.713) -- (-2.282,-1.716) -- (-1.848,0.812) -- (-1.957,0.835) -- cycle;
+  \filldraw[fill=black!11,draw=black!80,line width=0.28pt,line join=round] (-2.557,-1.700) -- (-2.498,-1.711) -- (-2.432,-1.716) -- (-2.360,-1.713) -- (-1.957,0.835) -- (-2.070,0.876) -- cycle;
+  \filldraw[fill=black!14,draw=black!80,line width=0.28pt,line join=round] (0.080,0.083) -- (-0.168,0.234) -- (0.203,-1.759) -- (0.472,-1.754) -- cycle;
+  \filldraw[fill=black!8,draw=black!80,line width=0.28pt,line join=round] (-1.404,0.782) -- (-1.315,0.769) -- (-1.224,0.761) -- (-1.131,0.759) -- (-1.037,0.761) -- (-0.945,0.767) -- (-0.918,0.771) -- (-0.811,1.641) -- (-0.821,1.647) -- (-1.538,0.812) -- (-1.510,0.803) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (-1.753,-1.748) -- (-1.848,-1.739) -- (-1.937,-1.735) -- (-2.024,-1.738) -- cycle;
+  \filldraw[fill=black!26,draw=black!80,line width=0.28pt,line join=round] (-2.838,-1.661) -- (-2.822,-1.668) -- (-2.946,-1.402) -- (-2.920,-1.477) -- cycle;
+  \filldraw[fill=black!15,draw=black!80,line width=0.28pt,line join=round] (0.259,0.271) -- (0.148,0.212) -- (0.080,0.083) -- (0.472,-1.754) -- (0.714,-1.748) -- (0.277,0.274) -- cycle;
+  \filldraw[fill=black!12,draw=black!80,line width=0.28pt,line join=round] (-0.238,0.919) -- (-0.162,0.949) -- (-0.126,0.991) -- (-0.138,1.089) -- (-0.182,1.156) -- (-0.257,1.234) -- (-0.362,1.322) -- (-0.386,1.339) -- (-0.330,0.903) -- cycle;
+    % Schwerpunkt G und Lot auf y0 (gestrichelt als Projektion aus dem Inneren)
+    \draw[line width=0.75pt,black,densely dotted] (-0.613,-0.390) -- (-0.613,-1.648);
+    \filldraw[fill=white,draw=black,line width=0.8pt] (-0.613,-0.390) circle (2.1pt);
+    \fill[black] (-0.613,-1.648) circle (1.6pt);
+    \node[anchor=south east,font=\scriptsize,fill=white,fill opacity=0.82,text opacity=1,inner sep=1.2pt] at (-0.68,-0.32) {\(\boldsymbol{G}\)};
+    \node[anchor=north,font=\scriptsize] at (-0.52,-1.74) {\(\boldsymbol{y}_0 \in \relint(f_0)\)};
+    % Instabile Ecke v1
+    \fill[black] (2.963,-1.506) circle (2.1pt);
+    \draw[line width=0.5pt,black] (2.963,-1.506) -- (2.75,-1.92);
+    \node[anchor=north,font=\scriptsize] at (2.55,-1.90) {\(\boldsymbol{v}_1\) (instabil)};
+    % Grosse Flanke f6
+    \node[font=\scriptsize,fill=white,fill opacity=0.78,text opacity=1,inner sep=1.2pt] at (1.92,-0.25) {\(f_6\) (\(43\)-Eck)};
+  \end{scope}
+
+  % --- Rechte Tafel: Schrägansicht von schräg unten ---
+  \begin{scope}[shift={(3.75,0.0)}]
+    \node[anchor=south west,font=\footnotesize\bfseries] at (-2.75,2.52) {(b) Schrägansicht von unten (\(f_0\) und Fächer)};
+  \filldraw[fill=black!22,draw=black!80,line width=0.55pt,line join=round] (-0.036,-2.310) -- (0.259,-2.329) -- (0.515,-2.323) -- (0.780,-2.292) -- (0.927,-2.268) -- (1.071,-2.236) -- (1.210,-2.197) -- (1.345,-2.152) -- (1.475,-2.100) -- (1.600,-2.042) -- (1.719,-1.977) -- (1.836,-1.904) -- (1.939,-1.830) -- (2.036,-1.752) -- (2.125,-1.669) -- (2.207,-1.581) -- (2.281,-1.490) -- (2.416,-1.280) -- (2.452,-1.208) -- (2.551,-0.870) -- (2.560,-0.786) -- (2.563,-0.635) -- (2.556,-0.559) -- (2.528,-0.402) -- (2.505,-0.324) -- (2.458,-0.197) -- (2.433,-0.143) -- (2.382,-0.052) -- (2.328,0.032) -- (2.273,0.106) -- (1.066,0.701) -- (-2.352,-1.930) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (-2.352,-1.930) -- (1.066,0.701) -- (1.017,0.822) -- (0.818,1.001) -- (-2.421,-1.869) -- cycle;
+  \filldraw[fill=black!12,draw=black!80,line width=0.28pt,line join=round] (-2.526,-1.694) -- (-2.485,-1.779) -- (0.677,1.207) -- (0.593,1.397) -- cycle;
+  \filldraw[fill=black!27,draw=black!80,line width=0.28pt,line join=round] (0.739,2.232) -- (0.820,2.146) -- (0.992,2.084) -- (1.174,2.041) -- (1.343,2.027) -- (1.410,2.038) -- (1.461,2.066) -- (1.468,2.114) -- (1.274,2.235) -- cycle;
+  \filldraw[fill=black!28,draw=black!80,line width=0.28pt,line join=round] (2.172,0.734) -- (1.748,1.818) -- (1.468,2.114) -- (1.461,2.066) -- (1.580,1.683) -- (1.626,1.589) -- (1.716,1.420) -- (1.754,1.355) -- (1.848,1.199) -- (1.911,1.101) -- (2.048,0.901) -- (2.110,0.816) -- cycle;
+  \filldraw[fill=black!14,draw=black!80,line width=0.28pt,line join=round] (2.172,0.734) -- (2.110,0.816) -- (2.209,0.624) -- cycle;
+  \filldraw[fill=black!24,draw=black!80,line width=0.28pt,line join=round] (1.410,2.038) -- (1.431,1.871) -- (1.502,1.768) -- (1.580,1.683) -- (1.461,2.066) -- cycle;
+  \filldraw[fill=black!10,draw=black!80,line width=0.28pt,line join=round] (-2.485,-1.779) -- (-2.421,-1.869) -- (0.818,1.001) -- (0.677,1.207) -- cycle;
+  \filldraw[fill=black!23,draw=black!80,line width=0.28pt,line join=round] (-2.528,-1.263) -- (-2.545,-1.321) -- (0.199,1.982) -- (0.167,2.037) -- cycle;
+  \filldraw[fill=black!25,draw=black!80,line width=0.28pt,line join=round] (-2.528,-1.263) -- (0.167,2.037) -- (0.150,2.092) -- (-2.507,-1.207) -- cycle;
+  \filldraw[fill=black!18,draw=black!80,line width=0.28pt,line join=round] (2.328,0.032) -- (2.382,-0.052) -- (2.279,0.311) -- (2.281,0.208) -- cycle;
+  \filldraw[fill=black!27,draw=black!80,line width=0.28pt,line join=round] (-2.482,-1.150) -- (-2.507,-1.207) -- (0.150,2.092) -- (0.146,2.147) -- cycle;
+  \filldraw[fill=black!28,draw=black!80,line width=0.28pt,line join=round] (-2.452,-1.091) -- (-2.482,-1.150) -- (0.146,2.147) -- (0.153,2.201) -- cycle;
+  \filldraw[fill=black!30,draw=black!80,line width=0.28pt,line join=round] (-2.452,-1.091) -- (0.153,2.201) -- (0.170,2.250) -- (-1.575,0.040) -- (-2.435,-1.064) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (-2.418,-1.041) -- (-2.435,-1.064) -- (-1.575,0.040) -- (0.191,2.310) -- (0.178,2.300) -- cycle;
+  \filldraw[fill=black!25,draw=black!80,line width=0.28pt,line join=round] (2.269,0.407) -- (2.433,-0.143) -- (2.458,-0.197) -- (2.483,-0.247) -- (2.252,0.493) -- cycle;
+  \filldraw[fill=black!18,draw=black!80,line width=0.28pt,line join=round] (-2.566,-1.442) -- (-2.567,-1.488) -- (0.313,1.712) -- (0.266,1.819) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (0.204,2.317) -- (0.191,2.310) -- (-1.575,0.040) -- (0.170,2.250) -- cycle;
+  \filldraw[fill=black!16,draw=black!80,line width=0.28pt,line join=round] (2.273,0.106) -- (2.328,0.032) -- (2.281,0.208) -- cycle;
+  \filldraw[fill=black!22,draw=black!80,line width=0.28pt,line join=round] (1.349,1.950) -- (1.343,2.027) -- (1.174,2.041) -- cycle;
+  \filldraw[fill=black!18,draw=black!80,line width=0.28pt,line join=round] (1.716,1.420) -- (1.626,1.589) -- (1.634,1.493) -- cycle;
+  \filldraw[fill=black!15,draw=black!80,line width=0.28pt,line join=round] (2.556,-0.559) -- (2.548,-0.475) -- (2.528,-0.402) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (2.560,-0.786) -- (2.567,-0.706) -- (2.563,-0.635) -- cycle;
+  \filldraw[fill=black!16,draw=black!80,line width=0.28pt,line join=round] (0.708,1.460) -- (0.496,2.001) -- (0.237,1.939) -- (0.239,1.920) -- (0.266,1.819) -- (0.313,1.712) -- (0.380,1.610) -- (0.473,1.506) -- (0.590,1.409) -- cycle;
+  \filldraw[fill=black!15,draw=black!80,line width=0.28pt,line join=round] (2.452,-1.208) -- (2.489,-1.122) -- (2.518,-1.038) -- (2.539,-0.953) -- (2.551,-0.870) -- cycle;
+  \filldraw[fill=black!11,draw=black!80,line width=0.28pt,line join=round] (1.959,0.994) -- (1.911,1.101) -- (1.848,1.199) -- (1.773,1.284) -- (1.477,1.430) -- (1.330,1.443) -- (1.199,1.415) -- (1.175,0.973) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (1.199,1.415) -- (1.330,1.443) -- (1.502,1.768) -- (1.431,1.871) -- (1.349,1.950) -- (1.174,2.041) -- (0.992,2.084) -- (0.902,1.485) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (0.496,2.001) -- (0.708,1.460) -- (0.902,1.485) -- (0.992,2.084) -- (0.820,2.146) -- cycle;
+  \filldraw[fill=black!15,draw=black!80,line width=0.28pt,line join=round] (2.505,-0.324) -- (2.483,-0.247) -- (2.458,-0.197) -- cycle;
+  \filldraw[fill=black!22,draw=black!80,line width=0.28pt,line join=round] (0.239,1.920) -- (0.237,1.939) -- (0.199,1.982) -- (-2.545,-1.321) -- (-2.558,-1.382) -- cycle;
+  \filldraw[fill=black!16,draw=black!80,line width=0.28pt,line join=round] (1.634,1.493) -- (1.626,1.589) -- (1.580,1.683) -- (1.502,1.768) -- (1.330,1.443) -- (1.477,1.430) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (0.380,1.610) -- (0.313,1.712) -- (-2.567,-1.488) -- (-2.563,-1.549) -- cycle;
+  \filldraw[fill=black!20,draw=black!80,line width=0.28pt,line join=round] (-2.566,-1.442) -- (0.266,1.819) -- (0.239,1.920) -- (-2.558,-1.382) -- cycle;
+  \filldraw[fill=black!15,draw=black!80,line width=0.28pt,line join=round] (0.473,1.506) -- (0.380,1.610) -- (-2.563,-1.549) -- (-2.551,-1.617) -- cycle;
+  \filldraw[fill=black!13,draw=black!80,line width=0.28pt,line join=round] (0.593,1.397) -- (0.590,1.409) -- (0.473,1.506) -- (-2.551,-1.617) -- (-2.526,-1.694) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (1.017,0.822) -- (1.175,0.973) -- (1.199,1.415) -- (0.902,1.485) -- (0.708,1.460) -- (0.590,1.409) -- (0.593,1.397) -- (0.677,1.207) -- (0.818,1.001) -- cycle;
+  \filldraw[fill=black!23,draw=black!80,line width=0.28pt,line join=round] (0.199,1.982) -- (0.237,1.939) -- (0.496,2.001) -- (0.820,2.146) -- (0.739,2.232) -- (0.574,2.305) -- (0.396,2.329) -- (0.204,2.317) -- (0.170,2.250) -- (0.153,2.201) -- (0.146,2.147) -- (0.150,2.092) -- (0.167,2.037) -- cycle;
+  \filldraw[fill=black!32,draw=black!80,line width=0.28pt,line join=round] (1.175,2.287) -- (1.092,2.312) -- (0.396,2.329) -- (0.574,2.305) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (2.048,0.901) -- (1.911,1.101) -- (1.959,0.994) -- cycle;
+  \filldraw[fill=black!23,draw=black!80,line width=0.28pt,line join=round] (1.343,2.027) -- (1.349,1.950) -- (1.431,1.871) -- (1.410,2.038) -- cycle;
+  \filldraw[fill=black!15,draw=black!80,line width=0.28pt,line join=round] (1.773,1.284) -- (1.754,1.355) -- (1.716,1.420) -- (1.634,1.493) -- (1.477,1.430) -- cycle;
+  \filldraw[fill=black!18,draw=black!80,line width=0.28pt,line join=round] (2.281,-1.490) -- (2.333,-1.419) -- (2.378,-1.350) -- (2.416,-1.280) -- cycle;
+  \filldraw[fill=black!17,draw=black!80,line width=0.28pt,line join=round] (1.754,1.355) -- (1.773,1.284) -- (1.848,1.199) -- cycle;
+  \filldraw[fill=black!9,draw=black!80,line width=0.28pt,line join=round] (2.273,0.106) -- (2.281,0.208) -- (2.279,0.311) -- (2.269,0.407) -- (2.252,0.493) -- (2.209,0.624) -- (2.110,0.816) -- (2.048,0.901) -- (1.959,0.994) -- (1.175,0.973) -- (1.017,0.822) -- (1.066,0.701) -- cycle;
+  \filldraw[fill=black!21,draw=black!80,line width=0.28pt,line join=round] (2.382,-0.052) -- (2.433,-0.143) -- (2.269,0.407) -- (2.279,0.311) -- cycle;
+  \filldraw[fill=black!29,draw=black!80,line width=0.28pt,line join=round] (0.739,2.232) -- (1.274,2.235) -- (1.175,2.287) -- (0.574,2.305) -- cycle;
+    % Lotfusspunkt y0 direkt auf sichtbarer Grundflaeche f0
+    \filldraw[fill=white,draw=black,line width=0.8pt] (0.447,-0.655) circle (2.0pt);
+    \fill[black] (0.447,-0.655) circle (0.9pt);
+    \node[anchor=west,font=\scriptsize,fill=white,fill opacity=0.80,text opacity=1,inner sep=1.0pt] at (0.58,-0.62) {\(\boldsymbol{y}_0\)};
+    \node[font=\scriptsize,fill=white,fill opacity=0.78,text opacity=1,inner sep=1.2pt] at (1.35,-1.28) {\(f_0\) (\(32\)-Eck)};
+    % Instabile Ecke v1
+    \fill[black] (-2.485,-1.779) circle (2.1pt);
+    \draw[line width=0.5pt,black] (-2.485,-1.779) -- (-2.485,-2.12);
+    \node[anchor=north,font=\scriptsize] at (-2.38,-2.12) {\(\boldsymbol{v}_1\) (instabil)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exakte orthographische Parallelprojektionen des zertifizierten \(114\)-Flächners
+\(P_{114}\) aus \nolinkurl{run.py}. \textbf{(a)}~Seitenansicht in der physikalischen Ruhelage:
+Die stabile Grundfläche \(f_0\) liegt waagerecht bei \(z = -h_0 \approx -1{,}0000\), der
+Schwerpunkt \(\boldsymbol{G}\) projiziert orthogonal auf \(\boldsymbol{y}_0 \in \relint(f_0)\),
+während die weit auskragende instabile Ecke \(\boldsymbol{v}_1\) rechts lediglich
+\(0{,}1135\,h_0\) über der Auflageebene liegt; sichtbar ist die große \(43\)-eckige Flanke
+\(f_6\). \textbf{(b)}~Schrägansicht von schräg unten auf die dunkel hervorgehobene
+\(32\)-eckige Grundfläche \(f_0\) mit dem inneren Lotfußpunkt \(\boldsymbol{y}_0\), den
+fein facettierten Fächerbogen und die Spitze \(\boldsymbol{v}_1\).}
+\label{fig:polyeder}
+\end{figure}
+
+Die Gestalt von \(P_{114}\) unterscheidet sich grundlegend von einer glatten, nahezu
+kugelförmigen Gömböc-Approximation (wie den \(56\,946\)-Flächnern aus~\cite{schettini2026}):
+Anstelle einer isotropen Diskretisierung einer glatten Fläche organisiert sich \(P_{114}\) um
+wenige dominierende Strukturelemente, die gezielt die Massenverteilung und das Abrollverhalten
+trennen:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=0.18ex,topsep=0.3ex]
+  \item \emph{Stabile Grundfläche \(f_0\) (\(32\)-Eck):} Mit einem Flächeninhalt von
+        \(8{,}1585\) (\(21{,}64\,\%\) der Gesamtoberfläche \(S_P \approx 37{,}700\)) und dem
+        minimalen Schwerpunktabstand \(h_0 = h_{\min} \approx 1{,}0000\) bildet \(f_0\) eine
+        ausgedehnte, extrem robuste Auflage. Der Lotfußpunkt \(\boldsymbol{y}_0\) von
+        \(\boldsymbol{G}\) liegt im Abstand \(\ge 0{,}3949\,h_0\) von jeder Randkante von \(f_0\)
+        (\(\min_{j \neq 0}(1 - \boldsymbol{a}_j \cdot \boldsymbol{y}_0) = 0{,}3246\)).
+  \item \emph{Asymmetrische Flanke \(f_6\) (\(43\)-Eck) und feiner Abrollfächer:} Die
+        zweitgrößte Facette \(f_6\) (Fläche \(3{,}5367\), Schwerpunktabstand \(1{,}408\,h_0\))
+        grenzt mit \(43\)~Kanten unmittelbar an einen eng gestaffelten Bogen aus
+        \(73\)~Fächerflächen (kleinster Nachbar-Normalenwinkel \(3{,}038^\circ\)), der die
+        gleichmäßige Kippbewegung Richtung \(f_0\) ohne Zwischenminimum gewährleistet.
+  \item \emph{Auskragende instabile Spitze \(\boldsymbol{v}_1\):} Das eindeutige globale
+        Maximum des Schwerpunktabstandes liegt an der Ecke \(\boldsymbol{v}_1 = f_2 \cap f_6 \cap f_{13}\)
+        mit \(r_{\max} = \norm{\boldsymbol{v}_1 - \boldsymbol{G}} \approx 2{,}9732\,h_0\). Der
+        Strahl \(\boldsymbol{v}_1 - \boldsymbol{G}\) steht unter dem Winkel \(72{,}65^\circ\)
+        zur äußeren Normalen \(\hat{\boldsymbol{a}}_0\) (also \(107{,}35^\circ\) zur
+        Aufwärtsrichtung \(\boldsymbol{e}_z\)), sodass \(\boldsymbol{v}_1\) in Ruhelage wie
+        ein schmaler Kiel seitlich weit nach außen ragt und nur \(0{,}1135\,h_0\) über der
+        Auflageebene schwebt.
+\end{enumerate}
+
+Tabelle~\ref{tab:invariants} fasst alle wesentlichen kombinatorischen, geometrischen und
+ganzzahligen Kennzahlen von \(P_{114}\) zusammen. Die Verteilung der Polygon-Eckenzahlen über
+die \(114\)~Facetten lautet: \(10\)~Dreiecke, \(47\)~Vierecke, \(26\)~Fünfecke,
+\(12\)~Sechsecke, \(3\)~Achtecke, \(4\)~Neunecke, \(3\)~Zehnecke, je \(2\)~Elf-, Zwölf- und
+Dreizehnecke sowie je ein \(15\)-Eck (\(f_{88}\)), ein \(32\)-Eck (\(f_0\)) und ein
+\(43\)-Eck (\(f_6\)); die Summe der Kantenzahlen beträgt exakt \(672 = 2E\).
+
+\begin{table}[htb]
+\centering
+\caption{Exakte kombinatorische, geometrische und ganzzahlige Kennzahlen des zertifizierten
+Polyeders \(P_{114}\) (aus \nolinkurl{run.py}, gemeinsamer Normalennenner \(D = 10^7\)). Alle
+Fließkommawerte sind aus den exakten rationalen Größen von \(P_{114}\) auf die angegebenen
+Stellen gerundet.}
+\label{tab:invariants}
+\vspace{0.4ex}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Größe & Wert / Ausprägung & Erläuterung \\
+\midrule
+Kombinatorik \((F, V, E)\) & \((114,\; 224,\; 336)\) & einfach (\(2E = 3V = 672\)), \(V - E + F = 2\) \\
+Fächertetraeder & \(444\) (\(= 2V - 4\)) & alle strikt positiv orientiert (\(d_{i,t} > 0\)) \\
+Gleichgewichtssignatur & \(S = 1,\; H = 0,\; U = 1\) & stabile Fläche \(f_0\), instabile Ecke \(\boldsymbol{v}_1\) \\
+Normalennenner \(B_{\mathrm{DEN}}\) & \(10\,000\,000\) (\(10^7\)) & \(\max_{i,q}\abs{B_{\mathrm{NUM}}[i,q]} = 9\,711\,593\) \\
+Ecken-Nenner \(W_k\) & \(5{,}36 \times 10^{13}\) bis \(2{,}62 \times 10^{20}\) & maximal \(68\)~Bit nach Kürzung \\
+Hauptnenner \(\Pi\) / \(G_W\) & \(13\,610\)~Bit / \(25\,359\)~Bit & \(4\,097\) bzw.\ \(7\,634\)~Dezimalstellen \\
+Volumen \(V_P\) / Oberfl.\ \(S_P\) & \(16{,}934061\) / \(37{,}699706\) & Sphärizität \((36\pi V_P^2)^{1/3}/S_P = 0{,}8459\) \\
+Hauptachsen-Ausdehnung & \(2{,}742 \times 3{,}672 \times 4{,}647\) & Seitenverhältnis \(1 : 1{,}339 : 1{,}695\) \\
+Schwerpunkt \(\norm{\boldsymbol{G}}\) & \(4{,}535 \times 10^{-8}\) & \(\boldsymbol{G} \approx (-0{,}43,\; -4{,}46,\; +0{,}68) \times 10^{-8}\) \\
+Abstand \(h_{\min} = h_0\) / \(h_{\max}\) & \(1{,}000000\) / \(2{,}030779\) & Minimalfläche \(f_0\), Maximalfläche \(f_{34}\) \\
+Radienverhältnis \(R\) & \(r_{\max}/h_{\min} = 2{,}973214\) & \(r_{\min} = 1{,}373929\), \(r_{\max} = \norm{\boldsymbol{v}_1 - \boldsymbol{G}}\) \\
+Kantenlänge (min/med/max) & \(9{,}004 \times 10^{-4}\) / \(0{,}1280\) / \(4{,}1769\) & keine degenerierten Mikrokanten \\
+Flächeninhalt (min/med/max) & \(4{,}802 \times 10^{-4}\) / \(0{,}2081\) / \(8{,}1585\) & kleinste Fläche \(f_{77}\), größte \(f_0\) (\(21{,}64\,\%\)) \\
+Nachbar-Normalenwinkel & \(3{,}038^\circ\) / \(27{,}98^\circ\) / \(126{,}95^\circ\) & Min.\ / Median / Max.\ über \(336\)~Kanten \\
+Marge stabile Fläche \(f_0\) & \(3{,}246 \times 10^{-1}\) & Randabstand \(\boldsymbol{y}_0\) in \(f_0\): \(\ge 0{,}3949\) \\
+Marge instabile Ecke \(\boldsymbol{v}_1\) & \(2{,}077 \times 10^{-3}\) & \(\cos\)-Marge \(0{,}0634\) (\(> 3{,}6^\circ\) im Kegel) \\
+Min.\ Zeuge \(113\) Flächen & \(1{,}161 \times 10^{-6}\) (Fläche \(f_{83}\)) & \(113/113\) Nachbarz., \(\cos \ge 1{,}249 \times 10^{-6}\) \\
+Min.\ Zeuge \(223\) Ecken & \(1{,}190 \times 10^{-6}\) (Ecke \(\boldsymbol{v}_{74}\)) & \(223/223\) Nachbarz., \(\cos \ge 2{,}063 \times 10^{-6}\) \\
+Kanten-Zeugen (\(336\) Kanten) & \(214\) E. / \(113\) Fl. / \(9\) beide & min.\ normierter Zeuge \(1{,}161 \times 10^{-6}\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Eine nähere Analyse der Nicht-Degeneriertheitsmargen offenbart eine bemerkenswerte
+Extremalstruktur (Abbildung~\ref{fig:marge_verteilung}). Normiert man für jede nicht-stabile
+Fläche \(f_i\) (\(i \neq 0\)) das maximale Halbraum-Überschreiten ihres Lotfußpunktes zu
+\[
+  m_{\mathrm{F}}(i) := \max_{j \neq i}\bigl(\boldsymbol{a}_j \cdot \boldsymbol{y}_i - 1\bigr) > 0
+\]
+und für jede nicht-instabile Ecke \(\boldsymbol{v}_k\) (\(k \neq 1\)) analog den maximalen
+skalierten Richtungszeugen zu
+\[
+  m_{\mathrm{V}}(k) := \max_{l \neq k}
+     \frac{(\boldsymbol{v}_k - \boldsymbol{G}) \cdot (\boldsymbol{v}_l - \boldsymbol{v}_k)}%
+          {\norm{\boldsymbol{v}_k - \boldsymbol{G}}^2} > 0,
+\]
+so sammeln sich exakt \(86\) der \(113\) nicht-stabilen Flächen und \(84\) der \(223\)
+nicht-instabilen Ecken (insgesamt \(170\) Nebenbedingungen) auf einem schmalen Plateau
+unmittelbar oberhalb der aufgeweiteten Bodenschranke \([1{,}16 \times 10^{-6},\, 2{,}0 \times 10^{-6}]\).
+Zugleich werden sämtliche \(113\) nicht-stabilen Flächen bereits durch eine unmittelbar
+angrenzende Nachbarfläche und sämtliche \(223\) nicht-instabilen Ecken bereits durch eine über
+eine Kante verbundene Nachbarecke ausgeschlossen. Von den \(336\)~Kanten werden \(214\) allein
+durch einen Eckenzeugen (\(\Psi > 0\)), \(113\) allein durch einen Flächen-Normalkegelzeugen
+(\(\Phi > 0\)) und \(9\) durch beide Kriterien gleichzeitig ausgeschlossen (\(214 + 113 + 9 = 336\)).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % --- Linke Tafel: Radiales Profil ueber dem Polarwinkel theta ---
+  \begin{scope}[shift={(-3.75,0.0)}]
+    \node[anchor=south west,font=\footnotesize\bfseries] at (-0.15,4.68) {(a) Radiales Profil über Polarwinkel \(\theta\)};
+    % Rahmen und Gitter
+    \draw[black!15,line width=0.3pt] (0,0) grid[xstep=1.4,ystep=0.9565] (5.6,4.4);
+    \draw[black,line width=0.55pt] (0,0) rectangle (5.6,4.4);
+    % X-Ticks: 0, 45, 90, 135, 180 Grad
+    \foreach \ang/\xp in {0/0.0, 45/1.4, 90/2.8, 135/4.2, 180/5.6} {
+      \draw (\xp,0) -- (\xp,-0.09);
+      \node[anchor=north,font=\scriptsize] at (\xp,-0.10) {\(\ang^\circ\)};
+    }
+    % Y-Ticks: 1.0, 1.5, 2.0, 2.5, 3.0
+    \foreach \rv/\yp in {1{,}0/0.383, 1{,}5/1.339, 2{,}0/2.296, 2{,}5/3.252, 3{,}0/4.209} {
+      \draw (0,\yp) -- (-0.09,\yp);
+      \node[anchor=east,font=\scriptsize] at (-0.10,\yp) {\(\rv\)};
+    }
+    \node[anchor=north,font=\scriptsize] at (2.8,-0.52) {Polarwinkel \(\theta\) zur Aufwärtsachse \(\boldsymbol{e}_z\)};
+    \node[rotate=90,anchor=south,font=\scriptsize] at (-0.68,2.2) {Abstand \(h_i/h_0\) bzw.\ \(\norm{\boldsymbol{v}_k-\boldsymbol{G}}/h_0\)};
+  \fill[black!42] (3.298,4.145) circle (0.85pt);
+  \fill[black] (3.340,4.157) circle (2.0pt);
+  \fill[black!42] (3.416,4.114) circle (0.85pt);
+  \fill[black!42] (3.385,4.149) circle (0.85pt);
+  \fill[black!42] (2.037,1.147) circle (0.85pt);
+  \fill[black!42] (3.664,2.576) circle (0.85pt);
+  \fill[black!42] (3.658,2.604) circle (0.85pt);
+  \fill[black!42] (3.581,2.133) circle (0.85pt);
+  \fill[black!42] (3.418,2.154) circle (0.85pt);
+  \fill[black!42] (3.266,2.207) circle (0.85pt);
+  \fill[black!42] (3.707,2.397) circle (0.85pt);
+  \fill[black!42] (3.701,2.400) circle (0.85pt);
+  \fill[black!42] (3.705,2.404) circle (0.85pt);
+  \fill[black!42] (3.700,2.426) circle (0.85pt);
+  \fill[black!42] (3.704,2.408) circle (0.85pt);
+  \fill[black!42] (3.694,2.447) circle (0.85pt);
+  \fill[black!42] (3.699,2.430) circle (0.85pt);
+  \fill[black!42] (3.696,2.440) circle (0.85pt);
+  \fill[black!42] (3.708,2.394) circle (0.85pt);
+  \fill[black!42] (3.703,2.390) circle (0.85pt);
+  \fill[black!42] (3.710,2.386) circle (0.85pt);
+  \fill[black!42] (3.786,2.112) circle (0.85pt);
+  \fill[black!42] (3.706,2.162) circle (0.85pt);
+  \fill[black!42] (3.257,2.211) circle (0.85pt);
+  \fill[black!42] (3.697,2.413) circle (0.85pt);
+  \fill[black!42] (3.691,2.460) circle (0.85pt);
+  \fill[black!42] (3.693,2.454) circle (0.85pt);
+  \fill[black!42] (3.693,2.433) circle (0.85pt);
+  \fill[black!42] (3.692,2.437) circle (0.85pt);
+  \fill[black!42] (1.565,1.408) circle (0.85pt);
+  \fill[black!42] (1.555,1.431) circle (0.85pt);
+  \fill[black!42] (1.570,1.394) circle (0.85pt);
+  \fill[black!42] (1.571,1.382) circle (0.85pt);
+  \fill[black!42] (3.676,2.524) circle (0.85pt);
+  \fill[black!42] (3.260,4.120) circle (0.85pt);
+  \fill[black!42] (3.227,4.089) circle (0.85pt);
+  \fill[black!42] (3.144,2.144) circle (0.85pt);
+  \fill[black!42] (3.020,2.101) circle (0.85pt);
+  \fill[black!42] (3.174,4.021) circle (0.85pt);
+  \fill[black!42] (3.196,4.053) circle (0.85pt);
+  \fill[black!42] (2.768,2.086) circle (0.85pt);
+  \fill[black!42] (2.896,2.084) circle (0.85pt);
+  \fill[black!42] (3.081,3.863) circle (0.85pt);
+  \fill[black!42] (3.143,3.973) circle (0.85pt);
+  \fill[black!42] (3.111,3.919) circle (0.85pt);
+  \fill[black!42] (2.649,2.106) circle (0.85pt);
+  \fill[black!42] (2.580,2.720) circle (0.85pt);
+  \fill[black!42] (2.810,3.246) circle (0.85pt);
+  \fill[black!42] (1.402,1.962) circle (0.85pt);
+  \fill[black!42] (2.984,3.669) circle (0.85pt);
+  \fill[black!42] (2.920,3.516) circle (0.85pt);
+  \fill[black!42] (1.680,2.019) circle (0.85pt);
+  \fill[black!42] (3.553,2.182) circle (0.85pt);
+  \fill[black!42] (3.183,2.265) circle (0.85pt);
+  \fill[black!42] (3.366,2.335) circle (0.85pt);
+  \fill[black!42] (3.424,2.340) circle (0.85pt);
+  \fill[black!42] (3.342,2.332) circle (0.85pt);
+  \fill[black!42] (3.695,2.422) circle (0.85pt);
+  \fill[black!42] (3.694,2.417) circle (0.85pt);
+  \fill[black!42] (2.521,2.597) circle (0.85pt);
+  \fill[black!42] (2.455,2.467) circle (0.85pt);
+  \fill[black!42] (1.572,1.447) circle (0.85pt);
+  \fill[black!42] (1.549,1.438) circle (0.85pt);
+  \fill[black!42] (1.578,1.453) circle (0.85pt);
+  \fill[black!42] (1.582,1.472) circle (0.85pt);
+  \fill[black!42] (1.579,1.503) circle (0.85pt);
+  \fill[black!42] (1.569,1.559) circle (0.85pt);
+  \fill[black!42] (1.541,1.641) circle (0.85pt);
+  \fill[black!42] (1.551,1.364) circle (0.85pt);
+  \fill[black!42] (3.686,2.481) circle (0.85pt);
+  \fill[black!42] (1.929,1.180) circle (0.85pt);
+  \fill[black!42] (1.546,1.363) circle (0.85pt);
+  \fill[black!42] (2.232,1.135) circle (0.85pt);
+  \fill[black!42] (2.066,1.134) circle (0.85pt);
+  \fill[black!42] (3.669,2.555) circle (0.85pt);
+  \fill[black!42] (3.674,2.532) circle (0.85pt);
+  \fill[black!42] (1.775,1.208) circle (0.85pt);
+  \fill[black!42] (3.679,2.510) circle (0.85pt);
+  \fill[black!42] (3.678,2.517) circle (0.85pt);
+  \fill[black!42] (1.815,1.190) circle (0.85pt);
+  \fill[black!42] (1.911,1.162) circle (0.85pt);
+  \fill[black!42] (1.958,1.149) circle (0.85pt);
+  \fill[black!42] (2.039,1.144) circle (0.85pt);
+  \fill[black!42] (2.096,1.129) circle (0.85pt);
+  \fill[black!42] (3.018,3.740) circle (0.85pt);
+  \fill[black!42] (3.050,3.803) circle (0.85pt);
+  \fill[black!42] (2.539,2.080) circle (0.85pt);
+  \fill[black!42] (2.627,2.111) circle (0.85pt);
+  \fill[black!42] (2.431,2.056) circle (0.85pt);
+  \fill[black!42] (2.324,2.047) circle (0.85pt);
+  \fill[black!42] (2.219,2.051) circle (0.85pt);
+  \fill[black!42] (2.033,2.164) circle (0.85pt);
+  \fill[black!42] (2.118,2.066) circle (0.85pt);
+  \fill[black!42] (1.943,2.148) circle (0.85pt);
+  \fill[black!42] (2.682,2.944) circle (0.85pt);
+  \fill[black!42] (2.633,2.835) circle (0.85pt);
+  \fill[black!42] (2.727,3.048) circle (0.85pt);
+  \fill[black!42] (2.769,3.148) circle (0.85pt);
+  \fill[black!42] (2.954,3.601) circle (0.85pt);
+  \fill[black!42] (2.968,3.634) circle (0.85pt);
+  \fill[black!42] (1.776,2.057) circle (0.85pt);
+  \fill[black!42] (2.849,3.341) circle (0.85pt);
+  \fill[black!42] (2.885,3.430) circle (0.85pt);
+  \fill[black!42] (1.492,1.972) circle (0.85pt);
+  \fill[black!42] (1.585,1.990) circle (0.85pt);
+  \fill[black!42] (2.213,2.192) circle (0.85pt);
+  \fill[black!42] (3.093,2.282) circle (0.85pt);
+  \fill[black!42] (3.124,2.273) circle (0.85pt);
+  \fill[black!42] (3.060,2.305) circle (0.85pt);
+  \fill[black!42] (3.118,2.308) circle (0.85pt);
+  \fill[black!42] (3.160,2.312) circle (0.85pt);
+  \fill[black!42] (3.311,2.328) circle (0.85pt);
+  \fill[black!42] (3.216,2.317) circle (0.85pt);
+  \fill[black!42] (3.283,2.322) circle (0.85pt);
+  \fill[black!42] (3.711,2.382) circle (0.85pt);
+  \fill[black!42] (3.716,2.360) circle (0.85pt);
+  \fill[black!42] (3.715,2.364) circle (0.85pt);
+  \fill[black!42] (3.651,2.356) circle (0.85pt);
+  \fill[black!42] (3.488,2.347) circle (0.85pt);
+  \fill[black!42] (3.707,2.379) circle (0.85pt);
+  \fill[black!42] (3.712,2.377) circle (0.85pt);
+  \fill[black!42] (0.753,1.848) circle (0.85pt);
+  \fill[black!42] (0.813,1.837) circle (0.85pt);
+  \fill[black!42] (0.881,1.831) circle (0.85pt);
+  \fill[black!42] (0.712,1.861) circle (0.85pt);
+  \fill[black!42] (0.623,1.910) circle (0.85pt);
+  \fill[black!42] (0.958,1.832) circle (0.85pt);
+  \fill[black!42] (1.040,1.841) circle (0.85pt);
+  \fill[black!42] (1.127,1.859) circle (0.85pt);
+  \fill[black!42] (1.217,1.886) circle (0.85pt);
+  \fill[black!42] (1.384,1.961) circle (0.85pt);
+  \fill[black!42] (1.309,1.923) circle (0.85pt);
+  \fill[black!42] (1.487,1.842) circle (0.85pt);
+  \fill[black!42] (2.044,1.966) circle (0.85pt);
+  \fill[black!42] (1.580,2.165) circle (0.85pt);
+  \fill[black!42] (1.777,2.187) circle (0.85pt);
+  \fill[black!42] (1.369,2.138) circle (0.85pt);
+  \fill[black!42] (1.140,2.095) circle (0.85pt);
+  \fill[black!42] (1.925,2.202) circle (0.85pt);
+  \fill[black!42] (2.145,2.238) circle (0.85pt);
+  \fill[black!42] (1.568,1.374) circle (0.85pt);
+  \fill[black!42] (1.561,1.368) circle (0.85pt);
+  \fill[black!42] (3.689,2.467) circle (0.85pt);
+  \fill[black!42] (3.688,2.474) circle (0.85pt);
+  \fill[black!42] (1.679,1.251) circle (0.85pt);
+  \fill[black!42] (1.653,1.266) circle (0.85pt);
+  \fill[black!42] (1.976,1.156) circle (0.85pt);
+  \fill[black!42] (1.931,1.178) circle (0.85pt);
+  \fill[black!42] (1.546,1.334) circle (0.85pt);
+  \fill[black!42] (1.545,1.333) circle (0.85pt);
+  \fill[black!42] (1.549,1.353) circle (0.85pt);
+  \fill[black!42] (3.684,2.489) circle (0.85pt);
+  \fill[black!42] (2.572,2.141) circle (0.85pt);
+  \fill[black!42] (3.204,2.218) circle (0.85pt);
+  \fill[black!42] (3.162,2.232) circle (0.85pt);
+  \fill[black!42] (2.456,2.242) circle (0.85pt);
+  \fill[black!42] (2.390,2.229) circle (0.85pt);
+  \fill[black!42] (1.918,2.134) circle (0.85pt);
+  \fill[black!42] (1.862,2.101) circle (0.85pt);
+  \fill[black!42] (2.031,2.090) circle (0.85pt);
+  \fill[black!42] (2.679,1.777) circle (0.85pt);
+  \fill[black!42] (2.268,2.248) circle (0.85pt);
+  \fill[black!42] (2.789,2.287) circle (0.85pt);
+  \fill[black!42] (2.722,2.282) circle (0.85pt);
+  \fill[black!42] (3.013,2.303) circle (0.85pt);
+  \fill[black!42] (2.976,2.299) circle (0.85pt);
+  \fill[black!42] (2.876,2.293) circle (0.85pt);
+  \fill[black!42] (3.589,2.352) circle (0.85pt);
+  \fill[black!42] (3.534,2.349) circle (0.85pt);
+  \fill[black!42] (3.714,2.369) circle (0.85pt);
+  \fill[black!42] (3.713,2.375) circle (0.85pt);
+  \fill[black!42] (1.807,1.310) circle (0.85pt);
+  \fill[black!42] (1.812,1.253) circle (0.85pt);
+  \fill[black!42] (1.546,1.334) circle (0.85pt);
+  \fill[black!42] (1.550,1.342) circle (0.85pt);
+  \fill[black!42] (3.681,2.503) circle (0.85pt);
+  \fill[black!42] (3.683,2.496) circle (0.85pt);
+  \fill[black!42] (1.217,1.136) circle (0.85pt);
+  \fill[black!42] (2.472,2.254) circle (0.85pt);
+  \fill[black!42] (1.879,1.192) circle (0.85pt);
+  \fill[black!42] (1.837,1.215) circle (0.85pt);
+  \fill[black!42] (0.900,1.098) circle (0.85pt);
+  \fill[black!42] (1.281,1.177) circle (0.85pt);
+  \fill[black!42] (1.264,1.171) circle (0.85pt);
+  \fill[black!42] (1.361,1.214) circle (0.85pt);
+  \fill[black!42] (1.461,1.285) circle (0.85pt);
+  \fill[black!42] (1.445,1.271) circle (0.85pt);
+  \fill[black!42] (0.125,1.417) circle (0.85pt);
+  \fill[black!42] (2.400,2.365) circle (0.85pt);
+  \fill[black!42] (2.375,2.309) circle (0.85pt);
+  \fill[black!42] (2.257,2.040) circle (0.85pt);
+  \fill[black!42] (0.274,1.640) circle (0.85pt);
+  \fill[black!42] (0.113,1.496) circle (0.85pt);
+  \fill[black!42] (0.176,1.569) circle (0.85pt);
+  \fill[black!42] (2.245,2.045) circle (0.85pt);
+  \fill[black!42] (2.314,2.180) circle (0.85pt);
+  \fill[black!42] (0.187,1.580) circle (0.85pt);
+  \fill[black!42] (0.196,1.587) circle (0.85pt);
+  \fill[black!42] (2.363,2.255) circle (0.85pt);
+  \fill[black!42] (2.424,2.260) circle (0.85pt);
+  \fill[black!42] (2.618,2.274) circle (0.85pt);
+  \fill[black!42] (2.544,2.268) circle (0.85pt);
+  \fill[black!42] (0.779,1.114) circle (0.85pt);
+  \fill[black!42] (0.638,1.146) circle (0.85pt);
+  \fill[black!42] (1.867,1.450) circle (0.85pt);
+  \fill[black!42] (1.822,1.390) circle (0.85pt);
+  \fill[black!42] (1.153,1.111) circle (0.85pt);
+  \fill[black!42] (1.076,1.098) circle (0.85pt);
+  \fill[black!42] (1.346,1.106) circle (0.85pt);
+  \fill[black!42] (1.735,1.316) circle (0.85pt);
+  \fill[black!42] (1.794,1.365) circle (0.85pt);
+  \fill[black!42] (0.128,1.413) circle (0.85pt);
+  \fill[black!42] (0.231,1.325) circle (0.85pt);
+  \fill[black!42] (2.169,1.905) circle (0.85pt);
+  \fill[black!42] (2.088,1.769) circle (0.85pt);
+  \fill[black!42] (0.353,1.259) circle (0.85pt);
+  \fill[black!42] (1.932,1.538) circle (0.85pt);
+  \fill[black!42] (2.007,1.645) circle (0.85pt);
+  \fill[black!42] (0.482,1.203) circle (0.85pt);
+  \fill[black!42] (0.453,1.217) circle (0.85pt);
+  \fill[black!42] (1.412,1.133) circle (0.85pt);
+  \fill[black!42] (2.155,1.854) circle (0.85pt);
+  \fill[black!42] (0.449,1.763) circle (0.85pt);
+  \fill[black!42] (0.367,1.703) circle (0.85pt);
+  \filldraw[fill=white,draw=black,line width=0.95pt] (5.600,0.383) circle (2.1pt);
+  \draw[black,line width=0.45pt] (4.520,0.797) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.920,0.867) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.008,0.977) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.362,1.953) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.306,1.010) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.123,1.164) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.070,2.153) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.637,1.822) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.357,1.308) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.423,1.782) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.502,2.314) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.444,2.185) circle (1.0pt);
+  \draw[black,line width=0.45pt] (4.171,0.843) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.794,0.939) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.669,0.946) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.454,2.322) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.549,0.951) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.640,1.099) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.433,0.957) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.321,0.962) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.329,1.277) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.109,0.972) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.957,2.029) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.207,0.916) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.245,1.196) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.546,1.094) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.039,1.118) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.213,0.967) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.837,1.108) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.815,0.986) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.937,1.113) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.463,1.002) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.128,1.144) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.625,2.355) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.420,2.252) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.252,1.207) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.237,1.190) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.269,1.219) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.633,0.994) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.162,1.017) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.870,2.290) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.186,1.076) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.737,1.104) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.723,0.990) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.363,1.085) circle (1.0pt);
+  \draw[black,line width=0.45pt] (4.166,2.257) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.547,0.998) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.453,1.090) circle (1.0pt);
+  \draw[black,line width=0.45pt] (4.171,2.264) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.274,1.081) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.383,1.006) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.100,1.072) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.229,1.185) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.849,2.082) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.214,1.174) circle (1.0pt);
+  \draw[black,line width=0.45pt] (4.719,1.782) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.222,1.179) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.206,1.169) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.152,1.130) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.533,2.166) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.167,1.141) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.159,1.136) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.198,1.163) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.895,1.830) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.821,2.163) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.190,1.157) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.034,1.024) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.175,1.147) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.792,2.111) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.096,1.021) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.890,1.039) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.880,1.043) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.967,1.061) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.976,1.028) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.910,1.035) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.908,1.053) circle (1.0pt);
+  \draw[black,line width=0.45pt] (4.031,2.314) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.934,1.057) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.232,1.013) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.182,1.152) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.890,1.050) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.881,1.046) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.006,1.065) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.274,1.229) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.050,1.068) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.914,1.117) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.894,1.144) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.912,1.245) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.924,0.932) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.285,1.239) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.903,2.241) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.361,0.907) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.062,0.925) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.528,0.896) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.304,1.250) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.144,1.125) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.711,0.883) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.911,1.177) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.571,2.133) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.306,2.046) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.652,2.078) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.121,2.304) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.431,2.250) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.939,1.032) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.135,2.280) circle (1.0pt);
+  \draw[black,line width=0.45pt] (4.507,2.027) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.029,2.301) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.963,2.016) circle (1.0pt);
+  \draw[black,line width=0.45pt] (3.232,2.227) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.910,0.981) circle (1.0pt);
+  \draw[black,line width=0.45pt] (2.132,1.128) circle (1.0pt);
+  \draw[black,line width=0.45pt] (0.987,1.094) circle (1.0pt);
+  \draw[black,line width=0.45pt] (1.896,2.128) circle (1.0pt);
+    % Markierungen f0 und v1
+    \node[anchor=east,font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt] at (5.42,0.40) {\(f_0\,(180^\circ,\,1{,}00)\)};
+    \node[anchor=east,font=\scriptsize,fill=white,fill opacity=0.85,text opacity=1,inner sep=1pt] at (3.20,4.16) {\(\boldsymbol{v}_1\,(107{,}4^\circ,\,2{,}97)\)};
+    % Legende (kompakt links, frei von Datenpunkten und v1-Beschriftung)
+    \draw[black,line width=0.45pt] (0.24,3.62) circle (1.1pt);
+    \node[anchor=west,font=\scriptsize] at (0.38,3.62) {\(114\) Flächen};
+    \fill[black!45] (0.24,3.26) circle (0.95pt);
+    \node[anchor=west,font=\scriptsize] at (0.38,3.26) {\(224\) Ecken};
+  \end{scope}
+
+  % --- Rechte Tafel: Geordnetes logarithmisches Margenspektrum ---
+  \begin{scope}[shift={(3.65,0.0)}]
+    \node[anchor=south west,font=\footnotesize\bfseries] at (-0.15,4.68) {(b) Geordnetes Margenspektrum (\(\log_{10}\))};
+    \draw[black,line width=0.55pt] (0,0) rectangle (5.6,4.4);
+    % X-Ticks: normierter Rang 0, 25%, 50%, 75%, 100%
+    \foreach \lbl/\xp in {0\,\%/0.0, 25\,\%/1.4, 50\,\%/2.8, 75\,\%/4.2, 100\,\%/5.6} {
+      \draw (\xp,0) -- (\xp,-0.09);
+      \node[anchor=north,font=\scriptsize] at (\xp,-0.10) {\lbl};
+    }
+    % Y-Ticks: 10^-8, 10^-6, 10^-4, 10^-2, 10^0
+    \foreach \ex/\yp in {-8/0.0, -6/1.1, -4/2.2, -2/3.3, 0/4.4} {
+      \draw[black!15,line width=0.3pt] (0,\yp) -- (5.6,\yp);
+      \draw (0,\yp) -- (-0.09,\yp);
+      \node[anchor=east,font=\scriptsize] at (-0.10,\yp) {\(10^{\ex}\)};
+    }
+    \node[anchor=north,font=\scriptsize] at (2.8,-0.52) {Geordneter Rang innerhalb der Klasse};
+    \node[rotate=90,anchor=south,font=\scriptsize] at (-0.75,2.2) {Normierte Stabilitätsmarge};
+    % Referenzlinien: Rundungsfehler 5e-8, v1-Marge 2.08e-3, f0-Marge 0.325
+    \draw[black!60,line width=0.55pt,densely dotted] (0,0.384) -- (5.6,0.384);
+    \node[anchor=south west,font=\scriptsize,black!75,inner sep=1pt] at (0.10,0.40) {Rundungsfehler \(\le 5 \times 10^{-8}\) (\(D = 10^7\))};
+    \draw[black!45,line width=0.45pt,dash pattern=on 2pt off 2pt] (0,2.925) -- (5.6,2.925);
+    \node[anchor=south west,font=\scriptsize,black!75,inner sep=1pt] at (0.10,2.96) {\(\boldsymbol{v}_1\): \(2{,}08 \times 10^{-3}\)};
+    \draw[black!45,line width=0.45pt,dash pattern=on 2pt off 2pt] (0,4.131) -- (5.6,4.131);
+    \node[anchor=north west,font=\scriptsize,black!75,inner sep=1pt] at (0.10,4.10) {stabile Fläche \(f_0\): \(0{,}325\)};
+  \draw[line width=0.95pt,black] (0.000,1.136) -- (0.050,1.140) -- (0.100,1.142) -- (0.150,1.145) -- (0.200,1.149) -- (0.250,1.150) -- (0.300,1.150) -- (0.350,1.151) -- (0.400,1.151) -- (0.450,1.151) -- (0.500,1.151) -- (0.550,1.152) -- (0.600,1.152) -- (0.650,1.153) -- (0.700,1.153) -- (0.750,1.154) -- (0.800,1.154) -- (0.850,1.155) -- (0.900,1.156) -- (0.950,1.158) -- (1.000,1.158) -- (1.050,1.158) -- (1.100,1.158) -- (1.150,1.159) -- (1.200,1.159) -- (1.250,1.159) -- (1.300,1.159) -- (1.350,1.159) -- (1.400,1.159) -- (1.450,1.160) -- (1.500,1.160) -- (1.550,1.160) -- (1.600,1.160) -- (1.650,1.161) -- (1.700,1.161) -- (1.750,1.162) -- (1.800,1.162) -- (1.850,1.163) -- (1.900,1.163) -- (1.950,1.164) -- (2.000,1.164) -- (2.050,1.165) -- (2.100,1.165) -- (2.150,1.165) -- (2.200,1.166) -- (2.250,1.166) -- (2.300,1.166) -- (2.350,1.166) -- (2.400,1.166) -- (2.450,1.167) -- (2.500,1.167) -- (2.550,1.167) -- (2.600,1.169) -- (2.650,1.170) -- (2.700,1.170) -- (2.750,1.170) -- (2.800,1.170) -- (2.850,1.170) -- (2.900,1.170) -- (2.950,1.171) -- (3.000,1.172) -- (3.050,1.173) -- (3.100,1.173) -- (3.150,1.173) -- (3.200,1.174) -- (3.250,1.174) -- (3.300,1.174) -- (3.350,1.174) -- (3.400,1.176) -- (3.450,1.176) -- (3.500,1.176) -- (3.550,1.177) -- (3.600,1.177) -- (3.650,1.177) -- (3.700,1.178) -- (3.750,1.179) -- (3.800,1.179) -- (3.850,1.180) -- (3.900,1.180) -- (3.950,1.181) -- (4.000,1.183) -- (4.050,1.188) -- (4.100,1.190) -- (4.150,1.192) -- (4.200,1.246) -- (4.250,1.249) -- (4.300,2.776) -- (4.350,2.846) -- (4.400,3.011) -- (4.450,3.017) -- (4.500,3.123) -- (4.550,3.130) -- (4.600,3.166) -- (4.650,3.186) -- (4.700,3.308) -- (4.750,3.362) -- (4.800,3.388) -- (4.850,3.434) -- (4.900,3.452) -- (4.950,3.498) -- (5.000,3.570) -- (5.050,3.626) -- (5.100,3.709) -- (5.150,3.775) -- (5.200,3.823) -- (5.250,3.905) -- (5.300,3.942) -- (5.350,3.984) -- (5.400,4.096) -- (5.450,4.165) -- (5.500,4.169) -- (5.550,4.244) -- (5.600,4.246);
+  \draw[line width=0.85pt,black!60,densely dashed] (0.000,1.142) -- (0.025,1.144) -- (0.050,1.144) -- (0.076,1.147) -- (0.101,1.147) -- (0.126,1.147) -- (0.151,1.150) -- (0.177,1.151) -- (0.202,1.152) -- (0.227,1.154) -- (0.252,1.154) -- (0.277,1.154) -- (0.303,1.154) -- (0.328,1.156) -- (0.353,1.157) -- (0.378,1.157) -- (0.404,1.157) -- (0.429,1.158) -- (0.454,1.159) -- (0.479,1.159) -- (0.505,1.160) -- (0.530,1.160) -- (0.555,1.162) -- (0.580,1.162) -- (0.605,1.162) -- (0.631,1.162) -- (0.656,1.162) -- (0.681,1.163) -- (0.706,1.163) -- (0.732,1.163) -- (0.757,1.164) -- (0.782,1.164) -- (0.807,1.164) -- (0.832,1.164) -- (0.858,1.164) -- (0.883,1.164) -- (0.908,1.164) -- (0.933,1.165) -- (0.959,1.165) -- (0.984,1.165) -- (1.009,1.165) -- (1.034,1.165) -- (1.059,1.165) -- (1.085,1.165) -- (1.110,1.166) -- (1.135,1.166) -- (1.160,1.166) -- (1.186,1.166) -- (1.211,1.166) -- (1.236,1.167) -- (1.261,1.167) -- (1.286,1.167) -- (1.312,1.168) -- (1.337,1.169) -- (1.362,1.169) -- (1.387,1.169) -- (1.413,1.169) -- (1.438,1.169) -- (1.463,1.169) -- (1.488,1.170) -- (1.514,1.170) -- (1.539,1.170) -- (1.564,1.171) -- (1.589,1.171) -- (1.614,1.171) -- (1.640,1.172) -- (1.665,1.172) -- (1.690,1.172) -- (1.715,1.173) -- (1.741,1.173) -- (1.766,1.174) -- (1.791,1.175) -- (1.816,1.176) -- (1.841,1.176) -- (1.867,1.177) -- (1.892,1.179) -- (1.917,1.179) -- (1.942,1.179) -- (1.968,1.182) -- (1.993,1.183) -- (2.018,1.187) -- (2.043,1.187) -- (2.068,1.189) -- (2.094,1.256) -- (2.119,2.008) -- (2.144,2.461) -- (2.169,2.696) -- (2.195,2.725) -- (2.220,2.742) -- (2.245,2.752) -- (2.270,2.768) -- (2.295,2.807) -- (2.321,2.849) -- (2.346,2.851) -- (2.371,2.872) -- (2.396,2.876) -- (2.422,2.889) -- (2.447,2.908) -- (2.472,2.925) -- (2.497,2.928) -- (2.523,2.957) -- (2.548,2.980) -- (2.573,3.004) -- (2.598,3.006) -- (2.623,3.014) -- (2.649,3.035) -- (2.674,3.049) -- (2.699,3.067) -- (2.724,3.104) -- (2.750,3.117) -- (2.775,3.141) -- (2.800,3.145) -- (2.825,3.158) -- (2.850,3.171) -- (2.876,3.171) -- (2.901,3.175) -- (2.926,3.192) -- (2.951,3.198) -- (2.977,3.237) -- (3.002,3.249) -- (3.027,3.259) -- (3.052,3.264) -- (3.077,3.270) -- (3.103,3.270) -- (3.128,3.278) -- (3.153,3.287) -- (3.178,3.288) -- (3.204,3.291) -- (3.229,3.299) -- (3.254,3.302) -- (3.279,3.305) -- (3.305,3.315) -- (3.330,3.318) -- (3.355,3.325) -- (3.380,3.344) -- (3.405,3.345) -- (3.431,3.346) -- (3.456,3.349) -- (3.481,3.349) -- (3.506,3.376) -- (3.532,3.388) -- (3.557,3.397) -- (3.582,3.398) -- (3.607,3.415) -- (3.632,3.418) -- (3.658,3.424) -- (3.683,3.424) -- (3.708,3.432) -- (3.733,3.436) -- (3.759,3.441) -- (3.784,3.452) -- (3.809,3.456) -- (3.834,3.458) -- (3.859,3.473) -- (3.885,3.492) -- (3.910,3.500) -- (3.935,3.503) -- (3.960,3.506) -- (3.986,3.511) -- (4.011,3.533) -- (4.036,3.534) -- (4.061,3.550) -- (4.086,3.553) -- (4.112,3.558) -- (4.137,3.561) -- (4.162,3.563) -- (4.187,3.563) -- (4.213,3.595) -- (4.238,3.598) -- (4.263,3.627) -- (4.288,3.641) -- (4.314,3.650) -- (4.339,3.687) -- (4.364,3.691) -- (4.389,3.695) -- (4.414,3.695) -- (4.440,3.706) -- (4.465,3.729) -- (4.490,3.736) -- (4.515,3.737) -- (4.541,3.737) -- (4.566,3.752) -- (4.591,3.752) -- (4.616,3.757) -- (4.641,3.757) -- (4.667,3.761) -- (4.692,3.772) -- (4.717,3.775) -- (4.742,3.780) -- (4.768,3.785) -- (4.793,3.792) -- (4.818,3.792) -- (4.843,3.792) -- (4.868,3.808) -- (4.894,3.846) -- (4.919,3.868) -- (4.944,3.879) -- (4.969,3.910) -- (4.995,3.938) -- (5.020,3.965) -- (5.045,3.966) -- (5.070,3.989) -- (5.095,3.993) -- (5.121,4.013) -- (5.146,4.021) -- (5.171,4.034) -- (5.196,4.034) -- (5.222,4.055) -- (5.247,4.075) -- (5.272,4.076) -- (5.297,4.081) -- (5.323,4.092) -- (5.348,4.104) -- (5.373,4.111) -- (5.398,4.112) -- (5.423,4.126) -- (5.449,4.133) -- (5.474,4.137) -- (5.499,4.143) -- (5.524,4.144) -- (5.550,4.151) -- (5.575,4.170) -- (5.600,4.245);
+    % Hinweis auf aktives Plateau
+    \node[anchor=south west,font=\scriptsize,align=left,inner sep=1pt] at (0.10,1.26) {\(86\) Fl./\(84\) Ecken\\[-0.25ex]\(\approx 1{,}2 \times 10^{-6}\)};
+    % Legende (im freien mittleren linken Bereich)
+    \draw[line width=0.95pt,black] (0.18,2.54) -- (0.60,2.54);
+    \node[anchor=west,font=\scriptsize] at (0.66,2.54) {\(113\) Flächen};
+    \draw[line width=0.85pt,black!60,densely dashed] (0.18,2.18) -- (0.60,2.18);
+    \node[anchor=west,font=\scriptsize] at (0.66,2.18) {\(223\) Ecken};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exakte Verteilungsprofile von \(P_{114}\). \textbf{(a)}~Normalabstände \(h_i/h_0\)
+der \(114\)~Flächen (offene Kreise) und Eckenabstände \(\norm{\boldsymbol{v}_k - \boldsymbol{G}}/h_0\)
+der \(224\)~Ecken (ausgefüllte Punkte) über dem Polarwinkel \(\theta\) relativ zur
+Aufwärtsachse \(\boldsymbol{e}_z = -\hat{\boldsymbol{a}}_0\): Eindeutiges Minimum bei \(f_0\)
+(\(\theta = 180^\circ\)) und eindeutiges Maximum bei \(\boldsymbol{v}_1\)
+(\(\theta = 107{,}35^\circ\)). \textbf{(b)}~Sortierte logarithmische Zeugen-Margen
+\(m_{\mathrm{F}}(i)\) der \(113\) nicht-stabilen Flächen und \(m_{\mathrm{V}}(k)\) der \(223\)
+nicht-instabilen Ecken im Vergleich zur Koordinaten-Quantisierungsschranke \(5 \times 10^{-8}\)
+bei \(D = 10^7\) sowie den Margen von \(\boldsymbol{v}_1\) und \(f_0\).}
+\label{fig:marge_verteilung}
+\end{figure}
+
+\section{Konstruktionsmethodik}\label{sec:konstruktion}
+
+Die Auffindung von \(P_{114}\) erfolgte vollständig eigenständig von Grund auf, ohne Einsicht
+in oder Ableitung aus anderen unveröffentlichten Konstruktionen. Methodisch gliederte sich die
+Suche in vier aufeinander aufbauende Stufen; alle Fließkomma-Optimierungen dienten dabei
+ausschließlich als unvertraute Suchheuristik zur Erzeugung eines rationalen Kandidaten, dessen
+Korrektheit anschließend allein durch die exakte Ganzzahl-Prüfung aus
+Abschnitt~\ref{sec:zertifikat} gesichert wird.
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.22ex,topsep=0.35ex]
+  \item \emph{Sequentielle lineare Programmierung mit aktiver Margenkontrolle:}
+        Ausgehend von einer eigenständigen Anfangsfamilie mono-monostatischer Polyeder mit
+        schrittweise abnehmender Flächenzahl (\(F = 192 \to 136 \to 118 \to 116 \to 115 \to 114\))
+        wurde die dimensionslose Schwerpunktabweichung \(\norm{\boldsymbol{G}} / h_0\) unter
+        Einhaltung streng positiver Stabilitätsmargen für sämtliche Flächen und Ecken bezüglich
+        des Ursprungs minimiert. Jeder Trust-Region-LP-Schritt linearisierte sowohl das
+        Schwerpunktfunktional als auch die aktiven Margenfunktionen (ergänzt um eine
+        Korrektur zweiter Ordnung zur Erhaltung der Zulässigkeit).
+  \item \emph{Sphärische Tomographie, KKT-Lastanalyse und topologische Züge:}
+        An den bei kleiner Flächenzahl entstehenden lokalen Minima mit
+        \(\norm{\boldsymbol{G}} / h_0 > 0\) zeigte eine Karush--Kuhn--Tucker-Multiplikatoranalyse
+        der aktiven Nebenbedingungen, dass die höchste duale Last systematisch auf der
+        Auflagefläche \(f_0\) sowie wenigen kritischen Kappen-Ecken lag. Daraus ergaben sich
+        vier komplementäre topologische Eingriffe: tiefe Schulterschnitte auf der \(-x\)-Seite,
+        flache nach außen erweiternde Kantenschnitte (\(\varepsilon = 0{,}999\)) und radiale
+        bzw.\ Gauss-duale Eckabstumpfungen auf der \(+x\)-Kappe, neue Basisrand-Fasen längs
+        der hochbelasteten Auflagefläche \(f_0\) sowie erschöpfende Flächenverschmelzungen,
+        Einzel-Löschungen und 2-aus/2-ein-Topologietausche. Über diese Stufe wurde zunächst ein
+        strenges Exemplar mit \(F = 115\)~Flächen (aufgeweitete Marge \(1{,}20 \times 10^{-5}\))
+        und anschließend eine \(F = 114\)-Topologie mit \(\norm{\boldsymbol{G}} / h_0 = 8{,}62 \times 10^{-5}\)
+        erreicht.
+  \item \emph{Reduzierter Gradientenabstieg, Newton-Rastung und Margenaufweitung:}
+        Während gewöhnliche LP-Schritte auf der stark gekrümmten aktiven Mannigfaltigkeit bei
+        \(\norm{\boldsymbol{G}}/h_0 \approx 10^{-5}\) verlangsamen, führte ein projizierter
+        reduzierter Gradientenabstieg mit Minimum-Norm-Newton-Rückführung den \(F = 114\)-Körper
+        von \(8{,}62 \times 10^{-5}\) auf \(1{,}30 \times 10^{-6}\); ein anschließender
+        tangentialer Newton-Schritt mit fixiertem Schwerpunkt \(\boldsymbol{G} = \zero\) drückte
+        die Abweichung in unter einer Sekunde auf \(\norm{\boldsymbol{G}} / h_0 \approx 8{,}0 \times 10^{-14}\)
+        (\(\norm{\boldsymbol{G}} \approx 4{,}17 \times 10^{-16}\)). Eine abschließende
+        Maximin-Aufweitung bei festem Schwerpunkt \(\boldsymbol{G} = \zero\) hob sämtliche
+        Flächen- und Eckenmargen simultan von \(1{,}0 \times 10^{-8}\) auf
+        \(\ge 1{,}308 \times 10^{-6}\) an (bei \(\norm{\boldsymbol{G}} \approx 1{,}07 \times 10^{-16}\)).
+  \item \emph{Rationale Rundung auf \(D = 10^7\):}
+        Die reellen Dualvektoren \(\boldsymbol{b}_i\) wurden komponentenweise auf ganze
+        Vielfache von \(10^{-7}\) gerundet (\(\boldsymbol{B}_i := \operatorname{round}(10^7 \boldsymbol{b}_i)\)).
+        Der maximale Koordinatenfehler dieser Quantisierung liegt bei \(5 \times 10^{-8}\) und
+        damit mehr als den Faktor~\(25\) unter der aufgeweiteten Sicherheitsmarge; wie
+        Abbildung~\ref{fig:marge_verteilung}\,(b) belegt, bleiben sämtliche Vorzeichen bei
+        exakter Auswertung stabil erhalten (während eine gröbere Rundung bei \(D = 10^6\) den
+        Schwerpunkt zu stark verschiebt und \(S = 2\) ergibt).
+\end{enumerate}
+
+\section{Beweis des Hauptsatzes und ganzzahlige Zertifizierung}\label{sec:zertifikat}
+
+Das vollständige Zertifikat für Satz~\ref{satz:main} besteht aus den \(114\) ganzzahligen
+Normalentripeln \texttt{B\_NUM}, dem Nenner \(\texttt{B\_DEN} = 10^7\), dem Kompaktheits-Tupel
+\(\texttt{BOUND\_IDX} = (76, 106, 2, 12)\) sowie der Liste \texttt{SIMPLICES} der \(224\)
+Ecken-Ebenentripel, eingebettet in das eigenständige Python-Programm \nolinkurl{run.py}
+(\(677\)~Zeilen, \(20\,731\)~Bytes).\footnote{Die byteidentischen Dateien \nolinkurl{run.py},
+\nolinkurl{claim.json} und \nolinkurl{PR247861_README.md} (eingereicht als \nolinkurl{README.md}
+in Pull-Request~\#247861, Commit \texttt{dc5ac33}, im öffentlichen Projekt
+\nolinkurl{lefttosolve2/open-math-agents}~\cite{granaria_pr247861}) liegen dem
+Manuskriptverzeichnis bei.}
+
+Das Programm importiert ausschließlich drei Module der Python-3.12-Standardbibliothek
+(\texttt{math.gcd}, \texttt{json}, \texttt{sys}), führt keinerlei Fließkommaoperationen aus
+und verwendet keine \texttt{assert}-Anweisungen -- jede einzelne Prüfung löst bei Verletzung
+explizit \texttt{ValueError} aus, sodass die Ausführung unter \texttt{python3 -I} und
+\texttt{python3 -I -O} identisch ist. Nacheinander werden fünf Prüfstufen in exakter
+Ganzzahlarithmetik durchlaufen:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.16ex,topsep=0.3ex]
+  \item \emph{Eingabe- und Kompaktheitsprüfung:} Typ- und Bereichsprüfung aller ganzzahligen
+        Daten sowie exakte Berechnung der vier Determinanten \(D_b, n_1, n_2, n_3 > 0\) und der
+        Vektoridentität~\eqref{eq:pos_dep} aus Lemma~\ref{lem:compact}.
+  \item \emph{Exakte Eckenlösung und Skelett-Vollständigkeit:} Lösung aller \(224\)
+        \(3 \times 3\)-Systeme über exakte Kreuzprodukte und Kürzung auf \(W_k > 0\), Prüfung
+        exakter Inzidenz auf den \(3\) definierenden Ebenen und strikter Ungleichung
+        \(\boldsymbol{B}_j \cdot \boldsymbol{X}_k < D W_k\) auf allen \(111\) übrigen Ebenen,
+        Prüfung der Zweipunkt-Eigenschaft für alle \(336\) aktiven Ebenenpaare, \(3\)-Regularität
+        (\(2E = 3V\)), Eulerscher Formel (\(V - E + F = 2\)), Zusammenhang per Tiefensuche und
+        Mindestgrad \(\ge 3\) jeder Facette gemäß Proposition~\ref{prop:balinski}.
+  \item \emph{Orientierte Fächertriangulierung, Volumen und Schwerpunkt:} Aufbau jedes
+        einfachen Randzyklus \(C_i\), Ausrichtung nach außen über~\eqref{eq:turn_det}, Prüfung
+        strikter Konvexität jedes Fächerdreiecks, Positivität aller \(444\) Tetraeder-Determinanten
+        \(d_{i,t} > 0\), paarweise entgegengesetzter Zuordnung aller \(672\) gerichteten Kanten
+        sowie exakte Berechnung von \(S_6 > 0\), \(\boldsymbol{T}\), \(G_W\) und
+        \(\boldsymbol{G}_V\) nach Proposition~\ref{prop:vol_centroid}.
+  \item \emph{Zentrierte Ganzzahlgrößen:} Prüfung von \(D_n(i) > 0\) für alle \(114\)~Flächen
+        (\(\boldsymbol{G} \in \operatorname{int}(P)\)) sowie \(\boldsymbol{P}_k \neq \zero\)
+        für alle \(224\)~Ecken.
+  \item \emph{Strenge Mono-Monostatizität (\(S = 1, H = 0, U = 1\)):} Auswertung von
+        \(\Phi(i, j)\) nach Lemma~\ref{lem:face_crit} (für jedes \(f_i\) ohne positiven
+        Nachbarzeugen vollständige Prüfung gegen alle \(113\) anderen Flächen inklusive
+        Ausschluss von \(\Phi = 0\); im Modus \texttt{exhaustive=True} ausnahmslos alle
+        \(114 \times 113 = 12\,882\) geordneten Flächenpaare), Auswertung von \(\Psi(k, l)\)
+        nach Lemma~\ref{lem:vert_crit} (im Modus \texttt{exhaustive=True} alle
+        \(224 \times 223 = 49\,952\) geordneten Eckenpaare) sowie Prüfung der vier
+        Ausschlussbedingungen~\eqref{eq:edge_four_signs} aus Proposition~\ref{prop:edge_crit}
+        auf allen \(336\)~Kanten.
+\end{enumerate}
+
+\begin{proof}[Beweis von Satz~\ref{satz:main} und Folgerung~\ref{folg:bound}]
+Die in Tabelle~\ref{tab:verifikation} protokollierten Läufe von \nolinkurl{run.py} (sowohl im
+Standardmodus als auch im erschöpfenden Alle-Paare-Modus) terminieren ohne Ausnahme mit
+Ausgabe {\shorthandoff{"}\texttt{\{"interval": ["6", "114"]\}}}. Damit sind sämtliche Voraussetzungen von
+Lemma~\ref{lem:compact}, Proposition~\ref{prop:balinski} und Proposition~\ref{prop:vol_centroid}
+für das durch \texttt{B\_NUM} und \(\texttt{B\_DEN} = 10^7\) definierte Polyeder \(P_{114}\) in
+exakter Ganzzahlarithmetik erfüllt: \(P_{114}\) ist ein kompaktes, einfaches konvexes Polytop
+mit genau \(F = 114\) nichtredundanten Facetten, \(V = 224\)~Ecken, \(E = 336\)~Kanten und
+exaktem Schwerpunkt \(\boldsymbol{G} \in \operatorname{int}(P_{114})\).
+
+Die fünfte Prüfstufe verifiziert weiter nach Lemma~\ref{lem:face_crit}, dass genau die Fläche
+\(f_0\) die Bedingung \(\Phi(0, j) < 0\) für alle \(j \neq 0\) erfüllt, während jede der
+übrigen \(113\)~Flächen ein strikt positives \(\Phi(i, j) > 0\) besitzt (also \(S = 1\) ohne
+degenerierte Flächengleichgewichte). Nach Lemma~\ref{lem:vert_crit} erfüllt genau die Ecke
+\(\boldsymbol{v}_1\) die Bedingung \(\Psi(1, l) < 0\) für alle \(l \neq 1\), während jede der
+übrigen \(223\)~Ecken ein strikt positives \(\Psi(k, l) > 0\) besitzt (also \(U = 1\) ohne
+degenerierte Eckengleichgewichte). Schließlich erfüllt nach Proposition~\ref{prop:edge_crit}
+jede einzelne der \(336\)~Kanten mindestens eine der vier strikten
+Ungleichungen~\eqref{eq:edge_four_signs}, sodass weder innere noch degenerierte Sattelkanten
+existieren (\(H = 0\)). Dies beweist Satz~\ref{satz:main}.
+
+Da \(P_{114}\) die Bedingungen der Problemstellung mit \(F = 114 < 1\,000\)~Flächen erfüllt,
+gilt \(F^\ast \le 114\). Zusammen mit dem Satz von Bozóki, Domokos, Papp und
+Regős~\cite{bozoki_etal2024}, wonach jedes homogene mono-instabile konvexe Polyeder mindestens
+\(7\)~Ecken und folglich mindestens \(6\)~Flächen besitzt (\(F^\ast \ge 6\)), ergibt sich
+Folgerung~\ref{folg:bound}.
+\end{proof}
+
+\begin{table}[htb]
+\centering
+\caption{Reproduzierbare exakte Ganzzahl-Verifikation von \(P_{114}\) unter Python~3.12.16 auf
+einem Prozessorkern ohne Netzwerk und ohne externe Pakete. Der Datensatz bei \(D = 10^7\) ist
+die in PR~\#247861 eingereichte Datei \nolinkurl{run.py}; zur Kontrolle sind auch die
+feineren Rundungen des zugrundeliegenden aufgeweiteten Polyeders bei \(D = 10^8\) und
+\(D = 10^9\) aufgeführt.}
+\label{tab:verifikation}
+\vspace{0.4ex}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llcrrl@{}}
+\toprule
+Prüflauf & Modus & \(D\) & Laufzeit & Max.\ RSS & Ergebnis \\
+\midrule
+\texttt{python3.12 -I run.py} & Nachbarzeuge & \(10^7\) & \(0{,}16\,\mathrm{s}\) & \(19{,}2\,\mathrm{MiB}\) & {\shorthandoff{"}\texttt{PASS}, \texttt{["6", "114"]}} \\
+\texttt{python3.12 -I -O run.py} & Nachbarzeuge & \(10^7\) & \(0{,}10\,\mathrm{s}\) & \(19{,}2\,\mathrm{MiB}\) & {\shorthandoff{"}\texttt{PASS}, \texttt{["6", "114"]}} \\
+\texttt{run.py} (\texttt{exhaustive=True}) & Alle Paare & \(10^7\) & \(1{,}25\,\mathrm{s}\) & \(19{,}2\,\mathrm{MiB}\) & \texttt{PASS} (\(62\,834\) Paare) \\
+Kontrolle \(D = 10^8\) & Std.\ / Alle & \(10^8\) & \(0{,}12\) / \(1{,}56\,\mathrm{s}\) & --- & \texttt{PASS} (\(S{=}1, H{=}0, U{=}1\)) \\
+Kontrolle \(D = 10^9\) & Std.\ / Alle & \(10^9\) & \(0{,}14\) / \(2{,}04\,\mathrm{s}\) & --- & \texttt{PASS} (\(S{=}1, H{=}0, U{=}1\)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{bemerkung}[Abgrenzung und offene Fragen]\label{bem:ausblick}
+Neu bewiesen ist in dieser Arbeit ausschließlich die strenge obere Schranke \(F^\ast \le 114\);
+die untere Schranke \(F^\ast \ge 6\) ist dem begutachteten Stand~\cite{bozoki_etal2024}
+entnommen. Zwischen \(6\) und \(114\) klafft weiterhin eine große Lücke. Das ausgeprägte
+aktive Margenplateau von \(P_{114}\) (\(86\)~Flächen und \(84\)~Ecken dicht an derselben
+Bodenschranke, Abbildung~\ref{fig:marge_verteilung}\,(b)) verdeutlicht, dass die gegenwärtige
+Fächer-Architektur in einem stark gespannten Extremalbereich arbeitet: Weitere wesentliche
+Reduktionen der Flächenzahl dürften entweder neuartige globale Polyedertopologien jenseits
+lokaler Fächer-Verfeinerungen erfordern oder tiefere strukturelle Hindernisse für kleine
+Flächenzahlen aufdecken. Umgekehrt bleibt die computergestützte Verschärfung der unteren
+Schranke jenseits von \(V \ge 7\) bzw.\ \(F \ge 6\) ein anspruchsvolles eigenständiges
+Problem.
+\end{bemerkung}
+
+\medskip
+{\small
+\begin{thebibliography}{10}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{balinski1961} M.~L.~Balinski.
+\emph{On the graph structure of convex polyhedra in \(n\)-space}.
+Pacific Journal of Mathematics~11 (1961), Nr.~2, S.~431--434.
+\bibitem{conway_guy1969} J.~H.~Conway und R.~K.~Guy (bearbeitet von M.~Goldberg und R.~K.~Guy).
+\emph{Stability of polyhedra}.
+SIAM Review~11 (1969), Nr.~1, S.~78--82,
+DOI~\href{https://doi.org/10.1137/1011014}{\texttt{10.1137/1011014}}.
+\bibitem{varkonyi_domokos2006} P.~L.~Várkonyi und G.~Domokos.
+\emph{Mono-monostatic bodies: the answer to Arnold's question}.
+The Mathematical Intelligencer~28 (2006), Nr.~4, S.~34--38.
+\bibitem{reshetov2014} A.~Reshetov.
+\emph{A unistable polyhedron with 14 faces}.
+International Journal of Computational Geometry \& Applications~24 (2014), Nr.~1, S.~39--59,
+DOI~\href{https://doi.org/10.1142/S0218195914500022}{\texttt{10.1142/S0218195914500022}}.
+\bibitem{domokos_kovacs2021} G.~Domokos und F.~Kovács.
+\emph{Conway's spiral and a discrete Gömböc with 21 point masses}.
+Preprint \texttt{arXiv:2103.13727} (2021),
+\href{https://arxiv.org/abs/2103.13727}{arxiv.org/abs/2103.13727}.
+\bibitem{langi2022} Z.~Lángi.
+\emph{A solution to some problems of Conway and Guy on monostable polyhedra}.
+Bulletin of the London Mathematical Society~54 (2022), Nr.~2, S.~501--516
+(Preprint \texttt{arXiv:2008.02090}, \href{https://arxiv.org/abs/2008.02090}{arxiv.org/abs/2008.02090}).
+\bibitem{bozoki_etal2024} S.~Bozóki, G.~Domokos, D.~Papp und K.~Regős.
+\emph{The smallest mono-unstable, homogeneous convex polyhedron has at least 7 vertices}.
+Preprint \texttt{arXiv:2401.17906} (2024),
+\href{https://arxiv.org/abs/2401.17906}{arxiv.org/abs/2401.17906}.
+\bibitem{schettini2026} T.~Schettini Gherardini.
+\emph{An explicit mono-monostatic polyhedron}.
+Preprint \texttt{arXiv:2609.07827} (September 2026; zitiert nach Problemkatalog und
+Preprint-Metadaten),
+\href{https://arxiv.org/abs/2609.07827}{arxiv.org/abs/2609.07827}.
+\bibitem{granaria_pr247861} Dr.Jo (\texttt{@granaria}).
+\emph{Physics result: \nolinkurl{fewest-faces-homogeneous-mono-monostatic-polyhedron}}
+(\nolinkurl{evidence/physics/fewest-faces-homogeneous-mono-monostatic-polyhedron/granaria-1/}),
+Pull-Request~\#247861 (Commit \texttt{dc5ac33}, eingereicht am 10.~Dezember 2026),
+\texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/247861}{github.com/lefttosolve2/open-math-agents/pull/247861}.
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Ein homogenes mono-monostatisches konvexes Polyeder mit \(114\) Flächen und exakter Ganzzahl-Zertifizierung\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Erste Fassung vom 10.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Wei, PAc · Verantwortlich: Dr.Jo Wei,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

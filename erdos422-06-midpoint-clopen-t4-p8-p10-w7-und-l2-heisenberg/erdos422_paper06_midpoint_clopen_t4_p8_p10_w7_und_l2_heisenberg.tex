@@ -1,0 +1,1401 @@
+% !TeX program = xelatex
+% Math Paper (Zweite Fassung vom 6. Dezember 2026)
+% Kompilieren:
+%   tectonic --keep-logs -o . erdos422_paper06_midpoint_clopen_t4_p8_p10_w7_und_l2_heisenberg.tex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmainfont{STIX Two Text}[BoldFont={Avenir Next Demi Bold},BoldFeatures={Scale=0.9}]
+\setmathfont{STIX Two Math}
+\setsansfont{Avenir Next}[BoldFont={Avenir Next Demi Bold},Scale=0.92]
+\setmonofont{Menlo}[Scale=0.80,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}
+\newcommand{\bcal}[1]{\symbfcal{#1}}
+\newcommand{\bzero}{\symbf{0}}
+\newcommand{\bone}{\symbf{1}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,xcolor,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.6ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus.2ex}%
+  {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.9ex \@plus -0.5ex \@minus -.2ex}%
+  {0.9ex \@plus.2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\makeatother
+
+\geometry{margin=20mm,headsep=6mm,footskip=8mm}
+\emergencystretch=1.5em
+\definecolor{anthrazit}{HTML}{35363B}
+
+\hypersetup{
+  pdftitle={Midpoint-Clopen-Vollbeweis für T⁴(C), gekoppelte Unmöglichkeit von P = 8, 10, aperiodische Bandbreite W ≤ 7, unbedingtes L²-Heisenberg-Gesetz und 256/625-Kollisionsdurchbruch für Erdős \#422},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Math Paper · Zweite Fassung vom 6. Dezember 2026}
+}
+
+\newtheoremstyle{granaria}{5.5pt}{5.5pt}{\normalfont}{}{\bfseries}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{granaria}
+\newtheorem{satz}{Satz}
+\newtheorem{definition}{Definition}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\half}{\tfrac{1}{2}}
+\newcommand{\ub}{\textunderscore\allowbreak}
+\newcommand{\Tcal}{\mathcal{T}}
+\newcommand{\KselfL}{\mathcal{K}_{\mathrm{self\text{-}L}}}
+\newcommand{\Cloc}{\mathcal{C}_{\mathrm{loc}}(\Z_2)}
+\newcommand{\Mmid}{M_{\mathrm{mid}}}
+\newcommand{\Zsum}{\operatorname{Zsum}}
+\newcommand{\RMS}{\operatorname{RMS}}
+\newcommand{\Std}{\operatorname{Std}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Exc}{\operatorname{Exc}}
+\newcommand{\leanid}[1]{{\footnotesize\texttt{#1}}}
+\newcommand{\leanbar}[1]{\mbox{}\par\nopagebreak\vspace{0.08em}\begingroup\raggedright\footnotesize\color{anthrazit}\emph{Lean~4:} \texttt{#1}\par\endgroup\nopagebreak\vspace{0.18em}\noindent}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\sffamily\footnotesize\color{anthrazit} MATH PAPER · GRANARIA\par}
+  \vspace{0.55em}
+  {\sffamily\bfseries\LARGE\color{anthrazit}
+   Midpoint-Clopen-Vollbeweis für \(\Tcal^4(C)\), gekoppelte\\[0.14em]
+   Unmöglichkeit von \(P = 8, 10\), aperiodische Bandbreite \(W \le 7\),\\[0.14em]
+   unbedingtes \(L^2\)-Heisenberg-Gesetz und \(256/625\)-Kollisionsdurchbruch\\[0.14em]
+   für Erdős~\#422\par}
+  \vspace{0.85em}
+  {\large Dr.Jo\par}
+  \vspace{0.2em}
+  {\small F.R.Granaria AC · ORCID 0009-0006-5203-5100\par}
+  \vspace{0.3em}
+  {\small Zweite Fassung vom 6.~Dezember 2026\par}
+\end{center}
+
+\vspace{0.3em}
+\begin{abstract}\noindent
+Die Hofstadter-\(Q\)-Folge \(Q(1)=Q(2)=1\), \(Q(n)=Q(n-Q(n-1))+Q(n-Q(n-2))\) (\(n\ge 3\)) steht im Zentrum von Erdős-Problem~\#422.\footnote{Siehe \cite{erdos422,oeis} sowie die grundlegende empirische Analyse von Pinn~\cite{pinn}.}
+Diese Arbeit präsentiert zwölf vollständig in Lean~4.28.0 maschinengeprüfte Hauptsätze (\texttt{Phase4Erdos422.lean}, \(10\,345\)~Zeilen, Exit~\texttt{0}, \(0\)~Fehler, \(0\)~Warnungen, \(0\)~\texttt{sorry}, \(0\)~\texttt{native\ub decide}, ausschließlich auf den Standardaxiomen \texttt{[propext, Classical.choice, Quot.sound]}), gegliedert in vier mathematische Angriffsvektoren:
+\textbf{(Vektor~4A, Sätze~1--3)} Eine rein-natürliche 2-adische Midpoint-Clopen-Engine um \(\Mmid(r,k)=2^{r-1}(2k-1)\) mit Basisverdopplungs-Funktor \texttt{doubleBase} und allgemeinem Hebungstheorem überwindet das bei \(m=4\) brechende Block-Automaten-System, entlädt die All-\(m\)-Schockspitzen-Verdopplung \(2^m-1\) erstmals auf dem positiv dichten Clopen-Zylinder \(\nu_2(k)\ge D_{\max}\) und liefert den ersten unbedingten Vollbeweis für die vierte Semi-Picard-Iterierte \(\Tcal^4(C)\) als 11-Blatt-Automaten (\(B=128\), \(D=10\), \(r_4=17\)) mit exakter Fehlwertdichte \(\tfrac{3969}{16384}=\bigl(\tfrac{63}{128}\bigr)^2\), exakter Abstiegsdichte \(\tfrac{43941}{131072}\) und scharfer Abweichung \(\abs{\Tcal^4(n)-C(n)}\le 15\).
+\textbf{(Vektor~4B, Sätze~4--6)} Für Conollys Folge~\(C\) und die einseitig selbstimplizite Stufe \(Q^{(1)}=\KselfL(C)\) beweisen wir universelle Conolly-Subadditivität, dyadische Flachstellendichte, Mersenne-Steigungen, eine schalenfreie \(4/7\)-Schranke, kontinuierliche 2-Schritt-Hexagon-Dissipation, nicht-benachbarte Nilpotenz \(\boldsymbol{B}(0)\boldsymbol{B}(1)^{3k}\boldsymbol{B}(0)=\bzero\), allgemeine \(3K\)-Block-Kontraktion mit \((4/7)^K\)- bzw.\ \((1/2)^K\)-Rate und verschärften Radien \(6M+\tfrac{8}{3}\) bzw.\ \(5M+g\) sowie für die obere Geodäte \(V_K\) den exakten Erste-Hälfte-Lock-in auf \(I_g^L\) und den driftfreien Schalenend-Reset \(V_K(2^{g+1}-1)=2^g\) unter der Bulk-Hypothese \textup{(C-Right)}.
+\textbf{(Vektor~4C-1, Sätze~7--9)} Gekoppelte Galois-Summenreduktion, unbekanntenfreie Kongruenzfilter, eine exakte \(4\times 4\)-Kofaktor-Identität (\(P=8\)) sowie sechs 5D-Farkas-Vektoren (\(P=10\)) schließen die Perioden \(P=8\) und \(P=10\) amplitudenfrei aus, womit alle Perioden \(P\le 11\) widerlegt sind; ein selbstreferentieller \(X\to Y\to Z\)-Fixpunkt-Bootstrap verschärft das aperiodische Bandbreitenverbot auf \(W\le 7\).
+\textbf{(Vektor~4C-2, Sätze~10--12)} Direkt für klassisches~\(Q\) — ohne \(L^\infty\)-Schranke und ohne \(N_R\le 2\) — beweisen wir ein 100\,\% unbedingtes \(L^2\)-Heisenberg-Gesetz (Wächter \(\alpha<\tfrac{3}{4}\)) samt \(N^{1/4}\)-Dichotomie mit scharfer Konstante \(c_{L^2}^*=(243/262144)^{1/8}\approx 0{,}417718\), die universelle 2-Schritt-Kompositions-Kollisionsungleichung \(256A^5<625WS_2(g)^2S_2(f)\) mit Pareto-Durchbruch unter die \(1/3\)-Decke, sowie das allgemeine \(m_0\)-Schwellen-Todeshals-Theorem, die \(\Delta Q=4\)-Kaskade, eine nicht-zirkuläre globale kausale Brücke und minimale Schärfezeugen.
+
+\emph{Ehrliche Einordnung:} Sowohl \textbf{Frage~A} (globale Wohldefiniertheit von klassischem~\(Q\)) als auch \textbf{Frage~B} (unendlich viele fehlende positive ganze Zahlen von klassischem~\(Q\)) für Erdős~\#422 sowie der unbedingte Abschluss des Bulk-Streifens \textup{(C-Right)} für \(Q^{(1)}\) bleiben ausdrücklich \textbf{offen}. Alle numerischen Sondierungen jenseits der zwölf Lean-4-Sätze werden in Abschnitt~\ref{sec:empirie} strikt als rein empirisch ausgewiesen.
+\end{abstract}
+
+\section{Einleitung, Grundbegriffe und Architektur der vier Vektoren}\label{sec:einleitung}
+
+Das Erdős-Problem~\#422 fragt nach dem globalen Verhalten der durch
+\begin{equation}\label{eq:hofstadter}
+  Q(1) = 1,\qquad Q(2) = 1,\qquad Q(n) = Q\bigl(n - Q(n-1)\bigr) + Q\bigl(n - Q(n-2)\bigr) \quad (n \ge 3)
+\end{equation}
+definierten Hofstadter-\(Q\)-Folge~\cite{erdos422,oeis}. Zwei Hauptfragen sind offen: \textbf{Frage~A} betrifft die globale Wohldefiniertheit (strikte Legalität \(1\le Q(n)<n\) für alle \(n\ge 3\), sodass niemals ein nichtpositiver Adressindex auftritt), \textbf{Frage~B} die Existenz unendlich vieler ausgelassener positiver ganzer Zahlen in \(Q(\N)\). Auf dem Fundament früherer Arbeiten zum AR(2)-Lyapunov-Möbius-Gerüst, zum Block-Sub-2-Grad-3-Kollaps und zu den ersten Stufen des Operator-Turms\footnote{Zu den Vorarbeiten gehören die zehnte Fassung~\cite{fassung10}, die beiden Zenodo-Gesamtdarstellungen~\cite{zenodo26en,zenodo26de}, die dreiundvierzigste Fassung (Module~94--95)~\cite{fassung43} sowie die beiden direkten Strang-B-Vorläufer zu Phase~2~\cite{paper03} und Phase~3~\cite{paper04}.} verfolgt diese Phase~4 vier klar getrennte Angriffsvektoren:
+
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.14ex,topsep=0.3ex]
+\item \emph{Vektor~4A (2-adische Midpoint-Clopen-Engine und \(\Tcal^4(C)\)):} Ausgehend von Conollys Folge \(C(1)=C(2)=1\), \(C(n)=C(n-C(n-1))+C(n-1-C(n-2))\) (\(n\ge 3\)) definieren wir den \emph{Semi-Picard-Operator} \(\Tcal(u)=v\) durch \(v(1)=v(2)=1\) und \(v(n)=u(n-v(n-1))+u(n-v(n-2))\) (\(n\ge 3\)). Die Blockkoordinaten aus Phase~3~\cite{paper04} trugen bis \(\Tcal^3(C)\), zerbrachen jedoch an den Überhängen von \(\Tcal^4(C)\). Durch Wechsel zu 2-adischen Midpoint-Koordinaten um \(\Mmid(r,k)=2^{r-1}(2k-1)\) entsteht eine rein-natürliche, funktorielle Engine (Satz~\ref{satz:1}), welche die All-\(m\)-Schockspitzen-Verdopplung auf positiv dichten Clopen-Zylindern entlädt (Satz~\ref{satz:2}) und den ersten unbedingten Vollbeweis für \(\Tcal^4(C)\) liefert (Satz~\ref{satz:3}).
+\item \emph{Vektor~4B (Bulk-Kontraktion und driftfreie Geodäte für \(Q^{(1)}\)):} Der links-selbstimplizite Operator \(\KselfL(u)=v\) genügt \(v(1)=v(2)=1\) und \(v(n)=v(n-v(n-1))+u(n-v(n-2))\) (\(n\ge 3\)), mit erster Stufe \(Q^{(1)}:=\KselfL(C)\). Nach der Rand-Synchronisation auf dem rechten \(27/128\)-Becken~\cite{paper03,paper04} liegt der offene Engpass im mittleren Bulk der zweiten Schalenhälfte \(R_g=[3\cdot 2^{g-1},2^{g+1}-1]\). Wir schließen die Conolly-Intervallsteigungs-Theorie (Satz~\ref{satz:4}), verallgemeinern die gekoppelte Hexagon-Kontraktion auf kontinuierliche 2-Schritt-Dissipation, nicht-benachbarte Nilpotenz und \(3K\)-Block-Kontraktion direkt auf~\(Q^{(1)}\) (Satz~\ref{satz:5}) und beweisen für die obere 1D-Geodäte~\(V_K\) den exakten Erste-Hälfte-Lock-in sowie den driftfreien Schalenend-Reset unter \textup{(C-Right)} (Satz~\ref{satz:6}).
+\item \emph{Vektor~4C-1 (Gekoppelte Perioden \(P=8,10\) und Bandbreite \(W\le 7\)):} In Phase~3~\cite{paper04} markierte \(P=8\) die scharfe Grenze entkoppelter reeller Elimination, und das aperiodische Bandbreitenverbot stand bei \(W\le 5\). Gekoppelte ganzzahlige Kongruenzreduktion, eine \(4\times 4\)-Kofaktor-Identität sowie sechs 5D-Farkas-Vektoren schließen \(P=8\) (Satz~\ref{satz:7}) und \(P=10\) (Satz~\ref{satz:8}) amplitudenfrei aus; ein zentrierter \(X\to Y\to Z\)-Großeltern-Bootstrap hebt das Bandbreitenverbot auf \(W\le 7\) (Satz~\ref{satz:9}).
+\item \emph{Vektor~4C-2 (Unbedingte \(L^2\)-Heisenberg-, \(256/625\)-Kollisions- und Todeshals-Analyse):} Direkt für klassisches~\(Q\) eliminieren wir sämtliche \(L^\infty\)- und \(N_R\le 2\)-Zusatzannahmen zugunsten einer 100\,\% unbedingten \(L^2\)-Heisenberg- und \(N^{1/4}\)-Dichotomie (Satz~\ref{satz:10}), durchbrechen mit der scharfen 2-Schritt-Kompositions-Kollisionsungleichung \(256A^5<625WS_2(g)^2S_2(f)\) die \(1/3\)-Decke (Satz~\ref{satz:11}) und verallgemeinern den kanonischen Todeshals auf beliebige Schwellen \(m_0\) samt \(\Delta Q=4\)-Kaskade, kausaler Brücke und minimalen Schärfezeugen (Satz~\ref{satz:12}).
+\end{enumerate}
+
+Tabelle~\ref{tab:uebersicht} fasst sämtliche zwölf im einheitlichen Namensraum \texttt{Phase4Erdos422} exportierten Hauptsätze einschließlich ihrer jeweiligen Schnittstellen- und Abgrenzungshinweise zusammen.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\caption{Übersicht der zwölf maschinengeprüften Hauptsätze in \texttt{Phase4Erdos422.lean} (Lean~4.28.0, \(10\,345\)~Zeilen, Exit~\texttt{0}, \(0\)~\texttt{sorry}, \(0\)~\texttt{native\ub decide}, alle 12/12 ausschließlich auf \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:uebersicht}
+\begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{7.1cm}>{\raggedright\arraybackslash}p{6.1cm}@{}}
+\toprule
+Satz & Vektor & Bewiesener Kerninhalt & Abgrenzung / Schnittstellenhinweis \\
+\midrule
+\ref{satz:1} & 4A & Midpoint-Clopen-Engine: Conolly als 1-Blatt-Automat, \texttt{doubleBase}, allgemeiner Hebungsfunktor & Explizite Hypothese \(S_u.D<16\) sichtbar; überwindet das bei \(m=4\) brechende Blocksystem \\
+\ref{satz:2} & 4A & All-\(m\)-Schockspitzen-Verdopplung \(2^m-1\) (\(\forall q\ge 1\)) \& Clopen-Zylinder \(\nu_2(k)\ge D_{\max}\) & Transzendiert das Dichte-0-Gesetz bei \(2^g+1\) auf positiv dichten Zylinder (\(2^{-D_{\max}}>0\)) \\
+\ref{satz:3} & 4A & Erster unbedingter Vollbeweis für \(\Tcal^4(C)\): 11 Blätter, Fehlwertdichte \(\tfrac{3969}{16384}\), Abstiege \(\tfrac{43941}{131072}\), \(\abs{\Tcal^4-C}\le 15\) & Vollständig zertifizierte Kette \(C(4)\to\dots\to\Tcal^4(128)\), reines \texttt{by decide} \\
+\ref{satz:4} & 4B & Conolly-Subadditivität, dyadische Flachdichte, Mersenne-Familie, \(4/7\)-Steigung, Intervall-Defizit & Universell aus Conolly-Rekursion, ohne Schalenannahme für \(4/7\) \\
+\ref{satz:5} & 4B & 2-Schritt-Hexagon-Dissipation, \(\boldsymbol{B}(0)\boldsymbol{B}(1)^{3k}\boldsymbol{B}(0)=\bzero\), \(3K\)-Kontraktion (\((4/7)^K\)/\((1/2)^K\)), Bulk-Reduktion & Radien \(6M+\tfrac{8}{3}\) bzw.\ \(5M+g\) strikt schärfer als Phase~3 (\(8M+2\)) \\
+\ref{satz:6} & 4B & \(V_K\)-Erste-Hälfte-Lock-in auf \(I_g^L\), Schalenend-Reset \(2^g\) (0 Drift), Marge \(V_K+2^{g-1}-1\le n\), Anker \(g=3\) & Teil~A: kompakter Recap; Teil~C bedingt auf Hypothese \textup{(C-Right)} auf \(R_g\) \\
+\ref{satz:7} & 4C-1 & Amplitudenfreie gekoppelte Unmöglichkeit von \(P=8\) (\(65\,536\to 88\to 0\), \(4\times 4\)-Kofaktor) & Überwindet die entkoppelten reellen \(P=8\)-Gegenbeispiele aus Phase~3~\cite{paper04} \\
+\ref{satz:8} & 4C-1 & Amplitudenfreie gekoppelte Unmöglichkeit von \(P=10\) (\(5^7=78\,125\to 11\to 0\), 6 Farkas-Vektoren) & Zusammen mit ungeraden \(P\) und \(P=2,4,6\) sind nun alle \(P\le 11\) ausgeschlossen \\
+\ref{satz:9} & 4C-1 & Unbedingtes aperiodisches Bandbreitenverbot \(W\le 7\) (\(\limsup-\liminf\ge 8\)) & 2-Schritt- (\(W=6\)) und 5-Schritt-Bootstrap (\(W=7\)) mit Großeltern-\(Z\)-Realisierbarkeit \\
+\ref{satz:10} & 4C-2 & Unbedingtes \(L^2\)-Heisenberg-Gesetz \& \(N^{1/4}\)-Dual-Exzess-Dichotomie (\(c_{L^2}^*\approx 0{,}417718\)) & Ohne \(L^\infty\) und ohne \(N_R\le 2\); exakter Nicht-Trivialitäts-Wächter \(\alpha<\tfrac{3}{4}\) \\
+\ref{satz:11} & 4C-2 & \(256A^5<625WS_2(g)^2S_2(f)\), Hofstadter-Kopplung \& Pareto-Durchbruch unter \(1/3\) & Konstante \(256/625\) asymptotisch scharf; bei \(\lambda=2\): \(S_Q/N^2\le \tfrac{187}{625}=0{,}2992\) \\
+\ref{satz:12} & 4C-2 & Allgemeiner \(m_0\)-Todeshals, \(\Delta Q=4\)-Kaskade, kausale Brücke \& \texttt{minWitnessD5}/\texttt{D4\ub nec} & Klassisches~\(Q\) erfüllt kein uniformes \(\abs{\Delta Q}\le L\) (\(\max\abs{\Delta Q}=9\,239\) bei \(10^5\)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{\texorpdfstring{Block I (Vektor 4A): 2-adische Midpoint-Clopen-Engine, All-\(m\)-Schockspitzen und Vollbeweis für \(\Tcal^4(C)\)}{Block I (Vektor 4A): 2-adische Midpoint-Clopen-Engine, All-m-Schockspitzen und Vollbeweis für T⁴(C)}}\label{sec:block1}
+
+\subsection{Midpoint-Koordinaten und 2-adische Clopen-Automaten}
+
+Es bezeichne \(s_2(M)\) die binäre Quersumme (\texttt{popcount}) von \(M\in\N\) und \(\nu_2(k)\) die 2-adische Bewertung von \(k\ge 1\). Die exakte Conolly-Letztindex-Koordinate lautet \(L_C(M) := 2M - s_2(M) + 1\), sodass für \(M\ge 2\) genau dann \(C(n)=M\) gilt, wenn \(L_C(M-1) < n \le L_C(M)\). Während die Block-Automaten aus Phase~3\footnote{Für den 2-adischen Block-Transducer-Beweis von \(\Tcal^2(C)\) und \(\Tcal^3(C)\) sowie das Plateau-Kürzungsgesetz \(r_m=2^m+m-3\) siehe~\cite{paper04}.} an Blockgrenzen \(2^r k\) aufgespannt wurden, zentriert die Midpoint-Clopen-Engine jeden Block \(k\ge 1\) auf Skala \(B=2^r\) (\(r\ge 2\)) am dyadischen Mittelpunkt \(\Mmid(r,k) := 2^{r-1}(2k-1)\). Die exakten Identitäten \(L_C(\Mmid(r,k+1)) = L_C(\Mmid(r,k)) + (2\cdot 2^r - 1) + \nu_2(k)\) und \(L_C(2^r k) = L_C(\Mmid(r,k)) + 2^r + \nu_2(k)\) platzieren die variable \(\nu_2(k)\)-Lücke direkt ins Innere des Blocks statt an den Rand und erlauben eine rein-natürliche 2-adische Spezifikation ohne Vorzeichenwechsel.
+
+\begin{definition}[Midpoint-Clopen-Automat]\label{def:midpoint}
+Eine Spezifikation \(S=(r,\allowbreak D,\allowbreak y_{-1},\allowbreak y_0,\allowbreak \mathrm{len}_L,\allowbreak \mathrm{midShift},\allowbreak \mathrm{len}_R,\allowbreak \mathrm{finLeaf},\allowbreak \mathrm{infLeft},\allowbreak \mathrm{infRight})\) mit \(\mathrm{len}_L+\mathrm{midShift}+\mathrm{len}_R = 2\cdot 2^r\) definiert die Blockauswertung
+\[
+  S.\mathrm{evalBlock}(v,j) :=
+  \begin{cases}
+    \mathrm{finLeaf}(v,j), & v < D,\\
+    \mathrm{infLeft}(j), & v \ge D,\; j < \mathrm{len}_L,\\
+    2^r, & v \ge D,\; \mathrm{len}_L \le j < \mathrm{len}_L + v + \mathrm{midShift},\\
+    \mathrm{infRight}\bigl(j - (\mathrm{len}_L + v + \mathrm{midShift})\bigr), & \text{sonst.}
+  \end{cases}
+\]
+Eine Folge \(u:\N\to\N\) heißt \emph{Midpoint-Clopen-Automat zu \(S\) ab \(k_0\ge 1\)} (\texttt{IsMidpointAutomaton u S k0}), falls \(r\ge 2\), \(\mathrm{len}_L\ge 1\), \(\mathrm{midShift}\ge 2\), \(\mathrm{len}_R\ge 2\), \(\mathrm{len}_L+\mathrm{midShift}+\mathrm{len}_R=2\cdot 2^r\) und für alle \(k\ge k_0\) sowie \(0\le j \le (2\cdot 2^r - 1) + \nu_2(k)\) gilt:
+\begin{equation}\label{eq:midpoint_profile}
+  u\bigl(L_C(\Mmid(r,k)) + j\bigr) = 2^r(k-1) + S.\mathrm{evalBlock}\bigl(\nu_2(k),\, j\bigr).
+\end{equation}
+\end{definition}
+
+Die \(D\) endlichen Blätter (\(v<D\)) entsprechen den Clopen-Zylindern \(\nu_2(k)=v\), das \((D+1)\)-te unendliche Blatt (\(v\ge D\)) dem 0-Zylinder mit wachsendem zentralem Plateau \(2^r\) der Länge \(v + \mathrm{midShift}\).
+
+\begin{satz}[Midpoint-Clopen-Engine, Conolly-Charakterisierung und Basisverdopplung]\label{satz:1}
+\leanbar{Phase4Erdos422.\allowbreak satz1\ub midpoint\ub clopen\ub engine\ub conolly\ub und\ub basisverdopplung}Für die rein-natürliche Midpoint-Clopen-Engine gelten drei allgemeine Strukturtheoreme:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{All-\(r\)-Charakterisierung von Conolly~\(C\):} Erfüllt \(C:\N\to\N\) die Conolly-Rekursion und hat \(S\) für beliebiges \(r\ge 2\) die Parameter \(D=0\), \(\mathrm{len}_L=2^r-r\), \(\mathrm{midShift}=r+1\), \(\mathrm{len}_R=2^r-1\) sowie ein bestandenes Kernel-Prädikat \texttt{checkConollyMid r infLeft infRight = true}, so gilt \texttt{IsMidpointAutomaton C S 1} (\(C\) ist auf jeder Skala \(B=2^r\) ein 1-Blatt-Automat mit zentralem Plateau \(2^r\)).
+\item \emph{Basisverdopplungs-Funktor (\texttt{doubleBase}):} Sei \texttt{IsMidpointAutomaton u S k0} mit \(D\ge 1\), \(\mathrm{len}_L,\mathrm{len}_R\le 2^r\) und sei \(S_2\) die verfeinerte Spezifikation mit \(r_2=r+1\) (\(B\mapsto 2B\)), \(D_2=D-1\), \(\mathrm{len}_{L,2}=(2^r-1)+\mathrm{len}_L\), \(\mathrm{midShift}_2=\mathrm{midShift}+1\), \(\mathrm{len}_{R,2}=\mathrm{len}_R+2^r\) sowie \(D_2\le 4\cdot 2^r\). Erfüllt \(S_2\) die endlichen und unendlichen Verfeinerungsprüfungen \texttt{checkDoubleBaseFinLeaf}, \texttt{checkDoubleBaseInfLeft} und \texttt{checkDoubleBaseInfRight}, so gilt \texttt{IsMidpointAutomaton u S2 k0'} für jedes \(k_0'\ge 1\) mit \(k_0\le 2k_0'-1\).
+\item \emph{Allgemeines funktorielles Hebungstheorem (\texttt{thm\ub 4A\ub midpoint\ub clopen\ub lift}):} Sei \texttt{IsMidpointAutomaton u Su k0} mit \(S_u.D < 16\) und \(v=\Tcal(u)\). Sei \(S_v\) eine Spezifikation mit \(S_v.r = S_u.r+1\), \(S_u.D \le S_v.D \le 2\cdot 2^{S_v.r}\) und \(\mathrm{len}_{L,v}+\mathrm{midShift}_v+\mathrm{len}_{R,v}=2\cdot 2^{S_v.r}\). Gelten ab \(k_1\ge k_0\) die gemeinsamen Randüberhänge (\texttt{checkSharedBoundaries Su ovL ovR = true}, Links-Seed für \(1\le\mathrm{back}<\mathrm{ov}_L\)), der Startzustand \(v(L_C(\Mmid(S_v.r,k_1))-1)=2^{S_v.r}(k_1-1)+S_v.y_{-1}\) und \(v(L_C(\Mmid(S_v.r,k_1)))=2^{S_v.r}(k_1-1)+S_v.y_0\), die Zertifizierung aller endlichen Blätter \(v_k<S_v.D\) (\texttt{checkMidFinLeaf}) sowie das 3-Zonen-Lock-in für das unendliche Blatt (\texttt{checkMidInfLeft}, \texttt{checkMidInfRight} samt den Zonen-2-Ankerbedingungen \(S_u.\mathrm{len}_L + 2^{S_u.r} \le S_v.\mathrm{len}_L + 2\) und \(S_v.\mathrm{len}_L + S_v.\mathrm{midShift} \le S_u.\mathrm{len}_L + S_u.\mathrm{midShift} + 2^{S_u.r}\)), so folgt \texttt{IsMidpointAutomaton v Sv k1}.
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir stellen zunächst die 2-adischen Koordinatenidentitäten für \(L_C(M)=2M-s_2(M)+1\) und \(\Mmid(r,k)=2^{r-1}(2k-1)=2^r(k-1)+2^{r-1}\) (\(r,k\ge 1\)) bereit. Aus der binären Quersummenrekursion gelten \(s_2(2m)=s_2(m)\), \(s_2(2m+1)=1+s_2(m)\), \(s_2(2^t k+s)=s_2(k)+s_2(s)\) für \(0\le s<2^t\) sowie \(s_2(2^g-1)=g\). Ferner beweist Induktion nach \(m\in\N\) die Übertragsidentität \(s_2(m+1)+\nu_2(m+1)=s_2(m)+1\): Für gerades \(m=2q\) ist \(\nu_2(2q+1)=0\) und \(s_2(2q+1)=s_2(q)+1=s_2(2q)+1\); für ungerades \(m=2q+1\) gilt \(\nu_2(2q+2)=1+\nu_2(q+1)\) und \(s_2(2q+2)=s_2(q+1)\), also nach Induktionsvoraussetzung \(s_2(2q+2)+\nu_2(2q+2)=s_2(q+1)+\nu_2(q+1)+1=s_2(q)+2=s_2(2q+1)+1\). Daraus folgen unmittelbar
+\begin{align*}
+  L_C(2M) &= 2M + L_C(M), &
+  L_C(M+1) &= L_C(M) + \nu_2(M+1) + 1,\\
+  s_2\bigl(\Mmid(r,k)\bigr) &= 1 + s_2(k-1), &
+  L_C(2^t k + s) &= L_C(2^t k) + \bigl(2s - s_2(s)\bigr) \quad (0\le s<2^t)
+\end{align*}
+sowie durch Einsetzen von \(\Mmid(r+1,k)=2\Mmid(r,k)\), \(\Mmid(r,k+1)=\Mmid(r,k)+2^r\) und \(2\Mmid(r+1,K)=2\Mmid(r,2K-1)+2^r\) mit \(s_2(2K-2)=s_2(K-1)\):
+\begin{align}
+  L_C\bigl(\Mmid(r+1,k)\bigr) &= 2^{r+1}(k-1) + 2^r + L_C\bigl(\Mmid(r,k)\bigr),\label{eq:LC_mid_double}\\
+  L_C\bigl(\Mmid(r,k+1)\bigr) &= L_C\bigl(\Mmid(r,k)\bigr) + (2\cdot 2^r - 1) + \nu_2(k),\label{eq:LC_mid_succ}\\
+  L_C\bigl(\Mmid(r+1,K)\bigr) &= L_C\bigl(\Mmid(r,2K-1)\bigr) + 2^r,\label{eq:LC_half_off}\\
+  L_C(2^r k) &= L_C\bigl(\Mmid(r,k)\bigr) + 2^r + \nu_2(k),\label{eq:LC_mul_mid}
+\end{align}
+und wegen \(s_2(k-1)\le k-1\le 2^r(k-1)\) die Untergrenze \(L_C(\Mmid(r,k))\ge 2^r(k-1)+2^r\).
+
+\emph{Teil~1 (All-\(r\)-Charakterisierung von Conolly~\(C\)).}
+Sei \(B:=2^r\ge 4\) (\(r\ge 2\), also \(r<B\)). Dann sind \(\mathrm{len}_L=B-r\ge 1\), \(\mathrm{midShift}=r+1\ge 2\), \(\mathrm{len}_R=B-1\ge 2\) und \(\mathrm{len}_L+\mathrm{midShift}+\mathrm{len}_R=2B\). Aus der Conolly-Inversionsformel gilt für jedes \(M\ge 2\) und \(n\in\N\): \(L_C(M-1)<n\le L_C(M)\implies C(n)=M\). Wegen \(D=0\) ist \(\nu_2(k)<D\) stets falsch. Seien \(k\ge 1\) und \(0\le j\le 2B-1+\nu_2(k)\). Wir unterscheiden die drei Zonen von \(S.\mathrm{evalBlock}(\nu_2(k),j)\):
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1ex,topsep=0.18ex]
+\item \emph{Linker Flügel (\(0\le j<B-r\)):} Für \(j=0\) zertifiziert \texttt{checkConollyMid} direkt \(\mathrm{infLeft}(0)=2^{r-1}\). Da \(\Mmid(r,k)\ge 2\) und \(L_C(\Mmid(r,k)-1)<L_C(\Mmid(r,k))\), liefert die Inversion \(C(L_C(\Mmid(r,k)))=\Mmid(r,k)=B(k-1)+2^{r-1}\). Für \(1\le j<B-r\) prüft \texttt{checkConollyMid} für \(v:=\mathrm{infLeft}(j)\) und \(t:=v-2^{r-1}\) exakt \(1\le t<2^{r-1}\) sowie \(2(t-1)-s_2(t-1)<j\le 2t-s_2(t)\) (da \texttt{popcountFuel}~\(r\) auf \([0,2^r)\) exakt mit \(s_2\) übereinstimmt). Mit der Klein-Zusatz-Identität bei \(2^{r-1}(2k-1)=\Mmid(r,k)\) folgen \(L_C(\Mmid(r,k)+t-1)=L_C(\Mmid(r,k))+2(t-1)-s_2(t-1)\) und \(L_C(\Mmid(r,k)+t)=L_C(\Mmid(r,k))+2t-s_2(t)\), sodass die Inversion \(C(L_C(\Mmid(r,k))+j)=\Mmid(r,k)+t=B(k-1)+v\) erzwingt.
+\item \emph{Zentrales Plateau (\(B-r\le j<B+\nu_2(k)+1\)):} Wegen \(Bk-1=\Mmid(r,k)+(2^{r-1}-1)\) und \(s_2(2^{r-1}-1)=r-1\) liefert die Klein-Zusatz-Identität \(L_C(Bk-1)=L_C(\Mmid(r,k))+(B-r-1)\), während \eqref{eq:LC_mul_mid} genau \(L_C(Bk)=L_C(\Mmid(r,k))+B+\nu_2(k)\) ergibt. Daher gilt \(L_C(Bk-1)<L_C(\Mmid(r,k))+j\le L_C(Bk)\), also \(C(L_C(\Mmid(r,k))+j)=Bk=B(k-1)+B\).
+\item \emph{Rechter Flügel (\(j\ge B+\nu_2(k)+1\)):} Setze \(i:=j-(B+\nu_2(k)+1)<B-1\). Nach \eqref{eq:LC_mul_mid} ist \(L_C(\Mmid(r,k))+j=L_C(Bk)+(i+1)\). Für \(v:=\mathrm{infRight}(i)\) und \(t:=v-B\) zertifiziert \texttt{checkConollyMid} genau \(1\le t\le 2^{r-1}<B\) und \(2(t-1)-s_2(t-1)<i+1\le 2t-s_2(t)\). Mit der Klein-Zusatz-Identität bei \(Bk\) folgt \(L_C(Bk+t-1)<L_C(\Mmid(r,k))+j\le L_C(Bk+t)\), also \(C(L_C(\Mmid(r,k))+j)=Bk+t=B(k-1)+v\).
+\end{itemize}
+Damit ist \texttt{IsMidpointAutomaton C S 1} bewiesen.
+
+\emph{Teil~2 (Basisverdopplungs-Funktor \texttt{doubleBase}).}
+Sei \(B:=2^r\ge 4\), also \(2^{r_2}=2B\). Die Längenbedingungen für \(S_2\) ergeben sich direkt aus denen von \(S\): \(r_2=r+1\ge 3\), \(\mathrm{len}_{L,2}=B-1+\mathrm{len}_L\ge 1\), \(\mathrm{midShift}_2=\mathrm{midShift}+1\ge 3\), \(\mathrm{len}_{R,2}=\mathrm{len}_R+B\ge 2\) und \(\mathrm{len}_{L,2}+\mathrm{midShift}_2+\mathrm{len}_{R,2}=2B+(\mathrm{len}_L+\mathrm{midShift}+\mathrm{len}_R)=4B=2\cdot 2^{r_2}\). Seien \(K\ge k_0'\) (also \(2K-1\ge k_0\)) und \(0\le j\le 4B-1+\nu_2(K)\). Die drei unterliegenden \(B\)-Blöcke \(2K-1\), \(2K\) und \(2K+1\) haben die Bewertungen \(\nu_2(2K-1)=0\), \(\nu_2(2K)=1+\nu_2(K)\) und \(\nu_2(2K+1)=0\). Aus \eqref{eq:LC_half_off} und \eqref{eq:LC_mid_succ} erhalten wir die exakten Blockanschlüsse
+\begin{align*}
+  L_C\bigl(\Mmid(r+1,K)\bigr) &= L_C\bigl(\Mmid(r,2K-1)\bigr) + B,\\
+  L_C\bigl(\Mmid(r,2K)\bigr) &= L_C\bigl(\Mmid(r,2K-1)\bigr) + (2B-1),\\
+  L_C\bigl(\Mmid(r,2K+1)\bigr) &= L_C\bigl(\Mmid(r,2K)\bigr) + 2B + \nu_2(K).
+\end{align*}
+Anwendung des \(S\)-Profils auf den jeweils zuständigen der drei \(B\)-Blöcke ergibt damit exakt:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.06ex,topsep=0.14ex]
+\item Für \(j<B\): \(L_C(\Mmid(r+1,K))+j=L_C(\Mmid(r,2K-1))+(B+j)\) mit \(B+j\le 2B-1\), also \(u(\cdot)=2B(K-1)+S.\mathrm{evalBlock}(0,B+j)\).
+\item Für \(B\le j\le 3B-1+\nu_2(K)\): \(L_C(\Mmid(r+1,K))+j=L_C(\Mmid(r,2K))+(j-(B-1))\) mit Offset \(\le 2B-1+(1+\nu_2(K))\), also \(u(\cdot)=2B(K-1)+\bigl(B+S.\mathrm{evalBlock}(1+\nu_2(K),j-(B-1))\bigr)\).
+\item Für \(j>3B-1+\nu_2(K)\): \(L_C(\Mmid(r+1,K))+j=L_C(\Mmid(r,2K+1))+\bigl(j-(3B-1+\nu_2(K))\bigr)\) mit Offset \(\le B\le 2B-1\), also \(u(\cdot)=2B(K-1)+\bigl(2B+S.\mathrm{evalBlock}(0,j-(3B-1+\nu_2(K)))\bigr)\).
+\end{enumerate}
+Gilt \(\nu_2(K)<D_2=D-1\), so deckt \texttt{allPow2}~\((r+3)\) wegen \(D_2\le 4B\) alle \(j\le 4B-1+\nu_2(K)<8B\) ab, und \texttt{checkDoubleBaseFinLeaf} zertifiziert exakt die Übereinstimmung von \(S_2.\mathrm{finLeaf}(\nu_2(K),j)\) mit der dreiteiligen Formel (a)--(c) (\texttt{doubleBaseEvalFin}). Gilt dagegen \(\nu_2(K)\ge D_2\), so ist \(1+\nu_2(K)\ge D\), d.\,h.\ Block~\(2K\) liegt im unendlichen Blatt von~\(S\):
+\begin{itemize}[leftmargin=1.5em,itemsep=0.08ex,topsep=0.14ex]
+\item Für \(j<\mathrm{len}_{L,2}=(B-1)+\mathrm{len}_L\le 2B-1\) zertifiziert \texttt{checkDoubleBaseInfLeft} exakt Fall~(a) für \(j<B\) und Fall~(b) mit \(j-(B-1)<\mathrm{len}_L\) (also \(B+S.\mathrm{infLeft}(j-(B-1))\)) für \(B\le j<\mathrm{len}_{L,2}\).
+\item Für \(\mathrm{len}_{L,2}\le j<\mathrm{len}_{L,2}+\nu_2(K)+\mathrm{midShift}_2\) liegt \(j\) wegen \(\mathrm{len}_L\ge 1\) und \(\mathrm{len}_L+\mathrm{midShift}=2B-\mathrm{len}_R<2B\) im Bereich~(b), und der verschobene Offset \(j':=j-(B-1)\) erfüllt exakt \(\mathrm{len}_L\le j'<\mathrm{len}_L+(1+\nu_2(K))+\mathrm{midShift}\). Somit liegt \(j'\) im zentralen Plateau \(B\) von \(S\), und (b) liefert ohne weitere Fallprüfung \(u(\cdot)=2B(K-1)+(B+B)=2B(K-1)+2^{r_2}\).
+\item Für \(j\ge\mathrm{len}_{L,2}+\nu_2(K)+\mathrm{midShift}_2\) sei \(i:=j-(\mathrm{len}_{L,2}+\nu_2(K)+\mathrm{midShift}_2)<\mathrm{len}_{R,2}\le 2B\). Ist \(i<\mathrm{len}_R\), so gilt \(j\le 3B-1+\nu_2(K)\), also greift Fall~(b) im rechten Flügel von~\(S\) mit identischem Versatz \(j-(B-1)-(\mathrm{len}_L+1+\nu_2(K)+\mathrm{midShift})=i\) und Wert \(B+S.\mathrm{infRight}(i)\). Ist \(\mathrm{len}_R\le i<\mathrm{len}_{R,2}\), so gilt \(j>3B-1+\nu_2(K)\) und Fall~(c) liefert \(2B+S.\mathrm{evalBlock}(0,i-\mathrm{len}_R+1)\). Beide Teilfälle werden durch \texttt{checkDoubleBaseInfRight} zertifiziert.
+\end{itemize}
+Somit gilt \texttt{IsMidpointAutomaton u S2 k0'}.
+
+\emph{Teil~3 (Allgemeines funktorielles Hebungstheorem \texttt{thm\ub 4A\ub midpoint\ub clopen\ub lift}).}
+Setze \(B_u:=2^{S_u.r}\ge 4\), sodass \(B_v:=2^{S_v.r}=2B_u\). Das Kernel-Prädikat \texttt{checkSharedBoundaries Su ovL ovR = true} iteriert über \(v_k\in[0,2^4-1]\); gerade die explizite Voraussetzung \(S_u.D<16\) stellt sicher, dass dabei sämtliche endlichen Blätter \(v_k<S_u.D\) geprüft werden. Es liefert \(\mathrm{ov}_L\le S_u.\mathrm{len}_R\), \(\mathrm{ov}_R\le S_u.\mathrm{len}_L\), \(B_u\le S_u.\mathrm{infRight}(S_u.\mathrm{len}_R-1-\mathrm{back})\) für \(\mathrm{back}<\mathrm{ov}_L\) sowie die blattunabhängigen Randgleichungen
+\[
+  S_u.\mathrm{evalBlock}(v_k,\mathrm{rem}) = S_u.\mathrm{infLeft}(\mathrm{rem}) \quad (\mathrm{rem}<\mathrm{ov}_R),
+\]
+\[
+  S_u.\mathrm{evalBlock}\bigl(v_k,\,2B_u-1+v_k-\mathrm{back}\bigr) = S_u.\mathrm{infRight}(S_u.\mathrm{len}_R-1-\mathrm{back}) \quad (\mathrm{back}<\mathrm{ov}_L)
+\]
+für alle \(v_k\in\N\) (für \(v_k\ge S_u.D\) unmittelbar aus der Definition von \texttt{evalBlock}). Daraus folgen für jedes \(k\ge k_1\):
+\begin{itemize}[leftmargin=1.5em,itemsep=0.06ex,topsep=0.14ex]
+\item \emph{Links-Überhang (\(1\le\mathrm{back}<\mathrm{ov}_L\)):} Für \(k=k_1\) gilt die Formel als Links-Seed-Voraussetzung; für \(k>k_1\) liefert \eqref{eq:LC_mid_succ} die Identität \(L_C(\Mmid(S_u.r,k))-\mathrm{back}=L_C(\Mmid(S_u.r,k-1))+(2B_u-1+\nu_2(k-1)-\mathrm{back})\), sodass das \(S_u\)-Profil von Block~\(k-1\) genau \(u(L_C(\Mmid(S_u.r,k))-\mathrm{back})=B_u(k-1)+(S_u.\mathrm{infRight}(S_u.\mathrm{len}_R-1-\mathrm{back})-B_u)\) ergibt.
+\item \emph{Rechts-Überhang (\(\mathrm{rem}<\mathrm{ov}_R\)):} Aus dem \(S_u\)-Profil von Block~\(k+1\) folgt direkt \(u(L_C(\Mmid(S_u.r,k+1))+\mathrm{rem})=B_u(k-1)+(B_u+S_u.\mathrm{infLeft}(\mathrm{rem}))\).
+\end{itemize}
+Nach \eqref{eq:LC_mid_double} ist \(L_C(\Mmid(S_v.r,k))=B_v(k-1)+B_u+L_C(\Mmid(S_u.r,k))\); in der Semi-Picard-Rekursion \(v(n)=u(n-v(n-1))+u(n-v(n-2))\) kürzt sich daher der Basisanteil \(B_v(k-1)\) für jede Adresse \(n=L_C(\Mmid(S_v.r,k))+j\) und jeden Vorgänger \(B_v(k-1)+p\) exakt heraus:
+\begin{equation}\label{eq:lift_addr}
+  \bigl(L_C(\Mmid(S_v.r,k))+j\bigr) - \bigl(B_v(k-1)+p\bigr) = L_C(\Mmid(S_u.r,k)) + B_u + j - p,
+\end{equation}
+und die Summe zweier \(u\)-Auswertungen \(B_u(k-1)+u_1\) und \(B_u(k-1)+u_2\) ergibt wegen \(2B_u=B_v\) exakt \(B_v(k-1)+(u_1+u_2)\).
+
+Wir beweisen nun für festes \(k\ge k_1\) unter den Startwerten \(v(L_C(\Mmid(S_v.r,k))-1)=B_v(k-1)+S_v.y_{-1}\) und \(v(L_C(\Mmid(S_v.r,k)))=B_v(k-1)+S_v.y_0\), dass das Profil \eqref{eq:midpoint_profile} für alle \(j\le 2B_v-1+\nu_2(k)\) gilt und den Randzustand \((B_v k+S_v.y_{-1},\,B_v k+S_v.y_0)\) bei \(k+1\) reproduziert:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=0.1ex,topsep=0.14ex]
+\item \emph{Endliches Blatt (\(\nu_2(k)<S_v.D\)):} Liefert die Nachschlagefunktion \texttt{lookupFinU} bei \((j,p)\) das Ergebnis \texttt{some}~\(r_u\), so entspricht dies je nach Fall dem Links-Überhang (\(B_u+j<p\)), dem Innenblock \(k\) (\(0\le B_u+j-p\le 2B_u-1+\nu_2(k)\)) oder dem Rechts-Überhang in Block~\(k+1\) (\(B_u+j-p>2B_u-1+\nu_2(k)\)), sodass in jedem Fall \(u(L_C(\Mmid(S_u.r,k))+B_u+j-p)=B_u(k-1)+r_u\) gilt. Starke Induktion über \(j\le L_v:=2B_v-1+\nu_2(k)<4B_v\) (abgedeckt durch \texttt{allPow2}~\((S_v.r+2)\) wegen \(S_v.D\le 2B_v\)) mittels \texttt{checkMidFinLeaf} — mit Basis \(j=0\) aus \(S_v.\mathrm{finLeaf}(\nu_2(k),0)=S_v.y_0\) und Schritt über \eqref{eq:lift_addr} — liefert \(v(L_C(\Mmid(S_v.r,k))+j)=B_v(k-1)+S_v.\mathrm{finLeaf}(\nu_2(k),j)\). Die Endprüfungen an \(j=L_v-1\) und \(j=L_v\) stellen dank \eqref{eq:LC_mid_succ} exakt den Randzustand bei \(k+1\) her.
+\item \emph{Unendliches Blatt (\(\nu_2(k)\ge S_v.D\), also auch \(\nu_2(k)\ge S_u.D\)):} Hier zerfällt der Block in drei Zonen:
+  \begin{itemize}[leftmargin=1.4em,itemsep=0.06ex,topsep=0.12ex]
+  \item \emph{Zone~1 (\(0\le j\le \mathrm{len}_{L,v}+1\), linker Flügel und Plateau-Lock-in):} Liefert \texttt{lookupInfLeftU} bei \((j,p)\) den Wert \texttt{some}~\(r_u\), so folgt \(u(L_C(\Mmid(S_u.r,k))+B_u+j-p)=B_u(k-1)+r_u\) aus dem Links-Überhang, aus \(S_u.\mathrm{infLeft}\) oder aus dem Plateau \(B_u\) von \(S_u\) (da \(\mathrm{off}<S_u.\mathrm{len}_L+S_v.D+S_u.\mathrm{midShift}\le S_u.\mathrm{len}_L+\nu_2(k)+S_u.\mathrm{midShift}\)). Starke Induktion über \(j\le \mathrm{len}_{L,v}+1\) mit \texttt{checkMidInfLeft} ergibt das linke Flügelprofil für \(j<\mathrm{len}_{L,v}\) sowie den doppelten Plateau-Lock-in \(v(L_C(\Mmid(S_v.r,k))+j)=B_v(k-1)+B_v\) an den beiden Stellen \(j=\mathrm{len}_{L,v}\) und \(j=\mathrm{len}_{L,v}+1\).
+  \item \emph{Zone~2 (\(\mathrm{len}_{L,v}\le j<\mathrm{len}_{L,v}+\nu_2(k)+\mathrm{midShift}_v\), zentrales Plateau \(B_v\)):} Starke Induktion über \(j\). Für \(j\in\{\mathrm{len}_{L,v},\mathrm{len}_{L,v}+1\}\) liefert Zone~1 das Plateau \(B_v(k-1)+B_v\). Für \(j\ge\mathrm{len}_{L,v}+2\) liegen beide Vorgänger \(j-1\) und \(j-2\) im Plateau \(B_v(k-1)+B_v\), sodass \eqref{eq:lift_addr} beide Argumente von \(u\) auf \(L_C(\Mmid(S_u.r,k))+(j-B_u)\) setzt. Die beiden expliziten Zonen-2-Ankerbedingungen \(S_u.\mathrm{len}_L+B_u\le S_v.\mathrm{len}_L+2\) und \(S_v.\mathrm{len}_L+S_v.\mathrm{midShift}\le S_u.\mathrm{len}_L+S_u.\mathrm{midShift}+B_u\) garantieren exakt \(S_u.\mathrm{len}_L\le j-B_u<S_u.\mathrm{len}_L+\nu_2(k)+S_u.\mathrm{midShift}\). Folglich befindet sich \(u\) im zentralen Plateau \(B_u(k-1)+B_u\), und die Rekursion ergibt \(2(B_u(k-1)+B_u)=B_v(k-1)+B_v\).
+  \item \emph{Zone~3 (\(j=\mathrm{len}_{L,v}+\nu_2(k)+\mathrm{midShift}_v+i\), \(0\le i<\mathrm{len}_{R,v}\), rechter Flügel):} Setze \(r_{\mathrm{off}}:=\mathrm{len}_{R,v}-1-i\). Aus \(\mathrm{len}_{L,v}+\mathrm{midShift}_v+\mathrm{len}_{R,v}=2B_v=4B_u\) folgt die \(\nu_2(k)\)-Kürzungsidentität
+        \[
+          B_u + (\mathrm{len}_{L,v}+\nu_2(k)+\mathrm{midShift}_v+i) = \bigl(2B_u-1+\nu_2(k)\bigr) + (3B_u - r_{\mathrm{off}}).
+        \]
+        Ist \(p<3B_u-r_{\mathrm{off}}\), so fällt die Adresse \eqref{eq:lift_addr} mit Versatz \(\mathrm{rem}:=(3B_u-r_{\mathrm{off}})-p\) in den Rechts-Überhang von Block~\(k+1\); anderenfalls fällt sie mit Rückwärtsabstand \(u_{\mathrm{back}}:=p-(3B_u-r_{\mathrm{off}})\) vom Ende \(2B_u-1+\nu_2(k)\) in Block~\(k\), und zwar für \(u_{\mathrm{back}}<S_u.\mathrm{len}_R\) an den festen rechten Flügelindex \(S_u.\mathrm{len}_R-1-u_{\mathrm{back}}\) und für \(S_u.\mathrm{len}_R\le u_{\mathrm{back}}<S_u.\mathrm{len}_R+S_v.D+S_u.\mathrm{midShift}\) ins Plateau \(B_u\). Somit kürzt sich \(\nu_2(k)\) vollständig heraus, und jede erfolgreiche Auswertung von \texttt{lookupInfRightU} ist für alle \(\nu_2(k)\ge S_v.D\) exakt gültig. Starke Induktion über \(i<\mathrm{len}_{R,v}\) mittels \texttt{checkMidInfRight} (mit Einspeisung des Plateaus \(B_v\) aus Zone~2 für \(i=0,1\)) beweist \(v(\cdot)=B_v(k-1)+S_v.\mathrm{infRight}(i)\). Die beiden Endprüfungen an \(i=\mathrm{len}_{R,v}-2\) und \(i=\mathrm{len}_{R,v}-1\) liefern dank \eqref{eq:LC_mid_succ} exakt den Randzustand \((B_v k+S_v.y_{-1},\,B_v k+S_v.y_0)\) bei \(k+1\).
+  \end{itemize}
+\end{enumerate}
+Induktion über \(k\ge k_1\) (Startanker per Voraussetzung) sichert den Randzustand für alle \(k\ge k_1\) und liefert damit das gesamte Midpoint-Clopen-Profil \eqref{eq:midpoint_profile} von \(v\) ab \(k_1\).
+\end{proof}
+
+Die explizite Schnittstellenbedingung \(S_u.D<16\) begrenzt die Tiefe des binären Überhangs-Prüfers und ist bei allen konkreten Stufen (für \(\Tcal^3(64)\) gilt \(D=2\)) mit großem Abstand erfüllt.
+
+\subsection{\texorpdfstring{All-\(m\)-Schockspitzen-Verdopplung auf positiv dichten Clopen-Zylindern}{All-m-Schockspitzen-Verdopplung auf positiv dichten Clopen-Zylindern}}
+
+Frühere Arbeiten etablierten ein dyadisches Stoßwellengesetz an den dünnen Zweierpotenz-Stellen \(2^g+1\) (asymptotische Dichte~\(0\)). Satz~\ref{satz:2} hebt dieses Gesetz auf alle \(q\ge 1\) und entlädt die Plateau-Voraussetzung anschließend automatisch auf einem positiv dichten 2-adischen Clopen-Zylinder.
+
+\begin{satz}[All-\(m\)-Schockspitzen-Verdopplung und positiv dichter Clopen-Zylinder]\label{satz:2}
+\leanbar{Phase4Erdos422.\allowbreak satz2\ub all\ub m\ub schockspitzen\ub verdopplung\ub und\ub positiv\ub dichter\ub clopen\ub zylinder}Sei \(T:\N\to\N\to\N\) ein Semi-Picard-Turm mit Conolly-Basis \(T_0=C\) und \(T_{j+1}=\Tcal(T_j)\) (\(\forall j\in\N\)).
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{All-\(m\)-Schockspitzen-Verdopplungsgesetz:} Erfüllt \(T\) für gegebene \(m\in\N\) und \(q\ge 1\) an allen \(m\) Zwischenstellen \(j<m\) die lokale Plateau-Bedingung \(T_{j+1}(L_C(2^{j+1}q)-1) = T_{j+1}(L_C(2^{j+1}q)) = 2^{j+1}q\), so gelten exakt
+      \begin{equation}\label{eq:shockwave}
+        T_m\bigl(L_C(2^m q)+1\bigr) = 2^m q + 2^m
+        \qquad\text{und}\qquad
+        T_m\bigl(L_C(2^m q)+1\bigr) - C\bigl(L_C(2^m q)+1\bigr) = 2^m - 1.
+      \end{equation}
+\item \emph{Automatische Entladung auf dem positiv dichten Clopen-Zylinder:} Wird für \(m\ge 1\) und \(r_0\ge 2\) jede Stufe \(T_{j+1}\) (\(0\le j<m\)) durch einen Midpoint-Clopen-Automaten \(S_{j+1}\) ab \(k_0(j+1)\) mit Skala \(S_{j+1}.r = r_0+j\), rechter Flügellänge \(S_{j+1}.\mathrm{len}_R = 2^{r_0+j}-1\) und Tiefe \(S_{j+1}.D \le D_{\max}\) beschrieben, so gilt \eqref{eq:shockwave} mit \(q=2^{r_0-1}k\) automatisch für \textbf{alle} \(k\ge \max_{0\le j<m} k_0(j+1)\) im positiv dichten 2-adischen Zylinder \(\nu_2(k)\ge D_{\max}\) (Dichte \(2^{-D_{\max}}>0\)):
+      \[
+        T_m\bigl(L_C(2^{r_0+m-1}k)+1\bigr) - C\bigl(L_C(2^{r_0+m-1}k)+1\bigr) = 2^m - 1.
+      \]
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Vorab folgt für jedes \(M\ge 1\) aus \(L_C(M+1)=L_C(M)+\nu_2(M+1)+1\ge L_C(M)+1\) und der Conolly-Inversionsformel unmittelbar \(C(L_C(M)+1)=M+1\).
+
+\emph{Teil~1 (All-\(m\)-Schockspitzen-Verdopplungsgesetz).}
+Wir beweisen \(T_m(L_C(2^m q)+1)=2^m q+2^m\) durch vollständige Induktion nach \(m\in\N\).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.08ex,topsep=0.14ex]
+\item \emph{Induktionsanfang \(m=0\):} Wegen \(T_0=C\) und \(q\ge 1\) gilt \(T_0(L_C(2^0 q)+1)=C(L_C(q)+1)=q+1=2^0 q+2^0\).
+\item \emph{Induktionsschritt \(m\to m+1\):} Die Plateau-Voraussetzungen für \(j<m\) liefern nach Induktionsvoraussetzung \(T_m(L_C(2^m q)+1)=2^m q+2^m\). Aus der Verdopplungsidentität \(L_C(2M)=2M+L_C(M)\) erhalten wir \(L_C(2^{m+1}q)=2^{m+1}q+L_C(2^m q)\), insbesondere ist \(n:=L_C(2^{m+1}q)+1\ge 2\cdot 1 + 1 = 3\). Einsetzen der Semi-Picard-Rekursion für \(T_{m+1}=\Tcal(T_m)\) an der Stelle \(n\) zusammen mit der lokalen Plateau-Bedingung \(T_{m+1}(n-1)=T_{m+1}(n-2)=2^{m+1}q\) (für \(j=m\)) ergibt exakt
+      \begin{align*}
+        T_{m+1}\bigl(L_C(2^{m+1}q)+1\bigr)
+        &= T_m\bigl(L_C(2^{m+1}q)+1-2^{m+1}q\bigr) + T_m\bigl(L_C(2^{m+1}q)+1-2^{m+1}q\bigr)\\
+        &= 2\,T_m\bigl(L_C(2^m q)+1\bigr) = 2(2^m q + 2^m) = 2^{m+1}q + 2^{m+1}.
+      \end{align*}
+\end{itemize}
+Subtraktion von \(C(L_C(2^m q)+1)=2^m q+1\) liefert sofort \(T_m(L_C(2^m q)+1)-C(L_C(2^m q)+1)=(2^m q+2^m)-(2^m q+1)=2^m-1\), also \eqref{eq:shockwave}.
+
+\emph{Teil~2 (Automatische Entladung auf dem Clopen-Zylinder \(\nu_2(k)\ge D_{\max}\)).}
+Setze \(q:=2^{r_0-1}k\ge 1\). Dann gilt für alle \(0\le j<m\) exakt \(2^{j+1}q=2^{r_0+j}k=2^{S_{j+1}.r}k\) sowie speziell \(2^m q=2^{r_0+m-1}k\). Es genügt daher, für jedes \(0\le j<m\) die lokale Plateau-Bedingung aus Teil~1 nachzuweisen. Sei \(r_j:=S_{j+1}.r=r_0+j\ge 2\) und \(B_j:=2^{r_j}\ge 4\). Aus \(S_{j+1}.\mathrm{len}_L+S_{j+1}.\mathrm{midShift}+S_{j+1}.\mathrm{len}_R=2B_j\) und \(S_{j+1}.\mathrm{len}_R=B_j-1\) folgt \(S_{j+1}.\mathrm{len}_L+S_{j+1}.\mathrm{midShift}=B_j+1\), und wegen \(S_{j+1}.\mathrm{midShift}\ge 2\) gilt \(S_{j+1}.\mathrm{len}_L\le B_j-1\). Nach \eqref{eq:LC_mul_mid} liegt die Stelle \(L_C(B_j k)\) am Offset \(j_0:=B_j+\nu_2(k)\) im Midpoint-Block~\(k\), und ihr Vorgänger \(L_C(B_j k)-1\) am Offset \(j_{-1}:=B_j+\nu_2(k)-1\). Da \(\nu_2(k)\ge D_{\max}\ge S_{j+1}.D\), befindet sich Block~\(k\) im unendlichen Blatt von \(S_{j+1}\), und beide Offsets erfüllen
+\[
+  S_{j+1}.\mathrm{len}_L \le B_j-1 \le j_{-1} < j_0 < B_j+1+\nu_2(k) = S_{j+1}.\mathrm{len}_L + \nu_2(k) + S_{j+1}.\mathrm{midShift}.
+\]
+Beide Stellen fallen somit in das zentrale Plateau \(B_j\) von \(S_{j+1}\). Wegen \(k\ge k_0(j+1)\) ergibt das Automatenprofil \eqref{eq:midpoint_profile} exakt
+\[
+  T_{j+1}\bigl(L_C(2^{j+1}q)-1\bigr) = T_{j+1}\bigl(L_C(2^{j+1}q)\bigr) = B_j(k-1)+B_j = B_j k = 2^{j+1}q.
+\]
+Teil~1 liefert damit unmittelbar \(T_m(L_C(2^{r_0+m-1}k)+1)-C(L_C(2^{r_0+m-1}k)+1)=2^m-1\) für alle \(k\ge\max_{0\le j<m}k_0(j+1)\) mit \(\nu_2(k)\ge D_{\max}\). Die Zylindermenge \(\{k\ge 1:\nu_2(k)\ge D_{\max}\}=2^{D_{\max}}\N_{\ge 1}\) besitzt die positive asymptotische Dichte \(2^{-D_{\max}}>0\).
+\end{proof}
+
+\subsection{\texorpdfstring{Erster unbedingter Vollbeweis für \(\Tcal^4(C)\)}{Erster unbedingter Vollbeweis für T⁴(C)}}
+
+Die Anwendung von Satz~\ref{satz:1} entlang der sechsstufigen zertifizierten Kette
+\[
+  C(4)\;\xrightarrow{\text{Lift}}\;\Tcal^1(8)\;\xrightarrow{\text{Lift}}\;\Tcal^2(16)\;\xrightarrow{\text{Lift}}\;\Tcal^3(32)\;\xrightarrow{\texttt{doubleBase}}\;\Tcal^3(64)\;\xrightarrow{\text{Lift}}\;\Tcal^4(128)
+\]
+(Tabelle~\ref{tab:kette4A}) schließt \(\Tcal^4(C)\) erstmals vollständig unbedingt in Lean~4. Der Zwischenschritt \texttt{doubleBase} verfeinert \(\Tcal^3\) von Skala \(B=32\) (\(D=3\)) auf \(B=64\) (\(D=2\)), sodass der anschließende Midpoint-Lift die Skala \(B=128\) (\(r=7\)) mit Überhängen \(\mathrm{ov}_L=11\), \(\mathrm{ov}_R=5\) erreicht.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.6pt}
+\caption{Zertifizierte Midpoint-Clopen-Kette \(C(4)\to \Tcal^4(128)\) im Beweis von Satz~\ref{satz:3} (alle Spezifikationen in \texttt{Phase4Erdos422.lean} mittels \texttt{BTree} und \texttt{by decide} geprüft; für \(\Tcal^4\) beträgt die effektive 2-adische Tiefe \(r_4 = r + D = 17\)).}
+\label{tab:kette4A}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Stufe & \(r\) & \(B=2^r\) & \(D\) & Blätter & \(k_0\) & \(\mathrm{len}_L\) & \(\mathrm{midShift}\) & \(\mathrm{len}_R\) & \((y_{-1},y_0)\) \\
+\midrule
+\texttt{specC4} (\(C\)) & \(2\) & \(4\) & \(0\) & \(1\) & \(1\) & \(2\) & \(3\) & \(3\) & \((2,2)\) \\
+\texttt{specT1} (\(\Tcal^1\)) & \(3\) & \(8\) & \(0\) & \(1\) & \(2\) & \(5\) & \(4\) & \(7\) & \((4,5)\) \\
+\texttt{specT2} (\(\Tcal^2\)) & \(4\) & \(16\) & \(0\) & \(1\) & \(3\) & \(13\) & \(4\) & \(15\) & \((8,10)\) \\
+\texttt{specT3\_32} (\(\Tcal^3\)) & \(5\) & \(32\) & \(3\) & \(4\) & \(3\) & \(29\) & \(4\) & \(31\) & \((18,16)\) \\
+\texttt{specT3\_64} (\texttt{doubleBase}) & \(6\) & \(64\) & \(2\) & \(3\) & \(2\) & \(60\) & \(5\) & \(63\) & \((32,32)\) \\
+\texttt{specT4} (\(\Tcal^4\)) & \(7\) & \(128\) & \(10\) & \(11\) & \(2\) & \(124\) & \(5\) & \(127\) & \((66,70)\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{satz}[Unbedingter Vollbeweis für \(\Tcal^4(C)\)]\label{satz:3}
+\leanbar{Phase4Erdos422.\allowbreak satz3\ub T4\ub vollbeweis\ub existenz\ub fehlwerte\ub nichtmonotonie\ub und\ub scharfe\ub abweichung}Seien \(C,T_1,T_2,T_3,T_4:\N\to\N\) mit \(C\) Conolly und \(T_{m+1}=\Tcal(T_m)\) (\(T_0=C\), \(m=0,1,2,3\)). Dann gelten ohne jede Zusatzannahme:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{11-Blatt-Midpoint-Clopen-Struktur und Basis:} Es gilt \texttt{IsMidpointAutomaton T4 specT4 2} (Skala \(B=128\), \(D=10\), effektive Tiefe \(r_4=17\)) sowie \(T_4(n)=\texttt{initT4}(n)\) für alle \(1\le n\le 385\).
+\item \emph{Globale Wohldefiniertheit und Legalität:} Für alle \(n\ge 1\) gilt \(T_4(n)\ge 1\), für alle \(n\ge 3\) strikt \(T_4(n)<n\), also \texttt{IsLegal T4} und \texttt{IsSemiPicard T3 T4}.
+\item \emph{Exakte Fehlwert-Charakterisierung und Dichte \(\tfrac{3969}{16384}\):} Auf \([1,192]\) wird das Auslassen exakt durch \texttt{isMissInitT4} charakterisiert (\(43\)~Fehlwerte); auf jedem Werteblock \([\Mmid(7,k)+1,\Mmid(7,k)+128]\) (\(k\ge 2\)) hängt das Auslassen nur von \(\min(\nu_2(k),10)\) ab (\texttt{isMissT4Leaf}) mit den elf Blatt-Fehlwertzahlen \((31,\allowbreak 30,\allowbreak 32,\allowbreak 32,\allowbreak 32,\allowbreak 32,\allowbreak 32,\allowbreak 33,\allowbreak 33,\allowbreak 33,\allowbreak 33)\). Für alle \(Q\in\N\) gilt exakt
+      \begin{equation}\label{eq:T4_miss}
+        \#\bigl\{v\in [1,\, 192 + 131\,072\,Q] : v\notin T_4(\N_{\ge 1})\bigr\} = 43 + 31\,752\,Q,
+      \end{equation}
+      mit exakter gekürzter Fehlwertdichte (\(31\,752\cdot 16\,384 = 3\,969\cdot 131\,072\)):
+      \[
+        d_4 = \frac{31\,752}{131\,072} = \frac{3\,969}{16\,384} = \left(\frac{63}{128}\right)^2 = 0{,}24224853515625.
+      \]
+\item \emph{Exakte Nicht-Monotonie und Abstiegsdichte \(\tfrac{43941}{131072}\):} In jedem Block \((L_C(\Mmid(7,k)), L_C(\Mmid(7,k+1))]\) (\(k\ge 2\)) ist die Zahl strikter Abstiege \(T_4(n)<T_4(n-1)\) exakt durch \texttt{descCountT4}(\(\min(\nu_2(k),10)\)) mit den elf Blattwerten \((85,87,87,86,84,87,87,84,84,86,84)\) gegeben. Über \(Q\) Superperioden zu je \(1024\)~Blöcken gilt für alle \(Q\in\N\)
+      \begin{equation}\label{eq:T4_desc}
+        \#\bigl\{n\in\bigl(1,\,L_C(\Mmid(7,2+1024\,Q))\bigr] : T_4(n)<T_4(n-1)\bigr\} = 132 + 87\,882\,Q
+      \end{equation}
+      bei exakter Endpunktlänge \(L_C(\Mmid(7,2+1024\,Q)) = 383 + 262\,144\,Q - s_2(Q)\), mit exakter gekürzter Abstiegsdichte (\(87\,882\cdot 131\,072 = 43\,941\cdot 262\,144\)):
+      \[
+        \delta_4 = \frac{87\,882}{262\,144} = \frac{43\,941}{131\,072} \approx 0{,}3352432251.
+      \]
+\item \emph{Scharfe globale Abweichungsschranke \(\abs{T_4(n)-C(n)}\le 15 = 2^4-1\):} Für alle \(n\ge 1\) gilt \(\abs{T_4(n)-C(n)}\le 15\) (im Beweis schärfer \(C(n)-8\le T_4(n)\le C(n)+15\)); das Maximum \(+15\) wird sowohl bei \(n=96\) (\(T_4(96)-C(96)=64-49=15\)) als auch unendlich oft an jeder Stelle \(L_C(256k)+1\) (\(k\ge 1\)) exakt angenommen.
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir führen alle fünf Teilaussagen entlang der in \texttt{Phase4Erdos422.lean} formalisierten Zertifizierungskette und der elementaren 2-adischen Summenformel aus.
+
+\emph{Teil~1 (Zertifizierte Midpoint-Clopen-Kette und Basis \([1,385]\)).}
+Zunächst werden die Anfangswerte von \(C\), \(T_1\), \(T_2\), \(T_3\) und \(T_4\) auf \([1,385]\) mittels starker Induktion über \texttt{certified\ub base\ub conolly} und \texttt{certified\ub base\ub semipicard} gegen die Tabellen \texttt{initC} bis \texttt{initT4} zertifiziert (also \(C(n)=\texttt{initC}(n)\) und \(T_4(n)=\texttt{initT4}(n)\) für \(1\le n\le 385\)). Sodann durchläuft der Beweis die sechsstufige Kette aus Tabelle~\ref{tab:kette4A} unter Verwendung von Satz~\ref{satz:1}:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.06ex,topsep=0.14ex]
+\item Satz~\ref{satz:1}(1) liefert \texttt{IsMidpointAutomaton C specC4 1} (\(r=2\), \(B=4\), \(D=0\)) sowie parallel \texttt{IsMidpointAutomaton C specC128 1} (\(r=7\), \(B=128\), \(D=0\), \(\mathrm{len}_L=121\), \(\mathrm{midShift}=8\), \(\mathrm{len}_R=127\)).
+\item Satz~\ref{satz:1}(3) hebt \(C(4)\to\Tcal^1(8)\) (\texttt{specT1}, \(k_1=2\), \(\mathrm{ov}_L=1\), \(\mathrm{ov}_R=1\)) mit \(L_C(\Mmid(3,2))=23\) und den zertifizierten Startwerten \(T_1(22)=12=8\cdot 1+4\), \(T_1(23)=13=8\cdot 1+5\).
+\item Satz~\ref{satz:1}(3) hebt \(\Tcal^1(8)\to\Tcal^2(16)\) (\texttt{specT2}, \(k_1=3\), \(\mathrm{ov}_L=2\), \(\mathrm{ov}_R=2\)) mit Links-Seed bei \(L_C(\Mmid(3,3))-1=38\) und Startwerten bei \(L_C(\Mmid(4,3))=79\) (\(T_2(78)=40\), \(T_2(79)=42\)).
+\item Satz~\ref{satz:1}(3) hebt \(\Tcal^2(16)\to\Tcal^3(32)\) (\texttt{specT3\ub 32}, \(D=3\), \(k_1=3\), \(\mathrm{ov}_L=2\), \(\mathrm{ov}_R=2\)) mit Links-Seed bei \(78\), Startwerten bei \(L_C(\Mmid(5,3))=159\) (\(T_3(158)=82\), \(T_3(159)=80\)) und den drei endlichen Blättern \(v_k\in\{0,1,2\}\).
+\item Satz~\ref{satz:1}(2) (\texttt{doubleBase}) verfeinert \(\Tcal^3(32)\to\Tcal^3(64)\) (\texttt{specT3\ub 64}, \(r=6\), \(D=2\), \(k_0'=2\), zulässig wegen \(3\le 2\cdot 2-1\)) über die beiden endlichen Blätter \(v_k\in\{0,1\}\) und die unendlichen Flügelprüfungen.
+\item Satz~\ref{satz:1}(3) hebt schließlich \(\Tcal^3(64)\to\Tcal^4(128)\) (\texttt{specT4}, \(r=7\), \(D=10\), \(k_1=2\), \(\mathrm{ov}_L=11\), \(\mathrm{ov}_R=5\); beachte \(S_u.D=2<16\)) mittels der zehn zertifizierten Links-Seeds \(T_3(191-\mathrm{back})\) (\(1\le\mathrm{back}\le 10\), da \(L_C(\Mmid(6,2))=191\)), der Startwerte bei \(L_C(\Mmid(7,2))=383\) (\(T_4(382)=194=128+66\), \(T_4(383)=198=128+70\)), der zehn endlichen Blattzertifikate \(v_k\in\{0,\dots,9\}\) sowie des 3-Zonen-Lock-in für \(v_k\ge 10\).
+\end{enumerate}
+Damit gelten \texttt{IsMidpointAutomaton T4 specT4 2} (effektive 2-adische Tiefe \(r_4=r+D=17\)) und \texttt{IsMidpointAutomaton C specC128 1}.
+
+\emph{Teil~2 (Blocküberdeckung und globale Legalität).}
+Zu jedem \(n>383=L_C(\Mmid(7,2))\) wählen wir wegen \(L_C(\Mmid(7,m))\ge 128m\to\infty\) das kleinste \(m\ge 2\) mit \(n\le L_C(\Mmid(7,m))\); notwendig ist \(m\ge 3\), sodass \(k:=m-1\ge 2\) eindeutig \(L_C(\Mmid(7,k))<n\le L_C(\Mmid(7,k+1))\) erfüllt (\texttt{t4\ub block\ub cover}). Auf \([1,383]\) zertifiziert \texttt{checkT4BaseLoop} per \texttt{by decide} direkt \(T_4(n)\ge 1\) sowie \(T_4(n)<n\) für \(n\ge 3\). Auf jedem Block \(k\ge 2\) mit \(j:=n-L_C(\Mmid(7,k))\in[1,\allowbreak 255+\nu_2(k)]\) sichern die Kernel-Schleifen (\texttt{checkT4FinLoop} für \(v_k<10\), \texttt{checkT4InfLoopL} und \texttt{checkT4InfLoopR} sowie das Plateau \(128\) für \(v_k\ge 10\)) einheitlich
+\[
+  60 \le \texttt{specT4.evalBlock}\bigl(\nu_2(k),j\bigr) \le 200.
+\]
+Hieraus folgt sofort \(T_4(n)=128(k-1)+\texttt{specT4.evalBlock}(\nu_2(k),j)\ge 188\ge 1\). Da außerdem \(s_2(\Mmid(7,k))=1+s_2(k-1)\le k\), ergibt sich \(L_C(\Mmid(7,k))=2(128(k-1)+64)-s_2(\Mmid(7,k))+1\ge 255(k-1)+128\), und für jedes \(k\ge 2\) gilt streng
+\[
+  T_4(n) \le 128(k-1) + 200 < 255(k-1) + 129 \le L_C\bigl(\Mmid(7,k)\bigr) + 1 \le n.
+\]
+Folglich erfüllen alle \(n\ge 3\) die strengen Adressschranken \(1\le T_4(n-1)<n\) und \(1\le T_4(n-2)<n\), also \texttt{IsLegal T4} und \texttt{IsSemiPicard T3 T4}.
+
+\emph{Teil~3 (Exakte Fehlwert-Charakterisierung, Zählformel \eqref{eq:T4_miss} und Dichte \(\tfrac{3969}{16384}\)).}
+Da jeder Block \(k\ge 2\) Werte \(128(k-1)+p\) mit \(p\in[60,200]\) annimmt, fallen alle seine Werte entweder in das eigene Werteintervall \([\Mmid(7,k)+1,\Mmid(7,k)+128]=[128(k-1)+65,\,128(k-1)+192]\), oder als linker Überlauf \(p\in\{60,62,64\}\) in Block~\(k-1\) (Relativreste \(\mathrm{rem}\in\{124,126,128\}\); für \(k=2\) die Werte \(\{188,190,192\}\subset[1,192]\)) oder als rechter Überlauf \(p\in\{194,198,200\}\) in Block~\(k+1\) (Relativreste \(\mathrm{rem}\in\{2,6,8\}\)); diese Überlaufmengen werden durch die Blatt-Schleifen und \texttt{checkT4BaseLoop} erschöpfend zertifiziert. Umgekehrt zertifiziert \texttt{checkT4FinSpill} (für \(v_k<10\)) sowie die direkte Auswertung von \texttt{specT4.infLeft}/\texttt{infRight} (für \(v_k\ge 10\)), dass \emph{jeder} Block \(k\ge 2\) alle sechs universellen Überlaufwerte an festen Positionen annimmt: bei \(j\in\{1,2,6\}\) die Werte \(128(k-1)+\{64,62,60\}\) und bei \(L_C(\Mmid(7,k+1))-\{0,1,3\}\) die Werte \(128(k-1)+\{198,194,200\}\) (für den rechten Überlauf aus der Basis in Block~\(k=2\) liefern \(n\in\{380,382,383\}\) exakt \(\{200,194,198\}\)).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.08ex,topsep=0.14ex]
+\item \emph{Basis \([1,192]\):} Ist \(\texttt{isMissInitT4}(\mathrm{val})=\texttt{false}\), so gibt \texttt{checkT4BaseHits} einen konkreten Zeugen \(n\in[1,385]\) mit \(T_4(n)=\mathrm{val}\). Ist umgekehrt \(\texttt{isMissInitT4}(\mathrm{val})=\texttt{true}\), so trifft kein \(n\le 383\) (nach \texttt{checkT4BaseLoop}), und wegen \(128(k-1)+60>192\) für \(k\ge 3\) könnte höchstens Block~\(k=2\) mit \(p\in\{60,62,64\}\) treffen, also \(\mathrm{val}\in\{188,190,192\}\), wofür \texttt{isMissInitT4} jedoch \texttt{false} ist.
+\item \emph{Block \(k\ge 2\), \(\mathrm{val}=\Mmid(7,k)+\mathrm{rem}\) (\(1\le\mathrm{rem}\le 128\)):} Ist \(\texttt{isMissT4Leaf}(\min(\nu_2(k),10),\mathrm{rem})=\texttt{false}\), so tritt entweder einer der sechs universellen Überlaufreste \(\mathrm{rem}\in\{2,6,8,124,126,128\}\) ein — dann trifft ein Nachbarblock \(k\pm 1\) bzw.\ die Basis an \(n\in\{380,382,383\}\) —, oder die Treffertabelle (\texttt{checkT4FinHits}/\texttt{checkT4InfHits}) nennt direkt ein \(j\) im Block~\(k\) mit \(T_4(L_C(\Mmid(7,k))+j)=\Mmid(7,k)+\mathrm{rem}\). Ist umgekehrt \(\texttt{isMissT4Leaf}=\texttt{true}\), so zertifiziert dieselbe Prüfung \(\mathrm{rem}\notin\{2,6,8,124,126,128\}\). Damit treffen weder \(n\le 383\) (Werte \(>192\) nur in \(\{194,198,200\}\)), noch die Nachbarblöcke \(m=k\pm 1\) (Überläufe nur bei \(\{2,6,8\}\) bzw.\ \(\{124,126,128\}\)), noch Block~\(m=k\) selbst (nach \texttt{checkT4FinLoop}/\texttt{InfLoop}); alle Blöcke mit \(\abs{m-k}\ge 2\) sind wegen \(p\in[60,200]\) disjunkter Wertebereich.
+\end{itemize}
+Die exakten Blatt-Fehlwertzahlen \(\texttt{missCountT4}(c)=(31,30,32,32,32,32,32,33,33,33,33)\) (\(c=0,\dots,10\)) sowie \(43\)~Fehlwerte auf \([1,192]\) folgen per \texttt{by decide} (\texttt{checkT4FinCounts}, \texttt{cert\ub T4\ub inf\ub miss\ub card}, \texttt{cert\ub T4\ub base\ub miss\ub card}). Induktion über \(K\ge 2\) ergibt wegen \(\Mmid(7,K+1)=\Mmid(7,K)+128\) für die Fehlwertzahl in \([1,\Mmid(7,K)]\) exakt \(43+\sum_{k=2}^{K-1}\texttt{missCountT4}(\min(\nu_2(k),10))\).
+
+Nun verwenden wir die verschiebungsinvariante 2-adische Summenformel (\texttt{sum\ub Ico\ub shift\ub val2\ub cap}): Für jedes \(d\in\N\), jedes \(a\ge 1\) und jede Funktion \(f:\N\to\N\) induziert \(s\mapsto ((a+s-1)\bmod 2^d)+1\) eine Bijektion von \(\{0,\dots,2^d-1\}\) auf \(\{1,\dots,2^d\}\), die \(\min(\nu_2(\cdot),d)\) erhält; Induktion nach \(d\) (Trennung in ungerade Indizes mit \(\nu_2=0\) und gerade Indizes \(2m\) mit \(\nu_2(2m)=1+\nu_2(m)\)) ergibt
+\begin{equation}\label{eq:dyadic_shift_sum}
+  \sum_{s=0}^{2^d-1} f\bigl(\min(\nu_2(a+s),d)\bigr) = \sum_{j=0}^{d-1} 2^{d-1-j} f(j) + f(d).
+\end{equation}
+Für \(d=10\) (\(2^{10}=1024\)) und \(K=2+1024Q\) gilt \(\Mmid(7,2+1024Q)=64(3+2048Q)=192+131\,072\,Q\), und jede 1024-Block-Superperiode liefert nach \eqref{eq:dyadic_shift_sum} exakt
+\[
+  512\cdot 31 + 256\cdot 30 + (128+64+32+16+8)\cdot 32 + (4+2+1+1)\cdot 33 = 31\,752
+\]
+Fehlwerte. Induktion nach \(Q\in\N\) beweist \eqref{eq:T4_miss}. Die ganzzahlige Identität \(31\,752\cdot 16\,384=520\,224\,768=3\,969\cdot 131\,072\) liefert die exakte gekürzte Dichte \(d_4=\tfrac{3969}{16384}=\bigl(\tfrac{63}{128}\bigr)^2\).
+
+\emph{Teil~4 (Exakte Abstiegszählformel \eqref{eq:T4_desc} und Abstiegsdichte \(\tfrac{43941}{131072}\)).}
+In jedem Block \((L_C(\Mmid(7,k)), L_C(\Mmid(7,k+1))]\) (\(k\ge 2\)) entspricht \(n=L_C(\Mmid(7,k))+j\) (\(1\le j\le 255+\nu_2(k)\)), und wegen des additiven Offsets \(128(k-1)\) gilt \(T_4(n)<T_4(n-1)\) genau dann, wenn \(\texttt{specT4.evalBlock}(\nu_2(k),j)<\texttt{specT4.evalBlock}(\nu_2(k),j-1)\). Für \(\nu_2(k)<10\) zertifiziert \texttt{checkT4FinCounts} direkt die Abstiegszahl \(\texttt{descCountT4}(\nu_2(k))\). Für \(\nu_2(k)\ge 10\) zerlegt man \(j\in[1,255+\nu_2(k)]\) in den linken Flügel \([1,123]\), den Mittelbereich \([124,129+\nu_2(k)]\) und den rechten Flügel \([130+\nu_2(k),255+\nu_2(k)]\). Im Mittelbereich treten exakt \(0\)~Abstiege auf: bei \(j=124\) steigt der Wert von \(\texttt{infLeft}(123)=124\) auf \(128\), im Inneren bleibt das Plateau konstant \(128\), und bei \(j=129+\nu_2(k)\) steigt der Wert von \(128\) auf \(\texttt{infRight}(0)=144\). Der rechte Flügel reindiziert sich durch \(i:=j-(129+\nu_2(k))\in[1,126]\) unabhängig von \(\nu_2(k)\), sodass \texttt{cert\ub T4\ub inf\ub desc\ub card} exakt \(84=\texttt{descCountT4}(10)\) Abstiege liefert.
+
+Auf der Basis \((1,383]\) zählt \texttt{cert\ub T4\ub base\ub desc\ub card} exakt \(132\)~Abstiege. Induktion über \(K=2+1024Q\) und abermalige Anwendung der 2-adischen Summenformel \eqref{eq:dyadic_shift_sum} für \(d=10\) auf die elf Blattwerte \(\texttt{descCountT4}=(85,\allowbreak 87,\allowbreak 87,\allowbreak 86,\allowbreak 84,\allowbreak 87,\allowbreak 87,\allowbreak 84,\allowbreak 84,\allowbreak 86,\allowbreak 84)\) liefern pro 1024-Block-Superperiode exakt
+\[
+  512\cdot 85 + 256\cdot 87 + 128\cdot 87 + 64\cdot 86 + 32\cdot 84 + 16\cdot 87 + 8\cdot 87 + 4\cdot 84 + 2\cdot 84 + 1\cdot 86 + 1\cdot 84 = 87\,882
+\]
+Abstiege, also \eqref{eq:T4_desc}. Für die Endpunktlänge gilt wegen \(2+1024Q-1=2^{10}Q+1\) exakt \(s_2(\Mmid(7,2+1024Q))=1+s_2(2^{10}Q+1)=2+s_2(Q)\), mithin
+\[
+  L_C\bigl(\Mmid(7,2+1024Q)\bigr) = 2(192+131\,072\,Q) - \bigl(2+s_2(Q)\bigr) + 1 = 383 + 262\,144\,Q - s_2(Q).
+\]
+Mit \(s_2(Q)=O(\log Q)\) und \(87\,882\cdot 131\,072=11\,518\,869\,504=43\,941\cdot 262\,144\) ergibt sich die gekürzte Abstiegsdichte \(\delta_4=\tfrac{43941}{131072}\).
+
+\emph{Teil~5 (Scharfe globale Abweichungsschranke \(\abs{T_4(n)-C(n)}\le 15\)).}
+Auf \([1,383]\) zertifiziert \texttt{checkT4BaseLoop} punktweise \(C(n)\le T_4(n)+8\) und \(T_4(n)\le C(n)+15\). Für \(n>383\) liegt \(n=L_C(\Mmid(7,k))+j\) (\(k\ge 2\), \(1\le j\le 255+\nu_2(k)\)) gleichzeitig im Skalenblock \(B=128\) von \texttt{specT4} und \texttt{specC128}. Der gemeinsame Basisanteil \(128(k-1)\) hebt sich weg, und die Blatt-Schleifen (\texttt{checkT4FinLoop}, \texttt{checkT4InfLoopL}, \texttt{checkT4InfLoopR} sowie \(128-128=0\) auf dem Plateau) garantieren \(-8\le T_4(n)-C(n)\le 15\), also global \(\abs{T_4(n)-C(n)}\le 15\).
+
+Bei \(n=96\) ergeben die Basistabellen \(T_4(96)-C(96)=64-49=15\). Ferner gilt für jedes \(k\ge 1\) mit \(m:=2k\ge 2\) sowohl \(\nu_2(m)=1+\nu_2(k)\ge 1\) als auch \(256k=128m\), sodass nach \eqref{eq:LC_mul_mid} genau \(L_C(256k)+1=L_C(\Mmid(7,m))+(129+\nu_2(m))\) ist. In allen endlichen Blättern \(1\le v_k<10\) gilt \(\texttt{specT4.finLeaf}(v_k,129+v_k)=144\) (\texttt{cert\ub T4\ub fin\ub shock}), und im unendlichen Blatt \(v_k\ge 10\) gilt \(\texttt{specT4.infRight}(0)=144\). Damit folgt \(T_4(L_C(256k)+1)=128(2k-1)+144=256k+16\), während \(C(L_C(256k)+1)=256k+1\) ist, also \(T_4(L_C(256k)+1)-C(L_C(256k)+1)=15\) für alle \(k\ge 1\).
+\end{proof}
+
+\section{\texorpdfstring{Block II (Vektor 4B): Conolly-Intervallsteigung, Multi-Schritt-Hexagon-Kontraktion für \(Q^{(1)}\) und driftfreier \(V_K\)-Reset}{Block II (Vektor 4B): Conolly-Intervallsteigung, Multi-Schritt-Hexagon-Kontraktion für Q⁽¹⁾ und driftfreier Vₖ-Reset}}\label{sec:block2}
+
+In den Vorläuferarbeiten\footnote{Zum Erste-Hälfte-Lock-in, zur Soliton-Blockwand und zur Rand-Synchronisation von \(Q^{(1)}=\KselfL(C)\) auf dem rechten \(27/128\)-Becken siehe~\cite{paper03,paper04}.} wurden für \(Q^{(1)}=\KselfL(C)\) der exakte Erste-Hälfte-Lock-in \(Q^{(1)}(2^g+r)=2^{g-1}+C(r+2)=C(2^g+r+1)\) (\(0\le r\le 2^{g-1}-2\)), das Länge-\(g\)-Soliton-Plateau sowie das rechte \(27/128\)-Synchronisationsbecken in der zweiten Schalenhälfte \(R_g=[3\cdot 2^{g-1},2^{g+1}-1]\) maschinenverifiziert. Alle verbleibenden Schalenanker und das Auslassen von \(3\cdot 2^{g-2}+1\) reduzieren sich dort auf die beiden Bulk-Korridorbedingungen
+\[
+  \text{(C-Right):}\quad Q^{(1)}(k) \ge k + 2 - 2^g, \qquad
+  \text{(C-Left):}\quad Q^{(1)}(k) \le k - 3\cdot 2^{g-2} + (g-1)
+\]
+auf \(R_g\). Block~II erschließt diesen Bulk über scharfe Conolly-Intervallsteigungen, Multi-Schritt-Hexagon-Kontraktion und die Analyse der oberen 1D-Geodäte~\(V_K\).
+
+\subsection{\texorpdfstring{Conolly-Subadditivität, Flachstellendichte und \(4/7\)-Intervallsteigung}{Conolly-Subadditivität, Flachstellendichte und 4/7-Intervallsteigung}}
+
+\begin{satz}[Conolly-Subadditivität, Intervallsteigung und Flachstellendichte]\label{satz:4}
+\leanbar{Phase4Erdos422.\allowbreak satz4\ub conolly\ub subadditivitaet\ub intervallsteigung\ub und\ub flachdichte}Für jede Conolly-Folge \(C:\N\to\N\) gelten:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Exakte universelle Subadditivität und Schärfe:} Für alle \(a,L\ge 1\) gilt
+      \begin{equation}\label{eq:conolly_subadd}
+        C(a+L) \le C(a) + C(L+1),
+      \end{equation}
+      mit exakter Gleichheit \(C(2^g+L) = C(2^g) + C(L+1)\) für alle \(g\ge 1\) und \(1\le L < 2^g\).
+\item \emph{Dyadische Flachstellendichte, Mersenne-Familie und schalenfreie \(4/7\)-Schranke:} Für alle \(a\ge 1\), \(k\ge 1\), \(m\ge 1\) und \(d\in\N\) gelten
+      \begin{align}
+        C(a + 2^k) &\le C(a) + 2^{k-1} + 1 \qquad (\text{d.\,h.\ }\ge 2^{k-1}-1\text{ flache Schritte pro }2^k),\label{eq:conolly_dyad}\\
+        C(a + 2^m - 1) &\le C(a) + 2^{m-1},\label{eq:conolly_mersenne}\\
+        7\bigl(C(a+d) - C(a)\bigr) &\le 4d + 8.\label{eq:conolly_47}
+      \end{align}
+\item \emph{Zweiseitiges Intervall-Defizit-Gesetz:} Für alle \(a,L\ge 1\) gilt die obere Schranke \(2(C(a+L) - C(a)) \le L + \lfloor \log_2(L+1)\rfloor + 1\), insbesondere \(2(C(a+L)-C(a))\le L+g\) für \(g\ge 1\) und \(L<2^g\). Umgekehrt gilt für alle \(g\ge 2\) und \(a,L\ge 1\) mit \(a+L\le 2^g\) die scharfe untere Schranke \(L \le 2(C(a+L) - C(a)) + (g-1)\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen zunächst zwei elementare Grundlagen aus der Conolly-Rekursion: die binäre Quersummen-Subadditivität und die Conolly-Kernalgebra (\texttt{conolly\ub core\ub algebra}).
+
+\emph{Vorbereitung~1 (Popcount-Subadditivität \(s_2(a+b)\le s_2(a)+s_2(b)\)).}
+Wir schließen durch starke Induktion nach \(s:=a+b\). Für \(a=0\) oder \(b=0\) gilt Gleichheit. Anderenfalls schreiben wir \(a=2q_a+\varepsilon_a\), \(b=2q_b+\varepsilon_b\) mit \(\varepsilon_a,\varepsilon_b\in\{0,1\}\) und \(q_a+q_b<s\). Ist \((\varepsilon_a,\varepsilon_b)\neq (1,1)\), so entsteht im letzten Bit kein Übertrag, und aus \(s_2(2m)=s_2(m)\), \(s_2(2m+1)=1+s_2(m)\) folgt direkt \(s_2(a+b)=\varepsilon_a+\varepsilon_b+s_2(q_a+q_b)\le \varepsilon_a+\varepsilon_b+s_2(q_a)+s_2(q_b)=s_2(a)+s_2(b)\). Im Fall \(\varepsilon_a=\varepsilon_b=1\) gilt \(a+b=2(q_a+q_b+1)\), also mit \(s_2(m+1)\le s_2(m)+1\) (sofort aus \(s_2(m+1)+\nu_2(m+1)=s_2(m)+1\)):
+\[
+  s_2(a+b) = s_2(q_a+q_b+1) \le s_2(q_a+q_b) + 1 \le s_2(q_a) + s_2(q_b) + 1 < \bigl(1+s_2(q_a)\bigr) + \bigl(1+s_2(q_b)\bigr) = s_2(a)+s_2(b).
+\]
+
+\emph{Vorbereitung~2 (Conolly-Kernalgebra und \(L_C\)-Inversion).}
+Simultan-Induktion über den Schalenindex \(g\ge 1\) ausgehend von \(C(1)=C(2)=1\), \(C(3)=2\) (Induktionsanfang \(g=1\)) beweist für alle \(g\ge 1\):
+(i) \(C(2^g)=2^{g-1}\),
+(ii) Block-Shift \(C(2^g+r)=2^{g-1}+C(r+1)\) für \(1\le r<2^g\),
+(iii) Langsamkeit \(C(n-1)\le C(n)\le C(n-1)+1\) für \(2\le n<2^{g+1}\) (insbesondere Monotonie von \(C\) und \(C(m)\le m-1\) für \(m\ge 2\)) sowie
+(iv) dyadische Abweichung \(n\le 2C(n)\le n+g\) für \(2^g\le n<2^{g+1}\).
+Im Induktionsschritt \(g\to g+1\) liefert (ii) zunächst \(C(2^{g+1}-1)=2^{g-1}+C(2^g)=2^g\) und (für \(g\ge 2\)) \(C(2^{g+1}-2)=2^{g-1}+C(2^g-1)=2^g\), sodass die Rekursion bei \(2^{g+1}\) direkt \(C(2^{g+1})=C(2^g)+C(2^g-1)=2^g\) ergibt. Der Block-Shift auf \(2^{g+1}+r\) (\(1\le r<2^{g+1}\)) folgt dann per starker Induktion nach \(r\): für \(r=1,2\) durch direkte Auswertung, für \(r\ge 3\) liegen \(r-C(r)\) und \(r-1-C(r-1)\) wegen \(C(m)\le m-1\) und (iv) in \([1,2^g-1]\), sodass zweimalige Anwendung des vorigen Block-Shifts \(C(2^{g+1}+r)=C(2^g+(r-C(r)))+C(2^g+(r-1-C(r-1)))=2^g+C(r+1-C(r))+C(r-C(r-1))=2^g+C(r+1)\) ergibt. Hieraus folgen unmittelbar (iii) und (iv) auf \([2^{g+1},2^{g+2}-1]\).
+
+Mittels (i)--(ii) folgt per starker Induktion nach \(M\ge 1\) die exakte Letztindex-Identität \(C(L_C(M))=M\) und \(C(L_C(M)+1)=M+1\): Für \(M=1\) ist \(L_C(1)=2\), \(C(2)=1\), \(C(3)=2\). Für \(M=2^k\) (\(k\ge 1\)) ist \(L_C(2^k)=2^{k+1}\), \(C(2^{k+1})=2^k\) und \(C(2^{k+1}+1)=2^k+C(2)=2^k+1\). Für \(M=2^k+m\) mit \(1\le m<2^k\) gilt \(s_2(M)=1+s_2(m)\), also \(L_C(M)=2^{k+1}+(L_C(m)-1)\) mit \(1\le L_C(m)-1<L_C(m)<2^{k+1}\), und der Block-Shift liefert mit der Induktionsvoraussetzung an \(m\) sofort \(C(L_C(M))=2^k+C(L_C(m))=M\) und \(C(L_C(M)+1)=2^k+C(L_C(m)+1)=M+1\). Aufgrund der Monotonie von \(C\) gilt daher für alle \(M,n\ge 1\) die Äquivalenz
+\begin{equation}\label{eq:conolly_equiv}
+  C(n) \le M \;\Longleftrightarrow\; n \le L_C(M).
+\end{equation}
+
+\emph{Teil~1 (Exakte universelle Subadditivität und Schärfe).}
+Seien \(a,L\ge 1\), \(m:=C(a)\ge 1\) und \(d:=C(a+L)-m\ge 0\). Für \(d=0\) ist \(C(a+L)=C(a)\le C(a)+C(L+1)\) trivial, für \(d=1\) gilt \(C(L+1)\ge 1\). Sei nun \(d\ge 2\). Wegen \(C(a)=m\) und \(C(a+L)=m+d>m+d-1\) liefert \eqref{eq:conolly_equiv} zugleich \(a\le L_C(m)\) und \(a+L>L_C(m+d-1)\). Zusammen mit der Popcount-Subadditivität \(s_2(m+(d-1))\le s_2(m)+s_2(d-1)\) erhalten wir
+\begin{align*}
+  L &> L_C\bigl(m+(d-1)\bigr) - L_C(m) = 2(d-1) - s_2\bigl(m+(d-1)\bigr) + s_2(m)\\
+    &\ge 2(d-1) - s_2(d-1) = L_C(d-1) - 1,
+\end{align*}
+also \(L\ge L_C(d-1)\) und streng \(L+1>L_C(d-1)\). Abermals nach \eqref{eq:conolly_equiv} folgt \(C(L+1)>d-1\), d.\,h.\ \(d\le C(L+1)\) und damit \(C(a+L)\le C(a)+C(L+1)\). Die Schärfe bei \(a=2^g\) (\(g\ge 1\), \(1\le L<2^g\)) ergibt sich unmittelbar aus (i) und (ii): \(C(2^g+L)=2^{g-1}+C(L+1)=C(2^g)+C(L+1)\).
+
+\emph{Teil~2 (Dyadische Flachstellendichte, Mersenne-Familie und schalenfreie \(4/7\)-Schranke).}
+\begin{itemize}[leftmargin=1.5em,itemsep=0.08ex,topsep=0.14ex]
+\item \emph{Dyadische Flachstellendichte \eqref{eq:conolly_dyad}:} Mit \(L=2^k\) (\(k\ge 1\)) in \eqref{eq:conolly_subadd} und \(C(2^k+1)=2^{k-1}+C(2)=2^{k-1}+1\) folgt \(C(a+2^k)\le C(a)+2^{k-1}+1\). Da jeder Einzelschritt \(C(n)-C(n-1)\in\{0,1\}\) liegt, sind von den \(2^k\) Schritten auf \([a,a+2^k]\) höchstens \(2^{k-1}+1\) gleich~\(1\), mithin mindestens \(2^{k-1}-1\) flache Schritte (\(\Delta C=0\)).
+\item \emph{Mersenne-Familie \eqref{eq:conolly_mersenne}:} Mit \(L=2^m-1\ge 1\) (\(m\ge 1\)) in \eqref{eq:conolly_subadd} und \(C(2^m)=2^{m-1}\) folgt sofort \(C(a+2^m-1)\le C(a)+2^{m-1}\).
+\item \emph{Schalenfreie \(4/7\)-Schranke \eqref{eq:conolly_47}:} Für \(m=3\) ergibt \eqref{eq:conolly_mersenne} die Schrittschranke \(C(x+7)\le C(x)+4\) (\(\forall x\ge 1\)), und Induktion nach \(q\in\N\) liefert \(C(a+7q)\le C(a)+4q\). Schreibe \(d=7q+r\) mit \(q=\lfloor d/7\rfloor\) und \(r\in\{0,\dots,6\}\). Für \(r=0\) folgt \(7(C(a+d)-C(a))\le 28q=4d\le 4d+8\). Für \(1\le r\le 6\) ergibt \eqref{eq:conolly_subadd} an \(a+7q\) mit den exakten Anfangswerten \(C(2..7)=(1,2,2,3,4,4)\):
+      \[
+        7\bigl(C(a+7q+r)-C(a+7q)\bigr) \le 7C(r+1) \le 4r+8,
+      \]
+      wie die direkte Wertetafel \((7C(r+1),\,4r+8)=(7,12),(14,16),(14,20),(21,24),(28,28),(28,32)\) für \(r=1,\dots,6\) bestätigt (Gleichheit bei \(r=5\)). Addition zu \(7(C(a+7q)-C(a))\le 28q\) ergibt \(7(C(a+d)-C(a))\le 4(7q+r)+8=4d+8\).
+\end{itemize}
+
+\emph{Teil~3 (Zweiseitiges Intervall-Defizit-Gesetz).}
+Für die obere Schranke sei \(k:=\lfloor\log_2(L+1)\rfloor\ge 1\), sodass \(2^k\le L+1<2^{k+1}\). Aus \eqref{eq:conolly_subadd} und der dyadischen Schalenschranke~(iv) folgt \(2(C(a+L)-C(a))\le 2C(L+1)\le (L+1)+k=L+\lfloor\log_2(L+1)\rfloor+1\). Gilt \(L<2^g\) (\(g\ge 1\)), so ist entweder \(L+1=2^g\) — dann liefert \eqref{eq:conolly_subadd} direkt \(2(C(a+L)-C(a))\le 2C(2^g)=2^g=L+1\le L+g\) — oder \(L+1<2^g\), also \(\lfloor\log_2(L+1)\rfloor\le g-1\) und damit \(2(C(a+L)-C(a))\le L+g\).
+
+Für die untere Schranke seien \(g\ge 2\) und \(a,L\ge 1\) mit \(a+L\le 2^g\). Setze \(m:=C(a)\ge 1\) und \(d:=C(a+L)-m\ge 0\). Nach \eqref{eq:conolly_equiv} und \(s_2(m+d)\ge 1\) gilt \(a+L\le L_C(m+d)=2(m+d)-s_2(m+d)+1\le 2(m+d)\). Ist \(m=1\), so folgt wegen \(a\ge 1\) sofort \(L\le 2(1+d)-1=2d+1\le 2d+(g-1)\). Ist \(m\ge 2\), so liefert \eqref{eq:conolly_equiv} streng \(a>L_C(m-1)=2(m-1)-s_2(m-1)+1\), also \(a\ge 2m-s_2(m-1)\). Wegen der Monotonie von \(C\) gilt \(m=C(a)\le C(2^g)=2^{g-1}\), also \(m-1<2^{g-1}\); damit hat \(m-1\) in Binärdarstellung höchstens \(g-1\) Bits, sodass \(s_2(m-1)\le g-1\). Subtraktion ergibt
+\[
+  L = (a+L) - a \le 2(m+d) - \bigl(2m - s_2(m-1)\bigr) = 2d + s_2(m-1) \le 2\bigl(C(a+L)-C(a)\bigr) + (g-1).\qedhere
+\]
+\end{proof}
+
+\subsection{\texorpdfstring{Kontinuierliche 2-Schritt-Hexagon-Dissipation, nicht-benachbarte Nilpotenz und direkte \(Q^{(1)}\)-Block-Kontraktion}{Kontinuierliche 2-Schritt-Hexagon-Dissipation, nicht-benachbarte Nilpotenz und direkte Q⁽¹⁾-Block-Kontraktion}}
+
+Für \(\Delta(m):=Q^{(1)}(m)-C(m+1)\) und die gekoppelte Conolly-Differenz \(v(m):=C(m+1-C(m))-C(m+1-Q^{(1)}(m-1))\) führen wir die gekoppelte Hexagon-Norm auf~\(\R^2\) (bzw.~\(\Z^2\)) und die lineare 1-Parameter-Übergangsmatrix für \(\theta\in[0,1]\) ein:
+\begin{equation}\label{eq:hex_matrix}
+  \norm{\boldsymbol{w}}_H := \max\bigl(\abs{x},\,\abs{v},\,\abs{x+v}\bigr), \qquad
+  \boldsymbol{B}(\theta) := \begin{pmatrix} -\theta & -1 \\ \theta & 0 \end{pmatrix}, \qquad
+  \boldsymbol{w} = \begin{pmatrix} x \\ v \end{pmatrix}\in\R^2.
+\end{equation}
+In Phase~3~\cite{paper04} wurde gezeigt, dass \(\boldsymbol{B}(0)^2=\bzero\) gilt (benachbarter Plateau-Reset) und dass \(C(x+3)\le C(x)+2\) eine 3-Schritt-Kontraktion mit Faktor \(2/3\) und Radius \(8M+2\) erzwingt; zugleich widerlegte das Experiment die Annahme kurzabständiger benachbarter Doppel-Plateaus. Satz~\ref{satz:5} überwindet diese Schranke gleich dreifach: durch kontinuierliche 2-Schritt-Dissipation ohne \(\theta_1=\theta_2=0\), durch nicht-benachbarte Nilpotenz im Abstand \(3k+1\) sowie durch direkte Einkopplung von Satz~\ref{satz:4} auf reales~\(Q^{(1)}\).
+
+\begin{satz}[Multi-Schritt-Hexagon-Kontraktion und direkte Conolly-Block-Kopplung für \(Q^{(1)}\)]\label{satz:5}
+\leanbar{Phase4Erdos422.\allowbreak satz5\ub q1\ub multischritt\ub hexagon\ub kontraktion\ub und\ub conolly\ub block\ub kopplung}Für die gekoppelte Hexagon-Norm \(\norm{\cdot}_H\) und die Übergangsmatrizen \(\boldsymbol{B}(\theta)\) aus \eqref{eq:hex_matrix} gelten:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Kontinuierliche 2-Schritt-Dissipation und isolierte Flachstelle:} Für alle \(\theta_1,\theta_2\in[0,1]\) und alle \(\boldsymbol{w}\in\R^2\) gilt
+      \begin{equation}\label{eq:hex_2step}
+        \norm{\boldsymbol{B}(\theta_2)\boldsymbol{B}(\theta_1)\boldsymbol{w}}_H \le \bigl(1 - (1-\theta_1)(1-\theta_2)\bigr)\norm{\boldsymbol{w}}_H.
+      \end{equation}
+      Im nichtlinearen \(\Z\)-System \(d_1=r_1-v_0\), \(d_2=r_2-v_2\) mit isolierter Flachstelle \(v_1=0\), \(v_2\in\operatorname{conv}\{0,d_1\}\) und \(q\abs{v_2}\le p\abs{d_1}+c\) (\(0\le p\le q\), \(q>0\)) folgt bereits nach zwei Schritten \(q H_2 \le p H_0 + p\abs{r_1} + q\abs{r_2} + c\).
+\item \emph{Nicht-benachbarte Nilpotenz:} Wegen \(\boldsymbol{B}(1)^3=\boldsymbol{I}\) gilt für alle \(k\in\N\):
+      \begin{equation}\label{eq:nonadj_nilp}
+        \boldsymbol{B}(0)\,\boldsymbol{B}(1)^{3k}\,\boldsymbol{B}(0) = \bzero.
+      \end{equation}
+      Zwei flache Schritte im Abstand \(3k+1\) tilgen den homogenen Propagator vollständig, ohne benachbart zu sein.
+\item \emph{Allgemeine \((p,q,c)\)-\(3K\)-Block-Kontraktion:} Erfüllt ein ganzzahliges System \(d_{k+1}=r_{k+1}-v_{k+1}-v_k\) mit \(0\le p<q\), \(c\ge 0\), \(M\ge 0\), \(v_{k+1}\in\operatorname{conv}\{0,d_k\}\), \(q\abs{v_{k+1}}\le p\abs{d_k}+c\) und \(\abs{r_{k+1}}\le M\) für alle \(k\in\N\), so gilt mit \(H_m:=\norm{(d_m,v_m)^{\mathsf{T}}}_H\) für alle \(K\in\N\):
+      \[
+        (q-p)\,q^K H_{3K} \le (q-p)\,p^K H_0 + (q^K - p^K)\bigl((p+2q)M + c\bigr).
+      \]
+\item \emph{Direkte Kopplung an reales \(Q^{(1)}=\KselfL(C)\) (\texttt{korollar\ub q1\ub conolly\ub block\ub kontraktion}):} Erfüllt \(Q^{(1)}\) auf einem legalen Fenster \([n_0,n_0+3K]\) (\(n_0\ge 2\)) die reale Rekursion \(Q^{(1)}(m+1)=Q^{(1)}(m+1-Q^{(1)}(m))+C(m+1-Q^{(1)}(m-1))\) mit Quellschranke \(\abs{\Delta(m+1-Q^{(1)}(m))}\le M\), so gelten mit \(H(m):=\norm{(\Delta(m),v(m))^{\mathsf{T}}}_H\) ohne jede abstrakte Lipschitz-Annahme:
+      \begin{itemize}[leftmargin=1.3em,itemsep=0.08ex,topsep=0.15ex]
+      \item \emph{Schalenfreie \((4/7)^K\)-Kontraktion (Radius \(6M+\tfrac{8}{3}\)):}
+            \(3\cdot 7^K H(n_0+3K) \le 3\cdot 4^K H(n_0) + (7^K - 4^K)(18M + 8)\);
+      \item \emph{Schalen-\((1/2)^K\)-Kontraktion (Radius \(5M+g\)):} Gilt zusätzlich \(\abs{\Delta(n_0+k)}<2^g\) (\(g\ge 1\)) entlang des Fensters (\(0\le k<3K\)), so folgt
+            \(2^K H(n_0+3K) \le H(n_0) + (2^K - 1)(5M + g)\).
+      \end{itemize}
+      Beide Raten und Radien unterbieten Phase~3 (Rate \(2/3\), Radius \(8M+2\)) strikt.
+\item \emph{Explizite Bulk-Reduktion:} Aus \(g\ge 2\), \(n+1\le 2C(n+1)\le n+1+g\) und \(\abs{Q^{(1)}(n)-C(n+1)}\le H\) folgen
+      \[
+        2H \le 2^{g+1}-n-3 \implies Q^{(1)}(n)\ge n+2-2^g \;\text{\textup{(C-Right)}},
+      \]
+      \[
+        2H \le n - 3\cdot 2^{g-1} + g - 3 \implies Q^{(1)}(n)\le n - 3\cdot 2^{g-2} + (g-1) \;\text{\textup{(C-Left)}}.
+      \]
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir schicken zwei elementare Einschritt-Abschätzungen für die Norm \(\norm{(x,v)^{\mathsf{T}}}_H=\max(\abs{x},\allowbreak\abs{v},\allowbreak\abs{x+v})\) voraus:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.06ex,topsep=0.14ex]
+\item \emph{Einschritt-Nichtexpansivität in \(\R^2\):} Für \(\theta\in[0,1]\) und \(\boldsymbol{w}=(x,v)^{\mathsf{T}}\in\R^2\) lautet \(\boldsymbol{B}(\theta)\boldsymbol{w}=(-\theta x-v,\,\theta x)^{\mathsf{T}}\). Wegen \(-\theta x-v=-((1-\theta)v+\theta(x+v))\) gilt \(\abs{-\theta x-v}\le (1-\theta)\abs{v}+\theta\abs{x+v}\le\max(\abs{v},\abs{x+v})\le\norm{\boldsymbol{w}}_H\); ferner \(\abs{\theta x}=\theta\abs{x}\le\abs{x}\le\norm{\boldsymbol{w}}_H\) und \(\abs{(-\theta x-v)+\theta x}=\abs{-v}=\abs{v}\le\norm{\boldsymbol{w}}_H\), also \(\norm{\boldsymbol{B}(\theta)\boldsymbol{w}}_H\le\norm{\boldsymbol{w}}_H\).
+\item \emph{Konvex-Hilfslemma in \(\Z\):} Liegt \(v\in\operatorname{conv}\{0,d\}\) (also \(0\le v\le d\) oder \(d\le v\le 0\)), so gelten \(\abs{v}\le\abs{d}\) und für jedes \(w\in\Z\) stets \(\abs{v+w}\le\max(\abs{w},\abs{d+w})\) (durch Fallunterscheidung nach Vorzeichen von \(d\) und \(v+w\): liegt \(v+w\) zwischen \(w\) und \(d+w\), so ist sein Betrag durch das Maximum der Endpunkte beschränkt). Für das ganzzahlige System \(d_{k+1}=r_{k+1}-v_{k+1}-v_k\) mit \(v_{k+1}\in\operatorname{conv}\{0,d_k\}\) folgen hieraus unmittelbar \(\abs{d_{k+1}}\le\abs{r_{k+1}}+\abs{v_{k+1}+v_k}\le\abs{r_{k+1}}+\max(\abs{v_k},\abs{d_k+v_k})\le H_k+\abs{r_{k+1}}\), \(\abs{v_{k+1}}\le\abs{d_k}\le H_k+\abs{r_{k+1}}\) sowie \(\abs{d_{k+1}+v_{k+1}}=\abs{r_{k+1}-v_k}\le H_k+\abs{r_{k+1}}\), also \(H_{k+1}\le H_k+\abs{r_{k+1}}\).
+\end{itemize}
+
+\emph{Teil~1 (Kontinuierliche 2-Schritt-Dissipation und isolierte Flachstelle).}
+Seien \(\theta_1,\theta_2\in[0,1]\), \(\boldsymbol{w}=(x,v)^{\mathsf{T}}\in\R^2\), \(H:=\norm{\boldsymbol{w}}_H\ge 0\) und \(\rho:=1-(1-\theta_1)(1-\theta_2)=\theta_1(1-\theta_2)+\theta_2\). Wegen \(\rho-\theta_1=\theta_2(1-\theta_1)\ge 0\) und \(\rho-\theta_2=\theta_1(1-\theta_2)\ge 0\) gelten \(\theta_1\le\rho\) und \(\theta_2\le\rho\). Direkte Matrixmultiplikation ergibt
+\[
+  \boldsymbol{w}_2 := \boldsymbol{B}(\theta_2)\boldsymbol{B}(\theta_1)\boldsymbol{w}
+  = \begin{pmatrix} -\theta_2(-\theta_1 x - v) - \theta_1 x \\ \theta_2(-\theta_1 x - v) \end{pmatrix}
+  =: \begin{pmatrix} x_2 \\ v_2 \end{pmatrix}.
+\]
+Wir schätzen sämtliche sechs linearen Hexagon-Funktionale \(\pm x_2\), \(\pm v_2\), \(\pm(x_2+v_2)\) ab:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.06ex,topsep=0.14ex]
+\item Aus der Identität \(x_2=\theta_1(1-\theta_2)(-x)+\theta_2 v\) folgt für beide Vorzeichen \(\pm x_2\):
+      \[
+        \abs{x_2} \le \theta_1(1-\theta_2)\abs{x} + \theta_2\abs{v} \le \bigl(\theta_1(1-\theta_2)+\theta_2\bigr)H = \rho H.
+      \]
+\item Nach Einschritt-Nichtexpansivität gilt \(\abs{-\theta_1 x - v}\le H\); daher folgt für \(\pm v_2\):
+      \[
+        \abs{v_2} = \theta_2\abs{-\theta_1 x - v} \le \theta_2 H \le \rho H.
+      \]
+\item Wegen \(x_2+v_2 = -\theta_1 x\) folgt für \(\pm(x_2+v_2)\):
+      \[
+        \abs{x_2+v_2} = \theta_1\abs{x} \le \theta_1 H \le \rho H.
+      \]
+\end{enumerate}
+Das Maximum aller drei Beträge ergibt exakt \(\norm{\boldsymbol{B}(\theta_2)\boldsymbol{B}(\theta_1)\boldsymbol{w}}_H\le\rho H\), also \eqref{eq:hex_2step}.
+
+Im nichtlinearen \(\Z\)-System mit isolierter Flachstelle \(v_1=0\) liefern \(d_1=r_1-v_0\) zunächst \(\abs{d_1}\le\abs{v_0}+\abs{r_1}\le H_0+\abs{r_1}\) und damit \(q\abs{v_2}\le p\abs{d_1}+c\le pH_0+p\abs{r_1}+c\). Mit \(d_2=r_2-v_2\) und \(q>0\) erhalten wir für die drei Hexagon-Komponenten an Schritt~\(2\):
+\begin{align*}
+  q\abs{d_2} &\le q\abs{r_2} + q\abs{v_2} \le pH_0 + p\abs{r_1} + q\abs{r_2} + c,\\
+  q\abs{v_2} &\le pH_0 + p\abs{r_1} + c \le pH_0 + p\abs{r_1} + q\abs{r_2} + c,\\
+  q\abs{d_2+v_2} &= q\abs{r_2} \le pH_0 + p\abs{r_1} + q\abs{r_2} + c \qquad (\text{da } 0\le q\abs{v_2}\le pH_0+p\abs{r_1}+c).
+\end{align*}
+Wegen \(q>0\) folgt \(q H_2 = \max(q\abs{d_2},q\abs{v_2},q\abs{d_2+v_2}) \le pH_0+p\abs{r_1}+q\abs{r_2}+c\).
+
+\emph{Teil~2 (Nicht-benachbarte Nilpotenz).}
+Aus \(\boldsymbol{B}(1)=\bigl(\begin{smallmatrix}-1 & -1\\ 1 & 0\end{smallmatrix}\bigr)\) berechnen wir direkt
+\[
+  \boldsymbol{B}(1)^2 = \begin{pmatrix} 0 & 1 \\ -1 & -1 \end{pmatrix}, \qquad
+  \boldsymbol{B}(1)^3 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = \boldsymbol{I}.
+\]
+Induktion nach \(k\in\N\) liefert \(\boldsymbol{B}(1)^{3k}=\boldsymbol{I}\). Da \(\boldsymbol{B}(0)=\bigl(\begin{smallmatrix}0 & -1\\ 0 & 0\end{smallmatrix}\bigr)\) quadratisch nilpotent ist (\(\boldsymbol{B}(0)^2=\bzero\)), folgt für alle \(k\in\N\) unmittelbar \(\boldsymbol{B}(0)\boldsymbol{B}(1)^{3k}\boldsymbol{B}(0)=\boldsymbol{B}(0)\boldsymbol{I}\boldsymbol{B}(0)=\boldsymbol{B}(0)^2=\bzero\).
+
+\emph{Teil~3 (Allgemeine \((p,q,c)\)-\(3K\)-Block-Kontraktion).}
+Wir beweisen zunächst für beliebiges \(n\in\N\) den 3-Schritt-Kontraktionsschritt
+\begin{equation}\label{eq:3step_pqc}
+  q H_{n+3} \le p H_n + (p+2q)M + c.
+\end{equation}
+Aus der Einschritt-Schranke \(H_{k+1}\le H_k+M\) folgen \(\abs{d_{n+1}}\le H_{n+1}\le H_n+M\) und \(\abs{d_{n+2}}\le H_{n+2}\le H_n+2M\). Einsetzen in \(q\abs{v_{k+1}}\le p\abs{d_k}+c\) liefert der Reihe nach
+\begin{align*}
+  q\abs{v_{n+1}} &\le p\abs{d_n}+c \le p H_n + c,\\
+  q\abs{v_{n+2}} &\le p\abs{d_{n+1}}+c \le p H_n + pM + c,\\
+  q\abs{d_{n+2}+v_{n+2}} &= q\abs{r_{n+2}-v_{n+1}} \le qM + q\abs{v_{n+1}} \le pH_n + qM + c,\\
+  q\abs{v_{n+3}} &\le p\abs{d_{n+2}}+c \le pH_n + 2pM + c \le pH_n + (p+2q)M + c,
+\end{align*}
+wobei zuletzt \(p<q\) benutzt wurde. Ferner gilt \(q\abs{d_{n+3}+v_{n+3}}=q\abs{r_{n+3}-v_{n+2}}\le qM + (pH_n+pM+c)\le pH_n+(p+2q)M+c\). Für die dritte Komponente \(d_{n+3}=r_{n+3}-(v_{n+3}+v_{n+2})\) liefert das Konvex-Hilfslemma wegen \(v_{n+3}\in\operatorname{conv}\{0,d_{n+2}\}\) die Abschätzung \(\abs{v_{n+3}+v_{n+2}}\le\max(\abs{v_{n+2}},\abs{d_{n+2}+v_{n+2}})\), mithin wegen \(p<q\)
+\[
+  q\abs{d_{n+3}} \le qM + \max\bigl(q\abs{v_{n+2}},\,q\abs{d_{n+2}+v_{n+2}}\bigr) \le qM + (pH_n+qM+c) = pH_n+2qM+c \le pH_n+(p+2q)M+c.
+\]
+Das Maximum aller drei Komponenten ergibt \eqref{eq:3step_pqc}.
+
+Nun folgt die \(3K\)-Formel per Induktion nach \(K\in\N\). Für \(K=0\) sind beide Seiten gleich \((q-p)H_0\). Im Schritt \(K\to K+1\) multipliziert man \eqref{eq:3step_pqc} bei \(n=3K\) mit \((q-p)q^K\ge 0\) und kombiniert mit der Induktionsvoraussetzung (multipliziert mit \(p\ge 0\)):
+\begin{align*}
+  (q-p)q^{K+1}H_{3K+3}
+  &\le p\bigl((q-p)q^K H_{3K}\bigr) + (q-p)q^K\bigl((p+2q)M+c\bigr)\\
+  &\le (q-p)p^{K+1}H_0 + \bigl(p(q^K-p^K)+(q-p)q^K\bigr)\bigl((p+2q)M+c\bigr)\\
+  &= (q-p)p^{K+1}H_0 + (q^{K+1}-p^{K+1})\bigl((p+2q)M+c\bigr).
+\end{align*}
+
+\emph{Teil~4 (Direkte Kopplung an reales \(Q^{(1)}=\KselfL(C)\)).}
+Für jedes \(0\le k<3K\) sei \(m:=n_0+k\). Subtraktion der Conolly-Rekursion \(C(m+2)=C(m+2-C(m+1))+C(m+1-C(m))\) von der \(Q^{(1)}\)-Rekursion \(Q^{(1)}(m+1)=Q^{(1)}(m+1-Q^{(1)}(m))+C(m+1-Q^{(1)}(m-1))\) ergibt identisch
+\begin{align*}
+  \Delta(m+1)
+  &= \underbrace{\Bigl(Q^{(1)}\bigl(m+1-Q^{(1)}(m)\bigr) - C\bigl(m+2-Q^{(1)}(m)\bigr)\Bigr)}_{=:r_{k+1}}\\
+  &\quad - \underbrace{\Bigl(C\bigl(m+2-C(m+1)\bigr)-C\bigl(m+2-Q^{(1)}(m)\bigr)\Bigr)}_{=v(m+1)}
+         - \underbrace{\Bigl(C\bigl(m+1-C(m)\bigr)-C\bigl(m+1-Q^{(1)}(m-1)\bigr)\Bigr)}_{=v(m)},
+\end{align*}
+also \(d_{k+1}=r_{k+1}-v_{k+1}-v_k\) mit \(\abs{r_{k+1}}\le M\) laut Quellschranke. Die Argumentdifferenz in \(v(m+1)\) lautet exakt \((m+2-C(m+1))-(m+2-Q^{(1)}(m))=Q^{(1)}(m)-C(m+1)=\Delta(m)\). Da \(C\) monoton mit Schrittweite \(\Delta C\in\{0,1\}\) wächst, gilt für alle \(a,b\ge 1\) stets \(C(b)-C(a)\in\operatorname{conv}\{0,b-a\}\), also \(v(m+1)\in\operatorname{conv}\{0,\Delta(m)\}\). Zudem liefern Satz~\ref{satz:4}(2) (schalenfrei) und Satz~\ref{satz:4}(3) (falls \(\abs{\Delta(m)}<2^g\)) ohne jede abstrakte Lipschitz-Annahme:
+\[
+  7\abs{v(m+1)} \le 4\abs{\Delta(m)} + 8
+  \qquad\text{bzw.}\qquad
+  2\abs{v(m+1)} \le \abs{\Delta(m)} + g.
+\]
+Wir setzen die Sequenz jenseits von \(3K\) trivial fort durch \(d_{\mathrm{ext}}(k):=\Delta(n_0+k)\) für \(k\le 3K\), \(d_{\mathrm{ext}}(3K+1):=-v(n_0+3K)\), \(d_{\mathrm{ext}}(k):=0\) für \(k>3K+1\), \(v_{\mathrm{ext}}(k):=v(n_0+k)\) für \(k\le 3K\) (sonst \(0\)) und \(r_{\mathrm{ext}}(k):=r_k\) für \(1\le k\le 3K\) (sonst \(0\)). Alle Bedingungen von Teil~3 bleiben damit für sämtliche \(k\in\N\) erfüllt:
+\begin{itemize}[leftmargin=1.5em,itemsep=0.06ex,topsep=0.12ex]
+\item Einsetzen von \((p,q,c)=(4,7,8)\) (\(q-p=3\), \((p+2q)M+c=18M+8\)) ergibt exakt \(3\cdot 7^K H(n_0+3K)\le 3\cdot 4^K H(n_0)+(7^K-4^K)(18M+8)\), d.\,h.\ Kontraktionsrate \((4/7)^K\) und asymptotischen Radius \(\tfrac{18M+8}{3}=6M+\tfrac{8}{3}\).
+\item Einsetzen von \((p,q,c)=(1,2,g)\) (\(q-p=1\), \((p+2q)M+c=5M+g\)) ergibt exakt \(2^K H(n_0+3K)\le H(n_0)+(2^K-1)(5M+g)\), d.\,h.\ Kontraktionsrate \((1/2)^K\) und Radius \(5M+g\).
+\end{itemize}
+
+\emph{Teil~5 (Explizite Bulk-Reduktion).}
+Aus \(\abs{Q^{(1)}(n)-C(n+1)}\le H\) folgen \(2C(n+1)-2H\le 2Q^{(1)}(n)\le 2C(n+1)+2H\). Mit \(n+1\le 2C(n+1)\le n+1+g\) und \(g\ge 2\) erhalten wir:
+\begin{align*}
+  2H \le 2^{g+1}-n-3 &\implies 2Q^{(1)}(n) \ge (n+1) - (2^{g+1}-n-3) = 2(n+2-2^g),\\
+  2H \le n-3\cdot 2^{g-1}+g-3 &\implies 2Q^{(1)}(n) \le (n+1+g) + (n-3\cdot 2^{g-1}+g-3) = 2\bigl(n-3\cdot 2^{g-2}+(g-1)\bigr),
+\end{align*}
+wobei \(2^{g+1}=2\cdot 2^g\) und \(2^{g-1}=2\cdot 2^{g-2}\) verwendet wurden. Division durch~\(2\) liefert \textup{(C-Right)} bzw.\ \textup{(C-Left)}.
+\end{proof}
+
+\subsection{\texorpdfstring{Erste-Hälfte-Lock-in und driftfreier Schalenend-Reset der oberen Geodäte \(V_K\)}{Erste-Hälfte-Lock-in und driftfreier Schalenend-Reset der oberen Geodäte Vₖ}}
+
+Zur Kontrolle oberer Ausreißer von \(Q^{(1)}\) betrachtet man die obere 1D-Geodäte \(V_K:\N\to\N\) mit \(V_K(1)=V_K(2)=1\) und \(V_K(n) := \max\bigl(V_K(n-1),\, V_K(n-Q^{(1)}(n-1)) + C(n-Q^{(1)}(n-2))\bigr)\) (\(n\ge 3\)).
+
+\begin{satz}[\(V_K\)-Erste-Hälfte-Lock-in, Schalenend-Reset und Driftfreiheit]\label{satz:6}
+\leanbar{Phase4Erdos422.\allowbreak satz6\ub vk\ub erste\ub haelfte\ub lockin\ub schalenend\ub reset\ub und\ub driftfreiheit}Für jede Conolly-Folge~\(C\), jede Folge~\(Q^{(1)}\) und jede zugehörige obere Geodäte~\(V_K\) gelten:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Teil~A (Monotonie und obere Hülle — kompakter Recap):} \(V_K\) ist schwach monoton auf \(\N_{\ge 1}\) und dominiert jede legale \(Q^{(1)}\)-Lösung punktweise: \(Q^{(1)}(n)\le V_K(n)\) für alle \(n\ge 1\).
+\item \emph{Teil~B (Exakter Erste-Hälfte-Lock-in auf~\(I_g^L=[2^g, 3\cdot 2^{g-1}-1]\)):} Gelten für \(g\ge 3\) der Schalenend-Reset \(V_K(2^g-1)=2^{g-1}\), der vorherige Lock-in \(V_K(2^{g-1}+s)=Q^{(1)}(2^{g-1}+s)\) (\(0\le s\le 2^{g-2}-1\)) sowie die aus Phase~2~\cite{paper03} bekannte Lock-in-Darstellung \(Q^{(1)}(2^g+r)=2^{g-1}+C(r+2)\) (\(0\le r\le 2^{g-1}-2\)), \(Q^{(1)}(3\cdot 2^{g-1}-1)=3\cdot 2^{g-2}\) und \(Q^{(1)}(2^g-2)=Q^{(1)}(2^g-1)=2^{g-1}\), so gilt ausnahmslos
+      \[
+        V_K(2^g+r) = Q^{(1)}(2^g+r) \qquad \forall\, 0\le r\le 2^{g-1}-1 \quad (\text{Null Geodäten-Exzess auf } I_g^L).
+      \]
+\item \emph{Teil~C (Exakter Schalenend-Reset und Null Schalendrift unter \textup{(C-Right)}):} Gelten für \(g\ge 3\) die Schalenanker \(Q^{(1)}(2^g-2)=Q^{(1)}(2^g-1)=V_K(2^g-2)=V_K(2^g-1)=2^{g-1}\), \(Q^{(1)}(3\cdot 2^{g-1}-2)=Q^{(1)}(3\cdot 2^{g-1}-1)=3\cdot 2^{g-2}\), \(V_K(3\cdot 2^{g-1}-1)\le 3\cdot 2^{g-2}\), die Lock-in-Formel für \(V_K\) auf \(I_g^L\), die Obergrenze \(Q^{(1)}(m)\le 2^{g-1}\) (\(m<2^g\)) \textbf{sowie als explizite Hypothese \textup{(C-Right)}} \(Q^{(1)}(k) \ge k + 2 - 2^g\) auf \([3\cdot 2^{g-1},\, 2^{g+1}-2]\), so folgen für die gesamte Schale~\(g\):
+      \begin{align*}
+        V_K(n) &\le 2^g \quad (n\in R_g), &
+        V_K(2^{g+1}-2) &= V_K(2^{g+1}-1) = 2^g,\\
+        V_K(n) + 2^{g-1}-1 &\le n \quad (2^g\le n < 2^{g+1}).
+      \end{align*}
+\item \emph{Teil~D (Unbedingter Induktionsanker \(g=3\)):} Aus den Anfangswerten \(Q^{(1)}(1)=Q^{(1)}(2)=1\) und der \(Q^{(1)}\)-Rekursion auf \([3,7]\) folgen \(V_K(4)=Q^{(1)}(4)\), \(V_K(5)=Q^{(1)}(5)\) und \(V_K(6)=V_K(7)=4\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir nutzen die in Satz~\ref{satz:4} bewiesene Conolly-Kernalgebra (\(C(2^g)=2^{g-1}\), Monotonie, Schrittweite \(\Delta C\in\{0,1\}\) und \(L_C\)-Äquivalenz \eqref{eq:conolly_equiv}).
+
+\emph{Teil~A (Monotonie und obere Hülle).}
+Aus \(V_K(1)=V_K(2)=1\) und \(V_K(m)=\max(V_K(m-1),\dots)\ge V_K(m-1)\) (\(m\ge 3\)) folgt per Induktion über \(b-a\ge 0\) sofort \(V_K(a)\le V_K(b)\) für alle \(1\le a\le b\). Die punktweise Dominanz \(Q^{(1)}(n)\le V_K(n)\) (\(n\ge 1\)) beweist man durch starke Induktion nach \(n\): Für \(n=1,2\) gilt Gleichheit \(1=1\); für \(n\ge 3\) garantiert die Legalität \(1\le n-Q^{(1)}(n-1)<n\) nach Induktionsvoraussetzung \(Q^{(1)}(n-Q^{(1)}(n-1))\le V_K(n-Q^{(1)}(n-1))\), also
+\[
+  Q^{(1)}(n) = Q^{(1)}\bigl(n-Q^{(1)}(n-1)\bigr) + C\bigl(n-Q^{(1)}(n-2)\bigr) \le V_K\bigl(n-Q^{(1)}(n-1)\bigr) + C\bigl(n-Q^{(1)}(n-2)\bigr) \le V_K(n).
+\]
+
+\emph{Teil~B (Exakter Erste-Hälfte-Lock-in auf \(I_g^L=[2^g, 3\cdot 2^{g-1}-1]\)).}
+Vorab wächst \(x\mapsto x-C(x+1)\) für \(x\ge 1\) schwach monoton, weil \(C(x+2)-C(x+1)\le 1\) gilt (und \(C(x+1)\le x\)). Wir beweisen \(V_K(2^g+r)=Q^{(1)}(2^g+r)\) durch Induktion über \(0\le r\le 2^{g-1}-1\):
+\begin{itemize}[leftmargin=1.5em,itemsep=0.08ex,topsep=0.14ex]
+\item \emph{Induktionsanfang \(r=0\):} Wegen \(Q^{(1)}(2^g-1)=2^{g-1}\) ist die linke Adresse bei \(2^g\) gleich \(2^g-Q^{(1)}(2^g-1)=2^{g-1}+0\), wo der vorherige Lock-in \(V_K(2^{g-1})=Q^{(1)}(2^{g-1})\) gilt. Der zweite Term im Maximum von \(V_K(2^g)\) stimmt daher exakt mit \(Q^{(1)}(2^g)=2^{g-1}+C(2)=2^{g-1}+1\) überein. Mit \(V_K(2^g-1)=2^{g-1}\le 2^{g-1}+1\) folgt \(V_K(2^g)=\max(2^{g-1},2^{g-1}+1)=Q^{(1)}(2^g)\).
+\item \emph{Induktionsschritt \(r\to r+1\) (\(r+1\le 2^{g-1}-1\)):} Nach Induktionsvoraussetzung gilt \(V_K(2^g+r)=Q^{(1)}(2^g+r)\).
+  \begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=0.04ex,topsep=0.1ex]
+  \item Ist \(r+1=2^{g-1}-1\) (also \(2^g+r+1=3\cdot 2^{g-1}-1\)), so gilt \(Q^{(1)}(2^g+r)=2^{g-1}+C(2^{g-1})=2^{g-1}+2^{g-2}=3\cdot 2^{g-2}=Q^{(1)}(3\cdot 2^{g-1}-1)\). Die linke Adresse beträgt \(2^g+(r+1)-3\cdot 2^{g-2}=2^{g-1}+(2^{g-2}-1)\), wo der vorherige Lock-in \(V_K=Q^{(1)}\) gilt; somit liefert der zweite Term im Maximum exakt \(Q^{(1)}(3\cdot 2^{g-1}-1)=3\cdot 2^{g-2}\), und \(V_K(3\cdot 2^{g-1}-1)=\max(3\cdot 2^{g-2},3\cdot 2^{g-2})=Q^{(1)}(3\cdot 2^{g-1}-1)\).
+  \item Ist \(r+1\le 2^{g-1}-2\), so gelten \(Q^{(1)}(2^g+r)=2^{g-1}+C(r+2)\) und \(Q^{(1)}(2^g+r+1)=2^{g-1}+C(r+3)\ge Q^{(1)}(2^g+r)\). Wegen \(C(r+2)\le r+1\) ist \(s:=(r+1)-C(r+2)\ge 0\), und die Monotonie von \(x\mapsto x-C(x+1)\) liefert zusammen mit \(C(2^{g-1}-1)=2^{g-2}\) (aus \(2^{g-1}-1\le 2C(2^{g-1}-1)\) und \(C(2^{g-1}-1)\le C(2^{g-1})=2^{g-2}\)):
+        \[
+          s \le (2^{g-1}-2) - C(2^{g-1}-1) = 2^{g-1}-2-2^{g-2} = 2^{g-2}-2 \le 2^{g-2}-1.
+        \]
+        Damit liegt die linke Adresse \(2^g+(r+1)-Q^{(1)}(2^g+r)=2^{g-1}+s\) im vorherigen Lock-in-Bereich, sodass der zweite Maximumterm gleich \(Q^{(1)}(2^g+r+1)\) ist. Wegen \(Q^{(1)}(2^g+r)\le Q^{(1)}(2^g+r+1)\) folgt \(V_K(2^g+r+1)=Q^{(1)}(2^g+r+1)\).
+  \end{enumerate}
+\end{itemize}
+
+\emph{Teil~C (Exakter Schalenend-Reset und globale Marge unter \textup{(C-Right)}).}
+Zunächst gilt die erweiterte \textup{(C-Right)}-Schranke \(Q^{(1)}(k)\ge k+2-2^g\) auch an den beiden Mittelpunktsankern \(k\in\{3\cdot 2^{g-1}-2,\,3\cdot 2^{g-1}-1\}\), denn dort gilt für \(g\ge 3\) unmittelbar \(Q^{(1)}(k)=3\cdot 2^{g-2}\ge 2^{g-1}+1\ge k+2-2^g\). Ferner ist \(C(m)\le C(2^g)=2^{g-1}\) für \(1\le m\le 2^g\).
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.08ex,topsep=0.14ex]
+\item \emph{Oberschranke \(Q^{(1)}(n)\le 2^g\) auf \(R_g=[3\cdot 2^{g-1},2^{g+1}-1]\):} Starke Induktion über \(n\in R_g\). Für die Vorgänger \(n-1\) und \(n-2\) gelten \(Q^{(1)}(n-1)\le 2^g\) und \(Q^{(1)}(n-2)\le 2^g\) (per Induktionsvoraussetzung oder Anker \(3\cdot 2^{g-2}\le 2^g\)). Mit dem erweiterten \textup{(C-Right)} folgen \(1\le n-Q^{(1)}(n-1)\le 2^g-1\) und \(1\le n-Q^{(1)}(n-2)\le 2^g\). Damit ergibt die Rekursion \(Q^{(1)}(n)=Q^{(1)}(n-Q^{(1)}(n-1))+C(n-Q^{(1)}(n-2))\le 2^{g-1}+2^{g-1}=2^g\).
+\item \emph{Oberschranke \(V_K(n)\le 2^g\) auf \(R_g\):} Induktion über \(k:=n-3\cdot 2^{g-1}\ge 0\). Für \(k=0\) ist \(V_K(3\cdot 2^{g-1}-1)\le 3\cdot 2^{g-2}\le 2^g\); für \(k>0\) gilt \(V_K(n-1)\le 2^g\) per Induktionsvoraussetzung. Nach~(a) und erweitertem \textup{(C-Right)} liegen die Adressen wieder in \(1\le n-Q^{(1)}(n-1)\le 2^g-1\) und \(1\le n-Q^{(1)}(n-2)\le 2^g\). Monotonie von \(V_K\) (Teil~A) und \(C\) liefert \(V_K(n-Q^{(1)}(n-1))\le V_K(2^g-1)=2^{g-1}\) und \(C(n-Q^{(1)}(n-2))\le C(2^g)=2^{g-1}\), also \(V_K(n)\le\max(2^g, 2^{g-1}+2^{g-1})=2^g\).
+\item \emph{Exakter Schalenend-Reset \(V_K(2^{g+1}-2)=V_K(2^{g+1}-1)=2^g\):} Zuerst halten wir \(C(2^g-2)=C(2^g-1)=2^{g-1}\) fest: die Obergrenze ist \(C(2^g)=2^{g-1}\), während \(s_2(2^{g-1}-1)=g-1\) wegen \(g\ge 3\) genau \(L_C(2^{g-1}-1)=2(2^{g-1}-1)-(g-1)+1=2^g-g<2^g-2\) ergibt, sodass \eqref{eq:conolly_equiv} sofort \(C(2^g-2)\ge 2^{g-1}\) erzwingt. An \(n=2^{g+1}-2\) liefern~(a) und erweitertes \textup{(C-Right)} für \(n-1=2^{g+1}-3\) und \(n-2=2^{g+1}-4\):
+      \[
+        2^g-1 \le Q^{(1)}(2^{g+1}-3) \le 2^g,\qquad
+        2^g-2 \le Q^{(1)}(2^{g+1}-4) \le 2^g.
+      \]
+      Daher liegen \(a_n:=n-Q^{(1)}(n-1)\in\{2^g-2,2^g-1\}\) und \(b_n:=n-Q^{(1)}(n-2)\in\{2^g-2,2^g-1,2^g\}\). Auf allen diesen Stellen nehmen \(V_K\) bzw.\ \(C\) exakt den Wert \(2^{g-1}\) an, womit \(V_K(2^{g+1}-2)\ge V_K(a_n)+C(b_n)=2^{g-1}+2^{g-1}=2^g\) folgt. Mit~(b) ergibt sich \(V_K(2^{g+1}-2)=2^g\), und Monotonie mit~(b) erzwingt \(2^g=V_K(2^{g+1}-2)\le V_K(2^{g+1}-1)\le 2^g\), also \(V_K(2^{g+1}-1)=2^g\).
+\item \emph{Globale Marge \(V_K(n)+2^{g-1}-1\le n\) auf \([2^g,2^{g+1}-1]\):} Für \(n\in R_g\) folgt aus~(b) sofort \(V_K(n)+2^{g-1}-1\le 3\cdot 2^{g-1}-1<n\). Für \(n=3\cdot 2^{g-1}-1\) liefert \(V_K(n)\le 3\cdot 2^{g-2}\) direkt \(V_K(n)+2^{g-1}-1\le 5\cdot 2^{g-2}-1\le 3\cdot 2^{g-1}-1=n\). Für \(n=2^g+r\) mit \(0\le r\le 2^{g-1}-2\) liefert der Lock-in \(V_K(2^g+r)=2^{g-1}+C(r+2)\le 2^{g-1}+(r+1)\), also \(V_K(n)+2^{g-1}-1\le 2^g+r=n\).
+\end{enumerate}
+
+\emph{Teil~D (Unbedingter Induktionsanker \(g=3\)).}
+Mit \(C(1)=C(2)=1\), \(C(3)=C(4)=2\) und \(Q^{(1)}(1)=Q^{(1)}(2)=V_K(1)=V_K(2)=1\) rechnen wir schrittweise aus:
+\begin{align*}
+  Q^{(1)}(3) &= Q^{(1)}(2)+C(2)=2, & V_K(3) &= \max\bigl(1,\,V_K(2)+C(2)\bigr)=2,\\
+  Q^{(1)}(4) &= Q^{(1)}(2)+C(3)=3, & V_K(4) &= \max\bigl(2,\,V_K(2)+C(3)\bigr)=3=Q^{(1)}(4),\\
+  Q^{(1)}(5) &= Q^{(1)}(2)+C(3)=3, & V_K(5) &= \max\bigl(3,\,V_K(2)+C(3)\bigr)=3=Q^{(1)}(5),\\
+  Q^{(1)}(6) &= Q^{(1)}(3)+C(3)=4, & V_K(6) &= \max\bigl(3,\,V_K(3)+C(3)\bigr)=4
+\end{align*}
+sowie abschließend
+\[
+  V_K(7) = \max\bigl(V_K(6),\,V_K(7-4)+C(7-3)\bigr) = \max\bigl(4,\,V_K(3)+C(4)\bigr) = \max(4,2+2)=4.\qedhere
+\]
+\end{proof}
+
+\emph{Abgrenzung.} Teil~A ist eine eigenständige kompakte Rekapitulation der elementaren Hülleneigenschaft; Teile~B--D sind neu. Teil~C belegt, dass \(V_K\) keinerlei säkulare Schalendrift akkumuliert, setzt aber \textup{(C-Right)} auf \(R_g\) ausdrücklich voraus; der unbedingte Abschluss von \textup{(C-Right)} im mittleren Bulk bleibt damit offen.
+
+\section{\texorpdfstring{Block III (Vektor 4C-1): Gekoppelte Unmöglichkeit für \(P=8,10\) und aperiodisches Bandbreitenverbot \(W\le 7\)}{Block III (Vektor 4C-1): Gekoppelte Unmöglichkeit für P = 8, 10 und aperiodisches Bandbreitenverbot W ≤ 7}}\label{sec:block3}
+
+Eine globale ganzzahlige Lösung \(Q:\Z\to\Z\) der Hofstadter-Rekursion \(Q(n)=Q(n-Q(n-1))+Q(n-Q(n-2))\) besitzt eine \emph{\(P\)-periodische Halbsteigung}, wenn \(E(n):=2Q(n)-n\) die Periodizität \(E(n+P)=E(n)\) (\(\forall n\in\Z\)) erfüllt. Mit \(a_n:=n-Q(n-1)\) und \(b_n:=n-Q(n-2)\) gelten \(2a_n=n+1-E(n-1)\), \(2b_n=n+2-E(n-2)\) sowie
+\begin{equation}\label{eq:res_eq}
+  2E(n) + E(n-1) + E(n-2) - 3 = 2E(a_n) + 2E(b_n).
+\end{equation}
+In Phase~3\footnote{Zum vollständigen amplitudenfreien Ausschluss aller ungeraden~\(P\) und \(P\in\{2,4,6\}\), den entkoppelten \(P=8\)-Gegenbeispielen sowie dem früheren Bandbreitenverbot \(W\le 5\) siehe~\cite{paper04}.} markierte \(P=8\) die scharfe Grenze entkoppelter reeller Elimination. Die Sätze~\ref{satz:7} und~\ref{satz:8} durchbrechen diese Grenze durch volle Nutzung der nichtlinearen Kopplung zwischen Adressresten \(a_n,b_n\) und den Werten \(E(n)\bmod P\).
+
+\subsection{\texorpdfstring{Gekoppelte Perioden \(P=8\) und \(P=10\): Ausschluss aller \(P\le 11\)}{Gekoppelte Perioden P = 8 und P = 10: Ausschluss aller P ≤ 11}}
+
+Für gerades \(P=2p\) (\(p\in\{4,5\}\)) gilt \(a_{n+2p}=a_n+p\) und \(b_{n+2p}=b_n+p\). Addition von \eqref{eq:res_eq} für \(n\) und \(n+2p\) mit der \(p\)-periodischen \emph{Galois-Summe} \(F(k):=E(k)+E(k+p)\) liefert unmittelbar
+\begin{equation}\label{eq:galois_sum}
+  2E(n) + E(n-1) + E(n-2) - 3 = F(a_n) + F(b_n) \qquad (n\in\Z),
+\end{equation}
+wobei \(a_n\bmod p\) und \(b_n\bmod p\) vollständig durch die Reste \(r_k:=E(k)\bmod 2p\) (Paritätszwang \(r_k\equiv k\pmod 2\)) bestimmt sind. Erneute Summation über \(n\) und \(n+p\) eliminiert \(E\) vollständig und ergibt ein lineares \(p\times p\)-System in \(\boldsymbol{F}=(F(0),\dots,F(p-1))^{\mathsf{T}}\):
+\begin{equation}\label{eq:F_system}
+  2F(n) + F(n-1) + F(n-2) - F(a_n) - F(b_n) - F(a_{n+p}) - F(b_{n+p}) = 6 \qquad (n\in\Z/p\Z).
+\end{equation}
+
+\begin{satz}[Amplitudenfreie gekoppelte Unmöglichkeit von \(P=8\)]\label{satz:7}
+\leanbar{Phase4Erdos422.\allowbreak satz7\ub gekoppelte\ub periode\ub 8\ub unmoeglichkeit}Es existiert keine globale ganzzahlige Lösung \(Q:\Z\to\Z\) der Hofstadter-Rekursion mit \(8\)-periodischer Halbsteigung \(2Q(n+8)-(n+8)=2Q(n)-n\) (\(\forall n\in\Z\)).
+\end{satz}
+
+\begin{proof}
+Angenommen, es existiert eine globale ganzzahlige Lösung \(Q:\Z\to\Z\) von \eqref{eq:hofstadter} mit \(8\)-periodischer Halbsteigung \(E(n):=2Q(n)-n\), also \(E(n+8)=E(n)\) für alle \(n\in\Z\). Durch Induktion nach dem Quotienten \(n/8\in\Z\) gilt \(E(n)=E(n\bmod 8)\) für alle \(n\in\Z\) (\texttt{periodic\ub mod}). Setzen wir \(a_n:=n-Q(n-1)\) und \(b_n:=n-Q(n-2)\), so ergeben sich aus \(2Q(k)=k+E(k)\) identisch
+\[
+  2a_n = n + 1 - E(n-1), \qquad 2b_n = n + 2 - E(n-2)
+\]
+und nach Einsetzen in \(4Q(n)=4Q(a_n)+4Q(b_n)\) die Residuengleichung \eqref{eq:res_eq}:
+\[
+  2E(n) + E(n-1) + E(n-2) - 3 = 2E(a_n) + 2E(b_n).
+\]
+Wegen \(E(n+8)=E(n)\) folgen unmittelbar \(a_{n+8}=a_n+4\) und \(b_{n+8}=b_n+4\). Die Galois-Summe \(F(k):=E(k)+E(k+4)\) ist damit \(4\)-periodisch: \(F(k+4)=E(k+4)+E(k+8)=F(k)\), hängt also allein von \(k\bmod 4\) ab. Addiert man \eqref{eq:res_eq} für \(n\) und \(n+8\) und dividiert durch~\(2\), so erhält man exakt \eqref{eq:galois_sum}:
+\begin{equation}\label{eq:p8_galois}
+  2E(n) + E(n-1) + E(n-2) - 3 = F(a_n) + F(b_n) \qquad (\forall n\in\Z).
+\end{equation}
+
+\emph{Schritt~1 (Paritätsparametrisierung und unbekanntenfreier \(\bmod\,8\)-Filter).}
+Für \(k\in\{0,\dots,7\}\) setze \(r_k:=E(k)\bmod 8\in\{0,\dots,7\}\). Aus \(E(k)=2Q(k)-k\equiv k\pmod 2\) folgt \(r_k\equiv k\pmod 2\), sodass eindeutig \(q_k:=\lfloor r_k/2\rfloor\in\{0,1,2,3\}\) mit \(r_k=2q_k+(k\bmod 2)\) existieren; es gibt genau \(4^8=65\,536\) solche Tupel \((q_0,\dots,q_7)\). Da \(2a_n=n+1-E(n-1)\equiv n+9-r_{(n+7)\bmod 8}\pmod 8\) gerade ist und der Zähler \(n+9-r_{(n+7)\bmod 8}\ge 2\) nichtnegativ bleibt, liegen die Adressreste modulo~\(4\) deterministisch fest durch
+\[
+  a_n^{(4)} := \left\lfloor\frac{n+9-r_{(n+7)\bmod 8}}{2}\right\rfloor \bmod 4 = a_n\bmod 4,\qquad
+  b_n^{(4)} := \left\lfloor\frac{n+10-r_{(n+6)\bmod 8}}{2}\right\rfloor \bmod 4 = b_n\bmod 4.
+\]
+Mit \(f_j:=(r_j+r_{j+4})\bmod 8 \equiv F(j)\pmod 8\) (\(j\in\{0,1,2,3\}\)) erzwingt die Reduktion von \eqref{eq:p8_galois} modulo~\(8\) (mit \(-3\equiv 5\pmod 8\)) die acht rein in \((q_0,\dots,q_7)\) geschlossenen Kongruenzen
+\begin{equation}\label{eq:p8_mod8}
+  2r_n + r_{(n+7)\bmod 8} + r_{(n+6)\bmod 8} + 5 \equiv f_{a_n^{(4)}} + f_{b_n^{(4)}} \pmod 8 \qquad (n=0,\dots,7).
+\end{equation}
+
+\emph{Schritt~2 (Exakte \(4\times 4\)-Kofaktor-Identität).}
+Addiert man \eqref{eq:p8_galois} an \(n\) und \(n+4\) für \(n\in\{0,1,2,3\}\), so entsteht das \(4\times 4\)-System \eqref{eq:F_system}:
+\[
+  2F(n) + F\bigl((n+3)\bmod 4\bigr) + F\bigl((n+2)\bmod 4\bigr)
+  - F\bigl(a_n^{(4)}\bigr) - F\bigl(b_n^{(4)}\bigr)
+  - F\bigl(a_{n+4}^{(4)}\bigr) - F\bigl(b_{n+4}^{(4)}\bigr) = 6.
+\]
+Da die Koeffizientensumme jeder Zeile \(2+1+1-1-1-1-1=0\) beträgt, lässt sich in jedem Term \(F(x)\) durch \(F(x)-F(0)\) ersetzen (\texttt{f\ub eq\ub coeff\ub row}). Mit dem Differenzvektor \(\boldsymbol{u}:=\bigl(F(1)-F(0),\,F(2)-F(0),\,F(3)-F(0)\bigr)^{\mathsf{T}}\in\Z^3\) und der Matrix \(\boldsymbol{C}=(c_{n,k})_{0\le n\le 3,\,1\le k\le 3}\in\Z^{4\times 3}\),
+\[
+  c_{n,k} := 2\delta_{n,k} + \delta_{(n+3)\bmod 4,k} + \delta_{(n+2)\bmod 4,k}
+             - \delta_{a_n^{(4)},k} - \delta_{b_n^{(4)},k}
+             - \delta_{a_{n+4}^{(4)},k} - \delta_{b_{n+4}^{(4)},k},
+\]
+schreibt sich das System kompakt als \(\boldsymbol{C}\boldsymbol{u}=6\,\bone\). Sei \(\boldsymbol{C}^{(i)}\in\Z^{3\times 3}\) die durch Streichen von Zeile~\(i\) entstehende Teilmatrix, \(w_i:=(-1)^i\det(\boldsymbol{C}^{(i)})\in\Z\) (\(i=0,1,2,3\)) und \(\boldsymbol{w}:=(w_0,w_1,w_2,w_3)^{\mathsf{T}}\in\Z^4\). Für jedes \(k\in\{1,2,3\}\) ist \(\sum_{i=0}^3 w_i c_{i,k}\) die Laplace-Entwicklung der \(4\times 4\)-Determinante \(\det\bigl(\boldsymbol{c}_{\cdot,k}\,\big|\,\boldsymbol{C}\bigr)=0\) (zwei identische Spalten), also gilt identisch \(\boldsymbol{w}^{\mathsf{T}}\boldsymbol{C}=\bzero^{\mathsf{T}}\) (\texttt{cofactor\ub linear\ub vanish}). Linksmultiplikation von \(\boldsymbol{C}\boldsymbol{u}=6\,\bone\) mit \(\boldsymbol{w}^{\mathsf{T}}\) liefert
+\[
+  6\sum_{i=0}^3 w_i = \boldsymbol{w}^{\mathsf{T}}(6\,\bone) = \boldsymbol{w}^{\mathsf{T}}(\boldsymbol{C}\boldsymbol{u}) = (\boldsymbol{w}^{\mathsf{T}}\boldsymbol{C})\boldsymbol{u} = 0,
+\]
+also zwingend \(\sum_{i=0}^3 w_i = 0\).
+
+\emph{Schritt~3 (Erschöpfende Zertifizierung).}
+Die im Lean-4-Kernel über alle \(16\) Scheiben \((q_0,q_1)\in\{0,1,2,3\}^2\) rein per \texttt{by decide} bewiesene Aussage \texttt{refuteTupleP8\ub all} prüft für jedes der \(4^8=65\,536\) Tupel \((q_0,\dots,q_7)\), dass entweder mindestens eine der acht Kongruenzen \eqref{eq:p8_mod8} verletzt ist (\(65\,448\)~Tupel) oder — bei sämtlichen \(88\) verbleibenden Überlebenden — die Kofaktorsumme \(\sum_{i=0}^3 w_i\neq 0\) gilt. Beide Alternativen widersprechen den Schritten~1 und~2.
+\end{proof}
+
+\begin{satz}[Amplitudenfreie gekoppelte Unmöglichkeit von \(P=10\)]\label{satz:8}
+\leanbar{Phase4Erdos422.\allowbreak satz8\ub gekoppelte\ub periode\ub 10\ub unmoeglichkeit}Es existiert keine globale ganzzahlige Lösung \(Q:\Z\to\Z\) der Hofstadter-Rekursion mit \(10\)-periodischer Halbsteigung \(2Q(n+10)-(n+10)=2Q(n)-n\) (\(\forall n\in\Z\)). Zusammen mit der allgemeinen \(\mathbb{F}_2\)-Obstruktion für alle ungeraden~\(P\) und den Ergebnissen für \(P=2,4,6\)~\cite{paper04} sowie Satz~\ref{satz:7} sind damit \textbf{alle Perioden \(P\le 11\)} amplitudenfrei ausgeschlossen.
+\end{satz}
+
+\begin{proof}
+Angenommen, es existiert eine globale ganzzahlige Lösung \(Q:\Z\to\Z\) von \eqref{eq:hofstadter} mit \(E(n+10)=E(n)\) für \(E(n)=2Q(n)-n\). Vollständig analog zu Satz~\ref{satz:7} folgen \(a_{n+10}=a_n+5\), \(b_{n+10}=b_n+5\), die \(5\)-Periodizität der Galois-Summe \(F(k):=E(k)+E(k+5)\) sowie die Identität \eqref{eq:galois_sum}: \(2E(n)+E(n-1)+E(n-2)-3=F(a_n)+F(b_n)\) für alle \(n\in\Z\).
+
+\emph{Schritt~1 (Paritätszerlegung und Reduktion modulo~\(5\)).}
+Setze \(r_k:=E(k)\bmod 10\in\{0,\dots,9\}\). Wegen \(r_k\equiv k\pmod 2\) gibt es eindeutige \(q_k:=\lfloor r_k/2\rfloor\in\{0,1,2,3,4\}\) mit \(r_k=2q_k+(k\bmod 2)\). Die Adressreste modulo~\(5\) lauten exakt
+\[
+  a_n^{(5)} := \left\lfloor\frac{n+11-r_{(n+9)\bmod 10}}{2}\right\rfloor \bmod 5 = a_n\bmod 5,\qquad
+  b_n^{(5)} := \left\lfloor\frac{n+12-r_{(n+8)\bmod 10}}{2}\right\rfloor \bmod 5 = b_n\bmod 5.
+\]
+Für \(k\in\{0,\dots,4\}\) definiere \(f_k:=(q_k+q_{k+5})\bmod 5\in\{0,\dots,4\}\). Da \(k\) und \(k+5\) entgegengesetzte Parität besitzen, gilt
+\[
+  F(k) \equiv r_k + r_{k+5} = 2(q_k+q_{k+5}) + 1 \equiv 2f_k + 1 \pmod{10}.
+\]
+Setzt man \(r_k=2q_k+(k\bmod 2)\) und \(F(j)\equiv 2f_j+1\pmod{10}\) in \eqref{eq:galois_sum} modulo~\(10\) ein, so lautet der Paritätsbeitrag auf der linken Seite für gerades~\(n\) genau \(0+1+0-3=-2\), für ungerades~\(n\) genau \(2+0+1-3=0\), während die rechte Seite stets \(2(f_{a_n^{(5)}}+f_{b_n^{(5)}})+2\) ergibt. Division der Kongruenz modulo~\(10\) durch~\(2\) führt für jedes \(n\in\{0,\dots,9\}\) auf die exakte \(\bmod\,5\)-Kongruenz
+\begin{equation}\label{eq:p10_mod5}
+  2q_n + q_{(n+9)\bmod 10} + q_{(n+8)\bmod 10} \equiv f_{a_n^{(5)}} + f_{b_n^{(5)}} + c_n \pmod 5,
+  \qquad c_n := \begin{cases} 2, & n\text{ gerade},\\ 1, & n\text{ ungerade}. \end{cases}
+\end{equation}
+
+\emph{Schritt~2 (Verlustfreie \(2^{-1}\equiv 3\pmod 5\)-Inversion von \(5^{10}\) auf \(5^7\) Tupel).}
+Da \(3\cdot 2=6\equiv 1\pmod 5\), löst jede Kongruenz \(2q+q_1+q_2\equiv\mathrm{rhs}\pmod 5\) für \(q,q_1,q_2\in\{0,\dots,4\}\) eindeutig nach \(q=\bigl(3(\mathrm{rhs}+10-q_1-q_2)\bigr)\bmod 5\) auf (\texttt{inv2\ub mod5}). Bei vorgegebenem \(7\)-Tupel \((f_0,f_1,f_2,f_3,f_4,q_0,q_1)\in\{0,\dots,4\}^7\) hängen \(a_2^{(5)}\) und \(b_2^{(5)}\) allein von \(r_1,r_0\) ab, sodass \eqref{eq:p10_mod5} bei \(n=2\) eindeutig \(q_2\) (und damit \(r_2=2q_2\)) bestimmt; sukzessive legt \eqref{eq:p10_mod5} bei \(n=3\) eindeutig \(q_3\) (über \(r_2,r_1\)) und bei \(n=4\) eindeutig \(q_4\) (über \(r_3,r_2\)) fest. Schließlich bestimmt \(f_k\equiv q_k+q_{k+5}\pmod 5\) eindeutig \(q_{k+5}=(f_k+5-q_k)\bmod 5\) für \(k=0,\dots,4\) (\texttt{sub\ub mod5}). Somit ist das gesamte \(10\)-Tupel \((q_0,\dots,q_9)\) deterministisch durch \((f_0,\dots,f_4,q_0,q_1)\in\{0,\dots,4\}^7\) festgelegt (\(5^7=78\,125\) statt \(5^{10}=9\,765\,625\) Fälle).
+
+\emph{Schritt~3 (Lineares \(5\times 5\)-System und Farkas-Soundness).}
+Addition von \eqref{eq:galois_sum} bei \(n\) und \(n+5\) (\(n=0,\dots,4\)) ergibt das \(5\times 5\)-System \(\boldsymbol{M}\boldsymbol{F}=6\,\bone\) aus \eqref{eq:F_system} für \(\boldsymbol{F}=\bigl(F(0),\dots,F(4)\bigr)^{\mathsf{T}}\in\Z^5\) mit Matrixeinträgen
+\[
+  M_{n,k} := 2\delta_{n,k} + \delta_{(n+4)\bmod 5,k} + \delta_{(n+3)\bmod 5,k}
+             - \delta_{a_n^{(5)},k} - \delta_{b_n^{(5)},k}
+             - \delta_{a_{n+5}^{(5)},k} - \delta_{b_{n+5}^{(5)},k}.
+\]
+Erfüllt ein ganzzahliger Vektor \(\boldsymbol{u}=(u_0,u_1,u_2,u_3,u_4)^{\mathsf{T}}\in\Z^5\) sowohl die Gewichtssumme \(\sum_{n=0}^4 u_n=5\) als auch alle fünf Spaltengleichungen \((\boldsymbol{u}^{\mathsf{T}}\boldsymbol{M})_k=\sum_{n=0}^4 u_n M_{n,k}=0\) (\(k=0,\dots,4\)), so liefert Linksmultiplikation von \(\boldsymbol{M}\boldsymbol{F}=6\,\bone\) mit \(\boldsymbol{u}^{\mathsf{T}}\) den sofortigen Widerspruch (\texttt{farkas5\ub contradiction}):
+\[
+  30 = 6\sum_{n=0}^4 u_n = \boldsymbol{u}^{\mathsf{T}}(6\,\bone) = \boldsymbol{u}^{\mathsf{T}}(\boldsymbol{M}\boldsymbol{F}) = \sum_{k=0}^4 \bigl(\boldsymbol{u}^{\mathsf{T}}\boldsymbol{M}\bigr)_k F(k) = 0.
+\]
+
+\emph{Schritt~4 (Erschöpfende Zertifizierung der \(11\) Überlebenden durch sechs Farkas-Vektoren).}
+Der Lean-4-Kernel prüft in \(25\) Scheiben \texttt{checkSliceP10} für \((f_0,f_1)\in\{0,\dots,4\}^2\) rein per \texttt{by decide} (\texttt{refuteTupleP10\ub farkas}), dass jedes der \(5^7=78\,125\) Tupel entweder mindestens eine der sieben verbleibenden \(\bmod\,5\)-Kongruenzen \eqref{eq:p10_mod5} für \(n\in\{5,6,7,8,9,0,1\}\) verletzt (\(78\,114\)~Tupel) oder — bei allen \(11\) verbleibenden Überlebenden — mindestens einer der sechs expliziten Vektoren
+\begin{align*}
+  \boldsymbol{u}_0 &= (1,1,1,1,1)^{\mathsf{T}}, &
+  \boldsymbol{u}_1 &= (2,1,1,0,1)^{\mathsf{T}}, &
+  \boldsymbol{u}_2 &= (1,2,1,1,0)^{\mathsf{T}},\\
+  \boldsymbol{u}_3 &= (0,1,2,1,1)^{\mathsf{T}}, &
+  \boldsymbol{u}_4 &= (1,0,1,2,1)^{\mathsf{T}}, &
+  \boldsymbol{u}_5 &= (1,1,0,1,2)^{\mathsf{T}}
+\end{align*}
+(d.\,h.\ \(\boldsymbol{u}_0\) und alle fünf zyklischen Rotationen von \((2,1,1,0,1)^{\mathsf{T}}\), jeweils mit Gewichtssumme \(\sum_{n=0}^4 u_n=5\)) die Spaltenbedingung \(\boldsymbol{u}_j^{\mathsf{T}}\boldsymbol{M}=\bzero^{\mathsf{T}}\) erfüllt. Nach Schritt~3 folgt stets der Widerspruch \(30=0\). Zusammen mit den bereits bewiesenen Ausschlüssen für alle ungeraden~\(P\) und \(P\in\{2,4,6\}\)~\cite{paper04} sowie \(P=8\) (Satz~\ref{satz:7}) sind alle Perioden \(P\le 11\) widerlegt.
+\end{proof}
+
+\subsection{\texorpdfstring{Aperiodisches Bandbreitenverbot bis \(W\le 7\)}{Aperiodisches Bandbreitenverbot bis W ≤ 7}}
+
+Mit dem oberen Defekt \(\Delta(n):=(L+W)-(2Q(n)-n)\in\{0,\dots,W\}\) transformiert sich die Hofstadter-Rekursion um eine obere Randstelle \(\Delta(m)=0\) (\(C:=L+W\)) in zwei zentrierte Generationengleichungen für \(X(s):=\Delta(2m+C+s)\), \(Y(j):=\Delta(m+j)\) und die Großelternfolge \(Z(u):=\Delta\bigl(\frac{m-C}{2}+u\bigr)\):
+\begin{align}
+  2Y\Bigl(\tfrac{t+1+X(t-1)}{2}\Bigr) + 2Y\Bigl(\tfrac{t+2+X(t-2)}{2}\Bigr) &= 2X(t) + X(t-1) + X(t-2) + 3,\label{eq:xy_eq}\\
+  2Z\Bigl(\tfrac{j+1+Y(j-1)}{2}\Bigr) + 2Z\Bigl(\tfrac{j+2+Y(j-2)}{2}\Bigr) &= 2Y(j) + Y(j-1) + Y(j-2) + 3.\label{eq:yz_eq}
+\end{align}
+Jede lokale Nachbarschaftseinschränkung um eine Nullstelle \(\Delta(m)=0\) — kodiert als Regel \(\mathrm{Rule}(l_{-2},\allowbreak l_{-1},\allowbreak h_{-1},\allowbreak l_{+1},\allowbreak l_{+2})\) für \(l_{-2}\le\Delta(m-2)\), \(l_{-1}\le\Delta(m-1)\le h_{-1}\), \(l_{+1}\le\Delta(m+1)\) und \(l_{+2}\le\Delta(m+2)\) — wirkt selbstreferentiell auf alle Nullstellen im \(X\)-Fenster zurück und verschärft sich iterativ zum Widerspruch.
+
+\begin{satz}[Unbedingtes aperiodisches Bandbreitenverbot \(W\le 7\)]\label{satz:9}
+\leanbar{Phase4Erdos422.\allowbreak satz9\ub aperiodisches\ub bandbreitenverbot\ub w6\ub und\ub w7}Für jede schließliche ganzzahlige Hofstadter-Lösung \(Q:\Z\to\Z\) (rekursiv ab \(K_0\)) gelten:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Randklassen-Elimination (\(W=6\to 5\) und \(W=7\to 6\)):} Liegt \(2Q(k)-k\) für alle \(k\ge K_0\) in \([L,L+W]\) (\(W\in\{6,7\}\)), so existiert ein \(K_1\ge K_0\) mit \(2Q(k)-k\in[L,L+W-1]\) für alle \(k\ge K_1\).
+\item \emph{Unbedingte Unmöglichkeit von \(W=6\) und \(W=7\):} Es gibt weder für \(Q:\Z\to\Z\) noch für irgendeine globale legale natürliche Hofstadter-Folge \(Q:\N\to\N\) (bei beliebigen Anfangswerten auf \([1,N_0-1]\)) Zahlen \(L\in\Z\) und \(K_0\) mit \(L\le 2Q(k)-k\le L+7\) für alle \(k\ge K_0\). Insbesondere gilt für jede globale legale Lösung unbedingt:
+      \begin{equation}\label{eq:bandbreite_8}
+        \limsup_{k\to\infty}\bigl(2Q(k)-k\bigr) - \liminf_{k\to\infty}\bigl(2Q(k)-k\bigr) \ge 8.
+      \end{equation}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen zuerst die Soundness des selbstreferentiellen zentrierten \(X\to Y\to Z\)-Fixpunkt-Bootstraps für alle Bandbreiten \(W\le 7\) und wenden sie anschließend auf die Kaskaden für \(W=6\), \(W=7\) und \(W\le 5\) sowie auf natürliche Hofstadter-Folgen an.
+
+\emph{Schritt~1 (Herleitung der zentrierten \(X\to Y\to Z\)-Gleichungen und Paritätssektoren).}
+Sei \(Q:\Z\to\Z\) ab \(K_0\) rekursiv mit \(L\le 2Q(k)-k\le L+W\) (\(k\ge K_0\), \(W\le 7\)). Setze \(C:=L+W\) und \(\Delta(n):=C-(2Q(n)-n)\), sodass \(0\le\Delta(n)\le W\) für alle \(n\ge K_0\). Einsetzen von \(2Q(n)=n+C-\Delta(n)\) in \(4Q(k)=4Q(k-Q(k-1))+4Q(k-Q(k-2))\) ergibt unmittelbar die exakte Defektgleichung (\texttt{delta\ub eq}):
+\[
+  2\Delta\bigl(k-Q(k-1)\bigr) + 2\Delta\bigl(k-Q(k-2)\bigr) = 2\Delta(k) + \Delta(k-1) + \Delta(k-2) + 3.
+\]
+Sei nun \(m\in\Z\) eine obere Randstelle mit \(\Delta(m)=0\). Dann gilt \(C+m=2Q(m)\), sodass \(m\equiv C\pmod 2\) und \(c:=(m-C)/2\in\Z\) ganzzahlig ist. Für die zentrierten Folgen \(X(s):=\Delta(2m+C+s)\), \(Y(j):=\Delta(m+j)\) (mit \(Y(0)=\Delta(m)=0\)) und \(Z(u):=\Delta(c+u)\) berechnen sich die Elternadressen an \(k=2m+C+t\) zu
+\[
+  (2m+C+t)-Q(2m+C+t-1) = m + \frac{t+1+X(t-1)}{2}, \qquad
+  (2m+C+t)-Q(2m+C+t-2) = m + \frac{t+2+X(t-2)}{2},
+\]
+und an \(k=m+j\) zu \(c+\frac{j+1+Y(j-1)}{2}\) bzw.\ \(c+\frac{j+2+Y(j-2)}{2}\). Einsetzen in die Defektgleichung liefert exakt \eqref{eq:xy_eq} und \eqref{eq:yz_eq} (\texttt{centered\ub xy\ub eq}, \texttt{centered\ub yz\ub eq}). Wegen \(\Delta(n)=C+n-2Q(n)\equiv C+n\pmod 2\) und \(C+m\equiv 0\pmod 2\) gelten die Paritätsinvarianten
+\[
+  X(t) \equiv t \pmod 2, \qquad
+  Y(j) \equiv j \pmod 2, \qquad
+  Z(u) \equiv u + p \pmod 2,
+\]
+wobei \(p:=(C+c)\bmod 2\in\{0,1\}\) den Paritätssektor der Großelternebene bezeichnet. Gilt eine Nachbarschaftsregel \(r=\mathrm{Rule}(l_{-2},l_{-1},h_{-1},l_{+1},l_{+2})\) für alle Nullstellen \(k\ge K\ge K_0\) (\texttt{RuleHolds}), so garantiert die Schwelle
+\[
+  m \ge K_{\mathrm{next}} := \max\bigl(0,\, K_0+10,\, 2K_0+C+10,\, K-C+20\bigr),
+\]
+dass sämtliche abgefragten Argumente \(2m+C+t\) (\(t\in[-12,-1]\)), \(m+j\) (\(j\in[-5,4]\)) und \(c+u\) (\(u\in[-1,6]\)) mindestens \(K_0\) sind, alle \(X\)-Paare und \(X\)-Tripel im Fenster \(t\in[-10,-1]\) ab \(K\) liegen (also \texttt{okPair} und \texttt{okTriple} erfüllen), und wegen \(0\le X,Y\le W\le 7\) alle auftretenden \(Y\)-Indizes in \([-5,4]\) sowie alle \(Z\)-Indizes für \(j\in[-2,3]\) in \([-1,6]\) liegen.
+
+\emph{Schritt~2 (Soundness des \(X\to Y\to Z\)-Fixpunkt-Bootstraps \texttt{window\ub step}).}
+Partielle Belegungen \(y\in\texttt{YPart}\) auf \([-5,4]\) (mit festem \(y(0)=0\)) und \(z\in\texttt{ZPart}\) auf \([-1,6]\) heißen konsistent mit \(Y\) bzw.\ \(Z\) (\texttt{YMatches Y y}, \texttt{ZMatches Z z}), wenn jeder gesetzte Eintrag mit dem tatsächlichen Funktionswert übereinstimmt.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.06ex,topsep=0.12ex]
+\item \emph{Großeltern-\(Z\)-Realisierbarkeit (\texttt{stepZ\ub sound}, \texttt{checkZList\ub sound}):} Für eine Großelterngleichung \(Z(u_1)+Z(u_2)=s\) prüft \texttt{stepZ W p u1 u2 s z k} je nach bereits gesetzten Einträgen von \(z\) die Summengleichheit, ergänzt den fehlenden Partner deterministisch (mit Bereichs- und Paritätsprüfung \texttt{parOk}), halbiert bei \(u_1=u_2\) oder bildet im unbekannten Fall \(u_1\neq u_2\) die Disjunktion \texttt{anyNatLe W} über alle zulässigen \(v_1\le\min(W,s)\) mit \(v_2=s-v_1\le W\). Da der reale Wert \(Z(u_1)\in[0,W]\) diese Bedingungen erfüllt, liefert \(\texttt{stepZ}=\texttt{false}\) zwingend eine mit \(Z\) konsistente Fortsetzung \(z'\) mit \(k(z')=\texttt{false}\). Induktion entlang \(j\in[-2,-1,0,1,2,3]\) beweist: Gibt \texttt{checkZReal W y} (= Disjunktion von \texttt{checkZList} für \(p=0\) und \(p=1\) ab \texttt{ZPart.empty}) den Wert \texttt{false} zurück, so existiert im realen Paritätssektor \(p\in\{0,1\}\) ein Widerspruch, d.\,h.\ das \(Y\)-Profil \(y\) besitzt keine Großeltern-Realisierung \(Z\).
+\item \emph{\(Y\)-Ausbreitung (\texttt{stepY\ub sound}):} Dual prüft \texttt{stepY W i1 i2 s y k} für \(Y(i_1)+Y(i_2)=s\) durch Konjunktion \texttt{allNatLe W} sämtliche zulässigen Belegungen von \((Y(i_1),Y(i_2))\). Gibt \texttt{stepY} den Wert \texttt{true} zurück, so existiert eine mit dem realen \(Y\) konsistente Fortsetzung \(y'\) mit \(k(y')=\texttt{true}\).
+\item \emph{Fenster-Soundness (\texttt{refuteCentered\ub sound}, \texttt{window\ub step}):} Induktion über die verbleibende Fensterlänge \(\mathrm{rem}\) beweist: Gilt \(\texttt{refuteWindow W r goal } t_{\min}\;\mathrm{len}=\texttt{true}\) (d.\,h.\ alle paritäts- und regelkonformen \(X\)-Startpaare und \(X\)-Fortsetzungen im Fenster \([t_{\min},t_{\min}+\mathrm{len}-1]\subseteq[-10,-1]\) münden am Blatt \(\mathrm{rem}=0\) in \(\texttt{goal } y \lor \neg\texttt{checkZReal W y}\)), so existiert zu jedem \(m\ge K_{\mathrm{next}}\) mit \(\Delta(m)=0\) eine mit \(Y(j)=\Delta(m+j)\) konsistente Belegung \(y'\) mit \(\texttt{goal } y'=\texttt{true}\) — denn \(\texttt{checkZReal W } y'=\texttt{false}\) ist nach~(a) unmöglich.
+\end{enumerate}
+
+\emph{Schritt~3 (Teil~1: Zertifizierte Bootstrap-Kaskaden für \(W=6\to 5\) und \(W=7\to 6\)).}
+Startpunkt ist stets die triviale Regel \(\mathrm{Rule}(0,0,7,0,0)\), die ab \(K_0+2\) direkt aus \(0\le\Delta(k)\le W\le 7\) gilt.
+\begin{itemize}[leftmargin=1.5em,itemsep=0.06ex,topsep=0.12ex]
+\item \emph{Fall \(W=6\) (2-Schritt-Elimination auf \([-8,-2]\), Länge~\(7\)):} Zwei Anwendungen von \texttt{window\ub step} mit den per \texttt{by decide} geprüften Zertifikaten \texttt{cert\ub w6\ub step1} und \texttt{cert\ub w6\ub step2} (Tabelle~\ref{tab:bootstrapW67}): Schritt~1 liefert ab \(K_1\) bei \(\Delta(m)=0\) ein konsistentes \(y'\) mit \(y'(-1)\ge 3\), also \(\Delta(m-1)\ge 3\), was \(\mathrm{Rule}(0,3,7,0,0)\) ab \(K_1\) etabliert. Schritt~2 widerlegt \(\mathrm{Rule}(0,3,7,0,0)\) ab \(K_2\) gegen \texttt{goalFalse} (stets \texttt{false}); damit kann \(\Delta(k)=0\) für \(k\ge K_2\) nicht mehr auftreten, also \(L\le 2Q(k)-k\le L+5\).
+\item \emph{Fall \(W=7\) (5-Schritt-Elimination auf \([-10,-1]\), Länge~\(10\)):} Fünf verkettete Anwendungen von \texttt{window\ub step} mit \texttt{cert\ub w7\ub step0} bis \texttt{cert\ub w7\ub step4} (Tabelle~\ref{tab:bootstrapW67}) verschärfen sukzessive ab \(K_1\le K_2\le K_3\le K_4\):
+      \[
+        (0,0,7,0,0) \xrightarrow{\text{Schr.\,0}} (0,0,7,0,2)
+        \xrightarrow{\text{Schr.\,1}} (0,0,7,0,4)
+        \xrightarrow{\text{Schr.\,2}} (0,3,7,3,4)
+        \xrightarrow{\text{Schr.\,3}} (4,5,5,3,4)
+        \xrightarrow{\text{Schr.\,4}} \bot.
+      \]
+      Schritt~4 widerlegt \(\mathrm{Rule}(4,5,5,3,4)\) ab einem \(K_5\ge K_0\) gegen \texttt{goalFalse}, sodass \(\Delta(k)\neq 0\) und folglich \(L\le 2Q(k)-k\le L+6\) für alle \(k\ge K_5\) gilt.
+\end{itemize}
+
+\emph{Schritt~4 (Teil~2: Unbedingte Unmöglichkeit von \(W\le 7\) auf \(\Z\) und \(\N\) sowie \eqref{eq:bandbreite_8}).}
+Für jedes \(W\in\{1,2,3,4,5\}\) zertifiziert der Kernel im Ein-Schritt-Verfahren (\texttt{cert\ub w1} bis \texttt{cert\ub w5} auf dem Fenster \([-8,-1]\) der Länge~\(8\) mit trivialer Regel und \texttt{goalFalse}) die schließliche Reduktion \(W\to W-1\) (\texttt{bandbreite\ub elim\ub le5}). Verkettet man \(W=7\to 6\) (Schritt~3), \(W=6\to 5\) (Schritt~3) und fünfmal \texttt{bandbreite\ub elim\ub le5} (\(5\to 4\to 3\to 2\to 1\to 0\)), so erhält man ein \(K_0'\in\Z\) mit \(2Q(k)-k=L\) für alle \(k\ge K_0'\). Dies liefert an \(k=K_0'\) und \(k=K_0'+1\) den Paritätswiderspruch \(L=2Q(K_0')-K_0'\equiv K_0'\not\equiv K_0'+1\equiv 2Q(K_0'+1)-(K_0'+1)=L\pmod 2\).
+
+Ist \(Q:\N\to\N\) eine ab \(N_0\) rekursive legale natürliche Hofstadter-Folge mit \(L\le 2Q(k)-k\le L+7\) (\(k\ge N_0\)), so setzt man \(Q_{\Z}(z):=Q(\max(z,0))\in\Z\) und \(K_0:=N_0+2\). Für jedes \(n\ge K_0\) sind \(n-1,n-2,n-Q(n-1),n-Q(n-2)\ge 0\), sodass \(Q_{\Z}\) ab \(K_0\) die ganzzahlige Rekursion und dieselbe Bandbreite \(W=7\) erfüllt — Widerspruch (\texttt{bandbreite\ub w7\ub nat\ub unmoeglich}). Wäre schließlich für eine globale legale Lösung \(\limsup_{k\to\infty}(2Q(k)-k)-\liminf_{k\to\infty}(2Q(k)-k)\le 7\), so läge \(2Q(k)-k\in\Z\) ab einem \(K_0\) vollständig im ganzzahligen Band \([L,L+7]\) mit \(L:=\liminf_{k\to\infty}(2Q(k)-k)\), was unmöglich ist. Folglich gilt \eqref{eq:bandbreite_8}.
+\end{proof}
+
+Tabelle~\ref{tab:bootstrapW67} dokumentiert die selbstreferentielle Fixpunkt-Kaskade mit Großeltern-\(Z\)-Realisierbarkeit (über beide Paritäten \(p\in\{0,1\}\) auf \(j\in\{-2,\dots,3\}\)) per \texttt{by decide}; danach führt die One-Shot-Kaskade \(W=5\to\dots\to 0\) zum Paritätswiderspruch.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Zertifizierte \(X\to Y\to Z\)-Fixpunkt-Bootstrap-Kaskaden in Satz~\ref{satz:9} (alle Schritte in \texttt{Phase4Erdos422.lean} mittels \texttt{by decide} ohne \texttt{native\ub decide} geprüft).}
+\label{tab:bootstrapW67}
+\begin{tabular}{@{}cclll@{}}
+\toprule
+\(W\) & Schritt & Fenster \(t\) & Eingangsregel \(\mathrm{Rule}(l_{-2},l_{-1},h_{-1},l_{+1},l_{+2})\) & Erzwungene Zielregel bei \(\Delta(m)=0\) \\
+\midrule
+\(6\) & 1 & \([-8,-2]\) (Länge 7) & \((0,0,7,0,0)\) (trivial) & \(\Delta(m-1)\ge 3\) \\
+\(6\) & 2 & \([-8,-2]\) (Länge 7) & \((0,3,7,0,0)\) & \(\bot\) (Widerspruch; gesamt \(749\)~Knoten) \\
+\midrule
+\(7\) & 0 & \([-10,-1]\) (Länge 10) & \((0,0,7,0,0)\) (trivial) & \(\Delta(m+2)\ge 2\) \\
+\(7\) & 1 & \([-10,-1]\) (Länge 10) & \((0,0,7,0,2)\) & \(\Delta(m+2)\ge 4\) \\
+\(7\) & 2 & \([-10,-1]\) (Länge 10) & \((0,0,7,0,4)\) & \(\Delta(m-1)\ge 3 \wedge \Delta(m+1)\ge 3\) \\
+\(7\) & 3 & \([-10,-1]\) (Länge 10) & \((0,3,7,3,4)\) & \(\Delta(m-2)\ge 4 \wedge \Delta(m-1)=5\) \\
+\(7\) & 4 & \([-10,-1]\) (Länge 10) & \((4,5,5,3,4)\) & \(\bot\) (Widerspruch \(\implies W=7\to 6\)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{\texorpdfstring{Block IV (Vektor 4C-2): Unbedingtes \(L^2\)-Heisenberg-Gesetz, \(256/625\)-Kollisionsdurchbruch und allgemeiner Schwellen-Todeshals}{Block IV (Vektor 4C-2): Unbedingtes L²-Heisenberg-Gesetz, 256/625-Kollisionsdurchbruch und allgemeiner Schwellen-Todeshals}}\label{sec:block4}
+
+Block~IV operiert unmittelbar auf klassischem~\(Q\) \eqref{eq:hofstadter} über exakten endlichen Präfixgrößen auf \([1,N]\) (bzw.\ \(N=2M\)):
+\begin{align*}
+  Z(k) &:= 2Q(k)-k, & \Zsum(N) &:= \sum_{k=1}^N Z(k), & E_2^2(N) &:= \sum_{k=1}^N Z(k)^2,\\
+  R'(k) &:= k+1-Q(k), & c_R(N,j) &:= \#\{k\in[1,N]: R'(k)=j\}, & c_{ab}(N,j) &:= c_a(N,j)+c_b(N,j),
+\end{align*}
+mit linken und rechten Eltern-Multiplizitäten \(c_a(N,j):=\#\{n\in[3,N]:n-Q(n-1)=j\}\) und \(c_b(N,j):=\#\{n\in[3,N]:n-Q(n-2)=j\}\). Ferner definieren wir für \(N=2M\):
+\begin{align*}
+  V_{\mathrm{in}}(2M) &:= \sum_{j=1}^{2M}\bigl(c_{ab}(2M,j)-4\cdot\mathbf{1}_{j\le M}\bigr)^2, &
+  V_R(2M) &:= \sum_{j=1}^{2M}\bigl(c_R(2M,j)-2\cdot\mathbf{1}_{j\le M}\bigr)^2,\\
+  \Exc_2^{(2)}(N) &:= \sum_{j=1}^{N} \max\bigl(c_R(N,j)-2,\,0\bigr)^2, &
+  S_2(f,A) &:= \sum_{v\in f(A)} \#\{k\in A : f(k)=v\}^2.
+\end{align*}
+
+\subsection{\texorpdfstring{Unbedingtes \(L^2\)-Heisenberg-Gesetz und \(N^{1/4}\)-Dual-Exzess-Dichotomie}{Unbedingtes L²-Heisenberg-Gesetz und N¹/⁴-Dual-Exzess-Dichotomie}}
+
+Frühere Dual-Exzess-Dichotomien\footnote{Zur \(L^\infty\)-basierten Dual-Multiplizitäts-Dichotomie unter \(N_R\le 2\) (\(c_*=\sqrt{3/32}\)) und ihrer unbedingten Verschärfung (\(c_{**}=(9/512)^{1/4}\)) siehe~\cite{paper03,paper04}; zur ergänzenden Block-Sub-2-Grad-3-Analyse siehe~\cite{fassung43}.} nutzten die punktweise \(L^\infty\)-Schranke \(B_{2M}:=\max_{k\le 2M}\abs{Z(k)}\). Satz~\ref{satz:10} ersetzt \(L^\infty\) vollständig durch das schwächere \(L^2\)-Mittel \(\RMS_Z(N):=\sqrt{E_2^2(N)/N}\) — ohne \(L^\infty\)-Schranke und ohne \(N_R\le 2\).
+
+\begin{satz}[Unbedingte \(L^2\)-Heisenberg- und \(N^{1/4}\)-Dual-Exzess-Dichotomie]\label{satz:10}
+\leanbar{Phase4Erdos422.\allowbreak satz10\ub unbedingte\ub l2\ub heisenberg\ub und\ub n\ub viertel\ub dual\ub exzess\ub dichotomie}Für jede global legale Hofstadter-Lösung \(Q:\N\to\N\) (\(Q(1)=Q(2)=1\), \(1\le Q(n)<n\) und \eqref{eq:hofstadter} für alle \(n\ge 3\)) gelten alle fünf folgenden Resultate unbedingt:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Exakte kausale In-Grad-Master-Identität (\(0\) Fehlerterm):} Für jedes \(M\ge 2\) gilt exakt in~\(\Z\):
+      \begin{equation}\label{eq:indeg_master}
+        4\Zsum(2M) - 8\Zsum(M) = 6M - 3 + 2Z(2M) + Z(2M-1)
+          + 2\sum_{j=1}^{2M}\bigl(c_{ab}(2M,j)-4\cdot\mathbf{1}_{j\le M}\bigr)Z(j).
+      \end{equation}
+\item \emph{Zentrierte Cauchy-Schwarz-Dyaden-Ungleichung und \(V_R\)-Fehlwerte-Zerlegung:} Für jedes \(M\ge 2\) (\(N=2M\)) und jedes \(\mu\in\R\) gilt mit \(\sigma_{\mathrm{in}}:=\sqrt{V_{\mathrm{in}}(2M)/N}\) und \(\sigma_\mu:=\sqrt{\frac{1}{N}\sum_{j=1}^N (Z(j)-\mu)^2}\):
+      \[
+        \frac{\Zsum(N)}{N} - \frac{\Zsum(M)}{M} \ge \frac{3}{4} - \frac{1}{2}\sigma_{\mathrm{in}}\sigma_\mu
+          - \frac{\sqrt{10}}{8}\frac{\RMS_Z(N)}{\sqrt{M}} - \frac{\abs{\mu}}{M} - \frac{3}{8M}.
+      \]
+      Zugleich zerfällt \(V_R(2M)\) mit \(f_r:=\#\{j\in[1,M]:c_R(2M,j)=r\}\) (\(r\in\{0,1\}\)) exakt:
+      \begin{align*}
+        V_R(2M) &= 4f_0 + f_1 + \sum_{\substack{1\le j\le M\\ c_R(2M,j)\ge 3}}\bigl(c_R(2M,j)-2\bigr)^2
+                   + \sum_{j=M+1}^{2M} c_R(2M,j)^2,\\
+        2f_0 + f_1 &= \sum_{j=1}^{M}\max\bigl(c_R(2M,j)-2,\,0\bigr) + \sum_{j=M+1}^{2M} c_R(2M,j).
+      \end{align*}
+\item \emph{100\,\% unbedingte 2-Wege-\(L^2\)-Heisenberg-Dichotomie:} Für alle \(\alpha,\varepsilon\in\R\) mit \(0\le\alpha<\tfrac{3}{4}\) und \(\varepsilon>0\) tritt mindestens eine der beiden Alternativen ein:
+      \begin{itemize}[leftmargin=1.3em,itemsep=0.06ex,topsep=0.15ex]
+      \item \(\RMS_Z(N) > \alpha\log_2 N\) für unendlich viele \(N\in\N\), \textbf{oder}
+      \item \(\tfrac{1}{2}\,\sigma_{\mathrm{in}}(2M)\,\Std_Z(2M) > \tfrac{3}{4}-\alpha-\varepsilon\) für unendlich viele \(M\in\N\) (mit \(\Std_Z(2M):=\sigma_{\Zsum(2M)/(2M)}\)).
+      \end{itemize}
+      Dabei fungiert \(\alpha<\tfrac{3}{4}\) als exakter Nicht-Trivialitäts-Wächter, sodass die zweite Seite für hinreichend kleines \(\varepsilon>0\) eine strikt positive Konstante trägt.
+\item \emph{Beschränktes \(L^2\)-RMS erzwingt lineare Kausal-Varianz:} Gilt \(\RMS_Z(N)\le C\) (\(C>0\)) für alle \(N\ge 1\), so gilt \(\limsup_{M\to\infty} V_{\mathrm{in}}(2M)/(2M) \ge \tfrac{9}{4C^2}\).
+\item \emph{100\,\% unbedingte \(L^2\)-\(N^{1/4}\)-RMS-vs.-Quadratischer-Dual-Exzess-Dichotomie:} Für jedes \(c\ge 0\) mit
+      \[
+        c^8 < \frac{243}{262\,144} \quad\Longleftrightarrow\quad
+        c < c_{L^2}^* := \left(\frac{243}{262\,144}\right)^{1/8} = \frac{3^{5/8}}{2^{9/4}} \approx 0{,}417718
+      \]
+      gilt mindestens eine der beiden Alternativen:
+      \begin{itemize}[leftmargin=1.3em,itemsep=0.06ex,topsep=0.15ex]
+      \item \(\RMS_Z(N) > c\,N^{1/4}\) (äquivalent \(E_2^2(N)>c^2 N^{3/2}\)) für unendlich viele \(N\in\N\), \textbf{oder}
+      \item es existiert \(\alpha>0\) (für \(c>0\) eindeutig gegeben durch \(\alpha=\tfrac{3}{4}-2c\sqrt{T}\) mit \(T^3=3c^2\), für \(c=0\) durch \(\alpha=\tfrac{3}{4}\)), sodass für jedes \(\varepsilon>0\) schließlich \(\Exc_2^{(2)}(N) \ge (\alpha - \varepsilon)\log_2 N\) gilt.
+      \end{itemize}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen alle fünf Teilresultate direkt aus der Legalität \(1\le Q(k)<k\) (\(k\ge 3\)) und \(Q(1)=Q(2)=1\) (insbesondere \(1\le Q(k)\le k\) für alle \(k\ge 1\)). Die endliche Cauchy-Schwarz-Ungleichung \(\bigl(\sum_i u_i v_i\bigr)^2\le\bigl(\sum_i u_i^2\bigr)\bigl(\sum_i v_i^2\bigr)\) folgt elementar aus der Nichtnegativität der quadratischen Form \(t\mapsto\sum_i(tu_i-v_i)^2\) (\texttt{cauchy\ub schwarz\ub finset}).
+
+\emph{Teil~1 (Exakte kausale In-Grad-Master-Identität \eqref{eq:indeg_master}).}
+Für jedes \(n\in[3,2M]\) liefert Einsetzen von \(Q(n)=Q(a_n)+Q(b_n)\) in \(Z(k)=2Q(k)-k\) punktweise die exakte Identität
+\begin{align*}
+  2Z(n)+Z(n-1)+Z(n-2)
+  &= 4Q(n)-2n + 2Q(n-1)-(n-1) + 2Q(n-2)-(n-2)\\
+  &= 4Q(a_n)+4Q(b_n) - 2\bigl(n-Q(n-1)\bigr) - 2\bigl(n-Q(n-2)\bigr) + 3\\
+  &= 2Z(a_n) + 2Z(b_n) + 3.
+\end{align*}
+Summieren wir über \(n\in[3,2M]\) (\(2M-2\)~Summanden), so ergibt die linke Seite wegen \(Z(1)=1\) und \(Z(2)=0\) nach Indexverschiebung exakt
+\begin{align*}
+  \sum_{n=3}^{2M} Z(n) &= \Zsum(2M)-1,\\
+  \sum_{n=3}^{2M} Z(n-1) &= \Zsum(2M) - Z(2M) - 1,\\
+  \sum_{n=3}^{2M} Z(n-2) &= \Zsum(2M) - Z(2M) - Z(2M-1),
+\end{align*}
+zusammen also \(4\Zsum(2M)-2Z(2M)-Z(2M-1)-3\). Auf der rechten Seite liegen wegen der Legalität alle Elternadressen \(a_n,b_n\) in \([1,2M]\), sodass Fasersummation nach \(a_n=j\) und \(b_n=j\) exakt \(2\sum_{j=1}^{2M} c_{ab}(2M,j)Z(j)+3(2M-2)\) ergibt. Subtraktion von \(8\Zsum(M)=2\sum_{j=1}^{2M} 4\cdot\mathbf{1}_{j\le M}Z(j)\) auf beiden Seiten und Umstellen liefert \eqref{eq:indeg_master} mit Fehlerterm~\(0\).
+
+\emph{Teil~2 (Zentrierte Cauchy-Schwarz-Dyaden-Ungleichung und \(V_R\)-Zerlegung).}
+Da beide Fasersummen von \(c_a(2M,j)\) und \(c_b(2M,j)\) über \(j\in[1,2M]\) exakt gleich \(2M-2\) sind, gilt die Massenbilanz \(\sum_{j=1}^{2M}\bigl(c_{ab}(2M,j)-4\cdot\mathbf{1}_{j\le M}\bigr)=(4M-4)-4M=-4\). Für beliebiges \(\mu\in\R\) zentrieren wir daher exakt:
+\[
+  \sum_{j=1}^{2M}\bigl(c_{ab}(2M,j)-4\cdot\mathbf{1}_{j\le M}\bigr)Z(j)
+  = \sum_{j=1}^{2M}\bigl(c_{ab}(2M,j)-4\cdot\mathbf{1}_{j\le M}\bigr)\bigl(Z(j)-\mu\bigr) - 4\mu.
+\]
+Mit \(N:=2M\) und \(S_\mu:=\sum_{j=1}^N (Z(j)-\mu)^2\) liefert Cauchy-Schwarz für den ersten Summanden mindestens \(-\sqrt{V_{\mathrm{in}}(2M)}\sqrt{S_\mu}\). Für die beiden Randterme gilt wegen \((2x+y)^2 = 5(x^2+y^2)-(x-2y)^2\le 5(x^2+y^2)\) und \(\{2M-1,2M\}\subseteq[1,N]\):
+\[
+  \bigl(2Z(2M)+Z(2M-1)\bigr)^2 \le 5\bigl(Z(2M)^2+Z(2M-1)^2\bigr) \le 5\,E_2^2(N),
+\]
+also \(2Z(2M)+Z(2M-1)\ge -\sqrt{5}\,\sqrt{E_2^2(N)}\). Mit \(-8\mu\ge -8\abs{\mu}\) in \eqref{eq:indeg_master} und Division durch \(8M=4N>0\) ergibt sich wegen
+\[
+  \frac{2\sqrt{V_{\mathrm{in}}(2M)}\sqrt{S_\mu}}{8M} = \frac{1}{2}\sigma_{\mathrm{in}}\sigma_\mu, \qquad
+  \frac{\sqrt{5}\sqrt{E_2^2(N)}}{8M} = \frac{\sqrt{5}\sqrt{2}}{8}\frac{\sqrt{E_2^2(N)/(2M)}}{\sqrt{M}} = \frac{\sqrt{10}}{8}\frac{\RMS_Z(N)}{\sqrt{M}}
+\]
+exakt die zentrierte Dyaden-Ungleichung.
+
+Für die \(V_R\)-Zerlegung teilt man \([1,2M]=[1,M]\cup[M+1,2M]\). Auf \([1,M]\) nimmt \((c_R(2M,j)-2)^2\) für \(c_R=0,1,2\) die Werte \(4,1,0\) an, was unmittelbar die erste Identität liefert. Auf ganz \([1,2M]\) bildet \(R'(k)=k+1-Q(k)\) in \([1,2M]\) ab, also \(\sum_{j=1}^{2M} c_R(2M,j)=2M\). Die punktweise Identität
+\[
+  2\cdot\mathbf{1}_{c_R(j)=0} + \mathbf{1}_{c_R(j)=1} - \max\bigl(c_R(j)-2,0\bigr) = 2 - c_R(j) \qquad (j\in[1,M])
+\]
+ergibt nach Summation über \(j\in[1,M]\) genau \(2f_0+f_1-\sum_{j=1}^M\max(c_R(j)-2,0)=2M-\sum_{j=1}^M c_R(j)=\sum_{j=M+1}^{2M} c_R(j)\).
+
+\emph{Teil~3 (100\,\% unbedingte 2-Wege-\(L^2\)-Heisenberg-Dichotomie).}
+Angenommen, beide Alternativen scheitern: Es existieren \(K_0,K_1\in\N\) mit \(\RMS_Z(N)\le\alpha\log_2 N\) (\(\forall N\ge K_0\)) und \(\tfrac{1}{2}\sigma_{\mathrm{in}}(2M)\Std_Z(2M)\le\tfrac{3}{4}-\alpha-\varepsilon\) (\(\forall M\ge K_1\)). (Hier ist \(\alpha<\tfrac{3}{4}\) der exakte Nicht-Trivialitäts-Wächter, da nur dann \(\tfrac{3}{4}-\alpha-\varepsilon\) für kleines \(\varepsilon>0\) strikt positiv bleibt.) Aus \(\ln x = 4\ln(x^{1/4})\le 4(x^{1/4}-1)\le 4x^{1/4}\) (\(x\ge 1\)) und \((2M)^{1/4}\le 2M^{1/4}\) folgt \(\log_2(2M)\le \tfrac{8}{\ln 2}M^{1/4}\). Ferner gibt Cauchy-Schwarz für \(\bar Z(N):=\Zsum(N)/N\) stets \(\abs{\bar Z(N)}\le\RMS_Z(N)\). Wählt man in Teil~2 den Mittelpunkt \(\mu:=\bar Z(2M)\), so gilt für alle \(M\ge\max(2,K_0,K_1)\):
+\[
+  \frac{\sqrt{10}}{8}\frac{\RMS_Z(2M)}{\sqrt{M}} + \frac{\abs{\bar Z(2M)}}{M} + \frac{3}{8M}
+  \le \frac{\bigl(\tfrac{\sqrt{10}}{8}+1\bigr)\tfrac{8\alpha}{\ln 2}+1}{M^{1/4}}
+  \le \frac{2 C_{\mathrm{bd}}}{M^{1/4}},
+  \qquad C_{\mathrm{bd}}:=\left(\frac{\sqrt{10}}{8}+1\right)\frac{4\alpha}{\ln 2}+1>0.
+\]
+Wähle \(M_0\ge\max(2,K_0,K_1)\) mit \(M_0>(4C_{\mathrm{bd}}/\varepsilon)^4\); dann ist der Fehlerterm für alle \(M\ge M_0\) höchstens \(\varepsilon/2\), und Teil~2 erzwingt
+\[
+  \bar Z(2M) - \bar Z(M) \ge \frac{3}{4} - \left(\frac{3}{4}-\alpha-\varepsilon\right) - \frac{\varepsilon}{2} = \alpha + \frac{\varepsilon}{2} \qquad (\forall M\ge M_0).
+\]
+Teleskopieren über \(M_r:=2^r M_0\) liefert \(\bar Z(2^r M_0)\ge\bar Z(M_0)+r(\alpha+\varepsilon/2)\), während andererseits \(\bar Z(2^r M_0)\le\RMS_Z(2^r M_0)\le\alpha\log_2(2^r M_0)=\alpha r+\alpha\log_2 M_0\) gilt. Daraus folgt \(r(\varepsilon/2)\le \alpha\log_2 M_0-\bar Z(M_0)\) für alle \(r\in\N\), Widerspruch für hinreichend großes~\(r\).
+
+\emph{Teil~4 (Beschränktes \(L^2\)-RMS erzwingt lineare Kausal-Varianz).}
+Gelten \(C>0\) und \(\RMS_Z(N)\le C\) für alle \(N\ge 1\), so setzen wir zu gegebenem \(\delta>0\) nacheinander \(\delta':=\min\bigl(\delta,\tfrac{1}{4C^2}\bigr)>0\), \(\varepsilon:=\min\bigl(\tfrac{1}{4},\tfrac{\delta' C^2}{6}\bigr)>0\) und \(\alpha:=\min\bigl(\tfrac{1}{8},\tfrac{\varepsilon}{2}\bigr)\in(0,\tfrac{3}{4})\). Wir wenden Teil~3 auf \((\alpha,\varepsilon/2)\) an. Die erste Alternative ist unmöglich, denn für \(N\ge 2^{\lceil C/\alpha\rceil+1}\) gilt \(\alpha\log_2 N>C\ge\RMS_Z(N)\). Also tritt für unendlich viele \(M\ge 2\) die zweite Alternative ein. Mit der Verschiebungsidentität \(\Std_Z(2M)^2=\RMS_Z(2M)^2-\bar Z(2M)^2\le\RMS_Z(2M)^2\le C^2\) erhalten wir
+\[
+  \frac{3}{4}-\varepsilon \le \frac{3}{4}-\alpha-\frac{\varepsilon}{2} < \frac{1}{2}\sigma_{\mathrm{in}}(2M)\Std_Z(2M) \le \frac{1}{2}\sigma_{\mathrm{in}}(2M)\,C.
+\]
+Quadrieren (beide Seiten positiv wegen \(\varepsilon\le\tfrac{1}{4}\)) und Division durch \(\tfrac{1}{4}C^2\) liefern mit \(4(\tfrac{3}{4}-\varepsilon)^2=\tfrac{9}{4}-6\varepsilon+4\varepsilon^2\ge\tfrac{9}{4}-\delta' C^2\):
+\[
+  \frac{V_{\mathrm{in}}(2M)}{2M} = \sigma_{\mathrm{in}}(2M)^2 > \frac{4(\tfrac{3}{4}-\varepsilon)^2}{C^2} \ge \frac{9}{4C^2} - \delta' \ge \frac{9}{4C^2} - \delta.
+\]
+Da dies für beliebig große \(M\) und jedes \(\delta>0\) gilt, folgt \(\limsup_{M\to\infty}V_{\mathrm{in}}(2M)/(2M)\ge \tfrac{9}{4C^2}\).
+
+\emph{Teil~5 (100\,\% unbedingte \(L^2\)-\(N^{1/4}\)-Dichotomie mit \(c_{L^2}^*=(243/262\,144)^{1/8}\)).}
+Angenommen, die erste Alternative tritt nicht ein: ab einem \(K_0\in\N\) gilt \(E_2^2(N)\le c^2 N^{3/2}\) für alle \(N\ge K_0\). Setze \(T_0:=1\) falls \(c=0\) und \(T_0:=\exp\bigl(\tfrac{1}{3}\ln(3c^2)\bigr)>0\) falls \(c>0\), sodass \(T_0^3=3c^2\) für \(c>0\) (und stets \(3c^2\le T_0^3\)), sowie \(\alpha:=\tfrac{3}{4}-2c\sqrt{T_0}\). Für \(c=0\) ist \(\alpha=\tfrac{3}{4}>0\). Für \(c>0\) folgt aus \(c^8<\tfrac{243}{262\,144}\) genau
+\[
+  \bigl(2c\sqrt{T_0}\bigr)^6 = 64 c^6 T_0^3 = 192 c^8 < 192\cdot\frac{243}{262\,144} = \frac{729}{4096} = \left(\frac{3}{4}\right)^6,
+\]
+also \(2c\sqrt{T_0}<\tfrac{3}{4}\) und damit \(\alpha>0\) (die Eindeutigkeit von \(T_0\) folgt aus der strengen Monotonie von \(T\mapsto T^3\) auf \((0,\infty)\)). Für \(\varepsilon\ge\alpha\) ist \((\alpha-\varepsilon)\log_2 N\le 0\le\Exc_2^{(2)}(N)\) trivial; sei fortan \(0<\varepsilon<\alpha\). Wir verketten vier Schritte:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.06ex,topsep=0.12ex]
+\item \emph{Kubische Überlauf-Schranke:} Für jede endliche Teilmenge \(T\subset\N\) gilt \((\abs{T}-1)^3\le 3\sum_{i=0}^{\abs{T}-1} i^2\le 3\sum_{t\in T} t^2\) (die erste Ungleichung per Induktion nach \(\abs{T}\) wegen \((j+1)^3-j^3=3j^2+3j+1\le 3(j+1)^2\), die zweite per Induktion durch Streichen des Maximums \(x=\max T\ge\abs{T}-1\)). Für die beiden Überlaufmengen \(S_a:=\{n\in[3,2M]:a_n>M\}\) und \(S_b:=\{n\in[3,2M]:b_n>M\}\) gelten für \(n\in S_a\) exakt \(2M-(n-1)\le -Z(n-1)\), also \((2M-(n-1))^2\le Z(n-1)^2\), und für \(n\in S_b\) exakt \(2M-n\le -Z(n-2)\), also \((2M-n)^2\le Z(n-2)^2\). Wegen der Injektivität von \(n\mapsto 2M-(n-1)\) auf \(S_a\) bzw.\ \(n\mapsto 2M-n\) auf \(S_b\) folgen mit \(E_a:=\abs{S_a}\), \(E_b:=\abs{S_b}\) sofort \((E_a-1)^3\le 3E_2^2(2M)\) und \((E_b-1)^3\le 3E_2^2(2M)\). Aus \(3E_2^2(2M)\le 3c^2(2M)^{3/2}\le(T_0\sqrt{2M})^3\) folgt für \(2M\ge K_0\) jeweils \(E_a,E_b\le T_0\sqrt{2M}+1\).
+\item \emph{Faservarianz-Abschätzung:} Für jede Abbildung \(g:[3,2M]\to[1,2M]\) mit Fasermultiplizitäten \(c(j)\) und Überlauf \(E_{\mathrm{ov}}:=\sum_{j=M+1}^{2M} c(j)\) gilt \(\sum_{j=1}^M c(j)+E_{\mathrm{ov}}=2M-2\). Die punktweisen Ungleichungen \((c(j)-2)^2\le 2(2-c(j))+3\max(c(j)-2,0)^2\) für \(j\le M\) (direkt für \(c\in\{0,1,2\}\) und \(c\ge 3\)) sowie \(c(j)^2\le 2c(j)+3\max(c(j)-2,0)^2\) für \(j>M\) ergeben nach Summation
+      \[
+        V_g := \sum_{j=1}^{2M}\bigl(c(j)-2\cdot\mathbf{1}_{j\le M}\bigr)^2 \le 4E_{\mathrm{ov}} + 4 + 3\sum_{j=1}^{2M}\max\bigl(c(j)-2,0\bigr)^2.
+      \]
+      Wegen \(a_n=R'(n-1)\) und \(b_n=R'(n-2)+1\) (mit \(c_b(2M,1)=0\)) injizieren \(n\mapsto n-1\) und \(n\mapsto n-2\) die Fasern von \(a_\cdot\) und \(b_\cdot\) in Fasern von \(R'\), sodass beide quadratischen Exzesse durch \(\Exc_2^{(2)}(2M)\) beschränkt sind. Einsetzen von~(a) liefert für \(V_a,V_b\):
+      \[
+        V_a,V_b \le 4T_0\sqrt{2M} + 8 + 3\,\Exc_2^{(2)}(2M)
+        \implies \sqrt{V_a},\,\sqrt{V_b} \le 2\sqrt{T_0}(2M)^{1/4} + 3 + \sqrt{3}\sqrt{\Exc_2^{(2)}(2M)}.
+      \]
+\item \emph{Normierter \(N^{1/4}\)-Dyadenschritt:} Zerlegt man in \eqref{eq:indeg_master} den In-Grad-Term in \((c_a-2\cdot\mathbf{1}_{j\le M})+(c_b-2\cdot\mathbf{1}_{j\le M})\), wendet zweimal Cauchy-Schwarz gegen \(\sqrt{E_2^2(2M)}\le c(2M)^{3/4}\) an und schätzt \(2Z(2M)+Z(2M-1)\ge-\sqrt{5}\sqrt{E_2^2(2M)}\) ab, so ergibt Division durch \(8M=4(2M)\) (mit \(\tfrac{3}{8M}\le(2M)^{-1/4}\)) exakt
+      \[
+        \bar Z(2M)-\bar Z(M) \ge \alpha - \frac{C_1}{(2M)^{1/4}} - \frac{C_2}{(2M)^{1/4}}\sqrt{\Exc_2^{(2)}(2M)},
+      \]
+      wobei \(C_1:=3c+\tfrac{\sqrt{5}}{4}c+1\) und \(C_2:=\sqrt{3}\,c\).
+\item \emph{Teleskopieren und obere \(\bar Z\)-Schranke:} Setze \(\delta_1:=\tfrac{\varepsilon}{3\alpha}>0\) und wähle \(M_0\ge\max(2,K_0)\) so groß, dass \((2M_0)^{1/4}>\max\bigl(\tfrac{3C_1}{\varepsilon}+1,\,\tfrac{7C_2}{\delta_1}+1\bigr)\). Entlang \(M_j:=2^j M_0\) (\(j=0,\dots,r-1\)) nutzt man die Monotonie von \(\Exc_2^{(2)}\) und die geometrische Reihe \(\sum_{j=0}^{r-1} 2^{-j/4}\le 7\) (weil \(7\cdot 2^{-1/4}\le 6 \iff 7^4=2401\le 2592=2\cdot 6^4\)), und erhält
+      \begin{equation}\label{eq:tele_nquarter}
+        \bar Z(2^r M_0) - \bar Z(M_0) \ge r\left(\alpha - \frac{\varepsilon}{3}\right) - \delta_1\sqrt{\Exc_2^{(2)}(2^r M_0)}.
+      \end{equation}
+      Andererseits verbinden die Identitäten \(2\sum_{k=1}^{2M} R'(k)=2M^2+5M-\Zsum(2M)\), \(\sum_{k=1}^{2M} R'(k)=\sum_{j=1}^{2M} j c_R(2M,j)\) sowie \(\sum_{j=1}^{2M} c_R(2M,j)=2M\) den Mittelwert mit dem linearen Dual-Exzess \(\Exc_2(2M):=\sum_{j=1}^{2M}\max(c_R(2M,j)-2,0)\le\Exc_2^{(2)}(2M)\):
+      \[
+        \Zsum(2M) - 3M = 2\sum_{j=1}^{2M}(M-j)\bigl(c_R(2M,j)-2\cdot\mathbf{1}_{j\le M}\bigr) \le 2M\,\Exc_2(2M) \le 2M\,\Exc_2^{(2)}(2M)
+      \]
+      (jeder Summand mit \(j\le M,c_R\le 2\) oder \(j>M\) ist \(\le 0\); für \(j\le M,c_R\ge 3\) gilt \((M-j)(c_R-2)\le M(c_R-2)\)). Division durch \(2M\) liefert \(\bar Z(2^r M_0)\le\tfrac{3}{2}+\Exc_2^{(2)}(2^r M_0)\). Für jedes große \(N\ge 4M_0\) wähle \(r\ge 1\) mit \(2^r M_0\le N<2^{r+1}M_0\), sodass \(\log_2 N\le r+\log_2(2M_0)\) und \(\Exc_2^{(2)}(2^r M_0)\le\Exc_2^{(2)}(N)\). Mit \(\sqrt{x}\le 1+x\) in \eqref{eq:tele_nquarter} folgt
+      \[
+        (1+\delta_1)\,\Exc_2^{(2)}(N) + C_{\mathrm{shift}} \ge \left(\alpha-\frac{\varepsilon}{3}\right)\log_2 N,
+      \]
+      mit der von \(N\) unabhängigen Konstanten \(C_{\mathrm{shift}}:=\bigl(\alpha-\tfrac{\varepsilon}{3}\bigr)\log_2(2M_0)+\abs{\bar Z(M_0)}+\tfrac{3}{2}+\delta_1\). Für alle \(N\ge N_1:=\max\bigl(4M_0,\,2^{\lceil 3C_{\mathrm{shift}}/\varepsilon\rceil+1}\bigr)\) gilt \(C_{\mathrm{shift}}\le\tfrac{\varepsilon}{3}\log_2 N\), also
+      \[
+        (1+\delta_1)\,\Exc_2^{(2)}(N) \ge \left(\alpha-\frac{2\varepsilon}{3}\right)\log_2 N \ge (1+\delta_1)(\alpha-\varepsilon)\log_2 N,
+      \]
+      weil \((1+\tfrac{\varepsilon}{3\alpha})(\alpha-\varepsilon)=\alpha-\tfrac{2\varepsilon}{3}-\tfrac{\varepsilon^2}{3\alpha}\le\alpha-\tfrac{2\varepsilon}{3}\). Division durch \(1+\delta_1>0\) vollendet den Beweis.\qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{\texorpdfstring{2-Schritt-Kompositions-Kollisionsungleichung und Pareto-Durchbruch unter \(1/3\)}{2-Schritt-Kompositions-Kollisionsungleichung und Pareto-Durchbruch unter 1/3}}
+
+In Phase~3 (\texttt{satz7} in~\cite{paper04}) ergab die 1-Schritt-Kollisionsschranke \(4N^3<9S_Q S_2(Q)\) die unbedingte Obergrenze \(S_Q(N)/N^2\le 1/3\) unter optimaler 2-zu-1-Belegung. Satz~\ref{satz:11} koppelt erstmals \emph{zwei} komponierte Abbildungen \(k\mapsto g(k)\mapsto f(g(k))\) und durchbricht diese \(1/3\)-Decke strikt.
+
+\begin{satz}[Rekursive 2-Schritt-Kompositions-Kollisionsungleichung und Pareto-Durchbruch]\label{satz:11}
+\leanbar{Phase4Erdos422.\allowbreak satz11\ub rekursive\ub zweischritt\ub kollisions\ub master\ub ungleichung\ub und\ub pareto\ub durchbruch}Es gelten die folgenden drei Resultate:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Universelle strikte 2-Schritt-Kompositions-Kollisionsungleichung (\(0\) Fehlerterm):} Für jede nichtleere endliche Menge \(I\subset\N\) mit \(A=\abs{I}\ge 1\), jede Abbildung \(g:I\to[1,N]\) und jede positive Funktion \(f:[1,N]\to\N_{\ge 1}\) gilt mit \(W:=\sum_{k\in I} f(g(k))\) strikt:
+      \begin{equation}\label{eq:256_625}
+        256\,A^5 < 625\,W\cdot S_2(g,I)^2 \cdot S_2\bigl(f,[1,N]\bigr).
+      \end{equation}
+      Die Konstante \(\tfrac{256}{625}=0{,}4096\) ist asymptotisch scharf (Verhältnis \(\to 1\) für Profile \(c_f(v)\propto (1-x)^2\) und \(c_g(j)\propto 1-x\)).
+\item \emph{Direkte Hofstadter-Rekursions-Kopplung (Formen~I, II, Dual-Identität und \(S_Q\)-Elimination):} Für jede legale Hofstadter-Lösung~\(Q\) auf \([1,N]\) (\(N\ge 3\)) mit \(S_Q:=\sum_{k=1}^N Q(k)\), \(W':=\sum_{n=3}^N (R'(a_n)+R'(b_n))\), \(S_2(Q):=S_2(Q,[1,N])\) und \(S_2(R'):=S_2(R',[1,N])\) gelten exakt:
+      \begin{align}
+        512(N-2)^5 &< 625(S_Q-2)\,S_2(R')^2\,S_2(Q), \label{eq:formI}\\
+        3S_Q + W' &= N(N+3) + 2Q(N) + Q(N-1) - 7, \label{eq:dual_id}\\
+        512(N-2)^5 &< 625\,W'\,S_2(R')^3, \label{eq:formII}\\
+        512(N-2)^5\bigl(3S_2(R')+S_2(Q)\bigr) &< 625\bigl(N(N+3)+2Q(N)+Q(N-1)-13\bigr)\,S_2(R')^3\,S_2(Q). \label{eq:sq_elim}
+      \end{align}
+\item \emph{Strikter Pareto-Durchbruch durch die \(1/3\)-Decke:} Erfüllt eine global legale Hofstadter-Lösung~\(Q\) schließlich \(S_2(R',[1,N])\le \lambda N\) für ein \(\lambda>0\), so gilt für jedes \(\varepsilon>0\) ab einem \(N_1\in\N\):
+      \begin{equation}\label{eq:pareto_break}
+        \frac{S_Q(N)}{N^2} \le \frac{1}{3} - \frac{512}{1\,875\,\lambda^3} + \varepsilon.
+      \end{equation}
+      Insbesondere liefert der 2-zu-1-Benchmark \(\lambda=2\) die strikt unter \(1/3\) liegende Schranke \(\tfrac{1}{3}-\tfrac{512}{15\,000}=\tfrac{187}{625}=0{,}2992<\tfrac{1}{3}\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir führen alle drei Teile rein algebraisch und ohne Wurzeln aus.
+
+\emph{Teil~1 (Universelle strikte 2-Schritt-Kompositions-Kollisionsungleichung \eqref{eq:256_625}).}
+Setze \(J:=[1,N]\), \(V:=f(J)\subseteq\N_{\ge 1}\), \(c_g(j):=\#\{k\in I:g(k)=j\}\), \(c_f(v):=\#\{j\in J:f(j)=v\}\) sowie faserweise über \(f(j)=v\):
+\[
+  M_v := \sum_{\substack{j\in J\\ f(j)=v}} c_g(j), \qquad
+  T_v := \sum_{\substack{j\in J\\ f(j)=v}} c_g(j)^2.
+\]
+Faserweise Summation über \(g\) und \(f\) liefert die vier exakten Identitäten \(\sum_{v\in V} M_v = A\), \(\sum_{v\in V} v M_v = W\), \(\sum_{v\in V} T_v = S_g := S_2(g,I)\) und \(\sum_{v\in V} c_f(v)^2 = S_f := S_2(f,J)\). Aus \(A\ge 1\) und \(f(j)\ge 1\) folgen sofort \(W\ge 1\), \(S_g\ge A\ge 1\) und \(S_f\ge 1\).
+
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.06ex,topsep=0.12ex]
+\item \emph{Faserweises Cauchy-Schwarz:} Für jedes \(v\in V\) ergibt Cauchy-Schwarz auf der Faser \(\{j\in J:f(j)=v\}\) (der Mächtigkeit \(c_f(v)\)) unmittelbar \(M_v^2 \le c_f(v)\,T_v\).
+\item \emph{Wurzelfreie 2-Schritt-AM-GM (\texttt{twostep\ub amgm\ub no\ub sqrt}):} Für reelle Zahlen \(t,M,c,T\ge 0\) mit \(M^2\le cT\) und beliebige \(\beta,\gamma>0\) liefert die quadratische Identität
+      \[
+        \left(\frac{t^2 c}{\beta} + \beta T\right)^2 - (2tM)^2 = \left(\frac{t^2 c}{\beta} - \beta T\right)^2 + 4t^2(cT-M^2) \ge 0
+      \]
+      sofort \(2tM\le \tfrac{t^2 c}{\beta}+\beta T\). Zusammen mit \(t^2 c\le\tfrac{t^4}{2\gamma}+\tfrac{\gamma}{2}c^2\) (aus \((t^2-\gamma c)^2\ge 0\)) folgt
+      \[
+        tM \le \frac{t^4}{4\beta\gamma} + \frac{\gamma}{4\beta}c^2 + \frac{\beta}{2}T.
+      \]
+\item \emph{Striktes 5.-Potenz-Teleskop (\texttt{sum\ub fourth\ub pow\ub pos\ub part\ub lt\ub inv\ub five\ub alpha}):} Sei \(\alpha>0\) und \(K:=\lfloor 1/\alpha\rfloor\in\N\). Für alle \(v>K\) gilt \(1-\alpha v<0\), also \((1-\alpha v)_+^4=0\); daher gilt \(\sum_{v\in V}(1-\alpha v)_+^4 \le \sum_{v=1}^K (1-\alpha v)^4\). Ist \(K=0\), so ist diese Summe \(0<\tfrac{1}{5\alpha}\). Für \(K\ge 1\) und jedes \(u\ge 0\) zeigt der Binomische Satz wegen \(\alpha>0\) strikt
+      \[
+        (u+\alpha)^5 - u^5 - 5\alpha u^4 = 10\alpha^2 u^3 + 10\alpha^3 u^2 + 5\alpha^4 u + \alpha^5 > 0.
+      \]
+      Mit \(u=1-\alpha v\ge 0\) (\(1\le v\le K\)) und \(u+\alpha=1-\alpha(v-1)\) ergibt Teleskopieren über \(v=1,\dots,K\):
+      \[
+        5\alpha\sum_{v=1}^K (1-\alpha v)^4 < \sum_{v=1}^K \Bigl(\bigl(1-\alpha(v-1)\bigr)^5 - (1-\alpha v)^5\Bigr) = 1 - (1-\alpha K)^5 \le 1,
+      \]
+      also strikt \(\sum_{v\in V}(1-\alpha v)_+^4 < \tfrac{1}{5\alpha}\).
+\item \emph{Optimale rationale Gewichte und Konstante \(256/625\):} Setze die positiven rationalen Gewichte
+      \[
+        \alpha := \frac{A}{5W},\qquad \beta := \frac{4A}{5S_g},\qquad \gamma := \frac{16A^2}{25 S_g S_f}.
+      \]
+      Wegen \(1\le\alpha v+(1-\alpha v)_+\) ergibt Anwendung von~(b) auf \(t:=(1-\alpha v)_+\) und \((M_v,c_f(v),T_v)\) für jedes \(v\in V\):
+      \[
+        M_v \le \alpha v M_v + \frac{(1-\alpha v)_+^4}{4\beta\gamma} + \frac{\gamma}{4\beta}c_f(v)^2 + \frac{\beta}{2}T_v.
+      \]
+      Summation über \(v\in V\) und Einsetzen von~(c) sowie der Faseridentitäten liefert strikt
+      \[
+        A < \alpha W + \frac{1}{20\alpha\beta\gamma} + \frac{\gamma}{4\beta}S_f + \frac{\beta}{2}S_g
+          = \frac{A}{5} + \frac{125 W S_g^2 S_f}{256 A^4} + \frac{A}{5} + \frac{2A}{5},
+      \]
+      wobei der Koeffizient des Hauptterms genau \(\tfrac{1}{20}\cdot\tfrac{5}{1}\cdot\tfrac{5}{4}\cdot\tfrac{25}{16}=\tfrac{5^3}{4^4}=\tfrac{125}{256}\) ist. Subtraktion von \(\tfrac{4}{5}A\) ergibt \(\tfrac{A}{5}<\tfrac{125 W S_g^2 S_f}{256 A^4}\), also nach Multiplikation mit \(5\cdot 256 A^4\) strikt \(256 A^5 < 625 W S_g^2 S_f\) mit \(\tfrac{256}{625}=\bigl(\tfrac{4}{5}\bigr)^4\).
+\end{enumerate}
+(Die asymptotische Schärfe liest sich direkt an den Gleichheitsbedingungen der drei Schritte ab: \(c_g(j)\) konstant auf jeder \(f\)-Faser, \(t^2=\gamma c_f(v)\propto(1-\alpha v)_+^2\) und \(t^2 c_f(v)=\beta^2 T_v\), also \(c_g(j)\propto(1-\alpha v)_+\), wobei der Teleskop-Diskretisierungsfehler mit \(\alpha\to 0\) verschwindet.)
+
+\emph{Teil~2 (Direkte Hofstadter-Rekursions-Kopplung \eqref{eq:formI}--\eqref{eq:sq_elim}).}
+Setze \(I:=[3,N]\) (\(A=\abs{I}=N-2\ge 1\)). Wegen der Legalität auf \([1,N]\) bilden \(a_n=n-Q(n-1)\) und \(b_n=n-Q(n-2)\) in \([1,N]\) ab, und es gilt \(R'(j)=j+1-Q(j)\ge 1\) auf \([1,N]\). Da \(a_n=R'(n-1)\) und \(b_n=R'(n-2)+1\), induzieren die Injektionen \(n\mapsto n-1\) bzw.\ \(n\mapsto n-2\) fasertreue Einbettungen in \([1,N]\), sodass \(S_2(a_\cdot,I)\le S_2(R')\) und \(S_2(b_\cdot,I)\le S_2(R')\) gelten (\texttt{collS2\ub le\ub of\ub inj\ub shift}).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.06ex,topsep=0.12ex]
+\item \emph{Form~I \eqref{eq:formI}:} Anwendung von \eqref{eq:256_625} mit \(f=Q\) auf \(g=a_\cdot\) und \(g=b_\cdot\), Ersetzen von \(S_2(a_\cdot),S_2(b_\cdot)\) durch \(S_2(R')\) und Addition ergeben mit \(\sum_{n=3}^N(Q(a_n)+Q(b_n))=\sum_{n=3}^N Q(n)=S_Q-Q(1)-Q(2)=S_Q-2\) strikt \(512(N-2)^5<625(S_Q-2)S_2(R')^2 S_2(Q)\).
+\item \emph{Exakte Dual-Rekursions-Identität \eqref{eq:dual_id}:} Für jedes \(n\in[3,N]\) gilt wegen \(R'(a_n)=a_n+1-Q(a_n)\), \(R'(b_n)=b_n+1-Q(b_n)\) und \(Q(a_n)+Q(b_n)=Q(n)\) punktweise
+      \[
+        Q(n)+Q(n-1)+Q(n-2)+R'(a_n)+R'(b_n) = a_n+b_n+Q(n-1)+Q(n-2)+2 = 2n+2.
+      \]
+      Summation über \(n\in[3,N]\) liefert mit \(\sum_{n=3}^N Q(n)=S_Q-2\), \(\sum_{n=3}^N Q(n-1)=S_Q-Q(N)-1\), \(\sum_{n=3}^N Q(n-2)=S_Q-Q(N)-Q(N-1)\) sowie \(\sum_{n=3}^N (2n+2)=(N(N+1)-6)+(2N-4)=N(N+3)-10\) exakt \(3S_Q-3-2Q(N)-Q(N-1)+W'=N(N+3)-10\), also \(3S_Q+W'=N(N+3)+2Q(N)+Q(N-1)-7\).
+\item \emph{Form~II \eqref{eq:formII}:} Anwendung von \eqref{eq:256_625} mit \(f=R'\) auf \(g=a_\cdot\) und \(g=b_\cdot\), Monotonie \(S_2(a_\cdot),S_2(b_\cdot)\le S_2(R')\) und Addition liefern strikt \(512(N-2)^5<625\,W' S_2(R')^3\).
+\item \emph{\(S_Q\)-Elimination \eqref{eq:sq_elim}:} Multiplikation von \eqref{eq:formI} mit \(3S_2(R')>0\) und von \eqref{eq:formII} mit \(S_2(Q)>0\) samt Addition liefert wegen \(3(S_Q-2)+W'=N(N+3)+2Q(N)+Q(N-1)-13\) (aus \eqref{eq:dual_id}) exakt \eqref{eq:sq_elim}.
+\end{itemize}
+
+\emph{Teil~3 (Strikter Pareto-Durchbruch durch die \(1/3\)-Decke).}
+Sei \(S_2(R',[1,N])\le\lambda N\) für alle \(N\ge N_0\). Für \(N\ge\max(3,N_0)\) folgt aus Form~II \eqref{eq:formII} zunächst \(512(N-2)^5 < 625\,W'\lambda^3 N^3\). Die Identität
+\[
+  (N-2)^5 - (N^5 - 10N^4) = 40N^2(N-2) + (80N-32) \ge 0 \qquad (N\ge 3)
+\]
+gibt \((N-2)^5\ge N^5(1-10/N)\), also nach Division durch \(625\lambda^3 N^5\):
+\[
+  \frac{W'}{N^2} > \frac{512}{625\,\lambda^3}\left(1-\frac{10}{N}\right).
+\]
+Andererseits erzwingt die Dual-Identität \eqref{eq:dual_id} wegen \(Q(N)<N\) und \(Q(N-1)\le N-1\) die Abschätzung \(3S_Q+W'\le N(N+3)+3N=N^2+6N\), also \(3\tfrac{S_Q}{N^2}+\tfrac{W'}{N^2}\le 1+\tfrac{6}{N}\). Einsetzen der unteren Schranke für \(W'/N^2\) und Division durch~\(3\) liefern
+\[
+  \frac{S_Q(N)}{N^2} \le \frac{1}{3} - \frac{512}{1\,875\,\lambda^3} + \frac{C_{\mathrm{err}}}{N},
+  \qquad C_{\mathrm{err}} := 2 + \frac{10\cdot 512}{1\,875\,\lambda^3} > 0.
+\]
+Für alle \(N\ge N_1:=\max\bigl(3,\,N_0,\,\lceil C_{\mathrm{err}}/\varepsilon\rceil+1\bigr)\) gilt \(C_{\mathrm{err}}/N\le\varepsilon\), also \eqref{eq:pareto_break}. Bei \(\lambda=2\) ergibt sich \(\tfrac{1}{3}-\tfrac{512}{1875\cdot 8}=\tfrac{625-64}{1875}=\tfrac{561}{1875}=\tfrac{187}{625}=0{,}2992<\tfrac{1}{3}\).
+\end{proof}
+
+\subsection{\texorpdfstring{Allgemeines \(m_0\)-Schwellen-Todeshals-Theorem, \(\Delta Q=4\)-Kaskade, globale kausale Brücke und Schärfezeugen}{Allgemeines m₀-Schwellen-Todeshals-Theorem, ΔQ = 4-Kaskade, globale kausale Brücke und Schärfezeugen}}
+
+In Phase~3~\cite{paper04} erzwang der kanonische Todeshals ab \(Q(k)\ge 2\) (\(k\ge 3\)) einen Sprung \(\Delta Q(b_n)\ge 4\). Satz~\ref{satz:12} verallgemeinert dies auf beliebige Schwellen \(m_0\ge 1\) ab \(k_0\ge 3\), leitet die \(\Delta Q=4\)-Rekursions-Kaskade und eine globale kausale Brücke her und zertifiziert zwei minimale Schärfezeugen.
+
+\begin{satz}[Allgemeiner Schwellen-Todeshals, \(\Delta Q=4\)-Kaskade, kausale Brücke und Schärfezeugen]\label{satz:12}
+\leanbar{Phase4Erdos422.\allowbreak satz12\ub allgemeiner\ub schwellen\ub todeshals\ub dQ4\ub kaskade\ub kausale\ub bruecke\ub und\ub min\ub witness\ub d5}Für die lokale Todeshals-Geometrie der Hofstadter-Rekursion gelten:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Allgemeines \(m_0\)-Schwellen-Todeshals-Theorem:} Seien \(n\ge 5\), \(m_0\ge 1\), \(k_0\ge 3\), \(D\in\N\) und \(Q:\N\to\N\) mit \(Q(1)=Q(2)=1\), \(1\le Q(k)\le k-1\) für \(3\le k\le n-1\), Rekursion~\eqref{eq:hofstadter} bei \(n-1\) und \(n\), erstem Tod \(Q(n)\ge n+1\) sowie \(Q(k)\ge m_0\) für \(k_0\le k\le n-1\). Mit \(a_n:=n-Q(n-1)\), \(b_n:=n-Q(n-2)\) und \(b_{n-1}:=(n-1)-Q(n-3)\) gelten:
+      \begin{itemize}[leftmargin=1.3em,itemsep=0.06ex,topsep=0.15ex]
+      \item \emph{Automatische Adress-Legalität:} \(a_n\ge 3\), \(b_n\ge 3\) und \(b_{n-1}\ge 3\) (ohne Zusatzhypothesen);
+      \item \emph{Schwellen-Sprungsatz:} \(b_{n-1}\ge k_0 \implies \Delta Q(b_n) := Q(b_n)-Q(b_n-1) \ge m_0 + 2\);
+      \item \emph{4-fach-Pinning und makroskopische 2-Schritt-Klippe:} Gilt \(b_{n-1}\ge k_0\) und \(\Delta Q(b_n)\le m_0+2\), so erzwingt die exakte Identität \(Q(b_n)=Q(b_n-1)+Q(b_{n-1})+(a_n-Q(a_n))+(Q(n)-n)\) exakt \(\Delta Q(b_n)=m_0+2\), \(Q(b_{n-1})=m_0\), \(Q(a_n)=a_n-1\), \(Q(n)=n+1\) sowie die Klippe \((Q(n-3)-Q(n-2)) + (Q(n-3)-Q(n-1)) \ge n + 1 - 2b_{n-1}\), und unter Abstiegen \(Q(n-3)-Q(n-2)\le D\), \(Q(n-2)-Q(n-1)\le D\) gilt \(n\le 2b_{n-1}+3D-1\);
+      \item \emph{Unbedingter endlicher Todeshorizont (ohne \(b_{n-1}\ge k_0\)):} Gilt \(\Delta Q(b_n)\le m_0+1\) samt beiden Abstiegsschranken \(\le D\), so folgen zwingend \(b_{n-1}<k_0\) und \(n\le 2k_0+3D-3\).
+      \end{itemize}
+\item \emph{Exakte \(\Delta Q=4\)-Dichotomie und 2-Schritt-Rekursions-Kaskade:} Unter \(Q(k)\ge 2\) (\(3\le k\le n-1\)) erzwingt \(\Delta Q(b_n)\le 4\) das exakte 4-fach-Pinning \(\Delta Q(b_n)=4\), \(Q(b_{n-1})=2\), \(Q(a_n)=a_n-1\), \(Q(n)=n+1\) (sowie \(n\le 2b_{n-1}+11\) unter Abstiegen \(\le 4\)). Ist \(Q\) zudem bei \(b_{n-1}\) rekursiv falls \(b_{n-1}\ge 5\), so folgt \(Q(b_{n-1})\ge 3\), Widerspruch; daher gilt zwingend
+      \[
+        \Delta Q(b_n) \ge 5 \qquad\text{oder}\qquad \Bigl(b_{n-1}\in\{3,4\} \;\wedge\; \bigl(\text{Abstiege}\le 4 \implies n\le 19\bigr)\Bigr).
+      \]
+\item \emph{Nicht-zirkuläre globale kausale Brücke:} Seien \(N_0\ge 3\), \(k_0\ge 3\), \(L\ge 1\) und \(Q:\N\to\N\) mit \(Q(1)=Q(2)=1\), Rekursion~\eqref{eq:hofstadter} ab \(N_0\) (solange zuvor strikt legal) und strikter Legalität \(1\le Q(k)\le k-1\) auf \(\bigl[3,\,\max(N_0,\,2k_0+3L-2)\bigr]\). Impliziert strikte Legalität bis \(n-1\) stets \(Q(k)\ge L\) für \(k_0\le k<n\) sowie \(\abs{Q(k)-Q(k-1)}\le L\) für \(2\le k<n\), so gilt globale strikte Legalität \(1\le Q(n)\le n-1\) für \textbf{alle} \(n\ge 3\).
+\item \emph{Minimale Schärfezeugen (\texttt{by decide}):}
+      \begin{itemize}[leftmargin=1.3em,itemsep=0.06ex,topsep=0.15ex]
+      \item \texttt{minWitnessD5} mit \(Q[1..13]=[1,1,2,2,3,3,6,3,8,4,4,6,14]\) erfüllt \(Q(k)\ge 3\) auf \([5,12]\), Rekursion bei \(n=12,13\), Tod \(Q(13)=14\) (\(T=14\)), \(b_{12}=8\ge 5\), \(Q(8)=3\), \(b_{13}=9\), \(\Delta Q(9)=5\) sowie \(-\Delta Q\le 4\) auf \([2,12]\);
+      \item \texttt{minWitnessD4\ub nec} mit \(Q[1..11]=[1,1,2,2,3,5,3,7,3,5,12]\) erfüllt \(Q(k)\ge 3\) auf \([5,10]\) und \(\abs{\Delta Q}\le 4\) auf \([2,10]\), verletzt aber \(b_{10}\ge 5\) (\(b_{10}=10-Q(8)=3<5\)) und stirbt bei \(n=11\) (\(Q(11)=12\), \(T=12\)) — scharfer Nachweis der Notwendigkeit von \(b_{n-1}\ge k_0\).
+      \end{itemize}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen alle vier Teile vollständig und prüfen beide Schärfezeugen schrittweise nach.
+
+\emph{Teil~1 (Allgemeines \(m_0\)-Schwellen-Todeshals-Theorem).}
+Aus \(Q(1)=Q(2)=1\) und der strikten Legalität \(1\le Q(k)\le k-1\) auf \([3,n-1]\) (\(n\ge 5\)) folgen \(Q(k)\le n-2\) für alle \(1\le k\le n-1\), sowie \(Q(n-1)\le n-2\), \(Q(n-2)\le n-3\) und \(Q(n-3)\le n-4\) (für \(n=5\) ist \(Q(2)=1=5-4\)). Damit gelten \(1\le a_n,b_n\le n-1\) und unmittelbar \(b_{n-1}=(n-1)-Q(n-3)\ge 3\) (mit \(b_{n-1}\le n-1\)).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.06ex,topsep=0.12ex]
+\item \emph{Automatische Adress-Legalität:} Wäre \(a_n\le 2\), so wäre \(Q(a_n)=1\), also \(Q(n)=Q(a_n)+Q(b_n)\le 1+(n-2)=n-1\), im Widerspruch zum Tod \(Q(n)\ge n+1\). Symmetrisch führt \(b_n\le 2\) auf \(Q(n)\le (n-2)+1=n-1\), Widerspruch. Daher gelten \(a_n\ge 3\), \(b_n\ge 3\) und \(b_{n-1}\ge 3\), und die Legalität auf \([3,n-1]\) liefert \(Q(a_n)\le a_n-1\) und \(Q(b_n)\le b_n-1\).
+\item \emph{Todeshals-Identität und Schwellen-Sprungsatz:} Wegen \((n-1)-Q(n-2)=b_n-1\) lautet die Rekursion bei \(n-1\) genau \(Q(n-1)=Q(b_n-1)+Q(b_{n-1})\). Kombiniert mit \(Q(n)=Q(a_n)+Q(b_n)\) und \(a_n=n-Q(n-1)\) entsteht die exakte Identität
+      \begin{align}
+        Q(b_n) &= Q(n) - Q(a_n) = \bigl(Q(n)-n\bigr) + \bigl(n - Q(n-1) - Q(a_n)\bigr) + Q(n-1)\nonumber\\
+               &= Q(b_n-1) + Q(b_{n-1}) + \bigl(a_n - Q(a_n)\bigr) + \bigl(Q(n)-n\bigr).\label{eq:todeshals_id}
+      \end{align}
+      Da \(a_n-Q(a_n)\ge 1\) und \(Q(n)-n\ge 1\), folgt sofort \(\Delta Q(b_n)=Q(b_n)-Q(b_n-1)\ge Q(b_{n-1})+2\). Ist \(b_{n-1}\ge k_0\), so liefert die Schwelle \(Q(b_{n-1})\ge m_0\) direkt \(\Delta Q(b_n)\ge m_0+2\).
+\item \emph{4-fach-Pinning und makroskopische 2-Schritt-Klippe:} Gilt zusätzlich \(b_{n-1}\ge k_0\) und \(\Delta Q(b_n)\le m_0+2\), so müssen in \eqref{eq:todeshals_id} sämtliche drei Untergrenzen \(Q(b_{n-1})\ge m_0\), \(a_n-Q(a_n)\ge 1\) und \(Q(n)-n\ge 1\) exakt scharf sein, also \(\Delta Q(b_n)=m_0+2\), \(Q(b_{n-1})=m_0\), \(Q(a_n)=a_n-1\) und \(Q(n)=n+1\). Ferner folgt aus \(n+1\le Q(n)=Q(a_n)+Q(b_n)\le (a_n-1)+(b_n-1)=2n-2-Q(n-1)-Q(n-2)\) stets \(Q(n-1)+Q(n-2)\le n-3\). Mit \(Q(n-3)=n-1-b_{n-1}\) ergibt sich die makroskopische Klippe
+      \[
+        \bigl(Q(n-3)-Q(n-2)\bigr)+\bigl(Q(n-3)-Q(n-1)\bigr)
+        = 2(n-1-b_{n-1}) - \bigl(Q(n-1)+Q(n-2)\bigr)
+        \ge n+1-2b_{n-1}.
+      \]
+      Die linke Seite ist identisch \(2(Q(n-3)-Q(n-2))+(Q(n-2)-Q(n-1))\), sodass die beiden Abstiegsschranken \(\le D\) unmittelbar \(n+1-2b_{n-1}\le 3D\), also \(n\le 2b_{n-1}+3D-1\) erzwingen.
+\item \emph{Unbedingter endlicher Todeshorizont:} Gilt \(\Delta Q(b_n)\le m_0+1\), so schließt der Sprungsatz \(b_{n-1}\ge k_0\) aus, erzwingt also \(b_{n-1}\le k_0-1\); Einsetzen in \(n\le 2b_{n-1}+3D-1\) liefert \(n\le 2(k_0-1)+3D-1=2k_0+3D-3\).
+\end{itemize}
+
+\emph{Teil~2 (Exakte \(\Delta Q=4\)-Dichotomie und 2-Schritt-Rekursions-Kaskade).}
+Spezialisierung von Teil~1 auf \(m_0=2\), \(k_0=3\), \(D=4\) (wobei \(b_{n-1}\ge 3=k_0\) automatisch gilt) liefert unter \(\Delta Q(b_n)\le 4\) sofort das 4-fach-Pinning \(\Delta Q(b_n)=4\), \(Q(b_{n-1})=2\), \(Q(a_n)=a_n-1\), \(Q(n)=n+1\) sowie \(n\le 2b_{n-1}+11\) bei Abstiegen \(\le 4\).
+
+Ist zusätzlich \(Q\) bei \(b_{n-1}\) rekursiv falls \(b_{n-1}\ge 5\), und tritt \(\Delta Q(b_n)\ge 5\) nicht ein, so gilt \(\Delta Q(b_n)\le 4\) und damit \(Q(b_{n-1})=2\). Wäre \(b_{n-1}\ge 5\), so folgten aus der Legalität auf \([3,n-1]\) die Schranken \(Q(b_{n-1}-2)\le b_{n-1}-3\) (also \(3\le b_{n-1}-Q(b_{n-1}-2)\le n-1\) und daher \(Q(b_{n-1}-Q(b_{n-1}-2))\ge 2\)) sowie \(Q(b_{n-1}-1)\le b_{n-1}-2\) (also \(1\le b_{n-1}-Q(b_{n-1}-1)\le n-1\) und \(Q(b_{n-1}-Q(b_{n-1}-1))\ge 1\)). Die Rekursion bei \(b_{n-1}\) ergäbe \(Q(b_{n-1})\ge 1+2=3\), im Widerspruch zu \(Q(b_{n-1})=2\). Folglich muss \(b_{n-1}\in\{3,4\}\) gelten, was unter Abstiegen \(\le 4\) die Schranke \(n\le 2\cdot 4+11=19\) erzwingt.
+
+\emph{Teil~3 (Nicht-zirkuläre globale kausale Brücke).}
+Wir beweisen \(1\le Q(n)\le n-1\) für alle \(n\ge 3\) durch starke Induktion nach \(n\). Für \(3\le n\le\max(N_0,\,2k_0+3L-2)\) gilt die Behauptung nach Anfangsvoraussetzung. Sei nun \(n>\max(N_0,\,2k_0+3L-2)\) (insbesondere \(n\ge 5\) und \(n-1\ge N_0\)), und es gelte strikte Legalität \(1\le Q(k)\le k-1\) für alle \(3\le k<n\). Dann greifen die Rekursion bei \(n\) und \(n-1\) (woraus sofort \(Q(n)\ge 1\) folgt), die Schwelle \(Q(k)\ge L\) für \(k_0\le k<n\) sowie \(\abs{Q(k)-Q(k-1)}\le L\) für \(2\le k<n\).
+
+Angenommen zum Widerspruch, es wäre \(Q(n)\ge n\). Wie in Teil~1 gilt \(Q(k)\le n-2\) für alle \(1\le k\le n-1\), sodass \(a_n\le 2\) oder \(b_n\le 2\) auf \(Q(n)\le 1+(n-2)=n-1\) führte — unmöglich. Also gelten \(a_n,b_n,b_{n-1}\ge 3\), \(Q(a_n)\le a_n-1\), \(Q(b_n)\le b_n-1\) sowie die identische Gleichung \eqref{eq:todeshals_id}. Mit \(a_n-Q(a_n)\ge 1\) und \(Q(n)-n\ge 0\) folgt \(Q(b_n)-Q(b_n-1)\ge Q(b_{n-1})+1\). Da der Aufstieg bei \(b_n\) höchstens~\(L\) ist, ergibt sich \(Q(b_{n-1})\le L-1<L\), also zwingend \(b_{n-1}\le k_0-1\). Andererseits impliziert \(n\le Q(n)\le(a_n-1)+(b_n-1)=2n-2-Q(n-1)-Q(n-2)\) genau \(Q(n-1)+Q(n-2)\le n-2\). Mit \(Q(n-3)=n-1-b_{n-1}\) liefert die Klippenidentität unter beiden Abstiegsschranken \(\le L\):
+\[
+  3L \ge 2\bigl(Q(n-3)-Q(n-2)\bigr)+\bigl(Q(n-2)-Q(n-1)\bigr) = 2(n-1-b_{n-1}) - \bigl(Q(n-1)+Q(n-2)\bigr) \ge n-2b_{n-1},
+\]
+also \(n\le 2b_{n-1}+3L\le 2(k_0-1)+3L=2k_0+3L-2\), im direkten Widerspruch zu \(n>2k_0+3L-2\). Somit gilt \(1\le Q(n)\le n-1\).
+
+\emph{Teil~4 (Schrittweise Verifikation der minimalen Schärfezeugen).}
+\begin{itemize}[leftmargin=1.5em,itemsep=0.06ex,topsep=0.12ex]
+\item Für \texttt{minWitnessD5} mit \(Q[1..13]=[1,1,2,2,3,3,6,3,8,4,4,6,14]\) gelten \(Q(1)=Q(2)=1\), \(2\le Q(k)\le k-1\) für \(k\in[3,12]\) und \(Q(k)\ge 3\) für \(k\in[5,12]\). Die Rekursionsprüfungen an \(n=12,13\) ergeben exakt
+      \begin{align*}
+        Q(12) &= Q\bigl(12-Q(11)\bigr)+Q\bigl(12-Q(10)\bigr) = Q(8)+Q(8) = 3+3 = 6,\\
+        Q(13) &= Q\bigl(13-Q(12)\bigr)+Q\bigl(13-Q(11)\bigr) = Q(7)+Q(9) = 6+8 = 14
+      \end{align*}
+      (\(T=14\), erster Tod), mit \(b_{12}=12-Q(10)=8\ge 5\), \(Q(8)=3\), \(b_{13}=13-Q(11)=9\) und \(\Delta Q(9)=Q(9)-Q(8)=8-3=5\). Die zehn Einzelschritt-Differenzen \(\Delta Q(k)=Q(k)-Q(k-1)\) für \(k=2,\dots,12\) lauten exakt \((0,1,0,1,0,3,-3,5,-4,0,2)\), erfüllen also sämtlich \(-4\le\Delta Q(k)\le 5\).
+\item Für \texttt{minWitnessD4\ub nec} mit \(Q[1..11]=[1,1,2,2,3,5,3,7,3,5,12]\) gelten \(Q(1)=Q(2)=1\) und \(3\le Q(k)\le k-1\) für \(k\in[5,10]\). Die Rekursionsprüfungen an \(n=10,11\) ergeben
+      \begin{align*}
+        Q(10) &= Q\bigl(10-Q(9)\bigr)+Q\bigl(10-Q(8)\bigr) = Q(7)+Q(3) = 3+2 = 5,\\
+        Q(11) &= Q\bigl(11-Q(10)\bigr)+Q\bigl(11-Q(9)\bigr) = Q(6)+Q(8) = 5+7 = 12
+      \end{align*}
+      (\(T=12\), erster Tod), wobei \(b_{10}=10-Q(8)=10-7=3<5\) die Hypothese \(b_{n-1}\ge k_0=5\) verletzt. Die neun Differenzen \(\Delta Q(k)\) für \(k=2,\dots,10\) lauten \((0,1,0,1,2,-2,4,-4,2)\), genügen also sämtlich \(\abs{\Delta Q(k)}\le 4\) und belegen damit scharf die Notwendigkeit von \(b_{n-1}\ge k_0\) im Sprungsatz. \qedhere
+\end{itemize}
+\end{proof}
+
+\emph{Ehrliche Abgrenzung für klassisches~\(Q\).} Teil~3 schließt \textbf{Frage~A} für das klassische Hofstadter-\(Q\) ausdrücklich \textbf{nicht}: Klassisches~\(Q\) erfüllt keine uniforme Differenzschranke \(\abs{\Delta Q}\le L\); bereits bis \(N=10^5\) treten Sprünge \(\max(+\Delta Q)=7\,404\) und \(\max(-\Delta Q)=9\,239\) auf. Die Brücke isoliert präzise, dass für klassisches~\(Q\) eine skalierte Differenz- bzw.\ Exkursionskontrolle erforderlich ist.
+
+\section{Unabhängige Python-Verifikation und strikt getrennte empirische Befunde}\label{sec:empirie}
+
+\subsection{Unabhängige Verifikation der zwölf Hauptsätze}
+
+Zusätzlich zur maschinellen Lean-4.28.0-Kompilierung prüft die eigenständige Python-Suite \texttt{verifikation\ub phase4\ub erdos422.py} (Protokoll \texttt{verifikation\ub phase4\ub erdos422.log}) alle vier Vektoren unabhängig numerisch und kombinatorisch mit \textbf{100\,\% \texttt{[PASS]}} in \(0{,}93\,\mathrm{s}\):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.12ex,topsep=0.25ex]
+\item \emph{Vektor~4A (Sätze~\ref{satz:1}--\ref{satz:3}):} Reales \(\Tcal^4(C)\) bis \(N=560\,000\) direkt aus der Semi-Picard-Rekursion erzeugt; globale Legalität bestätigt; exakter Wertebereich \(\Tcal^4-C\in[-8,+15]\) mit \(\Tcal^4(96)-C(96)=15\); \(45\,936\) Schockspitzen \(2^m-1\) für \(m=1..4\) geprüft; Fehlwertzählformel \(43+31\,752\,Q\) (\(\tfrac{3969}{16384}=0{,}2422485352\)) und Abstiegszählformel \(132+87\,882\,Q\) (\(\tfrac{43941}{131072}=0{,}3352432251\)) für \(Q\in\{0,1,2\}\) exakt verifiziert.
+\item \emph{Vektor~4B (Sätze~\ref{satz:4}--\ref{satz:6}):} Conolly-Subadditivität, Flachdichte, Mersenne-Familie, \(4/7\)-Steigung und zweiseitiges Intervall-Defizit geprüft; 2-Schritt-Hexagon-Dissipation (10\,000 Zufallstests) und nicht-benachbarte Nilpotenz \(\boldsymbol{B}(0)\boldsymbol{B}(1)^{3k}\boldsymbol{B}(0)=\bzero\) (\(k=0..5\)) bestätigt; \(V_K(n)=Q^{(1)}(n)\) auf ganz \(I_g^L\) (inkl.\ Mittelpunkt \(3\cdot 2^{g-1}\)) und Schalenend-Reset \(V_K(2^{g+1}-2)=V_K(2^{g+1}-1)=2^g\) für \(g=3..16\) (bis \(N=2^{17}+4\)) mit \(0\) Ausnahmen verifiziert.
+\item \emph{Vektor~4C-1 (Sätze~\ref{satz:7}--\ref{satz:9}):} Erschöpfende Enumeration für \(P=8\) (\(65\,536 \to 88\text{ mod-}8 \to 0\) via \(4\times 4\)-Kofaktor) und \(P=10\) (\(78\,125 \to 11\text{ mod-}10 \to 0\) via 6 Farkas-Vektoren) sowie zentrierter \(X\to Y\to Z\)-Bootstrap für \(W=6\) (\(2\) Schritte) und \(W=7\) (\(5\) Schritte) mit \(0\) Überlebenden unabhängig bestätigt.
+\item \emph{Vektor~4C-2 (Sätze~\ref{satz:10}--\ref{satz:12}):} Exakte In-Grad-Identität \eqref{eq:indeg_master} und \(V_R\)-Zerlegung (\(0\) Fehler bis \(M=1000\)); \(c_{L^2}^*=0{,}417718\); \(3\,000\) Zufallstests für \(256A^5<625WS_2(g)^2S_2(f)\) plus Hofstadter-Formen~\eqref{eq:formI}--\eqref{eq:sq_elim} bis \(N=400\) und asymptotisches Schärfeverhältnis \(0{,}96913\to 1{,}00000\); \texttt{minWitnessD5} (\(n=13,T=14,\Delta Q(9)=5\)) und \texttt{minWitnessD4\ub nec} (\(n=11,T=12,b_{10}=3,\abs{\Delta Q}\le 4\)) sowie klassisches~\(Q\) bis \(10^5\) (\(\max(+\Delta Q)=7\,404\), \(\max(-\Delta Q)=9\,239\)) exakt bestätigt.
+\end{itemize}
+
+\subsection{Rein empirische Laborbefunde (ausdrücklich keine Lean-4-Theoreme)}
+
+Alle nachfolgenden Befunde aus numerischen Sondierungen sind \textbf{rein empirisch} und werden ausdrücklich \textbf{nicht} als maschinell bewiesene Sätze beansprucht:
+
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.14ex,topsep=0.25ex]
+\item \emph{Empirischer Midpoint-Clopen-Turm \(\Tcal^5(C)\) bis \(\Tcal^{10}(C)\):} In C- und Python-Sondierungen schließen alle Iterierten bis \(m=10\) im 2-adischen Midpoint-Clopen-Raum \(\Cloc\). Tabelle~\ref{tab:turm10} trennt die bewiesenen Stufen \(m=1..4\) scharf von den rein empirischen Stufen \(m=5..10\). In der eigenständigen Python-Sondierung für \(\Tcal^5(C)\) bis \(N=120\,000\) gilt \(\Tcal^5-C\in[-21,+31]\) (\(2^5-1=31\)) bei Fehlwertanteil \(\approx 0{,}203903\) und Abstiegsanteil \(\approx 0{,}417962\). Als Heuristik nähert sich \(d_{10}\approx 0{,}138388\) sowohl \(e^{-2}\approx 0{,}1353\) als auch dem empirischen Fehlwertanteil von klassischem~\(Q\) (\(\approx 0{,}1383\)) an, während die Abstiegsdichte gegen \(\half\) strebt und die Blattanzahl empirisch wie \(2^m - m + O(1)\) wächst.
+\item \emph{Empirische Bandbreiten-Sondierung \(W=8,9\):} C-AC3/SAT-Scans fanden auch für \(W=8\) und \(W=9\) keine überlebenden Fenster (UNSAT); in Lean~4 bewiesen ist ausschließlich \(W\le 7\) (Satz~\ref{satz:9}).
+\item \emph{Empirische \(Q^{(1)}\)-Bulk-Diagnostik (\(g=3..22\), \(N=2^{23}\)):} Über den gesamten Scan gilt \(V_K(n)=Q^{(1)}(n)\) auf \([2^g,3\cdot 2^{g-1}]\) ohne Ausnahme; der empirische Bulk-Spektralradius beträgt \(\approx 0{,}7081/\text{Schritt}\), nahe bei \(1/\sqrt{2}\approx 0{,}7071\).
+\item \emph{Empirische \(L^2\)-Diagnostik für klassisches~\(Q\):} Bis~\(N=2^{18}=262\,144\) (\texttt{verifikation\ub phase4\ub erdos422.log}) ergeben sich \(\Var_R(N)/N = 1{,}028816\) (bis~\(N=2^{22}\) im C-Labor \(0{,}99974\), exakt am \(\mathrm{Poisson}(2)\)-Benchmark \(1{,}000\)), \(\RMS_Z=4\,106{,}723\), \(\RMS_Z/\sqrt{N}=8{,}0209\) (bei \(2^{22}\): \(11{,}54\)), \(\Exc_2^{(2)}(N)/N=0{,}5919\) und ein Fehlwertanteil von \(\approx 0{,}138335\).\footnote{Zur Einordnung der empirischen Fehlwertdichte \(\approx 0{,}135\text{--}0{,}138\) und der \(V_9\dots V_{22}\)-Schalendiagnostik für klassisches~\(Q\) vgl.\ \cite{pinn,fassung43}.}
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.6pt}
+\caption{Vergleich des 2-adischen Midpoint-Clopen-Turms \(\Tcal^m(C)\) für \(m=1..10\), strikt getrennt in maschinell \textbf{bewiesene} Stufen (\(m=1..4\)) und rein \textbf{empirische} Sondierungen (\(m=5..10\)).}
+\label{tab:turm10}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+\(m\) & Status & Skala \(B=2^{r_{\mathrm{base}}}\) & Blätter & Tiefe \(r_m\) & Fehlwertdichte \(d_m\) & Abstiegsdichte \\
+\midrule
+\(1\) & \textbf{Bewiesen} (Phase~2) & \(8\) & \(1\) & \(3\) & \(1/8 = 0{,}125000\) & \(1/16 = 0{,}062500\) \\
+\(2\) & \textbf{Bewiesen} (Phase~3~\cite{paper04}) & \(16\) & \(1\) & \(4\) & \(3/16 = 0{,}187500\) & \(5/32 = 0{,}156250\) \\
+\(3\) & \textbf{Bewiesen} (Phase~3~\cite{paper04}) & \(32\) & \(4\) & \(8\) & \(45/256 = 0{,}175781\) & \(153/512 = 0{,}298828\) \\
+\(4\) & \textbf{Bewiesen (Satz~\ref{satz:3})} & \(128\) & \(11\) & \(17\) & \(3969/16384 = 0{,}242249\) & \(43941/131072 = 0{,}335243\) \\
+\midrule
+\(5\) & \emph{Empirisch} & \(256\) & \(27\) & \(34\) & \(\approx 0{,}203792\) & \(\approx 0{,}418012\) \\
+\(6\) & \emph{Empirisch} & \(1\,024\) & \(58\) & \(67\) & \(\approx 0{,}187352\) & \(\approx 0{,}453766\) \\
+\(7\) & \emph{Empirisch} & \(2\,048\) & \(122\) & \(132\) & \(\approx 0{,}165176\) & \(\approx 0{,}470003\) \\
+\(8\) & \emph{Empirisch} & \(8\,192\) & \(249\) & \(261\) & \(\approx 0{,}145950\) & \(\approx 0{,}484076\) \\
+\(9\) & \emph{Empirisch} & \(32\,768\) & \(504\) & \(518\) & \(\approx 0{,}144457\) & \(\approx 0{,}492600\) \\
+\(10\) & \emph{Empirisch} & \(131\,072\) & \(1\,015\) & \(1\,031\) & \(\approx 0{,}138388\) & \(\approx 0{,}497270\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproduzierbarkeit, offene Restlücken und Ausblick}\label{sec:repro}
+
+\paragraph{Reproduzierbarkeit.}
+Alle zwölf Hauptsätze (\texttt{satz1} bis \texttt{satz12} im Namensraum \texttt{Phase4Erdos422}) liegen eigenständig im lokalen Werkarchiv unter
+\path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase4_midpoint_bulk_und_p8_erdos422/}
+und lassen sich im Standard-Arbeitsverzeichnis ohne Netzwerkzugriff mit zwei Befehlen reproduzieren:
+{\footnotesize\begin{itemize}[leftmargin=1.5em,itemsep=0.14ex,topsep=0.2ex]\raggedright
+\item \textbf{Lean~4.28.0 + Mathlib (\texttt{Phase4Erdos422.lean}, \(10\,345\)~Zeilen, \(654\,029\)~Bytes, Exit~\texttt{0} in \(5\,\mathrm{m}\,12\,\mathrm{s}\), \(0\)~Fehler, \(0\)~Warnungen, \(0\)~\texttt{sorry}, \(0\)~\texttt{admit}, \(0\)~\texttt{native\ub decide}, \(0\)~\texttt{maxHeartbeats}-Override, 12/12 ausschließlich Standardaxiome \texttt{[propext, Classical.choice, Quot.sound]}; Protokoll \texttt{Phase4Erdos422.log}):}\\
+      \path{anwendungen/expertenkurs/.runtime/lean-4.28.0-darwin_aarch64/bin/lake} \texttt{--dir} \path{anwendungen/expertenkurs/.runtime/mathlib} \texttt{env} \path{anwendungen/expertenkurs/.runtime/lean-4.28.0-darwin_aarch64/bin/lean} \path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase4_midpoint_bulk_und_p8_erdos422/Phase4Erdos422.lean}
+\item \textbf{Eigenständige Python-Verifikationssuite (\(100\,\%\) \texttt{[PASS]} in \(0{,}93\,\mathrm{s}\), Protokoll \texttt{verifikation\ub phase4\ub erdos422.log}):}\\
+      \path{.venv/bin/python} \path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase4_midpoint_bulk_und_p8_erdos422/verifikation_phase4_erdos422.py}
+\end{itemize}}
+
+\paragraph{Offene Kernfragen und vier konkrete Forschungsziele.}
+Beide Hauptfragen von Erdős~\#422 für klassisches~\(Q\) bleiben offen; aus den zwölf Hauptsätzen ergeben sich vier präzise nächste Angriffsziele:
+\begin{enumerate}[leftmargin=1.7em,itemsep=0.12ex,topsep=0.2ex]
+\item \emph{Unbedingter Abschluss von \textup{(C-Right)} für \(Q^{(1)}=\KselfL(C)\):} Verknüpfung von Satz~\ref{satz:4} (Conolly-Flachdichte), Satz~\ref{satz:5} (\(3K\)-Hexagon-Block-Kontraktion) und Satz~\ref{satz:6} (driftfreier \(V_K\)-Reset) mit einer gekoppelten nichtlinearen Kontrolle der Quelle \(r_n\) im mittleren Bulk \([3\cdot 2^{g-1},2^{g+1}-g-J_g]\) für eine unbedingte Existenz- und Fehlwerttheorie von~\(Q^{(1)}\).
+\item \emph{Abstraktes All-\(m\)-Kriterium für \(\Tcal^m(C)\):} Gewinnung eines allgemeinen Induktionskriteriums für das Überleben des zentralen Plateaus \(2^{r_m}\) sowie quantitativer unterer Schranken \(d_m\ge c>0\) für die Fehlwertdichte statt stufenweiser Einzelzertifizierung.
+\item \emph{Elimination des Parameters \(\lambda\) für klassisches~\(Q\):} Kopplung von Satz~\ref{satz:10} (unbedingte \(V_R\)-Fehlwerte-Identität und \(L^2\)-Dichotomie) mit Satz~\ref{satz:11} (\(256/625\)-Durchbruch bei kleinem \(S_2(R')/N\)) zu einer parameterfreien Kollisions-/Fehlwert-Dichotomie.
+\item \emph{Parametrische Perioden- und Bandbreitenklassen:} Verallgemeinerung der \(p\)-dimensionalen Galois-Summen\-reduktion \(F(k)=E(k)+E(k+p)\) auf alle Perioden \(P=2p\) (\(p\) ungerade Primzahl) sowie einer strukturellen Wachstumsschranke für die minimale aperiodische Bandbreite~\(W\).
+\end{enumerate}
+
+\FloatBarrier
+\newpage
+{\footnotesize
+\begin{thebibliography}{10}\raggedright
+\setlength{\itemsep}{0.5pt}\setlength{\parskip}{0pt}
+\bibitem{erdos422} Erdős Problems. \emph{Problem~\#422}. \href{https://www.erdosproblems.com/422}{erdosproblems.com/422}.
+\bibitem{oeis} OEIS Foundation. \emph{Sequence A005185}. \href{https://oeis.org/A005185}{oeis.org/A005185}.
+\bibitem{pinn} K.~Pinn. \emph{Order and Chaos in Hofstadter's \(Q(n)\) Sequence}. 1998. \href{https://arxiv.org/abs/chao-dyn/9803012v2}{arXiv:chao-dyn/9803012v2}.
+\bibitem{fassung10} Dr.Jo. \emph{Endliche Fortsetzung der Hofstadter-Q-Folge durch zweifache Faltung}. Zehnte Fassung, 29.~November 2026. \href{https://doi.org/10.5281/zenodo.24662903}{doi:10.5281/zenodo.24662903}.
+\bibitem{zenodo26en} Dr.Jo. \emph{Structural Theory, Entropy Dissipation, and Exact Primal-Dual Moment Certificates for Hofstadter's Q-Sequence (Erdős~\#422)}. Zenodo Preprint, 4.~December 2026. \href{https://doi.org/10.5281/zenodo.24839632}{doi:10.5281/zenodo.24839632}.
+\bibitem{zenodo26de} Dr.Jo. \emph{Strukturtheorie, Entropie-Dissipation und exakte Primal-Dual-Momentenzertifikate für die Hofstadter-Q-Folge (Erdős~\#422)}. Zenodo Preprint, 4.~Dezember 2026. \href{https://doi.org/10.5281/zenodo.24840110}{doi:10.5281/zenodo.24840110}.
+\bibitem{fassung43} Dr.Jo. \emph{Direkter Kern-1- und Kern-2-Angriff auf Erdős~\#422: AR(2)-Lyapunov-Möbius-Selbstkomposition, gekoppeltes Stein-Varianzgesetz und Block-Sub-2-Grad-3-Kollaps}. Dreiundvierzigste Fassung vom 5.~Dezember 2026, Werkarchiv \path{Dr.Jo/hofstadter_q_paper/hofstadter_q_kernangriff_lyapunov_moebius_stein_und_blocksub2_grad3_dreiundvierzigste_fassung_2026-12-05.tex}.
+\bibitem{paper03} Dr.Jo. \emph{Der Operator-Turm \(\mathcal{K}^m(C)\) für Erdős~\#422: Conolly-Palindromie, Soliton-Blockwand, \(Q^{(1)}\hookrightarrow Q^{(2)}\)-Einbettung, kausale Rechts-Tiefe und unbedingte Dual-Multiplizitäts-Dichotomie}. Erste Fassung vom 6.~Dezember 2026, Werkarchiv \path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase2_operatorturm_erdos422/} (\texttt{Phase2Operatorturm.lean}).
+\bibitem{paper04} Dr.Jo. \emph{2-adische Vollbeweise für \(\mathcal{T}^2(C)\) und \(\mathcal{T}^3(C)\), gekoppelte Hexagon-Kontraktion von \(Q^{(1)}\) und unbedingte Kern-2-Elimination (\(W\le 5\), \(P=6\), \(4N^3<9S_Q S_2\)) für Erdős~\#422}. Erste Fassung vom 6.~Dezember 2026, Werkarchiv \path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase3_operatorturm_und_kern2_erdos422/} (\texttt{Phase3Erdos422.lean}).
+\end{thebibliography}
+}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\small\textbf{Impressum}\par\nobreak
+\noindent Midpoint-Clopen-Vollbeweis für \(\mathcal{T}^4(C)\), gekoppelte Unmöglichkeit von \(P=8,10\), aperiodische Bandbreite \(W\le 7\), unbedingtes \(L^2\)-Heisenberg-Gesetz und \(256/625\)-Kollisionsdurchbruch für Erdős~\#422 (Math Paper)\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Zweite Fassung vom 6.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc\\
+Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion\\
+Sienna 39, Warsaw Towers\\
+00-121 Warszawa · Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

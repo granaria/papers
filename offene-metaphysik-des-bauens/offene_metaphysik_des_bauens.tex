@@ -1,0 +1,471 @@
+% !TeX program = xelatex
+% Eigenständiges Preprint (Phil Paper · Vierte Fassung vom 6. Dezember 2026)
+% Kompilieren:
+%   tectonic --keep-logs offene_metaphysik_des_bauens.tex
+% Schriften: STIX Two und Source Sans Pro (beide SIL Open Font License),
+% geladen über Dateinamen aus der TeX-Verteilung.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmainfont{STIXTwoText-Regular.otf}[
+  ItalicFont={STIXTwoText-Italic.otf},
+  BoldFont={SourceSansPro-Semibold.otf},
+  BoldFeatures={Scale=0.95}]
+\setmathfont{STIXTwoMath-Regular.otf}
+\setsansfont{SourceSansPro-Regular.otf}[
+  BoldFont={SourceSansPro-Semibold.otf},
+  ItalicFont={SourceSansPro-RegularIt.otf},
+  Scale=0.98]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}
+\usepackage{microtype,geometry,array,tabularx,booktabs,enumitem,xcolor,url,placeins,tikz}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-}
+\urlstyle{same}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.2ex \@plus -1ex \@minus -.2ex}%
+  {1.6ex \@plus.2ex}%
+  {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.8ex \@minus -.2ex}%
+  {1.0ex \@plus.2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\makeatother
+
+\geometry{margin=23mm,headsep=6.5mm,footskip=9mm}
+\definecolor{anthrazit}{HTML}{35363B}
+\definecolor{granariablau}{HTML}{2B4C7E}
+\definecolor{granariagrau}{HTML}{F4F5F7}
+\definecolor{granariarand}{HTML}{C7CDD6}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{
+  pdftitle={Vom offenen Metasystem zur Metaphysik des Bauens},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Phil Paper · Vierte Fassung vom 6. Dezember 2026},
+  pdfkeywords={Metasystem, Metaphysik, Ontologie, Hegel, Kant, Popper, Wissenschaftstheorie, Strukturrealismus, Entitätenrealismus, Schichtenlehre, BUILD, Ingenieurswissen}
+}
+
+\newtheoremstyle{granaria}{7pt}{7pt}{\normalfont}{}{\bfseries}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{granaria}
+\newtheorem{these}{These}
+\renewcommand{\thethese}{\Roman{these}}
+\newtheorem*{regel}{Übergangsregel}
+\newtheorem*{bemerkung}{Bemerkung}
+\newtheorem{schranke}{Schranke}
+
+\addto\captionsngerman{\renewcommand{\refname}{Quellenverzeichnis}}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.78}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+
+\newcommand{\enq}[1]{„#1“}
+\newcommand{\kz}[1]{\text{#1}}
+\newcommand{\absatztitel}[1]{\par\smallskip\noindent\emph{#1}\enspace}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\sffamily\footnotesize\color{anthrazit} F.R.GRANARIA AC · PHIL PAPER\par}
+  \vspace{0.7em}
+  {\sffamily\bfseries\LARGE\color{anthrazit}
+   Vom offenen Metasystem zur\\[0.14em]
+   Metaphysik des Bauens\par}
+  \vspace{0.45em}
+  {\sffamily\normalsize\color{anthrazit!85}
+   Warum es keine abgeschlossene Urwissenschaft gibt – und wie ein geschichtetes\\
+   Metabegriffssystem eine neue, fallible Metaphysik trägt\par}
+  \vspace{1.0em}
+  {\large Dr.Jo\par}
+  \vspace{0.15em}
+  {\small PAc @ F.R.Granaria AC\par}
+  \vspace{0.25em}
+  {\small\href{https://orcid.org/0009-0006-5203-5100}{ORCID 0009-0006-5203-5100}\enspace·\enspace Vierte Fassung vom 6.~Dezember 2026\par}
+\end{center}
+
+\vspace{0.6em}
+\begin{abstract}\noindent
+Karten der Wissenschaften, die aus Zitationsdaten gerechnet sind, zeigen die Disziplinen häufig als Ring mit leerer Mitte. Das Bild belebt die alte Frage nach einer verbindenden Ur- oder Metawissenschaft, die in Hegels Weg von der \emph{Phänomenologie des Geistes} zur \emph{Wissenschaft der Logik} ihre anspruchsvollste Gestalt hat. Die Abhandlung vertritt vier Thesen. Erstens: Ein abgeschlossenes Metabegriffssystem, aus dem sich alle Wissenschaften ableiten ließen, lässt sich nicht begründen. Dagegen stehen das Begründungstrilemma, der Verbund von Theorie und Erfahrung, die Unbestimmtheit jeder Regel in ihrer Anwendung und die Selbstimmunisierung geschlossener Systeme; einen Unmöglichkeitsbeweis beansprucht die Abhandlung nicht. Zweitens: An die Stelle eines solchen Systems tritt ein \textbf{offenes, korrigierbares Doppel-Metasystem}, das Mathematik, Physik und Ingenieurswissen (\(\kz{S0–S4}\), \(\kz{M1–M12}\), \(\kz{R1–R7}\)) mit einem philosophischen Partnersystem (\(\kz{PS0–PS4}\), \(\kz{PM1–PM12}\), \(\kz{PR1–PR7}\)) koppelt. Was diese Gliederung leistet, zeigt die Arbeit an Beispielen aus Statik, Fluidmechanik, Thermodynamik, Elektrodynamik und Regelungstechnik. Drittens: Dieses Metasystem ist selbst keine Metaphysik, sondern eine Prüfordnung für ontologische Thesen (Geltungs-zu-Seins-Regel). Viertens: Auf diesem Boden schlägt die Arbeit fünf ontologische Thesen einer \textbf{offenen Metaphysik des Bauens} vor und nennt zu jeder die Stütze, die Kosten, die stärkste konkurrierende Deutung und die Bedingung, unter der sie aufzugeben ist. Im Einzelnen sind die Thesen nicht neu; sie stehen dem Strukturrealismus, dem Entitätenrealismus und Nicolai Hartmanns Schichtenlehre nahe. Eigen ist ihre Verbindung mit einer Prüfordnung, die ihnen den Rang fehlbarer Deutungen zuweist.
+\end{abstract}
+
+\section{Die leere Mitte der Wissenschaftskarte gibt Anlass zu einer alten Frage}
+
+Karten der Wissenschaften, die aus Zitationsdaten gerechnet sind, zeigen die Disziplinen häufig als geschlossenen Ring: von den Geistes- und Sozialwissenschaften über Medizin, Neurowissenschaft, Biologie und Chemie bis zu Ingenieurwesen, Physik, Informatik und Mathematik.\footnote{Vgl. die UCSD-Zitationskarte (Klavans/Boyack) in Katy Börner, \emph{Atlas of Science: Visualizing What We Know}, The MIT Press, Cambridge (MA) 2010, S.~13 (eingesehen anhand der dortigen Ringabbildung der Disziplinen; das Gesamtwerk wurde für diese Arbeit nicht gelesen).} In der Mitte bleibt die Karte weiß. Eine Erklärung liegt nahe, ist hier aber an keiner Quelle belegt: Fächer zitieren vor allem ihre Nachbarn und kaum die gegenüberliegenden Gebiete, und ein zweidimensionales Layout zieht ein solches Netz zum Ring auseinander. Das Loch wäre dann eine Eigenschaft der Darstellung und kein Hinweis auf eine verborgene Disziplin. Die Abhandlung stützt sich nicht auf diese Erklärung; sie nimmt das Bild als Anlass.
+
+Der Anlass führt auf eine Grundfrage: Gibt es ein gemeinsames Begriffs- und Prüfgefüge, das alle Einzelwissenschaften trägt? Immanuel Kant bezeichnete diese Aufgabe in der \emph{Kritik der reinen Vernunft} als \emph{Architektonik}: \enq{Ich verstehe unter einer Architektonik die Kunst der Systeme. Weil die systematische Einheit dasjenige ist, was gemeine Erkenntnis allererst zur Wissenschaft, d.\,i. aus einem bloßen Aggregat derselben ein System macht, so ist Architektonik die Lehre des Scientifischen in unserer Erkenntnis überhaupt.}\footnote{Immanuel Kant, \emph{Kritik der reinen Vernunft}, 2.~Aufl. (1787), Transzendentale Methodenlehre, 3.~Hauptstück: \enq{Die Architektonik der reinen Vernunft}, benutzte Textausgabe: Project Gutenberg eBook \#6343.} Kant sagt damit: Zur Wissenschaft wird Erkenntnis erst, wenn sie ein System bildet und kein bloßes Aggregat bleibt.
+
+Derselbe Kant stellt der Metaphysik in der Vorrede zur zweiten Auflage eine nüchterne Diagnose. Die Naturwissenschaft sei erst dann \enq{in den sicheren Gang einer Wissenschaft gebracht worden}, als Forscher wie Galilei und Torricelli begriffen, dass die Vernunft \enq{mit ihren Prinzipien \dots\ in einer Hand, und mit dem Experiment, das sie nach jenen ausdachte, in der anderen, an die Natur gehen} müsse. Die Vernunft komme nicht als Schüler, sondern in der Rolle \enq{eines bestallten Richters, der die Zeugen nötigt, auf die Fragen zu antworten, die er ihnen vorlegt}. Die Metaphysik dagegen sei ein \enq{Kampfplatz} geblieben, ihr Verfahren \enq{ein bloßes Herumtappen, und, was das Schlimmste ist, unter bloßen Begriffen}.\footnote{Kant, \emph{Kritik der reinen Vernunft}, 2.~Aufl. (1787), Vorrede zur zweiten Auflage (PG~\#6343).} Diese Abhandlung liest die Diagnose so: Der Metaphysik fehlt ein Verfahren, in dem die Sache auf die Fragen der Vernunft antwortet.
+
+Den kühnsten Versuch, diese Kluft durch eine einzige umfassende Wissenschaft zu schließen, unternahm Georg Wilhelm Friedrich Hegel. Diese Abhandlung unterscheidet zwei seiner Werke. Die \emph{Phänomenologie des Geistes} (1807) ist bei Hegel noch nicht das Kategoriensystem aller Wissenschaften. Sie ist die \enq{Leiter}, auf die das natürliche Bewusstsein Anspruch hat: \enq{Umgekehrt hat das Individuum das Recht zu fodern, daß die Wissenschaft ihm die Leiter wenigstens zu diesem Standpunkte reiche.}\footnote{Georg Wilhelm Friedrich Hegel, \emph{Phänomenologie des Geistes} (Erstausgabe 1807), Vorrede, benutzte Textausgabe: Project Gutenberg eBook \#6698.} Ihr Ziel ist der Nachweis, dass \enq{Das Wahre [\dots] das Ganze} sei und das Absolute \enq{wesentlich Resultat, daß es erst am Ende das ist, was es in Wahrheit ist}.\footnote{Hegel, \emph{Phänomenologie des Geistes}, Vorrede (PG~\#6698).} Die \emph{Phänomenologie} führt zum Standpunkt der Wissenschaft hin; deren System ist sie noch nicht.
+
+Das eigentliche Metabegriffssystem verlegt Hegel in die \emph{Wissenschaft der Logik} (ab 1812). Dort erläutert er das Verhältnis beider Werke: Die Formbewegung des Bewusstseins in der \emph{Phänomenologie} beruhe \enq{wie die Entwickelung alles natürlichen und geistigen Lebens, auf der Natur der reinen Wesenheiten, die den Inhalt der Logik ausmachen}.\footnote{Georg Wilhelm Friedrich Hegel, \emph{Wissenschaft der Logik}, Band~1, Vorrede zur ersten Ausgabe (datiert 22.~März 1812), benutzte Textausgabe: Project Gutenberg eBook \#6729. Die Datei bietet den Text der zweiten Ausgabe; sie enthält auch deren Vorrede vom 7.~November 1831.} Den Anspruch dieser Begriffslehre spricht Hegel aus: \enq{Dieses Reich ist die Wahrheit, wie sie ohne Hülle an und für sich selbst ist. Man kann sich deswegen ausdrücken, daß dieser Inhalt die Darstellung Gottes ist, wie er in seinem ewigen Wesen vor der Erschaffung der Natur und des endlichen Geistes ist.}\footnote{Hegel, \emph{Wissenschaft der Logik}, Band~1, Einleitung (PG~\#6729, Text der zweiten Ausgabe).}
+
+Der Satz lässt zwei Lesarten zu. Die überlieferte nimmt ihn beim Wort: Hegel beansprucht, durch reines Denken die letzte Wirklichkeit zu erkennen. Eine neuere, nachkantische Lesart, für die Robert Pippin und Terry Pinkard stehen, versteht Hegels Programm als Versuch, Kants Kritik der überlieferten Metaphysik zu vollenden.\footnote{Paul Redding, \enq{Georg Wilhelm Friedrich Hegel}, \emph{Stanford Encyclopedia of Philosophy}, §~2.2 (\enq{The traditional metaphysical view of Hegel's philosophy}) und §~2.3 (\enq{The post-Kantian (sometimes called the non-metaphysical) view of Hegel}). Die Schriften von Pippin und Pinkard wurden für diese Arbeit nicht gelesen.} Welche Lesart Hegel trifft, entscheidet diese Abhandlung nicht. Ihr Einwand gilt dem Anspruch, den der zitierte Satz beim Wort genommen ausspricht. Ein absolutes Wissen in diesem Sinn – die unverhüllte Sicht vor Natur und endlichem Geist – wäre für endliche, leibliche, zeitgebundene Menschen kein prüfbarer Standpunkt. Wer ihn einnimmt, kann nicht angeben, woran er scheitern könnte.
+
+Auf menschliches Maß gebracht, lautet die Frage: \textbf{Gibt es unterhalb eines absoluten Wissens ein tragfähiges Meta\-begriffs\-system – und lässt sich auf ihm eine redliche Metaphysik aufbauen?} Die Antwort hat zwei Teile. \emph{Nein} für ein abgeschlossenes Übersystem (§~\ref{sec:schranken}). \emph{Ja} für ein offenes Metabegriffssystem (§~\ref{sec:architektur}), das ontologische Thesen prüft (§~\ref{sec:verhaeltnis}) und fünf fehlbare Thesen einer \emph{Metaphysik des Bauens} zulässt (§~\ref{sec:fuenf-thesen}).
+
+\section{Vier Schranken stehen gegen ein abgeschlossenes Metabegriffssystem}
+\label{sec:schranken}
+
+Ein \emph{starkes} Metabegriffssystem heiße ein einziges, abgeschlossenes Übersystem von Grundbegriffen und Übersetzungsregeln, in das sich alle Einzelwissenschaften verlustfrei übersetzen oder aus dem sie sich ableiten lassen. Gegen ein solches System stehen vier Schranken verschiedener Art.\footnote{Die Schranken werden in ihrer geläufigen Fassung angeführt und nicht an den Primärtexten ausgearbeitet. Gelesen und zitiert ist für diese Abhandlung nur Popper (Schranke~4). Für Tarski, Gödel, Church, Turing, Carroll, Albert, Duhem, Quine, Wittgenstein und Hayek gibt sie wieder, was unter diesen Namen geläufig ist; das Quellenverzeichnis führt nur, was tatsächlich benutzt wurde. Die Stärke der Behauptung dieses Abschnitts ist entsprechend begrenzt.}
+
+\begin{schranke}[Begründung und formale Grenzen]
+Jeder Versuch, die Grundsätze und Schlussregeln eines Metasystems abschließend zu begründen, endet in einem unendlichen Regress, in einem Zirkel oder im Abbruch an einer gesetzten Stelle (Begründungstrilemma; Carroll, Albert). Das trifft jedes Begründungsverfahren, also auch ein starkes Metabegriffssystem, und es trifft unmittelbar.
+
+Die formalen Grenzsätze treffen nur unter einer Bedingung. Sie gelten für formale Systeme bestimmter Stärke. In einer widerspruchsfreien formalen Sprache, die hinreichend viel Arithmetik ausdrückt, lässt sich die Wahrheit ihrer eigenen Sätze nicht definieren (Tarski). Ein widerspruchsfreies, effektiv axiomatisiertes System dieser Stärke beweist nicht alle wahren arithmetischen Sätze (Gödel), und kein Rechenverfahren entscheidet, welche Sätze es beweist (Church, Turing). Ein Metabegriffssystem in natürlicher Sprache ist kein solches System; für es gelten diese Sätze nicht. Sie gelten erst, wenn das starke System seinen Anspruch einlöst und die Mathematik förmlich ableitet: Dann enthält es ein formales Teilsystem der genannten Stärke und ist, sofern widerspruchsfrei, in diesem Teil unvollständig. Löst es den Anspruch nicht förmlich ein, so bleibt offen, was \enq{ableiten} heißen soll. In beiden Fällen bleibt das Trilemma.
+\end{schranke}
+
+\begin{schranke}[Holismus und Theorienwandel]
+Begriffssysteme stehen nicht über der Erfahrung. Keine Hypothese wird einzeln geprüft; Grundbegriffe, Hilfsannahmen und Messvorschriften stehen im Verbund vor dem Experiment (Duhem, Quine). Bei tiefen Theorienwechseln verschieben sich zentrale Begriffe selbst, etwa Masse, Gleichzeitigkeit oder Zustand zwischen klassischer Mechanik, Relativitätstheorie und Quantenmechanik. Ein Oberlexikon, das über solche Wechsel hinweg unverändert und neutral bliebe, ist bisher nicht aufgetreten. Dieser Befund lässt es auch nicht erwarten.
+\end{schranke}
+
+\begin{schranke}[Regelfolgen und verteiltes Wissen]
+Kein Regel- oder Begriffssystem legt seine eigene Anwendung auf neue Einzelfälle vollständig fest (Wittgenstein); jede Regel ruht auf geteilter Praxis und Urteilskraft. Schon zwischen zwei natürlichen Sprachen gibt es keine eindeutige, verlustfreie Übersetzungstabelle (Quine). Das für Handeln, Wirtschaften und Bauen entscheidende Wissen ist zudem über Ort, Zeit und viele Handelnde verteilt und lässt sich nicht vollständig an einer Stelle bündeln (Hayek).
+\end{schranke}
+
+\begin{schranke}[Selbstimmunisierung]
+Karl Popper hat an Hegel vorgeführt, was nach seiner Deutung geschieht, sobald ein Gesamtsystem den Unterschied zwischen Maßstab und Wirklichem einzieht. Aus der Gleichung \enq{wirklich = Vernunft}, die er Hegel zuschreibt, folge, dass die Entwicklung der Wirklichkeit mit der Entwicklung der Vernunft zusammenfalle: \enq{Da es aber keinen höheren bestehenden Maßstab geben kann als die letzte Entwicklungsphase der Vernunft oder der Idee, so existiert alles, das jetzt wirklich oder aktual ist, mit Notwendigkeit und muß vernünftig und gut sein.}\footnote{Karl R. Popper, \emph{Die offene Gesellschaft und ihre Feinde II. Falsche Propheten}, übers. von P.\,K. Feyerabend, 6.~Aufl., Francke Verlag, München 1980, Kap.~2 (\enq{Hegel und der neue Mythos von der Horde}; in der englischen Zählung Kap.~12). Benutzt wurde eine Textdatei dieser Ausgabe; die Stelle steht dort auf S.~79. Die Seitenzahl ist an der Druckausgabe nicht geprüft.} Ob Popper Hegel damit trifft, hängt an der Hegel-Lesart (§~1) und bleibt hier offen. Für diese Abhandlung genügt der bedingte Satz: Ein System, das keinen Maßstab außerhalb seiner selbst zulässt, verliert die Instanz, an der es scheitern könnte.
+\end{schranke}
+
+Die vier Schranken beweisen nicht, dass ein starkes Metabegriffssystem unmöglich ist. Ein solcher Beweis wäre selbst ein Stück jener Letztbegründung, die Schranke~1 ausschließt. Sie zeigen, dass kein bekanntes Verfahren ein solches System begründet und dass es, einmal behauptet, seine eigene Prüfung verhindert. Daraus folgt kein Relativismus und keine Absage an systematische Ordnung. Es ergibt sich eine Bauvorgabe: Ein tragfähiges Metabegriffssystem ist \textbf{dünn, gegliedert, schnittstellenorientiert, fehlbar und revidierbar}.
+
+\section{An die Stelle des Übersystems tritt ein offenes Doppel-Metasystem}
+\label{sec:architektur}
+
+Ausgangspunkt der Architektur ist eine Grundthese des Autors, hier \textbf{BUILD} genannt:\footnote{Die Grundthese ist eine programmatische Position des Autors, kein belegter Befund.} \emph{Das Machen steht über allem; grundlegend gelernt werden Mathematik, Philosophie und Kunst; alles andere ist Ableitung. Insbesondere ist Physik Mathematik mit dem experimentellen Teil, und Sprache gehört zur Kunst (die Kunst gestaltet Sprache, die Philosophie untersucht sie).}
+
+Tragen diese drei Basisfächer den Kern, so braucht die leere Mitte der Wissenschaftskarte kein viertes Fach. Sie braucht eine \textbf{gekoppelte Doppelarchitektur}: ein Metasystem für Mathematik, Physik und Ingenieurswissen (\(\kz{S0–S4}\)) und ein philosophisches Partnersystem (\(\kz{PS0–PS4}\)), ergänzt durch die Werk- und Urteilspraxis der Kunst. Beide Systeme sind ein Vorschlag dieser Abhandlung.
+
+Drei Festlegungen gelten in dieser Abhandlung für beide Systeme. Erstens ist \enq{Schicht} ein Arbeitsname für einen Prüfbereich: Die Bereiche ordnen Behauptungen, nicht Dinge, und kein Bereich begründet den nächsten. Zweitens sind die Anzahlen – fünf Bereiche, zwölf Metabegriffe, sieben Aussagetypen – Arbeitsfestlegungen und nicht aus der Sache abgeleitet. Drittens heißen die Übergangsregeln \(\kz{M-B1}\) bis \(\kz{M-B5}\) im mathematisch-physikalischen und \(\kz{Ph-B1}\) bis \(\kz{Ph-B6}\) im philosophischen System.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  layer/.style={draw=granariarand, fill=granariagrau, rounded corners=2pt, align=left,
+                inner sep=5pt, text width=54mm, font=\sffamily\footnotesize},
+  meta/.style={draw=granariablau, fill=granariablau!8, rounded corners=2pt, align=center,
+               inner sep=6pt, text width=44mm, font=\sffamily\footnotesize\bfseries},
+  arr/.style={-{Latex[length=2mm]}, thick, color=anthrazit},
+  zu/.style={thick, color=granariablau}
+]
+  \node[layer] (s0) {\textbf{S0} Sprache, Logik, Metatheorie};
+  \node[layer, below=3.5mm of s0] (s1) {\textbf{S1} Reine Struktur};
+  \node[layer, below=3.5mm of s1] (s2) {\textbf{S2} Empirisches Modell};
+  \node[layer, below=3.5mm of s2] (s3) {\textbf{S3} Berechnung und Schätzung};
+  \node[layer, below=3.5mm of s3] (s4) {\textbf{S4} Entwurf, Betrieb und Werk};
+
+  \node[layer, right=34mm of s0] (ps0) {\textbf{PS0} Zeichen, Text und Form};
+  \node[layer, below=3.5mm of ps0] (ps1) {\textbf{PS1} Geltung, Grund und Erkenntnis};
+  \node[layer, below=3.5mm of ps1] (ps2) {\textbf{PS2} Sein, Struktur und Person};
+  \node[layer, below=3.5mm of ps2] (ps3) {\textbf{PS3} Handlung, Norm und Ordnung};
+  \node[layer, below=3.5mm of ps3] (ps4) {\textbf{PS4} Werk, Maschine, Urteil am Einzelfall};
+
+  \draw[zu] (s0.east) -- (ps0.west);
+  \draw[zu] ([yshift=1.2mm]s1.east) -- ([yshift=1.2mm]ps1.west);
+  \draw[zu] ([yshift=-1.2mm]s1.east) -- ([yshift=1.2mm]ps2.west);
+  \draw[zu] ([yshift=1.2mm]s2.east) -- ([yshift=0mm]ps1.west);
+  \draw[zu] ([yshift=-1.2mm]s2.east) -- ([yshift=-1.2mm]ps2.west);
+  \draw[zu] ([yshift=1.2mm]s3.east) -- ([yshift=-1.2mm]ps1.west);
+  \draw[zu] ([yshift=-1.2mm]s3.east) -- ([yshift=1.2mm]ps4.west);
+  \draw[zu] ([yshift=1.2mm]s4.east) -- (ps3.west);
+  \draw[zu] ([yshift=-1.2mm]s4.east) -- ([yshift=-1.2mm]ps4.west);
+
+  \node[meta, below=9mm of $(s4.south)!0.5!(ps4.south)$, text width=112mm] (mp)
+    {Offene Metaphysik des Bauens (Thesen I–V, Aussagetyp PR5)\\[-0.1em]
+     \normalfont\scriptsize geprüft nach Ph-B2: Festlegung, Kosten, konkurrierende Deutung, Revisionsbedingung};
+  \draw[arr] (ps2.east) -- ++(6mm,0) |- node[pos=0.25, right, font=\sffamily\scriptsize, color=anthrazit]{Thesen} (mp.east);
+  \draw[arr] (s2.west) -- ++(-6mm,0) |- node[pos=0.25, left, font=\sffamily\scriptsize, color=anthrazit]{Befunde} (mp.west);
+\end{tikzpicture}%
+}
+\caption{Zuordnung der Prüfbereiche beider Metasysteme nach Tabelle~\ref{tab:schichten} (Linien) und Ort der ontologischen Thesen. Die Reihenfolge von oben nach unten ordnet die Darstellung; sie ist keine Rangfolge.}
+\label{fig:architektur}
+\end{figure}
+
+\subsection{Das System ordnet Stoff und Behauptungen nach Bereich, Begriff und Aussagetyp}
+
+Das Metasystem für Mathematik, Physik und Ingenieurswissen hat drei Bestandteile.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.3ex]
+\item \textbf{Fünf Schichten (\(\kz{S0–S4}\)).} Das System ordnet jede fachliche Behauptung einer Schicht zu (Tabelle~\ref{tab:schichten}). Die Grundregel hat drei Teile. Ein Beweis in \(\kz{S1}\) beweist kein Stoffgesetz in \(\kz{S2}\). Eine konvergierte Simulation in \(\kz{S3}\) beweist weder einen Satz in \(\kz{S1}\) noch die Geltung des Modells in \(\kz{S2}\). Ein physikalisches Modell in \(\kz{S2}\) legt keine Sicherheitsmarge, Toleranz oder Verantwortung in \(\kz{S4}\) fest.
+\item \textbf{Zwölf Metabegriffe (\(\kz{M1–M12}\)).} Das System ordnet den Stoff von Tragwerksstatik, analytischer Mechanik, Fluidmechanik, Quantenmechanik, Regelungstechnik, Thermodynamik und Elektrodynamik nach denselben zwölf Begriffen (Tabelle~\ref{tab:metabegriffe}). Den Kern bildet die \textbf{Dreiteilung} der Gruppe~B: Ein physikalisch-technisches Gleichungssystem trennt die \emph{Kinematik} (\(\kz{M4}\)), die \emph{Bilanz und Symmetrie} (\(\kz{M5}\)) und das \emph{Stoff- und Kopplungsgesetz} (\(\kz{M6}\)); hinzu kommen \emph{Rand- und Anfangsbedingungen} (\(\kz{M7}\)).
+\item \textbf{Sieben Aussagetypen (\(\kz{R1–R7}\)) und fünf Übergangsregeln (\(\kz{M-B1}\) bis \(\kz{M-B5}\)).} Definition (\(\kz{R1}\)), mathematischer Satz (\(\kz{R2}\)), Modellannahme (\(\kz{R3}\)), empirisches Gesetz (\(\kz{R4}\)), numerische Näherung (\(\kz{R5}\)), Messbefund (\(\kz{R6}\)) und Bauentscheidung (\(\kz{R7}\)) gehen nicht stillschweigend ineinander über. Die Regeln ordnen die Übergänge: Mathematisierung (\(\kz{S2}\to\kz{S1}\)), Schließung (\(\kz{S1}\to\kz{S2}\)), Verifikation (\(\kz{S2}\to\kz{S3}\)), Validierung mit getrennten Kalibrier- und Prüfdaten samt Gegenprobe (\(\kz{S3}\to\kz{S2}\)) und die Bauregel (\(\kz{S2}\to\kz{S4}\)).
+\end{enumerate}
+
+Das philosophische Partnersystem ist gleich gebaut. Es hat fünf Prüfbereiche (\(\kz{PS0–PS4}\), Tabelle~\ref{tab:schichten}), zwölf Metabegriffe (\(\kz{PM1–PM12}\)) und sieben Aussagetypen (\(\kz{PR1–PR7}\)), darunter die ontologische These (\(\kz{PR5}\)) und die normative Prämisse (\(\kz{PR6}\)). Sechs Regeln ordnen die Übergänge: vom Text zum Argument (\(\kz{Ph-B1}\)), von der Geltung zum Sein (\(\kz{Ph-B2}\)), vom Sein zum Sollen (\(\kz{Ph-B3}\)), von der Moral zur Ordnung (\(\kz{Ph-B4}\)), von der Regel zum Einzelfall (\(\kz{Ph-B5}\)) und zwischen den Fächern (\(\kz{Ph-B6}\)). Für diese Abhandlung zählen \(\kz{Ph-B2}\) und \(\kz{Ph-B3}\).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Die fünf Schichten des Metasystems Mathematik–Physik–Ingenieurswissen und die zugeordneten Prüfbereiche des philosophischen Partnersystems.}
+\label{tab:schichten}
+\begin{tabularx}{\linewidth}{@{}L{29mm}YL{40mm}L{29mm}@{}}
+\toprule
+Schicht & Leitfrage & Geltungskriterium & Partnerbereich \\
+\midrule
+\textbf{S0} Sprache und Logik & Was genau wird behauptet, und was folgt woraus? & Gültigkeit, Widerspruchsfreiheit, nachvollziehbare Ableitung & \textbf{PS0} Zeichen, Text, Form \\
+\addlinespace[2pt]
+\textbf{S1} Reine Struktur & Was gilt zwingend unter gegebenen Voraussetzungen? & Beweis aus ausgewiesenen Axiomen und Definitionen & \textbf{PS1} Geltung, \textbf{PS2} Sein \\
+\addlinespace[2pt]
+\textbf{S2} Empirisches Modell & Welcher Teil der Wirklichkeit verhält sich wie dieses Modell? & Experiment, Messunsicherheit, Falsifizierbarkeit, Gegenprobe & \textbf{PS1} Geltung, \textbf{PS2} Sein \\
+\addlinespace[2pt]
+\textbf{S3} Berechnung und Daten & Wie weit weicht die berechnete Zahl vom Modell ab? & Kondition, Stabilität, Konsistenz, Konvergenz & \textbf{PS1} Geltung, \textbf{PS4} Maschine \\
+\addlinespace[2pt]
+\textbf{S4} Entwurf und Werk & Hält das Werk unter Störungen, und wozu wird es gebaut? & Bemessung, Sicherheitsmarge, Prüfung am Objekt, Zurechnung & \textbf{PS3} Norm, \textbf{PS4} Werk \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Die zwölf Metabegriffe (\(\kz{M1–M12}\)) in vier Gruppen.}
+\label{tab:metabegriffe}
+\begin{tabularx}{\linewidth}{@{}L{33mm}L{44mm}Y@{}}
+\toprule
+Gruppe & Metabegriffe & Inhalt quer über die Fachgebiete \\
+\midrule
+\textbf{A. Zustand und Bühne} & \textbf{M1} System/Grenze · \textbf{M2} Zustandsraum · \textbf{M3} Größe/Skala & Kontrollvolumen und Freischnitt; Konfigurations-, Phasen-, Hilbertraum oder Graph; Einheiten und dimensionslose Kennzahlen. \\
+\addlinespace[2pt]
+\textbf{B. Struktur und Schließung} & \textbf{M4} Kinematik/Geometrie · \textbf{M5} Bilanz/Symmetrie · \textbf{M6} Stoffgesetz & Dreiteilung: Geometrie (\(\kz{M4}\)) und Erhaltung (\(\kz{M5}\)) bestimmen das Modell erst zusammen mit einer Schließung (\(\kz{M6}\)). \\
+\addlinespace[2pt]
+\textbf{C. Rand und Ungewissheit} & \textbf{M7} Rand/Anfang · \textbf{M8} Operator/Spektrum · \textbf{M9} Unsicherheit & Wohlgestelltheit, Nullräume; Variationsprinzipien, Eigenmoden, Stabilität; Rauschen, Bayes, Zustandsschätzung. \\
+\addlinespace[2pt]
+\textbf{D. Werk und Grenze} & \textbf{M10} Diskretisierung · \textbf{M11} Eingriff/Regelung · \textbf{M12} Sicherheitsmarge & Verifikation und Validierung; Rückkopplung und Robustheit; Lastfälle, Toleranzen, Gegenprobe und Verantwortung. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Die Gliederung zeigt an Beispielen Gemeinsamkeiten, Lücken und Grenzen}
+
+Ein Metabegriffssystem, das Fachwissen nur nachträglich benennt, leistet nichts. Es muss Gemeinsamkeiten, Bruchstellen und Lücken sichtbar machen. Drei Leistungen zeigt die Abhandlung an Beispielen.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.25ex]
+\item \emph{Gemeinsame Zerlegung verschiedener Fächer.} Die Dreiteilung \(\kz{M4}\), \(\kz{M5}\), \(\kz{M6}\) kehrt wieder. In der Baustatik erscheint sie als Geometrie des Tragwerks, Gleichgewicht und Hookesches Gesetz. In der Fluidmechanik erscheint sie als Kinematik des Geschwindigkeitsfeldes, Massen- und Impulsbilanz und Newtonsches Viskositätsgesetz. In der Thermodynamik sind es Energie- und Entropiebilanz mit Zustandsgleichung und Fourierscher Wärmeleitung, in der Elektrodynamik Feldgleichungen, Ladungserhaltung und Stoffgesetze mit \(\varepsilon\), \(\mu\) und \(\sigma\). Wer die Zerlegung kennt, sieht an einer Gleichung, welcher Term Geometrie ist, welcher Erhaltung und welcher eine gemessene Stoffannahme.
+\item \emph{Ein fester Ort für zwei Begriffe, die leicht fehlen.} Eine Darstellung, die bei reiner Struktur (\(\kz{S1}\)) und idealisierten Modellen (\(\kz{S2}\)) stehenbleibt, hat für zwei Begriffe keinen Platz: für Herkunft, Streuung und Geltungsgrenze der Stoffgesetze (\(\kz{M6}\)) und für Eingriff, Rückkopplung und Robustheit (\(\kz{M11}\)). Ein Modell, das nur beobachtet, sagt nicht, ob ein geschlossener Regelkreis unter Stellbegrenzung, Totzeit und Messrauschen stabil bleibt.
+\item \emph{Grenzen der Modelle.} Die Gliederung verlangt zu jedem Modell die Grenze, an der es in ein anderes übergeht (\(\kz{M3}\), \(\kz{M12}\)). Die linear-elastische Balkentheorie endet an Plastizität und Knicken. Die Kirchhoffsche Schaltungsrechnung endet, wo die Abmessung der Schaltung nicht mehr klein gegen die Wellenlänge ist. Eine numerische Verifikation (\(\kz{M-B3}\)) kontrolliert Rechenfehler und liefert keinen Tragfähigkeitsnachweis (\(\kz{S4}\)).
+\end{itemize}
+
+Belegt ist damit eine Ordnungsleistung an Beispielen, keine Vollständigkeit. Dass die zwölf Begriffe jedes Fach erfassen, zeigt die Abhandlung nicht. Sie zeigt, dass ein dünnes Metabegriffssystem über Fächergrenzen hinweg ordnet, ohne das Ganze zu beanspruchen.
+
+\section{Das Metasystem ist keine Metaphysik: Es prüft sie}
+\label{sec:verhaeltnis}
+
+Welchen Rang hat die Metaphysik in dieser Doppelarchitektur? Zwei Fehlhaltungen liegen nahe.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.25ex]
+\item \emph{Spekulative Überhebung:} die Annahme, das Metasystem oder die reine Begriffsanalyse könne ohne Belehrung durch Erfahrung über das Bestehende entscheiden. Kant nannte dieses Verfahren \enq{ein bloßes Herumtappen, und, was das Schlimmste ist, unter bloßen Begriffen}.
+\item \emph{Naiver Verzicht auf Metaphysik:} die Annahme, Mathematik, Physik und Technik brauchten keine Ontologie. Sobald eine Theorie ihre Gleichungen auf die Wirklichkeit bezieht, legt sie sich fest: auf Zustände, Felder, Teilchen, Wahrscheinlichkeiten, Ursachen, Messgeräte oder Personen.
+\end{itemize}
+
+Das Doppel-Metasystem bezieht eine dritte Stellung: \textbf{Es ist selbst keine Metaphysik, sondern eine Prüfordnung für ontologische Thesen.}\footnote{Diese Abhandlung vermeidet den naheliegenden Ausdruck \enq{Meta-Metaphysik}. Unter \emph{metametaphysics} führt die englischsprachige Philosophie eine eigene Debatte über Rang und Methode der Metaphysik, die für diese Fassung nicht ausgewertet wurde.} Das Kriterium der Trennung: Eine ontologische These sagt etwas über das Seiende; eine Prüfordnung sagt, wie eine solche These auszuweisen ist. Im philosophischen Partnersystem hat die Metaphysik einen abgegrenzten Ort: den Prüfbereich \textbf{PS2} (\emph{Sein, Struktur und Person}) und den Aussagetyp \textbf{PR5} (\emph{ontologische These}). Den Übergang dorthin ordnet eine Verbotsregel.
+
+\begin{regel}[Geltungs-zu-Seins-Regel, \(\kz{Ph-B2}\)]
+Von grammatischer Form, formaler Widerspruchsfreiheit oder dem Rechenerfolg eines Modells führt kein direkter Schluss auf reale Existenz. Wer ihn zieht, weist seine ontologische Festlegung und die konkurrierenden Deutungen derselben Befunde aus.
+\end{regel}
+
+Der Prüfweg einer ontologischen These verlangt im Partnersystem Festlegung, Kohärenz, Sparsamkeit und den Ausweis der theoretischen Kosten. Diese Abhandlung verlangt für ihre eigenen Thesen zusätzlich eine Revisionsbedingung. Eine Messung widerlegt eine ontologische These nicht. Die These fällt, wenn eine Konkurrentin dieselben Befunde mit geringeren Kosten deutet oder wenn ein Befund eintritt, den sie ausschließt.
+
+Ein Beispiel gibt die nichtrelativistische Quantenmechanik. Ihr Formalismus – Strahlen im Hilbertraum \(\mathcal H\), selbstadjungierte Observablen, die Entwicklungsgleichung \(i\hbar\,\dot{\boldsymbol\psi}=H\boldsymbol\psi\) und die Bornsche Regel – wird verschieden gedeutet; die Deutungen streiten darüber, was der Zustandsvektor beschreibt. Das Metasystem verbietet, eine dieser Deutungen als mathematischen Satz (\(\kz{R2}\)) auszugeben. Sie ist eine ontologische These (\(\kz{PR5}\)) und wird als solche geprüft.
+
+\section{Fünf Thesen bilden eine offene Metaphysik des Bauens}
+\label{sec:fuenf-thesen}
+
+Die folgenden fünf Thesen sind ontologische Thesen im Sinn von \(\kz{PR5}\). Sie folgen nicht aus den Metasystemen; \(\kz{Ph-B2}\) verbietet diesen Schluss. Die Metasysteme liefern zweierlei: die Befunde, an denen sich die Thesen messen lassen, und die Form, in der sie auftreten. Jede These nennt deshalb ihre Festlegung, ihre Stütze, ihre Kosten samt der stärksten konkurrierenden Deutung und ihre Revisionsbedingung (Tabelle~\ref{tab:thesen}).
+
+Keine der Thesen ist im Einzelnen neu. These~I steht dem Strukturrealismus nahe, These~III dem Entitätenrealismus, These~IV der Schichtenlehre Nicolai Hartmanns. Die Abhandlung kennt diese Positionen aus Überblicksdarstellungen, nicht aus den Schriften ihrer Vertreter; die Fußnoten weisen das aus.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Die fünf Thesen mit Stütze, stärkster Konkurrentin, Kosten und Revisionsbedingung.}
+\label{tab:thesen}
+\begin{tabularx}{\linewidth}{@{}L{24mm}L{25mm}L{31mm}YY@{}}
+\toprule
+These & Stütze & Stärkste Konkurrentin & Kosten & Aufzugeben, wenn \dots \\
+\midrule
+\textbf{I. Struktur} & \(\kz{M2}\), \(\kz{M4}\), \(\kz{M5}\), \(\kz{M7}\) & Epistemischer Strukturrealismus & Beziehungen verlangen etwas, das in Beziehung steht & eine Grundlagentheorie alle Beziehungen aus inneren Eigenschaften gewinnt \\
+\addlinespace[2pt]
+\textbf{II. Stoff} & Dreiteilung \(\kz{M4}\), \(\kz{M5}\), \(\kz{M6}\); \(\kz{M12}\) & Mathematizismus & Stoff bleibt nur als Widerstand bestimmt & Stoff- und Kopplungskonstanten ohne Messung hergeleitet und bestätigt werden \\
+\addlinespace[2pt]
+\textbf{III. Eingriff} & \(\kz{M9}\), \(\kz{M11}\); \(\kz{S4}\); BUILD & Realismus der Beobachtung & Vergangenes und Fernes nur mittelbar erreichbar & der Eingriff der Beobachtung nichts hinzufügt \\
+\addlinespace[2pt]
+\textbf{IV. Gliederung} & \(\kz{M3}\); \(\kz{Ph-B3}\); \(\kz{M-B5}\) & Reduktiver Physikalismus; Dualismus & Zusammenhang der Ebenen bleibt unerklärt & Bedeutung, Norm und Urteil physikalisch hergeleitet werden \\
+\addlinespace[2pt]
+\textbf{V. Endlichkeit} & Messgrenzen, Rundung, verteiltes Wissen & Determinismus mit verborgenem Ganzen & Offenheit der Welt selbst wird nicht behauptet & Messung, Rechnung und Wissensverteilung keine Schranke mehr setzen \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{these}[Relationale Strukturontologie]
+Was in der Beschreibung als beständiges Ding erscheint, ist ein stabiles Muster in einem Gefüge von Beziehungen, Bilanzen und Kopplungen. Die Beziehungen haben Vorrang vor den Dingen; abgeschafft werden die Dinge nicht.
+\end{these}
+
+\absatztitel{Stütze.} Die Theorien aus \(\kz{S1}\) und \(\kz{S2}\) bestimmen ihre Gegenstände über Zustandsräume, Relationen, Symmetrien, Erhaltungsgrößen und Randbedingungen (\(\kz{M2}\), \(\kz{M4}\), \(\kz{M5}\), \(\kz{M7}\)). Diese Theorien fassen ein Tragwerk, einen Kristall, ein elektromagnetisches Feld über Verknüpfungen, Invarianzen und Ränder. These~I deutet diese Beschreibungsweise als Zug der Sache.
+
+\absatztitel{Einordnung.} Den Strukturrealismus hat John Worrall 1989 in die Wissenschaftstheorie eingeführt: Über Theorienwechsel hinweg bleibe die Form erhalten, nicht der Inhalt. James Ladyman unterscheidet seit 1998 eine epistemische Fassung, nach der wir nur die Struktur der Welt kennen und über die Natur der Dinge das Urteil aussetzen, von einer ontischen, die der Struktur den Vorrang im Sein gibt.\footnote{James Ladyman, \enq{Structural Realism}, \emph{Stanford Encyclopedia of Philosophy}, §~1 (\enq{Introduction}), §~3 (\enq{Epistemic Structural Realism (ESR)}) und §~4 (\enq{Ontic Structural Realism (OSR)}). Die Schriften von Worrall und Ladymans Aufsatz von 1998 wurden für diese Arbeit nicht gelesen.} These~I gehört zur ontischen Fassung, aber nicht zu ihrer schärfsten Spielart, nach der es keine Dinge gibt.
+
+\absatztitel{Kosten und Konkurrenz.} Zwei Einwände aus dieser Debatte treffen die These. Der erste: Beziehungen verlangen etwas, das in Beziehung steht. Der zweite: Gibt es nichts als Struktur, so fällt der Unterschied zwischen mathematischer und physikalischer Struktur.\footnote{Ladyman, \enq{Structural Realism}, §~4, zum Einwand, es gebe keine Relationen ohne Relata, und §~5 (\enq{Objections to Structural Realism}), Einwand~6 nach van Fraassen.} Den ersten Einwand mildert die These, indem sie die Dinge nicht abschafft; ausgeräumt ist er nicht. Auf den zweiten antwortet These~II. Die stärkste Konkurrentin ist die epistemische Fassung: Sie deutet dieselben Befunde und behauptet weniger.
+
+\absatztitel{Revision.} These~I ist aufzugeben, wenn eine bewährte Grundlagentheorie ihre Gegenstände durch innere Eigenschaften bestimmt, aus denen alle Beziehungen folgen.
+
+\begin{these}[Widerständigkeit des Stoffes]
+Die Wirklichkeit geht nicht in mathematischer Struktur auf. Form und Stoff fallen nicht zusammen.
+\end{these}
+
+\absatztitel{Stütze.} In jedem physikalisch-technischen Modell bestimmen Kinematik (\(\kz{M4}\)) und Bilanz (\(\kz{M5}\)) das Verhalten erst zusammen mit einem Stoff- oder Kopplungsgesetz (\(\kz{M6}\)), das gemessene Größen und einen begrenzten Geltungsbereich (\(\kz{M12}\)) hat. Aus einer Bilanz und einer Symmetriegruppe folgt weder der Elastizitätsmodul von Stahl noch die Viskosität von Wasser. Manche Stoffwerte lassen sich aus einer tieferen Beschreibung berechnen. Die Messung verschwindet dabei nicht; sie steckt dann in den Konstanten der tieferen Ebene.
+
+\absatztitel{Kosten und Konkurrenz.} Die stärkste Konkurrentin ist ein Mathematizismus, der sagt: Was heute gemessen wird, wird morgen abgeleitet, und am Ende bleibt reine Struktur. Dagegen steht eine Beobachtung am bisherigen Gang der Physik, die hier nicht belegt ist: Soweit der Autor sieht, hat jede solche Ableitung die Messung verschoben und keine sie beseitigt. Ein Beweis ist das nicht. These~II deutet die Beobachtung als Zug der Sache und zahlt dafür: Sie kann nicht sagen, was Stoff über seine Widerständigkeit hinaus ist. Sie steht gegen die Gleichsetzung von Begriff und Wirklichkeit, die die überlieferte Lesart Hegel zuschreibt. Und sie hält den Unterschied von mathematischer und physikalischer Struktur fest, den These~I allein nicht sichert.
+
+\absatztitel{Revision.} These~II ist aufzugeben, wenn eine Theorie die Stoff- und Kopplungskonstanten ohne Messung herleitet und der Versuch die hergeleiteten Werte bestätigt.
+
+\begin{these}[Bewährung im Eingriff und im Werk]
+Was wirklich ist, zeigt sich endlichen Wesen am verlässlichsten dort, wo sie eingreifen: im Widerstand gegen den kontrollierten Eingriff, in der Rückkopplung unter Rauschen und am gebauten Werk, das unter Störungen trägt oder versagt.
+\end{these}
+
+\absatztitel{Stütze.} Die These verlängert Kants Bild des \enq{bestallten Richters} vom Laborversuch auf das Bauen. Ein Gedankengebilde leistet keinen Widerstand. Wer eine Kraft auf einen Balken setzt, einen Stellimpuls in einen instabilen Regelkreis gibt oder eine Schaltflanke auf eine Leiterbahn, erhält eine Antwort, die von seinen Wünschen nicht abhängt: Nebenmoden, Sättigung, Wärme, Bruch (\(\kz{M9}\), \(\kz{M11}\), \(\kz{S4}\)). Wirklich heißt in diesem Sinn, was sich nicht umdefinieren lässt, wenn man daran baut.
+
+\absatztitel{Einordnung.} Der Entitätenrealismus hält den Glauben an eine unbeobachtbare Entität für begründet, wenn man sie handhaben und mit ihr in andere Vorgänge eingreifen kann; die Überblicksdarstellung nennt dafür Ian Hacking und Nancy Cartwright.\footnote{Anjan Chakravartty, \enq{Scientific Realism}, \emph{Stanford Encyclopedia of Philosophy}, §~1.3 (\enq{Qualifications and Variations}) und §~2.3 (\enq{Selective Optimism/Skepticism}). Die Schriften von Hacking und Cartwright wurden für diese Arbeit nicht gelesen.} These~III erweitert den Gedanken vom Labor auf das Werk.
+
+\absatztitel{Kosten und Konkurrenz.} Dem Entitätenrealismus wird entgegengehalten, man könne schwerlich an Entitäten glauben und zugleich den Theorien misstrauen, die sie beschreiben.\footnote{Chakravartty, \enq{Scientific Realism}, §~2.3.} These~III trifft das weniger, weil sie Theorien nicht ausnimmt; sie teilt aber eine zweite Schwierigkeit. Vergangenes und ferne Himmelskörper entziehen sich dem Eingriff. Wir erreichen sie nur über Geräte, die im Eingriff gebaut und geeicht sind. Die These ist deshalb ein Kriterium für den stärksten Beleg, keines für Existenz: Sie sagt nicht, nur das sei wirklich, woran sich bauen lässt. Die Konkurrentin ist ein Realismus der Beobachtung, dem sorgfältiges Hinsehen genügt.
+
+\absatztitel{Revision.} These~III ist aufzugeben, wenn sich zeigt, dass der Eingriff der Beobachtung nichts hinzufügt, dass also bloße Beobachtung Ursache und Begleitumstand ebenso zuverlässig trennt.
+
+\begin{these}[Gegliederte Wirklichkeit ohne Reduktion]
+Die Wirklichkeit ist nach Skalen gegliedert. Beschreibungen auf höheren Skalen haben eigene Zustandsräume, Kopplungen und Geltungsgrenzen und verletzen die Erhaltungssätze der tieferen nicht. Bedeutung, Norm und Urteil lassen sich aus keiner physikalischen Beschreibung ableiten.
+\end{these}
+
+\absatztitel{Abgrenzung.} Die Prüfbereiche \(\kz{S0–S4}\) und \(\kz{PS0–PS4}\) sind keine Schichten der Wirklichkeit. Sie ordnen Behauptungen, nicht Dinge, und ihre Fünfzahl ist eine Arbeitsfestlegung (§~\ref{sec:architektur}). These~IV stützt sich auf den Metabegriff der Skala (\(\kz{M3}\)) und auf die Sein-zu-Sollen-Regel (\(\kz{Ph-B3}\)).
+
+\absatztitel{Stütze.} Die These behauptet zweierlei von verschiedener Stärke. Für physikalische Skalen behauptet sie Eigenständigkeit der Beschreibung: Kontinuum, Regelkreis und Schaltung haben eigene Größen und Gesetze. Der Übergang kann angebbar sein; von den Maxwell-Gleichungen zur Kirchhoff-Schaltung führt ein Näherungskriterium, die Abmessung der Schaltung muss klein gegen die Wellenlänge sein (\(L\ll\lambda\)). Für Bedeutung, Norm und Urteil behauptet sie mehr, nämlich dass keine Ableitung aus der physikalischen Beschreibung gelingt. Dafür spricht \(\kz{Ph-B3}\): Aus Tatsachen folgt kein Sollen ohne normative Prämisse. Vom Nennwert einer Rechnung zur Bauentscheidung führt deshalb erst die Bauregel \(\kz{M-B5}\) mit Unsicherheit, Sicherheitsnachweis und Zurechnung.
+
+\absatztitel{Einordnung.} Nicolai Hartmann unterscheidet vier Schichten des realen Seins – das Unbelebte, das Lebendige, das Seelische und das Geistige – und Gesetze ihres Verhältnisses. Nach diesen Gesetzen ruht die höhere Schicht auf der niederen; die niedere begrenzt, was die höhere mit ihr tun kann, ohne es festzulegen. Jede Schicht hat danach eigene, neue Kategorien.\footnote{Keith Peterson und Roberto Poli, \enq{Nicolai Hartmann}, \emph{Stanford Encyclopedia of Philosophy}, §~5.2 (\enq{Strata}); als Hauptquelle nennt der Eintrag Hartmanns \emph{Der Aufbau der realen Welt} (1940). Hartmanns Schriften wurden für diese Arbeit nicht gelesen.} These~IV übernimmt Abhängigkeit und Eigenständigkeit, nennt aber keine feste Zahl von Schichten und geht von der Skala aus.
+
+\absatztitel{Kosten und Konkurrenz.} Die These kann nicht sagen, wie die Ebenen zusammenhängen und worin das Neue der höheren besteht. Sie schließt außerdem von einer Regel über Ableitungen auf einen Zug der Sache; \(\kz{Ph-B2}\) verlangt, das auszuweisen. Die stärkste Konkurrentin ist ein reduktiver Physikalismus, für den die Eigenständigkeit höherer Beschreibungen an der Grenze unseres Rechnens liegt und nicht an der Welt. Auf der anderen Seite steht ein Dualismus, der die Abhängigkeit vom Stoff bestreitet.
+
+\absatztitel{Revision.} Wo eine höhere Beschreibung ohne Rest aus einer tieferen hergeleitet wird, entfällt die These für diesen Bereich. Sie ist ganz aufzugeben, wenn Bedeutung, Norm und Urteil aus einer physikalischen Beschreibung hergeleitet werden.
+
+\begin{these}[Endlichkeit des Erkennens in der Welt]
+Für Wesen, die in der Welt erkennen und handeln, gibt es keine vollständige, zeitlose Durchsicht des Ganzen. Das ist kein Mangel heutiger Forschung, sondern eine Bedingung jedes Erkennens von innen.
+\end{these}
+
+\absatztitel{Stütze.} Messen und Rechnen verbrauchen Zeit und Energie. Messungen haben eine begrenzte Genauigkeit, und viele Systeme hängen empfindlich von ihren Anfangsdaten ab (\(\kz{S2}\)); Rechnungen runden (\(\kz{S3}\)); das Wissen der Handelnden ist verteilt (Schranke~3). Die Unvollständigkeitssätze gehören nicht zu den Belegen. Sie handeln von formalen Systemen, nicht von der Welt (Schranke~1).
+
+\absatztitel{Kosten und Konkurrenz.} Die Befunde vertragen sich mit einem Determinismus, für den alles Künftige festliegt und nur uns verborgen ist. These~V widerspricht ihm nicht. Sie sagt, dass kein Standpunkt in der Welt diese Festlegung einlösen kann. Damit ist sie eine These über das Erkennen in der Welt und nur mittelbar eine über die Welt. Die stärkere Behauptung, die Welt selbst sei offen, tragen die genannten Befunde nicht; die These gibt sie preis.
+
+\absatztitel{Revision.} These~V ist aufzugeben, wenn sich die genannten Grenzen als behebbar erweisen, wenn also Messgenauigkeit, Rechenaufwand und Wissensverteilung der Vorhersage keine Schranke mehr setzen.
+
+Die fünf Thesen hängen zusammen. These~I sagt, was die Wissenschaften beschreiben; These~II, warum die Beschreibung nicht alles ist; These~III, wo sich der Unterschied zeigt; These~IV, wie weit eine Beschreibung reicht; These~V, wer beschreibt. Eigen ist der Abhandlung nicht die einzelne These. Eigen ist die Verbindung mit einer Prüfordnung, die jeder These Kosten und Konkurrenz abverlangt.
+
+\section{Vier Einwände treffen das Gefüge als Ganzes}
+\label{sec:einwaende}
+
+Eine Metaphysik, die anderen Bedingungen des Scheiterns abverlangt, nennt ihre eigenen. Die folgenden vier Einwände treffen das Gefüge als Ganzes.
+
+\subsection{Erster Einwand: Das ist verdeckter Szientismus}
+\emph{Einwand:} Eine Metaphysik, die ihre Grundbegriffe aus Mathematik, Physik und Ingenieurswissen nimmt und Wirklichkeit am Widerstand gegen Eingriffe misst (These~III), verdrängt, was sich nicht bauen und regeln lässt: Erleben, Würde, geschichtliche Bedeutung, Schönheit.
+
+\emph{Erwiderung:} Der Einwand trifft eine Metaphysik, die allein auf \(\kz{S0–S4}\) steht. Die hier vorgeschlagene stützt sich auf beide Metasysteme und auf die Kunst. \(\kz{Ph-B3}\) verbietet den Schluss vom Machbaren auf das Gesollte. Der Prüfbereich \(\kz{PS2}\) führt Geist, Bewusstsein, Bedeutung und Person als eigene Gegenstände der Prüfung; \(\kz{PS4}\) und die Kunst verlangen Urteilskraft am einzelnen Werk. Gesichert ist damit wenig, denn ein Prüfbereich sichert keinen Gegenstand; er hält eine Frage offen. Dass Erleben, Würde und Schönheit nicht auf Baubares zurückgehen, behauptet erst These~IV, und sie trägt dafür ihre Kosten. \enq{Bauen} im Sinn von BUILD umfasst nach der Position des Autors auch Institutionen, Sprachen und Werke. Der Einwand ist damit begrenzt, nicht erledigt: These~III bleibt ein Kriterium, das am Baubaren gewonnen ist.
+
+\subsection{Zweiter Einwand: Ein Prüfwerkzeug braucht keine ontologischen Thesen (Instrumentalismus)}
+\emph{Einwand:} Liefert das Doppel-Metasystem ein brauchbares Prüfwerkzeug für Modelle, Simulationen und Bauwerke, so sind die Thesen~I bis~V entbehrlich. Man kann die Gleichungen anwenden, ohne ontologische Thesen aufzustellen.
+
+\emph{Erwiderung:} Der Instrumentalismus kommt ohne ausgesprochene Ontologie aus, nicht ohne Ontologie. Wer Kalibrierdaten von Prüfdaten trennt, Eingriff von Korrelation unterscheidet und Sicherheitsmargen gegen Versagen festlegt, rechnet mit einer Wirklichkeit, die von seinen Wünschen nicht abhängt, begrenzt stabil ist und auf Eingriffe antwortet. Diese Annahme lässt sich aussprechen oder verschweigen. Eine ausgesprochene These lässt sich prüfen, eine verschwiegene nicht.
+
+\subsection{Dritter Einwand: Die Thesen holen heraus, was hineingelegt wurde}
+\emph{Einwand:} Die fünf Thesen holen aus dem Metasystem heraus, was die Grundthese BUILD und die Wahl der Prüfbereiche hineingelegt haben. Eine Begründung ist das nicht.
+
+\emph{Erwiderung:} Der Einwand trifft zu, soweit er einen Beweis bestreitet. Die Thesen sind keine Folgerungen, und besonders These~III trägt die Grundthese in sich. Ein Deutungsrahmen dieser Art misst sich am Vergleich: ob er die Befunde aus Logik, Physik, Technik, Ethik und Kunst mit weniger Widerspruch zusammenführt als seine Konkurrenten. Diesen Vergleich führt die Abhandlung nicht.
+
+\subsection{Vierter Einwand: Hier kehrt Hegel zurück}
+\emph{Einwand:} Ein offenes Metasystem, das sich an seinen Geltungsgrenzen, Gegenproben und Spannungen weiterbildet, erneuert unter der Hand die dialektische Bewegung der \emph{Phänomenologie des Geistes}.
+
+\emph{Erwiderung:} Die Verwandtschaft besteht, und sie ist gewollt. Von Hegel bleibt die Einsicht, dass Begriffssysteme nicht stillstehen und an ihren eigenen Maßstäben zu prüfen sind. Diese Abhandlung gibt dreierlei preis: die Behauptung eines notwendigen Gangs von Begriff und Geschichte, die Gleichsetzung von Wirklichem und Vernünftigem und der Abschluss in einem absoluten Wissen. An die Stelle der Vollendung tritt die Revision ohne Endpunkt.
+
+\begin{bemerkung}[Zu Hegel und der Nichtableitbarkeit des universellen Geistes]
+Aus dem Bisherigen ergibt sich ein Urteil zu der Frage, ob Hegel mit dem Programm eines universellen, absoluten Geistes recht behält oder ob dieser Gedanke nicht ableitbar ist. Das Urteil gilt dem Programm in der überlieferten Lesart (§~1). \textbf{In dieser Lesart ist der universelle Geist nicht ableitbar}; er bleibt ein spekulatives Postulat. Vier Gründe aus der vorliegenden Architektur stehen gegen eine Ableitung.
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2ex]
+\item \emph{Begründung (Schranke~1):} Ein Geist, der sich als Gesamtsystem selbst begründet, müsste dem Begründungstrilemma entgehen. Soweit er die Mathematik förmlich ableitet, treffen ihn außerdem die formalen Grenzsätze.
+\item \emph{Stoff (These~II):} Aus Form, Logik und Symmetrie allein folgt kein Stoffgesetz und keine Naturkonstante. Ein Geist, der die Natur aus reinen Wesenheiten herleitet (\enq{Darstellung Gottes \dots\ vor der Erschaffung der Natur}), müsste die Schließung liefern, die bisher nur die Messung liefert.
+\item \emph{Sein (Regel \(\kz{Ph-B2}\)):} Auch wenn die Wirklichkeit durchgehend strukturiert und gegliedert ist (Thesen~I und~IV), folgt aus Ordnung, Gesetz oder Eigenständigkeit höherer Ebenen kein universelles Subjekt. Der Schritt von der Struktur der Welt zu einem Geist hinter der Welt ist ein Schluss von Geltung auf Sein; \(\kz{Ph-B2}\) lässt ihn ohne Ausweis von Festlegung, Kosten und Konkurrenz nicht zu.
+\item \emph{Geschichte und Ordnung (Schranken~3 und~4):} Verteiltes Wissen spricht gegen einen notwendigen Gang des Weltgeistes. Wo er dennoch als höchster Maßstab eingesetzt wird, verliert er nach Poppers Einwand die Instanz, an der er scheitern könnte.
+\end{enumerate}
+\textbf{Recht behält Hegel dort, wo man seine Dynamik entgöttlicht.} Löst man sie von dem nicht ableitbaren Gesamtgeist, so bleiben drei Einsichten, die in das offene Doppel-Metasystem eingehen. (a)~\emph{Vernetztheit des Wissens}: Die Einzeldisziplinen tragen einander über Schnittstellen und bilden kein bloßes Aggregat. (b)~\emph{Immanente Selbstkorrektur}: Begriffssysteme und Modelle bilden sich an ihren eigenen Spannungen und Geltungsgrenzen (\(\kz{M12}\)) weiter. (c)~\emph{Überindividuelle, aber endliche Vernunft}: Sprache, Wissenschaft, Recht und Technik liegen nicht im einzelnen Kopf, sondern in einer geteilten Praxis aus Werken, Regeln und Institutionen. Das ist der irdische Kern dessen, was Hegel \enq{objektiven Geist} nennt, ohne ein universelles Subjekt, das diese Praxis lenkt.
+
+Zwei Grenzen hat dieses Urteil. Diese Abhandlung schreibt die drei Einsichten Hegel zu und belegt das an keinen weiteren Stellen als den in §~1 zitierten. Und trifft die nachkantische Lesart zu, so hat Hegel den universellen Geist in dem hier bestrittenen Sinn nicht behauptet; das Urteil träfe dann die überlieferte Lesart und nicht ihn.
+\end{bemerkung}
+
+\subsection{Der Vorschlag nennt die Bedingungen, unter denen er fällt}
+Tabelle~\ref{tab:thesen} nennt für jede These eine Revisionsbedingung. Die Bedingungen sind keine Versuchsanordnungen. Am nächsten an einem prüfbaren Befund liegen die der Thesen~II und~IV: eine Herleitung der Stoff- und Kopplungskonstanten ohne Messung, eine Herleitung von Bedeutung, Norm und Urteil aus der physikalischen Beschreibung. Am wenigsten bestimmt ist die der These~V. Tritt keine der Bedingungen ein, so ist das Gefüge damit nicht bestätigt. Bis der Vergleich mit den genannten Konkurrentinnen geführt ist, bleibt es ein Vorschlag.
+
+\section{Am Ende steht eine Karte, kein Dogma}
+
+Die weiße Mitte der Wissenschaftskarte verlangt keine verborgene Disziplin und kein absolutes Wissen. An die Stelle beider setzt diese Abhandlung eine \textbf{menschliche, offene Arbeitsarchitektur}: das Zusammenspiel von Mathematik, Philosophie und Kunst, gefasst als gekoppeltes Doppel-Metasystem aus Prüfbereichen, Metabegriffen, Aussagetypen und Übergangsregeln.
+
+Dieses Metasystem ersetzt die Metaphysik nicht. Es gibt ihr eine Form, in der sich über sie streiten lässt: Jede ontologische These weist Festlegung, Stütze, Kosten, Konkurrenz und Revisionsbedingung aus. In dieser Form schlägt die Abhandlung eine \textbf{Metaphysik des Bauens} vor – relational in der Struktur, festgehalten am Widerstand des Stoffes, bewährt im Eingriff, gegliedert ohne Reduktion und endlich im Erkennen. Sie zeichnet eine Karte, auf der sich denken, prüfen und bauen lässt. Karte heißt: Man berichtigt sie, wenn ein Befund ihr widerspricht oder eine Konkurrentin dieselben Befunde mit geringeren Kosten deutet. Ein letztes Wort verspricht sie nicht.
+
+\begin{thebibliography}{99}\raggedright\footnotesize
+\setlength{\itemsep}{1.0pt}\setlength{\parskip}{0pt}
+\bibitem{boerner2010} K.~Börner.
+\emph{Atlas of Science: Visualizing What We Know}.
+The MIT Press, Cambridge (MA) 2010 (eingesehen: UCSD-Zitationskarte, S.~13).
+
+\bibitem{chakravartty-sep} A.~Chakravartty.
+\enq{Scientific Realism}.
+\emph{Stanford Encyclopedia of Philosophy}, zuerst veröffentlicht am 27.~April 2011, inhaltlich überarbeitet am 12.~Juni 2017. \url{https://plato.stanford.edu/entries/scientific-realism/}, abgerufen am 6.~Dezember 2026 (gelesen: §~1.3 und §~2.3).
+
+\bibitem{hegel-phdg} G.\,W.\,F.~Hegel.
+\emph{Phänomenologie des Geistes}.
+Erstausgabe Bamberg und Würzburg 1807. Benutzte Textausgabe: Project Gutenberg eBook~\#6698 (gelesen: Vorrede, Auszüge).
+
+\bibitem{hegel-wdl1} G.\,W.\,F.~Hegel.
+\emph{Wissenschaft der Logik}, Band~1.
+Benutzte Textausgabe: Project Gutenberg eBook~\#6729, Text der zweiten Ausgabe mit den Vorreden vom 22.~März 1812 und vom 7.~November 1831 (gelesen: Vorrede zur ersten Ausgabe und Einleitung, Auszüge).
+
+\bibitem{kant-krv} I.~Kant.
+\emph{Kritik der reinen Vernunft}.
+Zweite, hin und wieder verbesserte Auflage, Riga 1787. Benutzte Textausgabe: Project Gutenberg eBook~\#6343 (gelesen: Vorrede zur zweiten Auflage und Transzendentale Methodenlehre, 3.~Hauptstück: \enq{Die Architektonik der reinen Vernunft}).
+
+\bibitem{ladyman-sep} J.~Ladyman.
+\enq{Structural Realism}.
+\emph{Stanford Encyclopedia of Philosophy}, zuerst veröffentlicht am 14.~November 2007, inhaltlich überarbeitet am 18.~Mai 2023. \url{https://plato.stanford.edu/entries/structural-realism/}, abgerufen am 6.~Dezember 2026 (gelesen: §§~1, 3, 4 und 5 in Auszügen).
+
+\bibitem{peterson-poli-sep} K.~Peterson und R.~Poli.
+\enq{Nicolai Hartmann}.
+\emph{Stanford Encyclopedia of Philosophy}, zuerst veröffentlicht am 1.~Juli 2012, inhaltlich überarbeitet am 17.~Februar 2026. \url{https://plato.stanford.edu/entries/nicolai-hartmann/}, abgerufen am 6.~Dezember 2026 (gelesen: §~5 in Auszügen).
+
+\bibitem{popper-og2} K.\,R.~Popper.
+\emph{Die offene Gesellschaft und ihre Feinde~II. Falsche Propheten}.
+Übers. von P.\,K.~Feyerabend, 6.~Aufl., Francke Verlag, München 1980 (gelesen: Kap.~2, \enq{Hegel und der neue Mythos von der Horde}, Auszug; benutzt in einer Textdatei, deren Seitenzählung an der Druckausgabe nicht geprüft ist).
+
+\bibitem{redding-sep} P.~Redding.
+\enq{Georg Wilhelm Friedrich Hegel}.
+\emph{Stanford Encyclopedia of Philosophy}, zuerst veröffentlicht am 13.~Februar 1997, inhaltlich überarbeitet am 19.~September 2025. \url{https://plato.stanford.edu/entries/hegel/}, abgerufen am 6.~Dezember 2026 (gelesen: §~2 und §~3.1).
+\end{thebibliography}
+
+\par\vspace*{\fill}
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\small\textbf{Impressum}\par\nobreak
+\noindent Vom offenen Metasystem zur Metaphysik des Bauens (Phil Paper)\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Vierte Fassung vom 6.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo,PAc · Verantwortlich: Dr.Jo Weigl,PAc\\
+c/o F.R.Granaria AC – Redaktion · Sienna 39, Warsaw Towers · 00-121 Warszawa · Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Eigene Beiträge unter \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Namensnennung 4.0 International (CC BY 4.0)}. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

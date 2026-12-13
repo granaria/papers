@@ -1,0 +1,14 @@
+Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1
+|K_two-stage - K_GN|_inf > 1e-06: 9 records; of these with a larger objective value (relative difference > 1e-9): 6; largest relative increase (relative to Gauss-Newton): 0.2111
+|K_two-stage - K_GN|_inf > 0.0001: 7 records; of these with a larger objective value (relative difference > 1e-9): 6; largest relative increase (relative to Gauss-Newton): 0.2111
+ten largest differences (configuration, record, |K difference|_inf, relative objective difference, last stage):
+  ((1.0, 200, 'gauss'), 123, 0.7154548137796602, 0.21106479665408914, 'newton')
+  ((1.0, 1000, 'uniform'), 138, 0.37046456491783614, 0.03360368371709427, 'newton')
+  ((0.1, 200, 'uniform'), 112, 0.35016202982634814, 0.02159350875695324, 'newton')
+  ((1.0, 1000, 'uniform'), 72, 0.33304640267282615, 0.0006012763745238747, 'newton')
+  ((1.0, 1000, 'gauss'), 19, 0.2608033577398283, 0.02657364968392475, 'newton')
+  ((0.1, 1000, 'uniform'), 108, 0.17218514389179937, -0.0003363512712447774, 'newton')
+  ((0.1, 200, 'uniform'), 43, 0.15018685567282408, 0.08725669722647623, 'newton')
+  ((0.1, 1000, 'uniform'), 14, 1.2044281891832043e-06, -4.633407559113529e-13, 'newton')
+  ((1.0, 1000, 'gauss'), 28, 1.0008827733276604e-06, -4.556228049120489e-13, 'newton')
+  ((1.0, 1000, 'uniform'), 100, 9.38140609640925e-07, -4.5430103871882704e-13, 'newton')

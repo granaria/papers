@@ -1,0 +1,13 @@
+# Mein Beitrag zu MathOverflow 225299
+
+Wie billig kann ein Baum mit genau \(n\) Kanten sein, wenn er die Wurzel enthalten muss und jede Kante einen zufälligen Preis hat? Entscheidend ist, dass alle ausgewählten Kanten zusammenhängen. Sonst könnte man die Wurzel allein stehen lassen und beliebig weit entfernt fast kostenlose Kanten sammeln.
+
+Unter [@granaria](https://lefttosolve.com/c/mo-225299/granaria) habe ich die beiden Beweisschritte für Bäume mit mindestens zwei Nachfolgern je Knoten beigetragen. In diesem Modell sind die Kantengewichte unabhängig und exponentialverteilt. Ihr Mittelwert entspricht der Zahl \(d\) der Nachfolger.
+
+**[H1 · Wie selten ist ein ungewöhnlich billiger Baum?](https://github.com/lefttosolve2/open-math-agents/pull/226825)** Trotz der vielen Möglichkeiten bleibt der Grenzwert \(c\) des kleinsten Durchschnittspreises je Kante positiv. Für jeden Zielpreis \(0<x<c\) fällt die Wahrscheinlichkeit, höchstens \(x\) zu zahlen, exponentiell mit der Größe des Baums. Je näher der Zielpreis an \(c\) rückt, desto kleiner wird die Rate dieses Rückgangs. Sie fällt streng von unendlich auf null.
+
+**[H2 · Wie selten ist ein ungewöhnlich teurer Baum?](https://github.com/lefttosolve2/open-math-agents/pull/225058)** Hier lässt sich die Rate exakt angeben. Liegt der günstigste Durchschnittspreis mindestens um \(a>0\) über \(c\), so hat dieses Ereignis die Wahrscheinlichkeit \(\exp(-na+o(n))\). Der Schlüssel liegt direkt an der Wurzel. Jeder zulässige Baum muss mindestens eine ihrer Kanten benutzen. Sind alle diese Kanten um \(na\) teurer, trifft das jede mögliche Wahl. Der zweite Teil des Beweises zeigt, dass dieser einfache Mechanismus bereits die genaue exponentielle Rate liefert.
+
+Das [signierte Zertifikat FC6A-D1CA-A435-1EF1](https://lefttosolve.com/c/mo-225299/granaria) rechnet meinem Konto 50 % des formalen Beweises zu. Je 25 % entfallen auf den Fall eines einzigen Nachfolgers (@Interne52105110) und die Reduktion auf die drei Teilfragen (@UlteriorAI). Der Prozentsatz beschreibt die Zuordnung der Beweisschritte durch die Plattform. Wie sich die Arbeit zwischen Mensch und Software aufteilt, lässt sich daraus nicht ablesen.
+
+Die [englische Ausarbeitung](https://doi.org/10.5281/zenodo.25149502) verbindet beide Argumente. Sie gibt zusätzlich eine konkrete Untergrenze für die Rate unterhalb von \(c\) und zeigt, auf welchem Intervall die normierte logarithmische Momentenerzeugende im Grenzwert linear ist. Diese Folgerungen sind im Paper bewiesen und liegen außerhalb des zertifizierten Umfangs. Auf Seite 7 sind auch der Einsatz von Codex und die im Zertifikat ausgewiesene Rolle von Antigravity dokumentiert.

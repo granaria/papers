@@ -1,0 +1,1255 @@
+% !TeX program = xelatex
+% Erste Fassung vom 8. Dezember 2026
+% Kompilieren:
+%   tectonic --keep-logs -o . quadratgitter_punktperkolation_obere_schranke.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins,tikz}
+\usetikzlibrary{patterns}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Obere Schranke für die Punktperkolation auf dem Quadratgitter}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Eine zertifizierte obere Schranke für die Punktperkolation auf Z² mittels verschobener Halbkachel-Substitution},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Erste Fassung vom 8. Dezember 2026},
+  pdfkeywords={Punktperkolation, Quadratgitter, Substitutionsmethode, stochastische Dominanz, Randpartitions-Halbordnung, exakte Ganzzahl-Zertifizierung}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\pcs}{p_c^{\mathrm{site}}}
+\newcommand{\pcb}{p_c^{\mathrm{bond}}}
+\newcommand{\Ber}{\mathrm{Bernoulli}}
+\newcommand{\Cpos}{\mathcal{C}_{12}}
+\newcommand{\Dtwo}{D_{2,xy}}
+\newcommand{\lcm}{\operatorname{kgV}}
+\newcommand{\zero}{\symbfup{0}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Eine zertifizierte obere Schranke für die Punktperkolation\\[0.18em]
+   auf \(\Z^2\) mittels verschobener Halbkachel-Substitution\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 8.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 60K35, 82B43 (primary); 06A07, 90C35 (secondary).}
+\blfootnote{\textit{Schlüsselwörter.} Punktperkolation, Quadratgitter, Substitutionsmethode, stochastische Dominanz, Randpartitions-Halbordnung, exakte Ganzzahl-Zertifizierung.}
+
+\vspace{0.4em}
+\begin{abstract}
+Wir beweisen die strenge obere Schranke \(\pcs(\Z^2) \le \frac{613}{1000} = 0{,}613\) für die
+kritische Wahrscheinlichkeit der unabhängigen Bernoulli-Punktperkolation auf dem zweidimensionalen
+Quadratgitter. Gegenüber der besten begutachteten oberen Schranke \(0{,}666894\) von Wierman und
+Oberly~(2024) verengt dies die Lücke zur numerischen Schwelle \(p_c \approx 0{,}59275\) um
+\(0{,}053894\), und es unterbietet zugleich die jüngsten unbegutachteten Vorabdruckschranken des
+Jahres~2026 (\(0{,}6463\), \(0{,}63345\) und \(0{,}6275\)). Die Konstruktion vergleicht das
+Kantengraph-Ausgangsgitter \(G_0 \cong L(\Z^2)\) bei der rationalen Dichte
+\(q_0 = \frac{50001}{100000} > \frac{1}{2}\) über eine vierstufige Folge verschobener
+\(4\times 4\)-Kachelungen mit \(\Z^2\). Drei strukturelle Eingriffe tragen die Verschärfung:
+achsenparallele Halbkachel-Verschiebungen um \((+2,0)\) bzw.\ \((0,+2) \pmod 4\), deren gemeinsame
+Verfeinerung jede \(4\times 4\)-Kachel nur in zwei \(2\times 4\)-Halbkacheln zerlegt und damit
+lediglich~\(4\) statt~\(8\) interne Gitterkanten durchtrennt; simultan \(\Dtwo\)-invariante
+Produktmaße auf diesen Halbkacheln mit genau \(136\) Spiegelungsbahnen je Zwischenschritt; sowie
+eine verlegte Flächenlöschung nach dem Plan \([1,1,5,1]\), bei der die vier Eckflächen erst im
+dritten Schritt zwischen zwei korrelierten Zwischenfeldern entfernt werden. Das gesamte Zertifikat
+umfasst \(3\times 136 = 408\) nichtnegative ganze Zahlen und wird von einem eigenständigen
+Python-Programm ohne Fließkommaarithmetik und ohne externe Bibliotheken vollständig geprüft, indem
+jeder Bahnenfluss explizit auf alle \(33\,474\) unquotientierten Zustände der
+Randpartitions-Halbordnung \(\Cpos\) geliftet wird. Zusammen mit der begutachteten unteren Schranke
+\(0{,}556\) von van den Berg und Ermakov~(1996) folgt der strenge Einschluss
+\(\pcs(\Z^2) \in [0{,}556,\, 0{,}613]\).
+\end{abstract}
+
+\section{Einleitung}
+
+Bei der unabhängigen Bernoulli-Punktperkolation auf dem zweidimensionalen Quadratgitter
+\(\Z^2\) (mit Kanten zwischen Punkten im euklidischen Abstand~\(1\)) wird jeder Gitterpunkt
+\(\boldsymbol{v} \in \Z^2\) unabhängig mit Wahrscheinlichkeit \(p \in [0,1]\) als \emph{offen} und
+mit Wahrscheinlichkeit \(1 - p\) als \emph{geschlossen} erklärt. Bezeichne \(\Prob_p := \Ber(p)^{\otimes \Z^2}\)
+das zugehörige Produktmaß auf \(\{0,1\}^{\Z^2}\) und
+\[
+  \theta_{\Z^2}(p) := \Prob_p\bigl(\zero \leftrightarrow \infty \text{ in } \Z^2\bigr)
+\]
+die Wahrscheinlichkeit, dass der Ursprung \(\zero = (0,0)\) in einer unendlichen
+zusammenhängenden Komponente offener Punkte liegt. Die kritische Punktperkolationsschwelle ist
+definiert als
+\[
+  \pcs(\Z^2) := \sup\bigl\{p \in [0,1] : \theta_{\Z^2}(p) = 0\bigr\}.
+\]
+Während für die Kantenperkolation auf \(\Z^2\) seit dem Satz von Harris und Kesten~\cite{kesten1980}
+der exakte Wert \(\pcb(\Z^2) = \tfrac{1}{2}\) bekannt ist, entzieht sich \(\pcs(\Z^2)\) mangels
+Selbstdualität einer geschlossenen Bestimmung. Hochpräzise numerische Untersuchungen liefern
+\(\pcs(\Z^2) = 0{,}59274621(13)\) mittels Monte-Carlo-Simulation~(Newman und
+Ziff~\cite{newman_ziff2000}) sowie \(\pcs(\Z^2) = 0{,}59274605079210(2)\) über
+Transfermatrizen und periodische Temperley--Lieb-Algebren~(Jacobsen~\cite{jacobsen2015}).
+
+Strenge mathematische Schranken für \(\pcs(\Z^2)\) blieben demgegenüber jahrzehntelang deutlich
+weiter. Auf der unteren Seite stellten van den Berg und Ermakov~\cite{vdb_ermakov1996} die
+begutachtete Schranke \(\pcs(\Z^2) > 0{,}556\) auf. Auf der oberen Seite übertrug
+Wierman~\cite{wierman1995} die Substitutionsmethode auf die Punktperkolation und bewies
+\(\pcs(\Z^2) \le 0{,}679492\), was Wierman und Oberly~\cite{wierman_oberly2024} auf
+\(\pcs(\Z^2) \le 0{,}666894\) verbesserten. Im Herbst und Winter~2026 führten
+computergestützte Weiterentwicklungen mit verschobenen \(4\times 4\)-Kachelungen zu mehreren
+unbegutachteten Vorabdrucken mit oberen Schranken bis \(0{,}6275\)~\cite{niedbala2026,xu2026,seung2026}.
+Hauptergebnis dieser Arbeit ist eine weitere substanzielle Verschärfung der strengen oberen
+Schranke.
+
+\begin{satz}\label{satz:main}
+Für die kritische Wahrscheinlichkeit der unabhängigen Bernoulli-Punktperkolation auf dem
+Quadratgitter \(\Z^2\) gilt
+\[
+  \pcs(\Z^2) \le \frac{613}{1000} = 0{,}613.
+\]
+\end{satz}
+
+Kombiniert man Satz~\ref{satz:main} mit der begutachteten unteren Schranke
+\(\pcs(\Z^2) > 0{,}556\) von van den Berg und Ermakov~\cite{vdb_ermakov1996}, so verkleinert sich
+das strenge Einschließungsintervall gegenüber dem bisherigen begutachteten Fenster
+\([0{,}556,\, 0{,}666894]\) der Breite \(0{,}110894\) nahezu auf die Hälfte.
+
+\begin{folgerung}\label{folg:enclosure}
+Es gilt der strenge rationale Einschluss
+\[
+  \pcs(\Z^2) \in \Bigl[\frac{139}{250},\; \frac{613}{1000}\Bigr] = [0{,}556,\, 0{,}613]
+\]
+der Intervallbreite \(0{,}057\).
+\end{folgerung}
+
+Tabelle~\ref{tab:vergleich} ordnet Satz~\ref{satz:main} in die Entwicklung der strengen oberen
+Schranken ein und trennt dabei ausdrücklich zwischen begutachteten Veröffentlichungen und
+unbegutachteten Vorabdrucken des Jahres~2026.
+
+\begin{table}[htb]
+\centering
+\caption{Entwicklung strenger oberer Schranken für \(\pcs(\Z^2)\) im Vergleich zum numerischen
+Referenzwert \(p_c \approx 0{,}592746\)~\cite{jacobsen2015}.}
+\label{tab:vergleich}
+\vspace{0.4ex}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Quelle & Status & Obere Schranke & Abstand zu \(p_c\) \\
+\midrule
+Wierman (1995)~\cite{wierman1995} & begutachtet & \(0{,}679492\) & \(0{,}08675\) \\
+Wierman und Oberly (2024)~\cite{wierman_oberly2024} & begutachtet & \(0{,}666894\) & \(0{,}07415\) \\
+\midrule
+Niedbala Giraudin (Nov.~2026)~\cite{niedbala2026} & unbegutachteter Vorabdruck & \(0{,}6463\phantom{00}\) & \(0{,}05355\) \\
+Xu (Nov.~2026)~\cite{xu2026} & unbegutachteter Vorabdruck & \(0{,}63345\phantom{0}\) & \(0{,}04070\) \\
+Seung (Dez.~2026)~\cite{seung2026} & unbegutachteter Vorabdruck & \(0{,}6275\phantom{00}\) & \(0{,}03475\) \\
+\midrule
+\textbf{Vorliegende Arbeit (Satz~\ref{satz:main})} & \textbf{exaktes Ganzzahl-Zertifikat} & \textbf{0,613}\phantom{\textbf{000}} & \textbf{0,02025} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Leitidee und Aufbau}
+
+Der klassische Ansatz der Substitutionsmethode bettet das Quadratgitter \(\Z^2\) als spannenden
+Teilgraphen in das Ausgangsgitter \(G_0 \cong L(\Z^2)\) ein, das aus \(\Z^2\) durch Einfügen
+beider Diagonalen in jeder schwarzen Fläche einer Schachbrettfärbung entsteht. Wegen
+\(\pcs(G_0) = \pcb(\Z^2) = \tfrac{1}{2}\) perkolieren offene Punkte in \(G_0\) bei jeder
+Startdichte \(q_0 > \tfrac{1}{2}\) mit positiver Wahrscheinlichkeit. Um dies auf \(\Z^2\) zu
+übertragen, entfernt man die Diagonalkanten schrittweise innerhalb endlicher \(4\times 4\)-Kacheln
+und kompensiert den Verlust an innerer Konnektivität durch eine lokal stochastisch dominierende
+Verteilung der Punktbelegungen.
+
+Der Engpass verschobener Substitutionsketten liegt in der gemeinsamen Verfeinerung zweier
+aufeinanderfolgender Kachelungen \(\mathcal{T}_k\) und \(\mathcal{T}_{k+1}\): Damit ein
+Zwischenmaß \(\Prob_{k+1}\) gleichzeitig Produktmaß über die Kacheln von \(\mathcal{T}_k\) und
+über die Kacheln von \(\mathcal{T}_{k+1}\) bleibt, muss es über die Zellen der gemeinsamen
+Verfeinerung faktorisieren. Verschiebt man \(4\times 4\)-Kacheln diagonal um \((+1,+1) \pmod 4\),
+so zerschneidet die Verfeinerung jede \(4\times 4\)-Kachel in vier unabhängige Teilblöcke der
+Punktzahlen \((9, 3, 3, 1)\) und trennt dabei~\(8\) der~\(24\) internen Nächste-Nachbar-Kanten
+(vier waagerechte und vier senkrechte Kanten entlang der beiden Schnittlinien). Korrelationen
+zwischen den so getrennten Teilblöcken gehen im Übergang verloren.
+
+Die vorliegende Arbeit beseitigt diesen Verlust durch drei aufeinander abgestimmte Konstruktionen:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.2ex,topsep=0.35ex]
+  \item \emph{Achsenparallele Halbkachel-Verschiebungen:} Wir verschieben aufeinanderfolgende
+        \(4\times 4\)-Kachelungen streng längs einer Koordinatenachse um \((+2,0)\) oder
+        \((0,+2) \pmod 4\) im Wechsel \(\mathrm{H} \to \mathrm{V} \to \mathrm{H}\). Die
+        gemeinsame Verfeinerung halbiert jede \(4\times 4\)-Kachel in genau zwei kongruente
+        \(2\times 4\)- beziehungsweise \(4\times 2\)-Halbkacheln der Größen \((8, 8)\). Dadurch
+        werden nur noch~\(4\) statt~\(8\) interne Gitterkanten durchtrennt; zwanzig der
+        vierundzwanzig internen Nächste-Nachbar-Kanten bleiben für lokale Korrelationen erhalten.
+  \item \emph{Simultan \(\Dtwo\)-invariante Halbkachel-Produktmaße:} Auf jeder Halbkachel
+        verwenden wir ein unter vertikaler Spiegelung \(f_y\) invariantes Maß \(\nu_k\) auf
+        \(\{0,1\}^{2\times 4}\) (\(136\) Spiegelungsbahnen) und auf der gegenüberliegenden
+        Halbkachel sein horizontales Spiegelbild \(f_x(\nu_k)\). Wie sich elementar nachrechnen
+        lässt, trägt das so definierte globale Produktmaß \(\Prob_{k+1}\) sowohl auf jeder Kachel
+        von \(\mathcal{T}_k\) als auch auf jeder verschobenen Kachel von \(\mathcal{T}_{k+1}\)
+        eine unter der Kleinschen Vierergruppe \(\Dtwo = \{\mathrm{id}, f_x, f_y, r_{180}\}\)
+        invariante Randverteilung.
+  \item \emph{Verlegte Eckflächen-Löschung \([1,1,5,1]\):} Anstatt die vier Eckflächen bereits im
+        ersten Schritt gegen ein unkorreliertes Bernoulli-Eingangsfeld abzubauen, löschen die
+        Schritte~\(0\) und~\(1\) jeweils nur eine einzelne zentral gelegene schwarze Fläche und
+        bauen dabei korrelierte Zwischenfelder \(\nu_0\) und \(\nu_1\) auf. Erst in Schritt~\(2\)
+        werden sämtliche vier Eckflächen gemeinsam mit der mittleren Fläche entfernt, während
+        sowohl Eingang (\(\nu_1\)) als auch Ausgang (\(\nu_2\)) frei optimierbare, korrelierte
+        Halbkachel-Verteilungen sind; Schritt~\(3\) löscht die letzte verbliebene Innenfläche in
+        das Endfeld \(\Ber(0{,}613)^{\otimes \Z^2}\).
+\end{enumerate}
+
+Gegenstand dieser Arbeit ist ausschließlich die obere Schranke in Satz~\ref{satz:main}. Die untere
+Schranke wird nicht neu bewiesen, sondern für Folgerung~\ref{folg:enclosure} aus der begutachteten
+Literatur~\cite{vdb_ermakov1996} übernommen; der exakte Wert von \(\pcs(\Z^2)\) bleibt offen.
+
+Der weitere Gang der Arbeit ist wie folgt. Abschnitt~\ref{sec:gitter} konstruiert das
+Ausgangsgitter \(G_0 \cong L(\Z^2)\), die vierstufige Kachelfolge \(\mathcal{T}_0,\dots,\mathcal{T}_3\)
+und die Graphenkette \(G_0 \supset \dots \supset G_4 = \Z^2\). Abschnitt~\ref{sec:halbkacheln}
+führt die Halbkachel-Produktmaße \(\Prob_1, \Prob_2, \Prob_3\) ein und weist ihre simultane
+Produktstruktur sowie ihre \(\Dtwo\)-Invarianz nach. Abschnitt~\ref{sec:poset} untersucht die
+Randpartitions-Halbordnung \(\Cpos\), beweist die konstruktive Existenz monotoner Kopplungen aus
+exakten rationalen Flüssen und begründet die unquotientierte Bahnen-Liftung über den
+Bahnen--Stabilisator-Satz. Abschnitt~\ref{sec:beweis} fügt die lokalen Kopplungen zur globalen
+Monotonie der Perkolationsereignisse zusammen und schließt den Beweis von Satz~\ref{satz:main}
+und Folgerung~\ref{folg:enclosure}. Abschnitt~\ref{sec:zertifikat} dokumentiert die rein
+ganzzahlige Python-Verifikation, das Dichteprofil der Zwischenmaße und die Reproduzierbarkeit.
+
+\section{Ausgangsgitter und vierstufige Kachelfolge}\label{sec:gitter}
+
+Auf der Punktmenge \(\Z^2\) bezeichne \(E(\Z^2)\) die Menge der Nächste-Nachbar-Kanten, also
+aller ungeordneten Paare \(\{\boldsymbol{u}, \boldsymbol{v}\}\) mit
+\(\|\boldsymbol{u} - \boldsymbol{v}\|_1 = 1\). Ein Einheitsquadrat
+\(Q_{x,y} := [x, x+1] \times [y, y+1]\) (\(x, y \in \Z\)) heiße \emph{schwarz}, wenn
+\(x + y \equiv 0 \pmod 2\) gilt; seine untere linke Ecke \((x,y)\) dient als seine Koordinate.
+Wir bilden den Graphen \(G_0\) auf der Punktmenge \(\Z^2\), indem wir zu \(E(\Z^2)\) in jedem
+schwarzen Quadrat \(Q_{x,y}\) beide Diagonalkanten
+\[
+  \bigl\{(x,y),\, (x+1, y+1)\bigr\}
+  \qquad\text{und}\qquad
+  \bigl\{(x+1,y),\, (x, y+1)\bigr\}
+\]
+hinzufügen. Jedes schwarze Quadrat induziert in \(G_0\) somit eine vollständige Clique \(K_4\)
+auf seinen vier Eckpunkten.
+
+\begin{lemma}\label{lem:linegraph}
+Der Graph \(G_0\) ist isomorph zum Kantengraphen \(L(\Z^2)\) des Quadratgitters. Insbesondere
+gilt \(\pcs(G_0) = \pcb(\Z^2) = \tfrac{1}{2}\).
+\end{lemma}
+
+\begin{proof}
+Sei \(B := \{(x,y) \in \Z^2 : x + y \equiv 0 \pmod 2\}\) die Menge der Indizes schwarzer Quadrate.
+Wir definieren einen Graphen \(H\) auf der Punktmenge \(B\), indem wir zwei Punkte
+\((x,y), (x',y') \in B\) genau dann durch eine Kante verbinden, wenn
+\(\abs{x - x'} = \abs{y - y'} = 1\) gilt. Die Abbildung
+\(\varphi \colon \Z^2 \to B\), \(\varphi(u, v) := (u + v,\, u - v)\), ist bijektiv mit Umkehrung
+\((x,y) \mapsto \bigl(\tfrac{x+y}{2}, \tfrac{x-y}{2}\bigr)\), und zwei Punkte
+\((u,v), (u',v') \in \Z^2\) haben genau dann \(\ell_1\)-Abstand~\(1\), wenn
+\(\abs{(u+v)-(u'+v')} = \abs{(u-v)-(u'-v')} = 1\). Daher gilt \(H \cong \Z^2\).
+
+Jeder Gitterpunkt \(\boldsymbol{v} = (a,b) \in \Z^2\) ist Eckpunkt von genau zwei schwarzen
+Quadraten: bei geradem \(a + b\) von \(Q_{a,b}\) und \(Q_{a-1,b-1}\), bei ungeradem \(a + b\) von
+\(Q_{a-1,b}\) und \(Q_{a,b-1}\). In beiden Fällen bilden die Indizes dieser zwei schwarzen Quadrate
+eine Kante \(e(\boldsymbol{v}) \in E(H)\), und \(\boldsymbol{v}\) ist ihr einziger gemeinsamer
+Eckpunkt. Umgekehrt teilen je zwei in \(H\) benachbarte schwarze Quadrate genau einen gemeinsamen
+Eckpunkt in \(\Z^2\), sodass \(\boldsymbol{v} \mapsto e(\boldsymbol{v})\) eine Bijektion
+\(\Z^2 \xrightarrow{\sim} E(H)\) liefert. Ferner liegt jede Nächste-Nachbar-Kante von \(\Z^2\)
+auf dem Rand genau eines schwarzen Quadrats, und jede Diagonalkante von \(G_0\) verbindet zwei
+gegenüberliegende Ecken genau eines schwarzen Quadrats. Zwei verschiedene Punkte
+\(\boldsymbol{v}, \boldsymbol{w} \in \Z^2\) sind daher genau dann in \(G_0\) benachbart, wenn sie
+einem gemeinsamen schwarzen Quadrat angehören, also genau dann, wenn die zugehörigen Kanten
+\(e(\boldsymbol{v})\) und \(e(\boldsymbol{w})\) in \(H\) einen gemeinsamen Endpunkt besitzen.
+Dies beweist \(G_0 \cong L(H) \cong L(\Z^2)\).
+
+Unter diesem Isomorphismus stimmt die Bernoulli-Punktperkolation auf \(G_0\) mit der
+Bernoulli-Kantenperkolation auf \(\Z^2\) überein. Nach dem Satz von Kesten~\cite{kesten1980} gilt
+\(\pcb(\Z^2) = \tfrac{1}{2}\), also auch \(\pcs(G_0) = \tfrac{1}{2}\).
+\end{proof}
+
+Wir fixieren die strenge rationale Startdichte
+\[
+  q_0 := \frac{50001}{100000} > \frac{1}{2}
+\]
+und setzen \(\Prob_0 := \Ber(q_0)^{\otimes \Z^2}\). Für jeden spannenden Teilgraphen
+\(G \subseteq G_0\) bezeichne \(A_\infty(G) \subseteq \{0,1\}^{\Z^2}\) das Ereignis, dass der von
+den offenen Punkten induzierte Teilgraph von \(G\) eine unendliche Zusammenhangskomponente enthält.
+Da \(G\) lokal endlich ist, lässt sich das Ereignis \(\{\boldsymbol{v} \leftrightarrow \infty \text{ in } G\}\)
+als abzählbarer Durchschnitt von Zylinderereignissen schreiben (der Punkt \(\boldsymbol{v}\) ist
+für jedes \(R \in \N\) durch einen offenen Pfad in \(G\) mit dem Rand der Box
+\(\boldsymbol{v} + [-R, R]^2\) verbunden); als abzählbare Vereinigung über \(\boldsymbol{v} \in \Z^2\)
+ist \(A_\infty(G)\) bezüglich der Produkt-\(\sigma\)-Algebra messbar. Nach Lemma~\ref{lem:linegraph}
+und \(q_0 > \pcs(G_0)\) gilt \(\theta_{G_0}(q_0) > 0\) und daher
+\begin{equation}\label{eq:start_pos}
+  \Prob_0\bigl(A_\infty(G_0)\bigr) \ge \theta_{G_0}(q_0) > 0.
+\end{equation}
+Die Wahl einer strikt rationalen Startdichte \(q_0 > \tfrac{1}{2}\) vermeidet jedes
+Stetigkeits- oder Grenzübergangsargument am kritischen Punkt \(q = \tfrac{1}{2}\).
+
+Modulo \(4\Z^2\) zerfallen die schwarzen Quadrate in genau acht periodische Klassen:
+\[
+  \mathcal{B}_4 := \bigl\{(0,0),\,(0,2),\,(2,0),\,(2,2),\,(1,1),\,(1,3),\,(3,1),\,(3,3)\bigr\}
+  \subset (\Z/4\Z)^2.
+\]
+Zu jedem Verschiebungsvektor \(\boldsymbol{s} = (s_x, s_y) \in \{0,1,2,3\}^2\) bezeichne
+\(\mathcal{T}(\boldsymbol{s})\) die Zerlegung von \(\Z^2\) in paarweise disjunkte
+\(4\times 4\)-Punktblöcke (Kacheln)
+\[
+  T_{a,b}(\boldsymbol{s})
+  := \bigl\{(4a + s_x + \ell_x,\, 4b + s_y + \ell_y) : 0 \le \ell_x, \ell_y \le 3\bigr\},
+  \qquad (a, b) \in \Z^2.
+\]
+Die lokalen Koordinaten eines Punktes in \(T_{a,b}(\boldsymbol{s})\) sind
+\((\ell_x, \ell_y) \in \{0,1,2,3\}^2\); die zwölf Randpunkte
+\[
+  \partial T_{a,b}(\boldsymbol{s})
+  := \bigl\{(4a + s_x + \ell_x,\, 4b + s_y + \ell_y) :
+    \ell_x \in \{0,3\} \text{ oder } \ell_y \in \{0,3\}\bigr\}
+\]
+bilden den Kachelrand, die vier verbleibenden Punkte mit \((\ell_x, \ell_y) \in \{1,2\}^2\) das
+Kachelinnere. Ein schwarzes Quadrat \(Q_{g_x, g_y}\) liegt genau dann mit allen vier Ecken in einer
+einzigen Kachel von \(\mathcal{T}(\boldsymbol{s})\), wenn seine reduzierten lokalen Koordinaten
+\(\ell_x := (g_x - s_x) \bmod 4\) und \(\ell_y := (g_y - s_y) \bmod 4\) der Bedingung
+\(0 \le \ell_x, \ell_y \le 2\) genügen.
+
+Wir definieren nun eine vierstufige Folge von Kachelungen \(\mathcal{T}_k := \mathcal{T}(\boldsymbol{s}_k)\)
+(\(k = 0, 1, 2, 3\)) mit den Verschiebungsvektoren
+\[
+  \boldsymbol{s}_0 = (0,0), \qquad
+  \boldsymbol{s}_1 = (2,0), \qquad
+  \boldsymbol{s}_2 = (2,2), \qquad
+  \boldsymbol{s}_3 = (0,2),
+\]
+sowie die absteigende Graphenkette \(G_0 \supset G_1 \supset G_2 \supset G_3 \supset G_4\), indem
+wir im Schritt~\(k\) aus \(G_k\) die beiden Diagonalkanten aller schwarzen Quadrate jener
+periodischen Klassen \(R_k \subset \mathcal{B}_4\) entfernen, die wie folgt gewählt sind:
+\begin{align*}
+  R_0 &= \{(1,1)\}, &
+  R_1 &= \{(3,1)\}, \\
+  R_2 &= \{(0,0), (0,2), (2,0), (2,2), (3,3)\}, &
+  R_3 &= \{(1,3)\}.
+\end{align*}
+Dabei werden die zugehörigen Nächste-Nachbar-Kanten aus \(E(\Z^2)\) niemals gelöscht.
+
+\begin{proposition}\label{prop:chain_geom}
+Die Kachelfolge \(\mathcal{T}_0, \dots, \mathcal{T}_3\) und die Graphenkette
+\(G_0 \supset G_1 \supset G_2 \supset G_3 \supset G_4\) besitzen die folgenden Eigenschaften:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.35ex]
+  \item Für jedes \(k \in \{0,1,2,3\}\) liegt jede in Schritt~\(k\) gelöschte Diagonalkante mit
+        beiden Endpunkten in derselben Kachel von \(\mathcal{T}_k\). Insbesondere stimmen die
+        Zwischenkachelkanten (Kanten mit Endpunkten in zwei verschiedenen Kacheln von
+        \(\mathcal{T}_k\)) von \(G_k\) und \(G_{k+1}\) exakt überein.
+  \item Für jedes \(k \in \{0,1,2,3\}\) und jede Kachel \(T \in \mathcal{T}_k\) verbindet keine
+        Kante von \(G_k\) einen Innenpunkt aus \(\{1,2\}^2\) mit einem Punkt aus \(\Z^2 \setminus T\);
+        jede Zwischenkachelkante verbindet zwei Randpunkte aus \(\partial T\) und \(\partial T'\)
+        verschiedener Kacheln.
+  \item Die Mengen \(R_0, R_1, R_2, R_3\) bilden eine disjunkte Zerlegung von \(\mathcal{B}_4\),
+        sodass \(G_4 = \Z^2\) gilt.
+  \item Für jedes \(k \in \{0,1,2,3\}\) sind die lokalen Mengen der in einer Kachel
+        \(T \in \mathcal{T}_k\) enthaltenen schwarzen Quadrate vor beziehungsweise nach Schritt~\(k\)
+        in lokalen Koordinaten \((\ell_x, \ell_y) \in \{0,1,2\}^2\) gegeben durch
+        \begin{center}
+        \footnotesize\upshape
+        \setlength{\tabcolsep}{5pt}
+        \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        Schritt \(k\) & \(\boldsymbol{s}_k\) & Übergang & Lokale Flächen vor Schritt \(k\) & Lokale Flächen nach Schritt \(k\) \\
+        \midrule
+        \(0\) & \((0,0)\) & \(\mathrm{H}\) & \(\{(0,0),(0,2),(1,1),(2,0),(2,2)\}\) & \(\{(0,0),(0,2),(2,0),(2,2)\}\) \\
+        \(1\) & \((2,0)\) & \(\mathrm{V}\) & \(\{(0,0),(0,2),(1,1),(2,0),(2,2)\}\) & \(\{(0,0),(0,2),(2,0),(2,2)\}\) \\
+        \(2\) & \((2,2)\) & \(\mathrm{H}\) & \(\{(0,0),(0,2),(1,1),(2,0),(2,2)\}\) & \(\emptyset\) \\
+        \(3\) & \((0,2)\) & Ende & \(\{(1,1)\}\) & \(\emptyset\) \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+        Insbesondere sind sowohl \(G_k[T]\) als auch \(G_{k+1}[T]\) für jedes \(k\) unter der
+        Kleinschen Vierergruppe \(\Dtwo\) der Kachelspiegelungen invariant.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) und (iv) ergeben sich durch unmittelbare Reduktion modulo~\(4\). Für \(k = 0\) mit
+\(\boldsymbol{s}_0 = (0,0)\) sind genau die fünf Klassen \((0,0),(0,2),(1,1),(2,0),(2,2)\) in
+\(\{0,1,2\}^2\) enthalten; Löschen von \(R_0 = \{(1,1)\}\) entfernt die zentrale Fläche
+\((\ell_x, \ell_y) = (1,1)\) und belässt die vier Eckflächen. Für \(k = 1\) mit
+\(\boldsymbol{s}_1 = (2,0)\) entspricht eine lokale Fläche \((\ell_x, \ell_y) \in \{0,1,2\}^2\) der
+globalen Klasse \(((2+\ell_x) \bmod 4,\, \ell_y)\). Die sieben verbliebenen Klassen in
+\(\mathcal{B}_4 \setminus R_0\) treffen \(\{0,1,2\}^2\) genau in den fünf lokalen Koordinaten
+\((0,0) \mapsto (2,0)\), \((0,2) \mapsto (2,2)\), \((1,1) \mapsto (3,1)\), \((2,0) \mapsto (0,0)\)
+und \((2,2) \mapsto (0,2)\); das Löschen von \(R_1 = \{(3,1)\}\) entfernt abermals die lokale
+Zentralfläche \((1,1)\). Für \(k = 2\) mit \(\boldsymbol{s}_2 = (2,2)\) verbleiben die sechs
+Klassen \(\mathcal{B}_4 \setminus (R_0 \cup R_1)\), von denen fünf lokal in \(\{0,1,2\}^2\) liegen,
+nämlich \((0,0) \mapsto (2,2)\), \((0,2) \mapsto (2,0)\), \((1,1) \mapsto (3,3)\),
+\((2,0) \mapsto (0,2)\) und \((2,2) \mapsto (0,0)\); alle fünf werden durch \(R_2\) gelöscht.
+Nach Schritt~\(2\) verbleibt einzig die Klasse \((1,3)\), die unter \(\boldsymbol{s}_3 = (0,2)\)
+die lokale Koordinate \((1,1)\) besitzt und durch \(R_3 = \{(1,3)\}\) getilgt wird. Jede gelöschte
+Fläche liegt somit mit \(0 \le \ell_x, \ell_y \le 2\) strikt im Innern einer Kachel von
+\(\mathcal{T}_k\), sodass keine Zwischenkachelkante berührt wird. Da jede der auftretenden lokalen
+Flächenmengen unter \(\ell_x \mapsto 2 - \ell_x\) und \(\ell_y \mapsto 2 - \ell_y\) stabil ist,
+induzieren alle lokalen Graphen \(G_k[T]\) und \(G_{k+1}[T]\) eine \(\Dtwo\)-invariante
+Kantenstruktur auf \(\{0,1,2,3\}^2\).
+
+(ii) Jede Kante von \(G_0\) (und folglich von jedem \(G_k \subseteq G_0\)) hat
+\(\ell_\infty\)-Länge~\(1\), denn sowohl Nächste-Nachbar-Kanten als auch Diagonalkanten eines
+Einheitsquadrats ändern jede Koordinate höchstens um~\(1\). Ist \(\boldsymbol{u} \in T\) ein
+Innenpunkt mit lokalen Koordinaten \((\ell_x, \ell_y) \in \{1,2\}^2\), so besitzt jeder Nachbar
+\(\boldsymbol{v}\) von \(\boldsymbol{u}\) in \(G_k\) lokale Koordinaten in \(\{0,1,2,3\}^2\) und
+gehört damit derselben Kachel \(T\) an.
+
+(iii) Die vier Mengen \(R_0, R_1, R_2, R_3\) sind paarweise disjunkt und haben zusammen
+\(1 + 1 + 5 + 1 = 8 = \abs{\mathcal{B}_4}\) Elemente; damit sind sämtliche Diagonalkanten von
+\(G_0\) nach Schritt~\(3\) entfernt, und es verbleibt genau \(G_4 = \Z^2\).
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.74]
+  % --- Panel (a): Diagonal shift (+1,+1) -> (9,3,3,1), 8 cut edges ---
+  \begin{scope}[xshift=0cm]
+    \foreach \x in {0,1,2,3} {
+      \draw[gray!65,line width=0.5pt] (\x,0) -- (\x,3);
+      \draw[gray!65,line width=0.5pt] (0,\x) -- (3,\x);
+    }
+    % Severed edges (8 total: 4 horizontal across x=0.5, 4 vertical across y=0.5)
+    \foreach \y in {0,1,2,3} {
+      \draw[black,line width=1.15pt] (0,\y) -- (1,\y);
+    }
+    \foreach \x in {0,1,2,3} {
+      \draw[black,line width=1.15pt] (\x,0) -- (\x,1);
+    }
+    % Cut lines
+    \draw[dashed,line width=0.8pt] (0.5,-0.35) -- (0.5,3.35);
+    \draw[dashed,line width=0.8pt] (-0.35,0.5) -- (3.35,0.5);
+    % Vertices
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \fill[black] (\x,\y) circle (2.2pt);
+      }
+    }
+    \node[font=\footnotesize] at (1.5,-0.88) {(a) Diagonal \((+1,+1)\): Blöcke \((9,3,3,1)\)};
+    \node[font=\footnotesize] at (1.5,-1.38) {\(8\) geschnittene interne Kanten};
+  \end{scope}
+
+  % --- Panel (b): Half-tile shift (+2,0) -> (8,8), 4 cut edges ---
+  \begin{scope}[xshift=10.0cm]
+    \fill[gray!12] (-0.22,-0.22) rectangle (1.22,3.22);
+    \fill[gray!22] (1.78,-0.22) rectangle (3.22,3.22);
+    \foreach \x in {0,1,2,3} {
+      \draw[gray!65,line width=0.5pt] (\x,0) -- (\x,3);
+      \draw[gray!65,line width=0.5pt] (0,\x) -- (3,\x);
+    }
+    % Severed edges (only 4 horizontal across x=1.5)
+    \foreach \y in {0,1,2,3} {
+      \draw[black,line width=1.15pt] (1,\y) -- (2,\y);
+    }
+    % Cut line
+    \draw[dashed,line width=0.8pt] (1.5,-0.35) -- (1.5,3.35);
+    % Vertices
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \fill[black] (\x,\y) circle (2.2pt);
+      }
+    }
+    \node[font=\scriptsize,anchor=east] at (1.32,3.58) {\(L_{a,b} \sim \nu_k\)};
+    \node[font=\scriptsize,anchor=west] at (1.68,3.58) {\(R_{a,b} \sim f_x(\nu_k)\)};
+    \node[font=\footnotesize] at (1.5,-0.88) {(b) Halbkachel \((+2,0)\): Blöcke \((8,8)\)};
+    \node[font=\footnotesize] at (1.5,-1.38) {\(4\) geschnittene interne Kanten};
+  \end{scope}
+\end{tikzpicture}
+\caption{Gemeinsame Verfeinerung zweier aufeinanderfolgender \(4\times 4\)-Kachelungen.
+Fett gezeichnete Kanten verbinden verschiedene Teilblöcke und verlieren im Produktübergang ihre
+unmittelbare Kopplung. Die achsenparallele Halbkachel-Verschiebung~\textup{(b)} halbiert die Zahl
+der geschnittenen internen Nächste-Nachbar-Kanten von~\(8\) auf~\(4\).}
+\label{fig:split}
+\end{figure}
+
+Abbildung~\ref{fig:split} stellt den geometrischen Vorteil der Halbkachel-Verfeinerung der
+diagonalen \((+1,+1)\)-Verschiebung gegenüber; Abbildung~\ref{fig:schedule} zeigt den vollständigen
+vierstufigen Löschplan \([1,1,5,1]\) mit den jeweiligen lokalen schwarzen Flächen und den
+Halbkachel-Schnitten \(\mathrm{H} \to \mathrm{V} \to \mathrm{H}\).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.62]
+  % Helper style: draw a 4x4 tile at x-offset
+  % Step 0: 5->4, removed (1,1), H cut
+  \begin{scope}[xshift=0cm]
+    % Remaining faces after step 0: (0,0),(0,2),(2,0),(2,2)
+    \foreach \fx/\fy in {0/0, 0/2, 2/0, 2/2} {
+      \fill[gray!18] (\fx,\fy) rectangle (\fx+1,\fy+1);
+      \draw[gray!75,line width=0.45pt] (\fx,\fy) -- (\fx+1,\fy+1) (\fx+1,\fy) -- (\fx,\fy+1);
+    }
+    % Removed face: (1,1)
+    \fill[gray!42] (1,1) rectangle (2,2);
+    \draw[black,line width=0.95pt] (1,1) -- (2,2) (2,1) -- (1,2);
+    % Grid
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    % H cut
+    \draw[dashed,line width=0.8pt] (1.5,-0.32) -- (1.5,3.32);
+    % Vertices (perimeter filled, interior hollow)
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Schritt \(0\): \(\boldsymbol{s}_0=(0,0)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(5 \to 4\), Übergang \(\mathrm{H}\)};
+  \end{scope}
+
+  % Step 1: 5->4, removed (1,1), V cut
+  \begin{scope}[xshift=5.3cm]
+    \foreach \fx/\fy in {0/0, 0/2, 2/0, 2/2} {
+      \fill[gray!18] (\fx,\fy) rectangle (\fx+1,\fy+1);
+      \draw[gray!75,line width=0.45pt] (\fx,\fy) -- (\fx+1,\fy+1) (\fx+1,\fy) -- (\fx,\fy+1);
+    }
+    \fill[gray!42] (1,1) rectangle (2,2);
+    \draw[black,line width=0.95pt] (1,1) -- (2,2) (2,1) -- (1,2);
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    % V cut
+    \draw[dashed,line width=0.8pt] (-0.32,1.5) -- (3.32,1.5);
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Schritt \(1\): \(\boldsymbol{s}_1=(2,0)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(5 \to 4\), Übergang \(\mathrm{V}\)};
+  \end{scope}
+
+  % Step 2: 5->0, removed all 5, H cut
+  \begin{scope}[xshift=10.6cm]
+    \foreach \fx/\fy in {0/0, 0/2, 1/1, 2/0, 2/2} {
+      \fill[gray!42] (\fx,\fy) rectangle (\fx+1,\fy+1);
+      \draw[black,line width=0.95pt] (\fx,\fy) -- (\fx+1,\fy+1) (\fx+1,\fy) -- (\fx,\fy+1);
+    }
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    % H cut
+    \draw[dashed,line width=0.8pt] (1.5,-0.32) -- (1.5,3.32);
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Schritt \(2\): \(\boldsymbol{s}_2=(2,2)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(5 \to 0\), Übergang \(\mathrm{H}\)};
+  \end{scope}
+
+  % Step 3: 1->0, removed (1,1), final Z^2
+  \begin{scope}[xshift=15.9cm]
+    \fill[gray!42] (1,1) rectangle (2,2);
+    \draw[black,line width=0.95pt] (1,1) -- (2,2) (2,1) -- (1,2);
+    \foreach \i in {0,1,2,3} {
+      \draw[black!75,line width=0.45pt] (\i,0) -- (\i,3) (0,\i) -- (3,\i);
+    }
+    \foreach \x in {0,1,2,3} {
+      \foreach \y in {0,1,2,3} {
+        \ifnum\x=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\x=3 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=0 \fill (\x,\y) circle (2pt);
+        \else\ifnum\y=3 \fill (\x,\y) circle (2pt);
+        \else \fill[white] (\x,\y) circle (2pt); \draw (\x,\y) circle (2pt);
+        \fi\fi\fi\fi
+      }
+    }
+    \node[font=\footnotesize] at (1.5,3.75) {Schritt \(3\): \(\boldsymbol{s}_3=(0,2)\)};
+    \node[font=\scriptsize] at (1.5,-0.75) {\(1 \to 0\), Ziel \(\Z^2\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Vierstufiger Löschplan \([1,1,5,1]\) in lokalen Kachelkoordinaten. Hell schattiert sind
+verbleibende schwarze \(K_4\)-Flächen, dunkel schattiert mit fett gezeichneten Diagonalen die im
+jeweiligen Schritt entfernten Flächen. Gefüllte Kreise markieren den zwölfpunktigen Kachelrand
+\(\partial T\), offene Kreise das Kachelinnere \(\{1,2\}^2\); die gestrichelte Linie zeigt die
+Halbkachel-Trennung zum Folgeschritt.}
+\label{fig:schedule}
+\end{figure}
+
+\section{\texorpdfstring{\(\Dtwo\)}{D\_\{2,xy\}}-invariante Halbkachel-Produktmaße}\label{sec:halbkacheln}
+
+Sei \(H_{2\times 4} := \{0,1\} \times \{0,1,2,3\}\) das kanonische \(2\times 4\)-Halbkachelgitter.
+Die vertikale Spiegelung \(\tau_y(h_x, h_y) := (h_x,\, 3 - h_y)\) operiert als Involution auf dem
+Konfigurationsraum \(\{0,1\}^{H_{2\times 4}}\) mit \(2^8 = 256\) Elementen. Genau \(2^4 = 16\)
+Konfigurationen sind spiegelsymmetrisch und bilden Fixpunkte der Bahnengröße~\(1\); die übrigen
+\(240\) Konfigurationen ordnen sich zu \(120\) Bahnen der Größe~\(2\). Insgesamt zerfällt
+\(\{0,1\}^{H_{2\times 4}}\) unter \(\tau_y\) in genau \(136\) Bahnen \(O_0, \dots, O_{135}\).
+
+Ein \(\tau_y\)-invariantes rationales Wahrscheinlichkeitsmaß \(\nu_j\) (\(j \in \{0,1,2\}\)) auf
+\(\{0,1\}^{H_{2\times 4}}\) mit gemeinsamem Nenner \(S := 10^7\) wird vollständig durch einen
+nichtnegativen Ganzzahlvektor \(\boldsymbol{w}_j = (w_j[0], \dots, w_j[135]) \in \Z_{\ge 0}^{136}\)
+festgelegt, der die Normierungsbedingung
+\begin{equation}\label{eq:half_norm}
+  \sum_{o=0}^{135} \abs{O_o}\, w_j[o] = S
+\end{equation}
+erfüllt, indem jede einzelne Konfiguration \(\eta \in O_o\) die exakte Wahrscheinlichkeit
+\(\nu_j(\eta) := w_j[o]/S\) erhält.
+
+Aus den drei Maßen \(\nu_0, \nu_1, \nu_2\) konstruieren wir drei globale Wahrscheinlichkeitsmaße
+\(\Prob_1, \Prob_2, \Prob_3\) auf \(\{0,1\}^{\Z^2}\) wie folgt:
+\begin{itemize}[leftmargin=1.9em,itemsep=0.2ex,topsep=0.3ex]
+  \item \emph{Horizontaler Übergang} (\(\mathrm{H}\), Schritte \(k \in \{0, 2\}\), Verschiebung
+        \(\boldsymbol{s}_{k+1} \equiv \boldsymbol{s}_k + (2,0) \pmod 4\)): Jede Kachel
+        \(T_{a,b}^{(k)} \in \mathcal{T}_k\) mit Ursprung
+        \((o_x, o_y) := (4a + s_x^{(k)},\, 4b + s_y^{(k)})\) zerfällt disjunkt in ihre linke
+        \(2\times 4\)-Hälfte \(L_{a,b} := \{(o_x + x,\, o_y + y) : x \in \{0,1\},\, 0 \le y \le 3\}\)
+        und ihre rechte Hälfte \(R_{a,b} := \{(o_x + x,\, o_y + y) : x \in \{2,3\},\, 0 \le y \le 3\}\).
+        Unter \(\Prob_{k+1}\) werden sämtliche Halbkacheln \(\{L_{a,b}, R_{a,b}\}_{(a,b)\in\Z^2}\)
+        unabhängig gezogen: Auf \(L_{a,b}\) wird \(\nu_k\) über die Einbettung
+        \((h_x, h_y) \mapsto (o_x + h_x,\, o_y + h_y)\) übertragen, auf \(R_{a,b}\) dagegen das
+        gespiegelte Gesetz über \((h_x, h_y) \mapsto (o_x + 3 - h_x,\, o_y + h_y)\).
+  \item \emph{Vertikaler Übergang} (\(\mathrm{V}\), Schritt \(k = 1\), Verschiebung
+        \(\boldsymbol{s}_2 \equiv \boldsymbol{s}_1 + (0,2) \pmod 4\)): Analog zerfällt jede Kachel
+        \(T_{a,b}^{(1)} \in \mathcal{T}_1\) in ihre untere \(4\times 2\)-Hälfte \(B_{a,b}\)
+        (\(y \in \{0,1\}\)) und ihre obere Hälfte \(U_{a,b}\) (\(y \in \{2,3\}\)). Sämtliche
+        Halbkacheln werden unabhängig gezogen, wobei \(\nu_1\) auf \(B_{a,b}\) über
+        \((h_x, h_y) \mapsto (o_x + h_y,\, o_y + h_x)\) und auf \(U_{a,b}\) über
+        \((h_x, h_y) \mapsto (o_x + h_y,\, o_y + 3 - h_x)\) eingebettet wird.
+\end{itemize}
+Abschließend setzen wir \(\Prob_4 := \Ber(p)^{\otimes \Z^2}\) mit \(p := \frac{613}{1000}\).
+
+\begin{proposition}\label{prop:simultaneous_prod}
+Für jedes \(k \in \{0,1,2\}\) ist \(\Prob_{k+1}\) gleichzeitig ein unabhängiges Produktmaß über
+die Kacheln von \(\mathcal{T}_k\) und ein unabhängiges Produktmaß über die Kacheln von
+\(\mathcal{T}_{k+1}\). Zudem sind die zugehörigen Einzelkachel-Randverteilungen
+\(\Phi_k^{\mathrm{out}}(\nu_k)\) auf \(\mathcal{T}_k\) und \(\Phi_k^{\mathrm{in}}(\nu_k)\) auf
+\(\mathcal{T}_{k+1}\) beide unter der Kleinschen Vierergruppe
+\(\Dtwo = \{\mathrm{id}, f_x, f_y, r_{180}\}\) auf \(\{0,1\}^{\{0,1,2,3\}^2}\) invariant.
+\end{proposition}
+
+\begin{proof}
+Wir führen die Rechnung für den horizontalen Fall \(k \in \{0, 2\}\) aus; der vertikale Fall
+\(k = 1\) folgt durch Vertauschen der Koordinaten \(x\) und \(y\). Nach Konstruktion ist
+\(\mathcal{H}_k := \{L_{a,b}, R_{a,b} : (a,b) \in \Z^2\}\) eine disjunkte Zerlegung von \(\Z^2\),
+über die \(\Prob_{k+1}\) unabhängig faktorisiert. Da jede Kachel \(T_{a,b}^{(k)} \in \mathcal{T}_k\)
+die disjunkte Vereinigung \(L_{a,b} \sqcup R_{a,b}\) zweier Elemente von \(\mathcal{H}_k\) ist,
+faktorisiert \(\Prob_{k+1}\) über \(\mathcal{T}_k\). Eine Kachelkonfiguration
+\(\omega \in \{0,1\}^{\{0,1,2,3\}^2}\) zerlegt sich dabei in die beiden Halbkachel-Konfigurationen
+\(\eta_1(h_x, h_y) := \omega(h_x, h_y)\) und \(\eta_2(h_x, h_y) := \omega(3 - h_x, h_y)\), und die
+Einzelkachel-Verteilung \(\Phi_k^{\mathrm{out}}(\nu_k)\) weist ihr die Wahrscheinlichkeit
+\(\nu_k(\eta_1)\,\nu_k(\eta_2)\) zu.
+
+Auf der verschobenen Kachelung \(\mathcal{T}_{k+1}\) liegt der Ursprung von
+\(T_{a,b}^{(k+1)}\) bei \((o_x + 2,\, o_y)\) (für \(k = 0\)) beziehungsweise bei
+\((o_x - 2,\, o_y) = (4(a-1) + s_x^{(2)} + 2,\, o_y)\) (für \(k = 2\), nach Umindizierung
+\(a \mapsto a - 1\)). Jede Kachel von \(\mathcal{T}_{k+1}\) ist daher exakt die disjunkte
+Vereinigung \(R_{a,b} \sqcup L_{a+1,b}\) zweier unabhängiger Halbkacheln aus \(\mathcal{H}_k\),
+sodass dasselbe globale Maß \(\Prob_{k+1}\) auch über \(\mathcal{T}_{k+1}\) unabhängig
+faktorisiert. Berechnet man die lokalen Koordinaten \((x', y') \in \{0,1,2,3\}^2\) bezüglich des
+verschobenen Kachelursprungs \((o_x + 2, o_y)\), so gilt für Punkte in \(R_{a,b}\) wegen
+\(o_x + 3 - h_x = (o_x + 2) + (1 - h_x)\) gerade \(x' = 1 - h_x \in \{0,1\}\), während für Punkte
+in \(L_{a+1,b}\) wegen \((o_x + 4) + h_x = (o_x + 2) + (2 + h_x)\) gerade
+\(x' = 2 + h_x \in \{2,3\}\) gilt. Die zugehörige Einzelkachel-Verteilung
+\(\Phi_k^{\mathrm{in}}(\nu_k)\) gibt einer Konfiguration \(\omega' \in \{0,1\}^{\{0,1,2,3\}^2}\)
+somit die Wahrscheinlichkeit \(\nu_k(\eta'_1)\,\nu_k(\eta'_2)\) mit
+\(\eta'_1(h_x, h_y) := \omega'(1 - h_x, h_y)\) und
+\(\eta'_2(h_x, h_y) := \omega'(2 + h_x, h_y)\).
+
+Zur \(\Dtwo\)-Invarianz genügt es, die beiden Erzeuger \(f_x(x,y) = (3 - x, y)\) und
+\(f_y(x,y) = (x, 3 - y)\) zu prüfen. Unter \(f_x\) vertauschen sich in
+\(\Phi_k^{\mathrm{out}}(\nu_k)\) die beiden Faktoren \(\eta_1\) und \(\eta_2\), denn
+\((f_x\omega)(h_x, h_y) = \omega(3 - h_x, h_y) = \eta_2(h_x, h_y)\) und
+\((f_x\omega)(3 - h_x, h_y) = \omega(h_x, h_y) = \eta_1(h_x, h_y)\); das Produkt
+\(\nu_k(\eta_1)\nu_k(\eta_2)\) bleibt unverändert. Ebenso vertauscht \(f_x\) in
+\(\Phi_k^{\mathrm{in}}(\nu_k)\) exakt \(\eta'_1\) und \(\eta'_2\), denn
+\(3 - (1 - h_x) = 2 + h_x\) und \(3 - (2 + h_x) = 1 - h_x\). Unter \(f_y\) schließlich geht
+jede der vier Halbkachel-Konfigurationen \(\eta_1, \eta_2, \eta'_1, \eta'_2\) in ihr
+\(\tau_y\)-Bild über; da \(\nu_k\) nach Wahl \(\tau_y\)-invariant ist, bleiben beide
+Produktwahrscheinlichkeiten auch unter \(f_y\) (und damit unter \(r_{180} = f_x \circ f_y\))
+exakt erhalten.
+\end{proof}
+
+Da sowohl \(\Prob_0 = \Ber(q_0)^{\otimes \Z^2}\) als auch \(\Prob_4 = \Ber(p)^{\otimes \Z^2}\)
+über einzelne Gitterpunkte unabhängig faktorisieren, sind sie erst recht \(\Dtwo\)-invariante
+Produktmaße über \(\mathcal{T}_0\) beziehungsweise \(\mathcal{T}_3\). Nach
+Proposition~\ref{prop:simultaneous_prod} gilt somit für \emph{jeden} der vier Schritte
+\(k \in \{0,1,2,3\}\), dass sowohl \(\Prob_k\) als auch \(\Prob_{k+1}\) Produktmaße über
+dieselbe Kachelung \(\mathcal{T}_k\) mit \(\Dtwo\)-invarianten Einzelkachel-Gesetzen sind.
+
+\begin{bemerkung}\label{bem:dichteprofil}
+Die im Zertifikat eingebetteten Zwischenmaße \(\nu_0, \nu_1, \nu_2\) spiegeln den schrittweisen
+Abbau der schwarzen Flächen unmittelbar in ihren Punkt-Randwahrscheinlichkeiten wider. Die mittlere
+Dichte offener Punkte steigt monoton von \(q_0 = 0{,}50001\) über
+\(\bar{\rho}(\nu_0) = \frac{2\,645\,477}{5\,000\,000} \approx 0{,}52910\) und
+\(\bar{\rho}(\nu_1) = \frac{22\,207\,857}{40\,000\,000} \approx 0{,}55520\) nach dem
+Fünfflächen-Schritt auf \(\bar{\rho}(\nu_2) = \frac{12\,069\,711}{20\,000\,000} \approx 0{,}60349\)
+und endet bei \(p = 0{,}613\). Dabei verteilt sich die Wahrscheinlichkeitsmasse keineswegs
+gleichförmig über die vier Symmetrieklassen der \(2\times 4\)-Halbkachel: In \(\nu_0\) tragen die
+inneren Zentralpunkte \((1,1), (1,2)\) unmittelbar neben der gelöschten Mittelfläche mit
+\(0{,}55252\) die höchste Belegungswahrscheinlichkeit (gegenüber \(0{,}50581\) an den äußeren
+Ecken \((0,0), (0,3)\)); in \(\nu_1\) steigt die Dichte an den inneren Randpunkten \((1,0), (1,3)\)
+bereits auf \(0{,}59364\), um die anschließende gleichzeitige Löschung aller vier Eckflächen in
+Schritt~\(2\) vorzubereiten.
+\end{bemerkung}
+
+\section{Randpartitions-Halbordnung, exakte Flüsse und Liftung}\label{sec:poset}
+
+Sei \(T_0 := \{0,1,2,3\}^2\) die Standard-\(4\times 4\)-Kachel mit ihrem zyklisch im Uhrzeigersinn
+geordneten zwölfpunktigen Rand
+\[
+  \partial T_0 = \bigl((0,0),(1,0),(2,0),(3,0),(3,1),(3,2),(3,3),(2,3),(1,3),(0,3),(0,2),(0,1)\bigr).
+\]
+Ist \(G[T_0]\) ein Graph auf \(T_0\), der sämtliche \(24\) Nächste-Nachbar-Kanten von \(T_0\)
+enthält, und \(\omega \in \{0,1\}^{T_0}\) eine Konfiguration, so ordnen wir \(\omega\) die
+\emph{Randpartition} \(\pi_{G[T_0]}(\omega)\) von \(\partial T_0\) zu: Ihr Träger ist die Menge
+der offenen Randpunkte in \(\omega\), und zwei offene Randpunkte liegen genau dann im selben Block
+von \(\pi_{G[T_0]}(\omega)\), wenn sie innerhalb von \((G[T_0], \omega)\) durch einen offenen Pfad
+verbunden sind. Da aufeinanderfolgende Punkte auf dem \(12\)-Zyklus \(\partial T_0\) bereits durch
+Gitterkanten von \(G[T_0]\) verbunden sind, gehören je zwei benachbarte offene Randpunkte stets
+demselben Block an.
+
+Wir bezeichnen mit \(\Cpos\) die Menge aller partiellen Partitionen des \(12\)-Zyklus mit der
+Eigenschaft, dass zyklisch benachbarte Punkte im Träger stets im selben Block liegen. Auf \(\Cpos\)
+führen wir die natürliche Halbordnung \(\pi \le \pi'\) durch die beiden Bedingungen ein:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.14ex,topsep=0.3ex]
+  \item Jeder in \(\pi\) offene Randpunkt ist auch in \(\pi'\) offen;
+  \item je zwei Randpunkte, die in \(\pi\) im selben Block liegen, liegen auch in \(\pi'\) im
+        selben Block.
+\end{enumerate}
+
+\begin{lemma}\label{lem:c12_comb}
+Die Relation \(\le\) macht \(\Cpos\) zu einer endlichen Halbordnung mit genau
+\(\abs{\Cpos} = 33\,474\) Elementen. Die kanonische Operation der Gruppe \(\Dtwo\) auf
+\(\partial T_0\) induziert Ordnungsautomorphismen von \((\Cpos, \le)\) und zerlegt \(\Cpos\) in
+genau \(8\,555\) Bahnen (\(20\) der Größe~\(1\), \(343\) der Größe~\(2\) und \(8\,192\) der
+Größe~\(4\)).
+\end{lemma}
+
+\begin{proof}
+Reflexivität und Transitivität von \(\le\) folgen unmittelbar aus den Definitionen. Gilt
+\(\pi \le \pi'\) und \(\pi' \le \pi\), so stimmen zunächst die Träger beider partieller Partitionen
+überein, und zwei Trägerpunkte gehören genau dann in \(\pi\) zum selben Block, wenn dies in
+\(\pi'\) der Fall ist; damit sind die Blockzerlegungen identisch, also \(\pi = \pi'\).
+
+Zur Abzählung zerlegt sich der Träger \(U \subseteq \partial T_0\) jeder partiellen Partition
+\(\pi \in \Cpos\) in \(r \in \{0, 1, \dots, 6\}\) maximale zyklisch zusammenhängende Abschnitte
+(Läufe) offener Punkte, wobei zwei Punkte desselben Laufs zwangsläufig im selben Block liegen.
+Die möglichen Blockstrukturen auf festem Träger \(U\) mit \(r\) Läufen entsprechen daher bijektiv
+den \(B_r\) Mengenpartitionen einer \(r\)-elementigen Menge (\(B_r\): \(r\)-te Bellsche Zahl, mit
+\(B_0, \dots, B_6 = 1, 1, 2, 5, 15, 52, 203\)). Die Anzahl \(N_r\) der Teilmengen
+\(U \subseteq \partial T_0\) mit genau \(r\) Läufen beträgt \(N_0 = 1\) (leere Menge),
+\(N_1 = 1 + 12 \cdot 11 = 133\) (voller Zyklus sowie echte zusammenhängende Bögen) und für
+\(1 \le r \le 6\) allgemein \(N_r = \frac{12}{r}\binom{11}{2r-1} + \delta_{r,1}\), also
+\((N_0, \dots, N_6) = (1, 133, 990, 1848, 990, 132, 2)\). Summieren ergibt
+\[
+  \abs{\Cpos}
+  = \sum_{r=0}^{6} N_r B_r
+  = 1\cdot 1 + 133\cdot 1 + 990\cdot 2 + 1848\cdot 5 + 990\cdot 15 + 132\cdot 52 + 2\cdot 203
+  = 33\,474.
+\]
+Jedes \(h \in \Dtwo\) permutiert \(\partial T_0\) unter Erhaltung der Zyklusnachbarschaft,
+erhält daher Trägerinklusion und gemeinsame Blockzugehörigkeit und wirkt als Ordnungsautomorphismus
+auf \(\Cpos\). Die explizite Auszählung der Fixpunktmengen (überprüft im Verifikationsskript)
+ergibt \(20 + 343 + 8\,192 = 8\,555\) Bahnen mit \(20\cdot 1 + 343\cdot 2 + 8\,192\cdot 4 = 33\,474\).
+\end{proof}
+
+\begin{bemerkung}\label{bem:noncrossing}
+Von den \(33\,474\) Elementen von \(\Cpos\) sind \(31\,022\) kreuzungsfrei und \(2\,452\)
+kreuzend. Bemerkenswerterweise erreicht die Punktperkolation auf jedem Kachelgraphen \(G_k[T_0]\)
+ausschließlich kreuzungsfreie Randpartitionen (\(16\,977\) erreichbare Zustände bei fünf schwarzen
+Flächen, \(13\,777\) bei \(\Z^2[T_0]\)): Zwar kreuzen sich die beiden Diagonalkanten einer
+schwarzen \(K_4\)-Fläche geometrisch, doch vereinigen sie bei Punktperkolation alle vier offenen
+Eckpunkte derselben Fläche sofort in einer gemeinsamen Zusammenhangskomponente und können daher
+niemals zwei disjunkte offene Pfade ohne Berührung übereinander hinwegführen. Dennoch arbeiten wir
+absichtlich in der vollen kombinatorischen Halbordnung \(\Cpos\): Da jeder monotone Transport
+zwischen zwei auf der erreichbaren Teilmenge konzentrierten Maßen in \(\Cpos\) bereits eine
+monotone Kopplung bezüglich der identischen induzierten Ordnung liefert, erspart dies dem
+Verifikationsprogramm jede Planaritätsannahme.
+\end{bemerkung}
+
+Das Bindeglied zwischen einem endlich überprüfbaren Flussnetzwerk und stochastischer Dominanz
+bildet der folgende konstruktive Satz (im allgemeinen Rahmen ein Spezialfall des Satzes von
+Strassen~\cite{strassen1965}).
+
+\begin{lemma}\label{lem:flow_coupling}
+Sei \((\mathcal{P}, \le)\) eine endliche Halbordnung, und seien \(\mu_{\mathrm{lo}}, \mu_{\mathrm{hi}}\)
+Wahrscheinlichkeitsmaße auf \(\mathcal{P}\). Existiert eine nichtnegative Funktion
+\(F \colon \{(x,y) \in \mathcal{P}^2 : x < y\} \to \Q_{\ge 0}\) mit exakter Flusserhaltung in
+jedem Zustand \(x \in \mathcal{P}\),
+\begin{equation}\label{eq:flow_cons}
+  \sum_{y \in \mathcal{P} :\, x < y} F(x, y)
+  - \sum_{y \in \mathcal{P} :\, y < x} F(y, x)
+  = \mu_{\mathrm{lo}}(x) - \mu_{\mathrm{hi}}(x),
+\end{equation}
+so existiert eine Kopplungsmatrix \(\boldsymbol{J} = (J(x,y))_{x,y \in \mathcal{P}}\) mit
+Einträgen \(J(x,y) \ge 0\), die ausschließlich auf \(\{(x,y) : x \le y\}\) positiv ist und die
+Randverteilungen \(\sum_y J(x,y) = \mu_{\mathrm{lo}}(x)\) sowie
+\(\sum_x J(x,y) = \mu_{\mathrm{hi}}(y)\) besitzt.
+\end{lemma}
+
+\begin{proof}
+Wir initialisieren die Matrix \(\boldsymbol{J}\) durch \(J(x,x) := \min(\mu_{\mathrm{lo}}(x), \mu_{\mathrm{hi}}(x))\)
+für \(x \in \mathcal{P}\) und \(J(x,y) := 0\) für \(x \neq y\), sowie die Restüberschüsse und
+Restbedarfe durch
+\[
+  r^+(x) := \bigl(\mu_{\mathrm{lo}}(x) - \mu_{\mathrm{hi}}(x)\bigr)_+,
+  \qquad
+  r^-(x) := \bigl(\mu_{\mathrm{hi}}(x) - \mu_{\mathrm{lo}}(x)\bigr)_+.
+\]
+Dann gelten zu Beginn für alle \(x \in \mathcal{P}\) die drei Invarianten
+\begin{gather}
+  \sum_{y \in \mathcal{P}} J(x, y) + r^+(x) = \mu_{\mathrm{lo}}(x), \qquad
+  \sum_{y \in \mathcal{P}} J(y, x) + r^-(x) = \mu_{\mathrm{hi}}(x), \label{eq:inv_marg}\\
+  \sum_{y :\, x < y} F(x, y) - \sum_{y :\, y < x} F(y, x) = r^+(x) - r^-(x), \label{eq:inv_flow}
+\end{gather}
+wobei \(J\), \(r^+\), \(r^-\) und \(F\) nichtnegativ sind und \(J(x,y) > 0\) stets \(x \le y\)
+erzwingt. Solange \(\sum_{x \in \mathcal{P}} r^+(x) > 0\) gilt, wählen wir ein \(x_0 \in \mathcal{P}\)
+mit \(r^+(x_0) > 0\). Wir konstruieren rekursiv eine streng aufsteigende Kette
+\(x_0 < x_1 < \dots < x_\ell\): Solange für den aktuellen Endpunkt \(x_i\) noch
+\(r^-(x_i) = 0\) gilt, folgt aus~\eqref{eq:inv_flow} für \(i = 0\)
+\[
+  \sum_{y :\, x_0 < y} F(x_0, y) = r^+(x_0) + \sum_{y :\, y < x_0} F(y, x_0) \ge r^+(x_0) > 0,
+\]
+und für \(i \ge 1\) (wegen des positiven Zuflusses \(F(x_{i-1}, x_i) > 0\)) ebenso
+\[
+  \sum_{y :\, x_i < y} F(x_i, y) = r^+(x_i) + \sum_{y :\, y < x_i} F(y, x_i) \ge F(x_{i-1}, x_i) > 0.
+\]
+In jedem Fall existiert ein Nachfolger \(x_{i+1} > x_i\) mit \(F(x_i, x_{i+1}) > 0\). Da
+\((\mathcal{P}, <)\) eine endliche strikte Halbordnung ist, kann kein Element wiederholt werden;
+die Kette endet daher nach endlich vielen Schritten \(\ell \ge 1\) in einem Zustand \(x_\ell\) mit
+\(r^-(x_\ell) > 0\) (beachte \(r^+(x_0) > 0 \implies r^-(x_0) = 0\), also \(\ell \ge 1\)). Nach
+Transitivität der Halbordnung gilt \(x_0 < x_\ell\).
+
+Wir setzen
+\[
+  \delta := \min\Bigl(r^+(x_0),\; r^-(x_\ell),\; \min_{0 \le i < \ell} F(x_i, x_{i+1})\Bigr) > 0
+\]
+und aktualisieren \(J(x_0, x_\ell) \leftarrow J(x_0, x_\ell) + \delta\),
+\(r^+(x_0) \leftarrow r^+(x_0) - \delta\), \(r^-(x_\ell) \leftarrow r^-(x_\ell) - \delta\) sowie
+\(F(x_i, x_{i+1}) \leftarrow F(x_i, x_{i+1}) - \delta\) für alle \(0 \le i < \ell\). Die
+Nichtnegativität bleibt erhalten, \(J\) wächst nur auf dem zulässigen Paar \((x_0, x_\ell)\) mit
+\(x_0 < x_\ell\), und beide Randbedingungen~\eqref{eq:inv_marg} sowie die
+Flusserhaltung~\eqref{eq:inv_flow} bleiben in \(x_0\), in \(x_\ell\) und in allen Zwischenknoten
+\(x_1, \dots, x_{\ell-1}\) exakt bewahrt. Da \(\delta\) mindestens einen zuvor strikt positiven
+Wert unter \(\{r^+(x)\}\), \(\{r^-(x)\}\) oder \(\{F(x,y)\}\) auf Null senkt und kein
+Null-Eintrag positiv wird, bricht die Schleife nach endlich vielen Schritten mit
+\(r^+ \equiv 0\) ab. Wegen \(\sum_x r^-(x) = \sum_x r^+(x) = 0\) gilt dann zugleich
+\(r^- \equiv 0\), sodass \(\boldsymbol{J}\) nach~\eqref{eq:inv_marg} die gesuchte monotone
+Kopplung liefert.
+\end{proof}
+
+Um die Netzwerkberechnung zu beschleunigen, ohne jedoch eine abstrakte Quotienten-Aussage in den
+Vertrauenskern des Zertifikats aufnehmen zu müssen, lösen wir das Flussproblem zunächst im
+\(8\,555\)-elementigen Bahnen-Quotienten \(\Cpos / \Dtwo\) mit dem exakten ganzzahligen
+Dinic-Algorithmus~\cite{dinic1970} und liften die erhaltene Lösung anschließend explizit zurück auf
+alle \(33\,474\) unquotientierten Zustände von \(\Cpos\).
+
+\begin{proposition}\label{prop:lift}
+Seien \(\mu_{\mathrm{lo}}, \mu_{\mathrm{hi}}\) zwei \(\Dtwo\)-invariante rationale
+Wahrscheinlichkeitsmaße auf \(\Cpos\) mit gemeinsamem Hauptnenner \(D \in \N_{>0}\), sodass
+\(n_{\mathrm{lo}}(x) := D\,\mu_{\mathrm{lo}}(x) \in \Z_{\ge 0}\) und
+\(n_{\mathrm{hi}}(x) := D\,\mu_{\mathrm{hi}}(x) \in \Z_{\ge 0}\) für alle \(x \in \Cpos\).
+Für jede Bahn \(O \in \Cpos/\Dtwo\) sei \(N_{\mathrm{lo}}(O) := \sum_{x \in O} n_{\mathrm{lo}}(x)\)
+und \(N_{\mathrm{hi}}(O) := \sum_{x \in O} n_{\mathrm{hi}}(x)\). Sei \(E_{\mathrm{akt}}\) eine
+endliche Menge geordneter Bahnenpaare \((O_u, O_v)\) zusammen mit jeweils einem ganzzahligen
+Flusswert \(f(O_u, O_v) \in \Z_{>0}\) und einem konkreten Zeugenpaar
+\((u_0, v_0) \in O_u \times O_v\) mit \(u_0 < v_0\), sodass die Bahnen-Flusserhaltung
+\begin{equation}\label{eq:orb_cons}
+  \sum_{O_v :\, (O_u, O_v) \in E_{\mathrm{akt}}} f(O_u, O_v)
+  - \sum_{O_w :\, (O_w, O_u) \in E_{\mathrm{akt}}} f(O_w, O_u)
+  = N_{\mathrm{lo}}(O_u) - N_{\mathrm{hi}}(O_u)
+\end{equation}
+für jede Bahn \(O_u \in \Cpos/\Dtwo\) gilt. Definiert man für \((x, y) \in \Cpos^2\) mit
+\(x < y\) den gelifteten ganzzahligen Fluss durch Summieren über die gesamte Gruppe \(\Dtwo\),
+\begin{equation}\label{eq:lift_def}
+  F_{\mathrm{lift}}(x, y)
+  := \sum_{\substack{(O_u, O_v) \in E_{\mathrm{akt}},\; h \in \Dtwo \\ (h(u_0),\, h(v_0)) = (x, y)}}
+     f(O_u, O_v),
+\end{equation}
+so ist \(F_{\mathrm{lift}}\) nichtnegativ, trägt nur auf Paaren \((x, y)\) mit \(x < y\) positive
+Masse, und der skalierte rationale Fluss \(F := F_{\mathrm{lift}} / (4D)\) erfüllt die exakte
+Flusserhaltung~\eqref{eq:flow_cons} auf sämtlichen \(33\,474\) unquotientierten Zuständen von
+\(\Cpos\).
+\end{proposition}
+
+\begin{proof}
+Da jedes \(h \in \Dtwo\) nach Lemma~\ref{lem:c12_comb} ein Ordnungsautomorphismus von \(\Cpos\)
+ist, folgt aus \(u_0 < v_0\) stets \(h(u_0) < h(v_0)\). Jeder Summand in~\eqref{eq:lift_def} ist
+positiv; stimmen für zwei verschiedene Gruppenelemente \(h_1 \neq h_2\) die Paare
+\((h_1(u_0), h_1(v_0)) = (h_2(u_0), h_2(v_0))\) überein (was genau dann eintritt, wenn \(u_0\) und
+\(v_0\) einen nichttrivialen gemeinsamen Stabilisator besitzen), so addieren sich ihre positiven
+Beiträge schlicht auf demselben geordneten Paar \((x, y)\).
+
+Sei nun \(x \in \Cpos\) beliebig und \(O := \Dtwo \cdot x\) seine Bahn. Für ein festes
+Zeugenpaar \((u_0, v_0)\) mit \(u_0 \in O\) nimmt \(h(u_0)\) beim Durchlaufen aller
+\(\abs{\Dtwo} = 4\) Elemente \(h \in \Dtwo\) nach dem Bahnen--Stabilisator-Satz jeden Punkt der
+Bahn \(O\) genau \(\abs{\Dtwo} / \abs{O} = 4/\abs{O}\) mal an; Entsprechendes gilt für \(h(v_0)\)
+im Fall \(v_0 \in O\). Zugleich folgt aus der \(\Dtwo\)-Invarianz von \(\mu_{\mathrm{lo}}\) und
+\(\mu_{\mathrm{hi}}\), dass \(n_{\mathrm{lo}}\) und \(n_{\mathrm{hi}}\) auf \(O\) konstant
+sind, also \(N_{\mathrm{lo}}(O) = \abs{O}\, n_{\mathrm{lo}}(x)\) und
+\(N_{\mathrm{hi}}(O) = \abs{O}\, n_{\mathrm{hi}}(x)\). Damit ergibt sich aus~\eqref{eq:lift_def}
+und~\eqref{eq:orb_cons} unmittelbar
+\begin{align*}
+  \sum_{y :\, x < y} F_{\mathrm{lift}}(x, y) - \sum_{y :\, y < x} F_{\mathrm{lift}}(y, x)
+  &= \frac{4}{\abs{O}} \Biggl(\sum_{(O, O_v) \in E_{\mathrm{akt}}} f(O, O_v)
+     - \sum_{(O_w, O) \in E_{\mathrm{akt}}} f(O_w, O)\Biggr) \\
+  &= \frac{4}{\abs{O}} \bigl(N_{\mathrm{lo}}(O) - N_{\mathrm{hi}}(O)\bigr) \\
+  &= 4\,\bigl(n_{\mathrm{lo}}(x) - n_{\mathrm{hi}}(x)\bigr)
+   = 4D\,\bigl(\mu_{\mathrm{lo}}(x) - \mu_{\mathrm{hi}}(x)\bigr).
+\end{align*}
+Division durch \(4D\) ergibt genau~\eqref{eq:flow_cons}.
+\end{proof}
+
+Besonders wichtig für die Prüfsicherheit ist, dass unser Verifikationsprogramm nicht einmal auf
+den abstrakten Schluss von Proposition~\ref{prop:lift} vertrauen muss: Es bildet die expliziten
+Terme \((h(u_0), h(v_0), f)\) für jedes aktive Bahnenpaar und jedes \(h \in \Dtwo\), prüft für
+jeden einzelnen gelifteten Term unmittelbar die Positivität \(f > 0\) sowie die strikte Ordnung
+\(h(u_0) < h(v_0)\) durch elementweisen Vergleich in \(\Cpos\) und kontrolliert anschließend in
+exakter Ganzzahlarithmetik die Identität
+\[
+  \sum_{y :\, x < y} F_{\mathrm{lift}}(x, y) - \sum_{y :\, y < x} F_{\mathrm{lift}}(y, x)
+  = 4\,\bigl(n_{\mathrm{lo}}(x) - n_{\mathrm{hi}}(x)\bigr)
+\]
+an jedem einzelnen der \(33\,474\) Zustände \(x \in \Cpos\). Dadurch liegen weder der
+Dinic-Löser noch die Symmetriereduktion im Vertrauenskern des Beweises.
+
+\section{Globale Kopplung und Beweis des Hauptsatzes}\label{sec:beweis}
+
+Für jeden Schritt \(k \in \{0,1,2,3\}\) bezeichne \(\mu_k^{\mathrm{lo}}\) die Bildverteilung des
+Einzelkachel-Gesetzes \(\Prob_k|_{T_0}\) unter der Randpartitions-Abbildung \(\pi_{G_k[T_0]}\) und
+\(\mu_k^{\mathrm{hi}}\) die Bildverteilung von \(\Prob_{k+1}|_{T_0}\) unter
+\(\pi_{G_{k+1}[T_0]}\). Sobald für Schritt~\(k\) ein exakter rationaler Fluss im Sinne von
+Lemma~\ref{lem:flow_coupling} zertifiziert ist, liefert dieses Lemma eine monotone Kopplungsmatrix
+\(\boldsymbol{J}_k\) von \(\mu_k^{\mathrm{lo}}\) und \(\mu_k^{\mathrm{hi}}\) auf \(\Cpos\).
+
+Da der Konfigurationsraum \(\{0,1\}^{T_0}\) einer einzelnen \(4\times 4\)-Kachel endlich ist
+(\(2^{16} = 65\,536\) Elemente), impliziert \(J_k(x, y) > 0\) automatisch
+\(\mu_k^{\mathrm{lo}}(x) > 0\) und \(\mu_k^{\mathrm{hi}}(y) > 0\), sodass die elementaren
+bedingten Verteilungen
+\(\Prob_k|_{T_0}(\,\cdot \mid \pi_{G_k[T_0]} = x)\) und
+\(\Prob_{k+1}|_{T_0}(\,\cdot \mid \pi_{G_{k+1}[T_0]} = y)\) wohldefiniert sind. Die Formel
+\[
+  Q_k(\omega_T, \omega'_T)
+  := \sum_{\substack{x, y \in \Cpos \\ x \le y}} J_k(x, y)\,
+     \Prob_k|_{T_0}\bigl(\omega_T \mid \pi_{G_k[T_0]} = x\bigr)\,
+     \Prob_{k+1}|_{T_0}\bigl(\omega'_T \mid \pi_{G_{k+1}[T_0]} = y\bigr)
+\]
+definiert dann ein Wahrscheinlichkeitsmaß auf \(\{0,1\}^{T_0} \times \{0,1\}^{T_0}\) mit
+Randverteilungen \(\Prob_k|_{T_0}\) und \(\Prob_{k+1}|_{T_0}\), auf dessen gesamtem Träger
+\(\pi_{G_k[T_0]}(\omega_T) \le \pi_{G_{k+1}[T_0]}(\omega'_T)\) gilt.
+
+Nach Proposition~\ref{prop:simultaneous_prod} sind sowohl \(\Prob_k\) als auch \(\Prob_{k+1}\)
+unabhängige Produktmaße über die abzählbare Familie paarweise disjunkter Kacheln
+\(T \in \mathcal{T}_k\). Das abzählbare Produktmaß
+\(\mathcal{Q}_k := \bigotimes_{T \in \mathcal{T}_k} Q_k\) auf
+\(\{0,1\}^{\Z^2} \times \{0,1\}^{\Z^2}\) liefert daher eine globale Kopplung
+\((\omega^{(k)}, \omega^{(k+1)})\) von \(\Prob_k\) und \(\Prob_{k+1}\), für die fast sicher
+\begin{equation}\label{eq:global_dom}
+  \pi_{G_k[T]}\bigl(\omega^{(k)}|_T\bigr)
+  \le \pi_{G_{k+1}[T]}\bigl(\omega^{(k+1)}|_T\bigr)
+  \qquad \text{simultan für alle } T \in \mathcal{T}_k
+\end{equation}
+besteht.
+
+\begin{lemma}\label{lem:path_lift}
+Erfüllt ein Konfigurationspaar \((\omega^{(k)}, \omega^{(k+1)}) \in \{0,1\}^{\Z^2} \times \{0,1\}^{\Z^2}\)
+die Bedingung~\eqref{eq:global_dom} simultan für alle Kacheln \(T \in \mathcal{T}_k\), so folgt
+aus \(\omega^{(k)} \in A_\infty(G_k)\) stets \(\omega^{(k+1)} \in A_\infty(G_{k+1})\).
+\end{lemma}
+
+\begin{proof}
+Gelte \(\omega^{(k)} \in A_\infty(G_k)\). Da \(G_k\) lokal endlich ist, enthält der offene
+Teilgraph \((G_k, \omega^{(k)})\) einen unendlichen einfachen offenen Pfad
+\(\gamma = (\boldsymbol{v}_0, \boldsymbol{v}_1, \boldsymbol{v}_2, \dots)\) mit paarweise
+verschiedenen Gitterpunkten. Sei \(T^{(0)} \in \mathcal{T}_k\) die Kachel mit
+\(\boldsymbol{v}_0 \in T^{(0)}\). Weil jede Kachel nur \(16\) Punkte enthält, muss \(\gamma\) die
+Kachel \(T^{(0)}\) nach endlich vielen Schritten verlassen; sei \(m \ge 0\) der kleinste Index mit
+\(\boldsymbol{v}_m \in T^{(0)}\) und \(\boldsymbol{v}_{m+1} \notin T^{(0)}\). Nach
+Proposition~\ref{prop:chain_geom}\,(ii) ist \(\{\boldsymbol{v}_m, \boldsymbol{v}_{m+1}\}\) eine
+Zwischenkachelkante zwischen zwei Randpunkten, insbesondere liegt \(\boldsymbol{v}_{m+1}\) auf dem
+Rand \(\partial T^{(1)}\) einer Kachel \(T^{(1)} \in \mathcal{T}_k\). Durch Weglassen des endlichen
+Anfangsstücks \((\boldsymbol{v}_0, \dots, \boldsymbol{v}_m)\) erhalten wir einen unendlichen
+einfachen offenen Pfad \(\tilde{\gamma} = (\boldsymbol{u}_0, \boldsymbol{u}_1, \dots)\) mit
+\(\boldsymbol{u}_0 = \boldsymbol{v}_{m+1} \in \partial T^{(1)}\).
+
+Da jede Kachel nur \(16\) Punkte hat und alle Punkte von \(\tilde{\gamma}\) paarweise verschieden
+sind, zerfällt \(\tilde{\gamma}\) eindeutig in eine unendliche Folge maximaler zusammenhängender
+Aufenthalte innerhalb einzelner Kacheln \(T^{(1)}, T^{(2)}, T^{(3)}, \ldots \in \mathcal{T}_k\),
+verbunden durch Zwischenkachelkanten von \(G_k\): Der \(r\)-te Aufenthalt beginnt an einem
+offenen Randpunkt \(\boldsymbol{a}_r \in \partial T^{(r)}\), verläuft ganz im offenen Teilgraphen
+\((G_k[T^{(r)}], \omega^{(k)}|_{T^{(r)}})\) bis zu einem offenen Randpunkt
+\(\boldsymbol{b}_r \in \partial T^{(r)}\) (wobei \(\boldsymbol{a}_r = \boldsymbol{b}_r\) bei einem
+einpunktigen Aufenthalt zulässig ist), und geht über die Zwischenkachelkante
+\(e_r = \{\boldsymbol{b}_r, \boldsymbol{a}_{r+1}\} \in E(G_k)\) in die nächste Kachel
+\(T^{(r+1)} \neq T^{(r)}\) über. Weil \(\tilde{\gamma}\) einfach ist, kommen unter den
+Randpunkten \(\{\boldsymbol{a}_r : r \ge 1\}\) unendlich viele paarweise verschiedene Punkte von
+\(\Z^2\) vor (da jede einzelne Kachel nur endlich oft betreten und verlassen werden kann).
+
+Für jedes \(r \ge 1\) liegen \(\boldsymbol{a}_r\) und \(\boldsymbol{b}_r\) im selben Block der
+Randpartition \(\pi_{G_k[T^{(r)}]}(\omega^{(k)}|_{T^{(r)}})\). Wegen~\eqref{eq:global_dom} sind
+beide Punkte folglich auch in \(\omega^{(k+1)}|_{T^{(r)}}\) offen und gehören demselben Block von
+\(\pi_{G_{k+1}[T^{(r)}]}(\omega^{(k+1)}|_{T^{(r)}})\) an; es gibt also einen endlichen offenen
+Pfad \(\alpha_r\) von \(\boldsymbol{a}_r\) nach \(\boldsymbol{b}_r\) im Graphen
+\((G_{k+1}[T^{(r)}], \omega^{(k+1)}|_{T^{(r)}})\). Überdies ist nach
+Proposition~\ref{prop:chain_geom}\,(i) jede Zwischenkachelkante \(e_r = \{\boldsymbol{b}_r, \boldsymbol{a}_{r+1}\}\)
+von \(G_k\) auch eine Kante von \(G_{k+1}\). Verketten der Pfade \(\alpha_1, \alpha_2, \dots\)
+über die Kanten \(e_1, e_2, \dots\) liefert einen unendlichen offenen Kantenzug in
+\((G_{k+1}, \omega^{(k+1)})\), der sämtliche Punkte \(\boldsymbol{a}_r\) (\(r \ge 1\)) und damit
+unendlich viele paarweise verschiedene Punkte von \(\Z^2\) besucht. Die Zusammenhangskomponente von
+\(\boldsymbol{a}_1\) in \((G_{k+1}, \omega^{(k+1)})\) ist daher unendlich, also
+\(\omega^{(k+1)} \in A_\infty(G_{k+1})\).
+\end{proof}
+
+\begin{proof}[Beweis von Satz~\ref{satz:main} und Folgerung~\ref{folg:enclosure}]
+Die in Abschnitt~\ref{sec:zertifikat} dokumentierte exakte Ganzzahl-Rechnung verifiziert für
+jeden der vier Schritte \(k \in \{0,1,2,3\}\) die Voraussetzungen von Lemma~\ref{lem:flow_coupling}
+auf sämtlichen \(33\,474\) unquotientierten Zuständen von \(\Cpos\) (mit
+\(q_0 = \frac{50001}{100000}\), \(S = 10^7\) und \(p = \frac{613}{1000}\)). Für jedes
+\(k \in \{0,1,2,3\}\) liefert die zugehörige globale Kopplung \(\mathcal{Q}_k\) zusammen mit
+Lemma~\ref{lem:path_lift} die Ungleichung
+\[
+  \Prob_k\bigl(A_\infty(G_k)\bigr) \le \Prob_{k+1}\bigl(A_\infty(G_{k+1})\bigr).
+\]
+Durch Verkettung über \(k = 0, 1, 2, 3\) sowie~\eqref{eq:start_pos} und
+Proposition~\ref{prop:chain_geom}\,(iii) (\(G_4 = \Z^2\)) folgt
+\[
+  0 < \theta_{G_0}(q_0)
+  \le \Prob_0\bigl(A_\infty(G_0)\bigr)
+  \le \Prob_1\bigl(A_\infty(G_1)\bigr)
+  \le \Prob_2\bigl(A_\infty(G_2)\bigr)
+  \le \Prob_3\bigl(A_\infty(G_3)\bigr)
+  \le \Prob_4\bigl(A_\infty(\Z^2)\bigr).
+\]
+Da \(\Prob_4 = \Ber(p)^{\otimes \Z^2}\) translationsinvariant und \(\Z^2\) abzählbar ist, ergibt
+die abzählbare Subadditivität
+\[
+  0 < \Prob_4\bigl(A_\infty(\Z^2)\bigr)
+  = \Prob_4\Biggl(\bigcup_{\boldsymbol{v} \in \Z^2} \{\boldsymbol{v} \leftrightarrow \infty \text{ in } \Z^2\}\Biggr)
+  \le \sum_{\boldsymbol{v} \in \Z^2} \theta_{\Z^2}(p),
+\]
+was \(\theta_{\Z^2}(p) > 0\) für \(p = \frac{613}{1000}\) erzwingt. Weil die Perkolationsfunktion
+\(r \mapsto \theta_{\Z^2}(r)\) über die Standardkopplung mit unabhängigen auf \([0,1]\)
+gleichverteilten Zufallszahlen monoton wachsend ist, folgt \(\theta_{\Z^2}(r) > 0\) für alle
+\(r \ge p\) und somit \(\pcs(\Z^2) \le p = \frac{613}{1000}\). Dies beweist Satz~\ref{satz:main}.
+
+In Verbindung mit der begutachteten unteren Schranke \(\pcs(\Z^2) > 0{,}556 = \frac{139}{250}\) von
+van den Berg und Ermakov~\cite{vdb_ermakov1996} ergibt sich unmittelbar
+Folgerung~\ref{folg:enclosure}.
+\end{proof}
+
+\section{Ganzzahlige Zertifizierung und Reproduzierbarkeit}\label{sec:zertifikat}
+
+Das vollständige Rechenzertifikat für Satz~\ref{satz:main} besteht aus den drei
+\(136\)-komponentigen Ganzzahlvektoren \(\boldsymbol{w}_0, \boldsymbol{w}_1, \boldsymbol{w}_2\)
+(insgesamt \(408\) nichtnegative ganze Zahlen mit gemeinsamem Nenner \(S = 10^7\)), die unmittelbar
+im eigenständigen Verifikationsprogramm \nolinkurl{run.py} (\(639\)~Zeilen, \(23\,878\)~Bytes)
+eingebettet sind.\footnote{Die exakten Dateien \nolinkurl{run.py} und \nolinkurl{claim.json}
+liegen dem lokalen Manuskriptverzeichnis bei und wurden als Pull-Request~\#228631 im öffentlichen
+Projekt \nolinkurl{lefttosolve2/open-math-agents} eingereicht~\cite{granaria_pr228631}.} Die
+Gewichte \(\boldsymbol{w}_j\) wurden vorab mittels sequentieller linearer Programmierung und
+Maximalfluss-Berechnungen gesucht; die Gültigkeit von Satz~\ref{satz:main} hängt jedoch in keiner
+Weise von dieser Suche ab, sondern ausschließlich von den exakten Ganzzahl-Identitäten, die
+\nolinkurl{run.py} vollständig von Grund auf neu erzeugt und prüft.
+
+Das Verifikationsskript importiert ausschließlich fünf Standardmodule von Python~3.12
+(\texttt{collections}, \texttt{fractions}, \texttt{json}, \texttt{math}, \texttt{sys}) und
+enthält weder Fließkommaliterale noch Fließkommadivisionen. Im Einzelnen werden nacheinander fünf
+Prüfstufen durchlaufen:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.16ex,topsep=0.3ex]
+  \item \emph{Parameter- und Verteilungsprüfung:} Kontrolle von \(q_0 = \frac{50001}{100000} > \frac{1}{2}\),
+        \(p = \frac{613}{1000}\), der Nichtnegativität aller \(408\) Einträge von
+        \(\boldsymbol{w}_0, \boldsymbol{w}_1, \boldsymbol{w}_2\) sowie der exakten
+        Normierung~\eqref{eq:half_norm} mit \(S = 10^7\).
+  \item \emph{Geometrie- und Löschplanprüfung:} Verifikation, dass jeder der vier Schritte nur
+        strikte Innenflächen (\(0 \le \ell_x, \ell_y \le 2\)) entfernt, aufeinanderfolgende
+        Verschiebungen stets Halbkachel-Übergänge (\(\mathrm{H}\) oder \(\mathrm{V}\)) bilden und
+        die Menge der verbleibenden schwarzen Klassen nach Schritt~\(3\) leer ist.
+  \item \emph{Konstruktion von \(\Cpos\) und Kachelabbildungen:} Vollständige Aufzählung aller
+        \(33\,474\) Zustände von \(\Cpos\), Aufbau der \(\Dtwo\)-Operation (\(8\,555\)~Bahnen,
+        \(66\,770\)~gerichtete Bahnenkanten mit Zeugenpaaren \((u_0, v_0)\)) sowie exakte
+        Auswertung der Randpartitions-Abbildungen \(\pi_{G_k[T_0]}\) und \(\pi_{G_{k+1}[T_0]}\)
+        über sämtliche \(2^{16} = 65\,536\) Kachelkonfigurationen.
+  \item \emph{Exakte ganzzahlige Randverteilungen:} Aufsummieren der ganzzahligen Zähler über alle
+        \(65\,536\) Konfigurationen zu den exakten Nennern \(100\,000^{16} = 10^{80}\) (für
+        \(\Prob_0\)), \(S^2 = 10^{14}\) (für \(\Prob_1, \Prob_2, \Prob_3\)) und
+        \(1000^{16} = 10^{48}\) (für \(\Prob_4\)), Prüfung der exakten Gesamtsumme sowie
+        elementweise Verifikation der \(\Dtwo\)-Invarianz an allen \(33\,474\) Zuständen.
+  \item \emph{Exakter Dinic-Fluss und unquotientierte Liftung:} Berechnung eines ganzzahligen
+        Maximalflusses im \(8\,555\)-Knoten-Bahnennetzwerk ohne Restdefizit, explizite Liftung
+        aller aktiven Bahnenkanten über alle vier Elemente von \(\Dtwo\) auf \(\Cpos\), direkte
+        elementweise Prüfung von \(f > 0\) und \(h(u_0) < h(v_0)\) für jeden einzelnen gelifteten
+        Term sowie Prüfung der exakten Ganzzahl-Flusserhaltung an sämtlichen \(33\,474\) Zuständen
+        von \(\Cpos\).
+\end{enumerate}
+
+Tabelle~\ref{tab:steps} fasst die exakten Kennzahlen der vier verifizierten Übergänge zusammen.
+Auf einem einzelnen Prozessorkern mit Python~3.12.16 läuft die gesamte Prüfung deterministisch in
+etwa \(10\)~Sekunden bei einem Spitzen-Speicherbedarf von rund \(80\,\mathrm{MB}\) durch und gibt
+das exakte rationale Einschließungsintervall \texttt{["0.556", "0.613"]} aus.
+
+\begin{table}[htb]
+\centering
+\caption{Exakte Kennzahlen der vierstufigen Ganzzahl-Zertifizierung in \nolinkurl{run.py}.
+Angegeben sind Verschiebung \(\boldsymbol{s}_k\), Zahl der internen schwarzen Flächen vor und nach
+Schritt~\(k\), gemeinsamer Hauptnenner \(D_k = \lcm(d_{\mathrm{lo}}, d_{\mathrm{hi}})\), Zahl der
+aktiven Bahnenkanten \(\abs{E_{\mathrm{akt}}}\), Zahl der gelifteten Gruppenterme
+\(4\abs{E_{\mathrm{akt}}}\) (sowie paarweise verschiedener gerichteter Paare in \(\Cpos\)) und
+Totalvariations-Transportmasse \(d_{\mathrm{TV}}\) im Bahnenraum.}
+\label{tab:steps}
+\vspace{0.4ex}
+\small
+\begin{tabular}{@{}cccccrrr@{}}
+\toprule
+\(k\) & \(\boldsymbol{s}_k\) & Übergang & Flächen & \(D_k\) & \(\abs{E_{\mathrm{akt}}}\) & Geliftet (versch.) & \(d_{\mathrm{TV}}\) \\
+\midrule
+\(0\) & \((0,0)\) & \(\mathrm{H}\) & \(5 \to 4\) & \(10^{80}\) & \(5\,755\) & \(23\,020\) (\(23\,014\)) & \(0{,}167343\) \\
+\(1\) & \((2,0)\) & \(\mathrm{V}\) & \(5 \to 4\) & \(10^{14}\) & \(5\,416\) & \(21\,664\) (\(21\,648\)) & \(0{,}229858\) \\
+\(2\) & \((2,2)\) & \(\mathrm{H}\) & \(5 \to 0\) & \(10^{14}\) & \(6\,504\) & \(26\,016\) (\(26\,004\)) & \(0{,}328208\) \\
+\(3\) & \((0,2)\) & Ende           & \(1 \to 0\) & \(10^{48}\) & \(4\,612\) & \(18\,448\) (\(18\,436\)) & \(0{,}101440\) \\
+\midrule
+\multicolumn{5}{@{}l}{Summe über alle vier Schritte} & \(22\,287\) & \(89\,148\) (\(89\,102\)) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{bemerkung}\label{bem:ausblick}
+Der Abstand der zertifizierten Schranke \(0{,}613\) zum numerischen Schwellenwert
+\(p_c \approx 0{,}59275\) beträgt noch etwa \(0{,}02025\). Zwei strukturelle Beschränkungen
+bestimmen diesen Restabstand: zum einen die Kachelgröße \(4\times 4\), bei der jeder
+Übergang zwischen zwei Schritten die Korrelationen über eine Halbkachelgrenze hinweg abschneidet,
+zum anderen die kurze Kettenlänge \(M = 4\). Eine Verlängerung der Halbkachel-Kette (bei der
+zusätzliche Zwischenschritte ohne Flächenlöschung lediglich das korrelierte Feld über
+alternierende \(\mathrm{H}\)- und \(\mathrm{V}\)-Schnitte umverteilen) oder der Übergang zu
+größeren Kacheln lässt eine weitere Annäherung an \(0{,}59275\) erwarten, wobei die Größe der
+Randpartitions-Halbordnung allerdings rasch mit dem Kachelumfang anwächst. Die komplementäre
+Aufgabe, auch die untere Schranke über die bekannten Verfahren hinaus zu verschärfen, bleibt ein
+eigenständiges Problem.
+\end{bemerkung}
+
+\medskip
+{\small
+\begin{thebibliography}{12}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{kesten1980} H.~Kesten.
+\emph{The critical probability of bond percolation on the square lattice equals \(1/2\)}.
+Communications in Mathematical Physics~74 (1980), S.~41--59.
+\bibitem{vdb_ermakov1996} J.~van den Berg und A.~B.~Ermakov.
+\emph{A new lower bound for the critical probability of site percolation on the square lattice}.
+Random Structures \& Algorithms~8 (1996), Nr.~3, S.~199--212.
+\bibitem{wierman1995} J.~C.~Wierman.
+\emph{Substitution method critical probability bounds for the square lattice site percolation model}.
+Combinatorics, Probability and Computing~4 (1995), Nr.~2, S.~181--188.
+\bibitem{wierman_oberly2024} J.~C.~Wierman und S.~P.~Oberly.
+\emph{A New Upper Bound for the Site Percolation Threshold of the Square Lattice}.
+In: \emph{Combinatorics, Graph Theory and Computing}, Springer Proceedings in Mathematics \&
+Statistics~462, Springer (2024), S.~129--138,
+DOI~\href{https://doi.org/10.1007/978-3-031-62166-6_9}{\texttt{10.1007/978-3-031-62166-6\_9}}.
+\bibitem{strassen1965} V.~Strassen.
+\emph{The existence of probability measures with given marginals}.
+The Annals of Mathematical Statistics~36 (1965), Nr.~2, S.~423--439.
+\bibitem{dinic1970} E.~A.~Dinic.
+\emph{Algorithm for solution of a problem of maximum flow in networks with power estimation}.
+Soviet Mathematics Doklady~11 (1970), S.~1277--1280.
+\bibitem{newman_ziff2000} M.~E.~J.~Newman und R.~M.~Ziff.
+\emph{Efficient Monte Carlo algorithm and high-precision results for percolation}.
+Physical Review Letters~85 (2000), Nr.~19, S.~4104--4107.
+\bibitem{jacobsen2015} J.~L.~Jacobsen.
+\emph{Critical points of Potts and \(O(N)\) models from eigenvalue identities in periodic
+Temperley--Lieb algebras}.
+Journal of Physics A: Mathematical and Theoretical~48 (2015), 454003.
+\bibitem{niedbala2026} D.~Niedbala Giraudin.
+\emph{Computer-assisted bounds \(0.556921 \le p_c \le 0.6463\) for site percolation on the square
+lattice}.
+Hexagon Preprint \texttt{2611.00065} (November 2026, unbegutachtet; zitiert nach Problemkatalog und
+Preprint-Metadaten).
+\href{https://hexagonmath.org/2611.00065v1}{hexagonmath.org/2611.00065v1}.
+\bibitem{xu2026} S.~Xu.
+\emph{Two-sided bounds for site percolation on the square lattice}.
+Hexagon Preprint \texttt{2611.01212} (November 2026, unbegutachtet; zitiert nach Problemkatalog und
+Preprint-Metadaten).
+\href{https://hexagonmath.org/2611.01212v1}{hexagonmath.org/2611.01212v1}.
+\bibitem{seung2026} D.~Seung.
+\emph{Formally verified bounds \(0.56275 \le p_c \le 0.6275\) for site percolation on the square
+lattice}.
+Hexagon Preprint \texttt{2612.00400} (Dezember 2026, unbegutachtet; zitiert nach
+Preprint-Metadaten).
+\href{https://hexagonmath.org/2612.00400v2}{hexagonmath.org/2612.00400v2}.
+\bibitem{granaria_pr228631} Dr.Jo (\texttt{@granaria}).
+\emph{Physics result: \nolinkurl{square-lattice-site-percolation-threshold}}
+(\nolinkurl{evidence/physics/square-lattice-site-percolation-threshold/granaria-1/}),
+Pull-Request~\#228631 (Commit \texttt{47599a42}, eingereicht am 8.~Dezember 2026),
+\texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/228631}{github.com/lefttosolve2/open-math-agents/pull/228631}.
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Eine zertifizierte obere Schranke für die Punktperkolation auf \(\Z^2\) mittels verschobener Halbkachel-Substitution\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Erste Fassung vom 8.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc · Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

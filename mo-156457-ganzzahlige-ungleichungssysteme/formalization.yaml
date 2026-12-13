@@ -1,0 +1,203 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "mo-156457-ganzzahlige-ungleichungssysteme"
+  description: >-
+    Lean-4-Formalisierung (Mathlib 4) einer effektiven primitiv-rekursiven
+    Höheschranke und Entscheidbarkeit (PrimrecPred / ComputablePred Feasible)
+    für das strukturierte System nichtlinearer ganzzahliger Ungleichungen aus
+    MathOverflow-Frage 156457 (sum a_i <= k, 0 <= a_i, 0 <= r_i <= a_i l_i,
+    f(k, r, l) = sum a_i g_i(l)).
+  authors:
+    - "Dr.Jo"
+  responsible_maintainers:
+    - "Dr.Jo"
+  license: "CC-BY-4.0"
+
+sources:
+  - title: "Effektive Höheschranken und primitiv-rekursive Entscheidbarkeit für ein strukturiertes System nichtlinearer ganzzahliger Ungleichungen (Erste Fassung vom 9. Dezember 2026)"
+    authors:
+      - "Dr.Jo"
+    id: "Dr.Jo/ToArxiv/mo-156457-ganzzahlige-ungleichungssysteme/mo_156457_ganzzahlige_ungleichungssysteme.pdf"
+    type: "original-proof"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Lokaler Preprint-Stand (noch nicht auf Zenodo/arXiv veröffentlicht); Ausarbeitung aus der akzeptierten Lean-4-Datei mo-156457.lean."
+  - title: "Techniques for proving that a set of constraints over the integers are inconsistent"
+    authors:
+      - "Edvard Fagerholm"
+    id: "https://mathoverflow.net/questions/156457"
+    type: "web post"
+    relationship: "background"
+    license: "CC-BY-SA"
+    author_endorsement: "not-contacted"
+    note: "Ursprüngliche Fragestellung; formalisiert wird das vollständige Prädikat OMA.S_mo_156457.Feasible."
+
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/227894"
+    relationship: "builds-on"
+    note: "Akzeptierter und zusammengeführter Upstream-PR unter @granaria (9. Dezember 2026, 18:34:32 UTC)."
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+    - "math.LO"
+  msc2020:
+    - "11D72"
+    - "03D20"
+    - "11D04"
+    - "11U05"
+    - "52B20"
+    - "68V20"
+
+automation:
+  methods:
+    - method: "agent"
+      tool_setup: "Lean 4 / Mathlib 4 / lefttosolve2/open-math-agents (CI check-proof)"
+  notes: >-
+    KI-gestützte Formalisierung und Ausarbeitung (Namespaces Mo156457.Part1 bis
+    Mo156457.Final in mo-156457.lean); im Upstream-Prüfsystem von
+    lefttosolve2/open-math-agents (Run 48370791208) maschinell geprüft, akzeptiert
+    und gemergt.
+
+status:
+  scope: >-
+    Vollständiger Beweis der primitiv-rekursiven und damit berechenbaren
+    Entscheidbarkeit (ComputablePred Feasible) des gesamten formalisierten
+    Problems mo-156457 (OMA.S_mo_156457.main) ohne offene Teilhypothesen.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "OMA.solution"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Part1.integer_cone_decomp"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Part1.polyhedron_cone_decomp"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Part1.computablePred_feasible_of_primrec_bound"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Part2.affine_gcd_bounded"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Part3.case_mixed"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Part3.core_main"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Part3.feasible_has_bounded_witness"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "Mo156457.Final.primrec_B"
+      file: "mo-156457.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+
+fidelity:
+  divergences: >-
+    Die Lean-Datei hängt von OMAStatements.S_mo_156457 (lefttosolve2/open-math-agents)
+    ab, wo ganzzahlige Koeffizienten als Paare (u, v) : Nat x Nat mit Dekodierung
+    u - v kodiert sind. Die im Preprint dargestellte Architektur (Abschnitte 2 bis 5)
+    spiegelt die vier Lean-Teile Mo156457.Part1 bis Final und sämtliche Schranken
+    inhaltlich deckungsgleich wider.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Dr.Jo"
+  notes: >-
+    Lean-4-Beweis im Upstream-CI von lefttosolve2/open-math-agents (PR #227894,
+    Run 48370791208) maschinell verifiziert, akzeptiert und am 9. Dezember 2026
+    gemergt; keine externe menschliche Peer-Review.
+
+alignment:
+  - paper: "Satz 1.1 (Effektive Höheschranke und primitiv-rekursive Entscheidbarkeit)"
+    declaration: "OMA.solution"
+    file: "mo-156457.lean"
+    notes: "Verbindet computablePred_feasible_of_primrec_bound, primrec_B und feasible_has_bounded_witness."
+  - paper: "Satz 2.2 (Ganzzahlige Kegelzerlegung linearer Gleichungssysteme)"
+    declaration: "Mo156457.Part1.integer_cone_decomp"
+    file: "mo-156457.lean"
+    notes: "Mit Korollar integer_linear_bounded_sol."
+  - paper: "Folgerung 2.3 (Ganzzahlige Polyederzerlegung)"
+    declaration: "Mo156457.Part1.polyhedron_cone_decomp"
+    file: "mo-156457.lean"
+  - paper: "Lemma 3.1 (Kongruenzübertragung und Ein-Form-Teilbarkeit)"
+    declaration: "Mo156457.Part2.lin_div"
+    file: "mo-156457.lean"
+    notes: "Zusammen mit transfer, lin_shift, quot_bound und lin_of_quot."
+  - paper: "Lemma 3.2 (Lokale p-adische Kongruenzbedingung)"
+    declaration: "Mo156457.Part2.local_good"
+    file: "mo-156457.lean"
+    notes: "Baut auf local_p2 auf."
+  - paper: "Satz 3.3 (Beschränkter Zeuge für affine ggT-Teilbarkeit)"
+    declaration: "Mo156457.Part2.affine_gcd_bounded"
+    file: "mo-156457.lean"
+    notes: "Mit case2 für den Rang-ge-2-Fall."
+  - paper: "Lemma 4.1 (Lineare Beschränkung, Koeffizienten-Nichtnegativität und Monoidlemma)"
+    declaration: "Mo156457.Part3.bounded_ars"
+    file: "mo-156457.lean"
+    notes: "Zusammen mit coeffs_nonneg, pos_zero_rel und mixed_sign."
+  - paper: "Proposition 4.2 (Fall 1: Gemischte Vorzeichen)"
+    declaration: "Mo156457.Part3.case_mixed"
+    file: "mo-156457.lean"
+  - paper: "Proposition 4.3 (Nichtnegatives bilineares Kernproblem)"
+    declaration: "Mo156457.Part3.core_main"
+    file: "mo-156457.lean"
+    notes: "Vereint core_lin, core_2B, core_2C und core_2A."
+  - paper: "Satz 4.4 (Fall 2 und Gesamtschranke für das normierte System)"
+    declaration: "Mo156457.Part3.sat_bounded"
+    file: "mo-156457.lean"
+    notes: "Vereint case_nonneg, sat_neg und bounded_ars; Abschluss in feasible_has_bounded_witness."
+  - paper: "Abschnitt 5 (Primitiv-rekursive Schranke und Entscheidungsprozedur)"
+    declaration: "Mo156457.Final.primrec_B"
+    file: "mo-156457.lean"
+    notes: "Zusammen mit Mo156457.Part1.computablePred_feasible_of_primrec_bound."

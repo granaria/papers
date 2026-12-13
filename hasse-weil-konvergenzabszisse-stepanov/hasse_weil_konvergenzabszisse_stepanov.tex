@@ -1,0 +1,895 @@
+% !TeX program = xelatex
+% Erste Fassung vom 8. Dezember 2026
+% Kompilieren:
+%   tectonic --keep-logs -o . hasse_weil_konvergenzabszisse_stepanov.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Konvergenzabszisse der Hasse--Weil-\(L\)-Reihe über die Stepanow-Methode}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Elementarer Beweis der Konvergenzabszisse der Hasse--Weil-L-Reihe elliptischer Kurven über Zahlkörpern mittels der Stepanow-Methode},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Erste Fassung vom 8. Dezember 2026},
+  pdfkeywords={Hasse--Weil-L-Reihe, elliptische Kurven, Zahlkörper, Stepanow-Methode, Hasse-Schranke, Konvergenzabszisse, Lean 4}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Kp}{K_{\mathfrak{p}}}
+\newcommand{\OKp}{\mathcal{O}_{\Kp}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fq}{\mathfrak{q}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\Spec}{\operatorname{Spec}_1}
+\newcommand{\sabs}{\sigma_{\mathrm{abs}}}
+\newcommand{\ub}{\textunderscore\allowbreak}
+\newcommand{\pb}{\allowbreak}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Elementarer Beweis der Konvergenzabszisse\\[0.18em]
+   der Hasse--Weil-\(L\)-Reihe elliptischer Kurven über Zahlkörpern\\[0.18em]
+   mittels der Stepanow-Methode\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 8.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 11G40 (primary); 11G05, 11G20, 68V20 (secondary).}
+\blfootnote{\textit{Schlüsselwörter.} Hasse--Weil-\(L\)-Reihe, elliptische Kurven über Zahlkörpern, Stepanow-Methode, Hasse-Abschätzung, Konvergenzabszisse, Lean~4.}
+
+\vspace{0.4em}
+\begin{abstract}
+Sei \(K\) ein algebraischer Zahlkörper und \(E/K\) eine elliptische Kurve. Wir geben einen in sich
+geschlossenen, vollständig elementaren Beweis dafür, dass die Abszisse der absoluten Konvergenz
+der Hasse--Weil-\(L\)-Reihe \(L(E/K,s)\) höchstens \(\tfrac{3}{2}\) beträgt. Der Schlüssel besteht
+darin, die scharfe Hasse-Schranke \(\abs{a_{\fp}}\le 2\sqrt{q_{\fp}}\) durch eine explizite
+Abschätzung der Gestalt \(\abs{a_{\fp}}\le 20\sqrt{q_{\fp}}\) für alle endlichen Körper ungerader
+Charakteristik mit \(q_{\fp}\ge 32\) zu ersetzen, die allein mithilfe der Polynommethode von
+Stepanow und Hasse-Ableitungen bewiesen wird -- ohne Endomorphismenringe, Weil-Paarung oder
+\(\ell\)-adische Kohomologie. Im globalen Teil werden die endlich vielen Stellen kleiner Norm oder
+Restklassencharakteristik~\(2\) über die triviale Punktschranke und eine quadratische Rekurrenz
+kontrolliert, während der verbleibende Teil des Eulerprodukts gegen eine verschobene Dedekindsche
+Zetafunktion \(\zeta_K(\sigma - d)\) majorisiert wird. Der gesamte Beweis ist in Lean~4
+formalisiert und schließt drei Konvergenz-Teilschritte im Reduktionsbaum der schwachen Vermutung
+von Birch und Swinnerton-Dyer; die Hasse--Weil- und die BSD-Vermutung selbst bleiben offen.
+\end{abstract}
+
+\section{Einleitung}
+
+Sei \(K\) ein algebraischer Zahlkörper vom Grad \(n_K := [K:\Q]\) mit Ganzheitsring \(\OK\), und
+sei \(E\) eine elliptische Kurve über \(K\), gegeben durch eine affine Weierstraß-Gleichung.
+Bezeichne \(\Spec(\OK)\) die Menge der von Null verschiedenen Primideale von \(\OK\). Zu jedem
+\(\fp\in\Spec(\OK)\) sei \(\Kp\) die \(\fp\)-adische Vervollständigung von \(K\), \(\OKp\) ihr
+Bewertungsring und \(k_{\fp}:=k(\OKp)\) der zugehörige Restklassenkörper mit Kardinalität
+\(q_{\fp}:=\abs{k_{\fp}}\). Nach Wahl eines minimalen Weierstraß-Modells \(W_{\fp}\) von
+\(E\times_K\Kp\) über \(\OKp\) mit Reduktion \(\widetilde{E}_{\fp}\) über \(k_{\fp}\) definiert
+das lokale Euler-Polynom
+\begin{equation}\label{eq:localpoly}
+  P_{\fp}(T) :=
+  \begin{cases}
+    1 - a_{\fp} T + q_{\fp} T^2, & \text{bei guter Reduktion von } W_{\fp} \text{ über } \OKp,\\
+    1 - T, & \text{bei zerfallender multiplikativer Reduktion,}\\
+    1 + T, & \text{bei nicht zerfallender multiplikativer Reduktion,}\\
+    1, & \text{bei additiver Reduktion,}
+  \end{cases}
+\end{equation}
+wobei im Fall guter Reduktion \(a_{\fp} := q_{\fp} + 1 - \#\widetilde{E}_{\fp}(k_{\fp})\in\Z\)
+gesetzt wird, die formale Potenzreihe
+\(g_{\fp}(T) = \sum_{k=0}^{\infty} c_{\fp,k}\, T^k := P_{\fp}(T)^{-1}\in\Z\lBrack T\rBrack\).
+Mit der zugehörigen arithmetischen Funktion
+\[
+  f_{\fp}(n) :=
+  \begin{cases}
+    c_{\fp,k}, & \text{falls } n = q_{\fp}^k \text{ für ein } k\in\N,\\
+    0, & \text{sonst,}
+  \end{cases}
+\]
+ist die globale Hasse--Weil-\(L\)-Reihe von \(E/K\) als formale Dirichlet-Reihe über das
+Eulerprodukt\footnote{Die Definitionen von \texttt{WeierstrassCurve.LFunction} und
+\texttt{WeierstrassCurve.LSeries} in Mathlib~4 sowie die zugehörige Konvergenzhalbebene
+\(\operatorname{Re}(s)>\tfrac{3}{2}\) folgen der üblichen Formulierung, wie sie auch in
+\texttt{FormalConjectures/Wikipedia/HasseWeil.lean}~\cite{fc_hw} und
+\texttt{FormalConjectures/Millennium/BSD.lean}~\cite{fc_bsd} (unter Verweis auf
+Tate~\cite{tate1966}, S.~416, Gross~\cite{gross2011}, Lecture~2, \S\,1, und
+Dokchitser--Dokchitser~\cite{dd2010}, Conjecture~2.1~(1)) zugrunde gelegt ist.}
+\begin{equation}\label{eq:global_lseries}
+  L(E/K, s) := \sum_{n=1}^{\infty} \frac{a_n}{n^s},
+  \qquad
+  a_n := \Bigl(\prod_{\fp\in\Spec(\OK)} f_{\fp}\Bigr)(n) \in \Z,
+\end{equation}
+erklärt; hierbei ist das unendliche Produkt bezüglich der Dirichlet-Faltung \(\ast\) punktweise
+stationär, weil \(f_{\fp}(1)=1\) gilt und für jedes feste \(n\ge 1\) nur endlich viele Primideale
+eine Norm \(q_{\fp}\le n\) besitzen.
+
+In der klassischen Theorie elliptischer Kurven folgt die absolute Konvergenz von \(L(E/K,s)\) für
+\(\operatorname{Re}(s)>\tfrac{3}{2}\) unmittelbar aus dem Satz von Hasse
+\(\abs{a_{\fp}}\le 2\sqrt{q_{\fp}}\). Die vorliegende Arbeit beruht auf der schlichten
+Beobachtung, dass für die Konvergenzabszisse \(\sabs(L(E/K,s))\le\tfrac{3}{2}\) der scharfe
+Vorfaktor~\(2\) nicht benötigt wird: Jede Abschätzung der Form \(\abs{a_{\fp}}\le C\sqrt{q_{\fp}}\)
+für alle hinreichend großen Primideale ungerader Restklassencharakteristik leistet dasselbe, da die
+Konstante~\(C\) oberhalb einer von \(\varepsilon>0\) abhängigen Normschranke~\(B\) von der
+Potenz \(q_{\fp}^{\varepsilon}\) übertroffen wird. Eine solche Schranke (hier mit \(C=20\) für
+\(q_{\fp}\ge 32\)) lässt sich mit der Polynommethode von Stepanow und Hasse-Ableitungen rein
+elementar herleiten und führt unmittelbar auf unseren Hauptsatz.
+
+\begin{satz}\label{satz:main}
+Für jeden algebraischen Zahlkörper \(K\) und jede elliptische Kurve \(E/K\) erfüllt die Abszisse
+der absoluten Konvergenz der Hasse--Weil-\(L\)-Reihe~\eqref{eq:global_lseries} die Ungleichung
+\[
+  \sabs\!\bigl(L(E/K,s)\bigr) \le \frac{3}{2}.
+\]
+Insbesondere konvergiert die Reihe \(\sum_{n=1}^{\infty} a_n\, n^{-s}\) absolut für jedes
+\(s\in\C\) mit \(\operatorname{Re}(s) > \tfrac{3}{2}\).
+\end{satz}
+
+Da Satz~\ref{satz:main} für beliebige Zahlkörper~\(K\) ohne zusätzliche Einschränkungen an Grad
+oder Signatur gilt, ergeben sich sogleich die folgenden drei Folgerungen.
+
+\begin{folgerung}\label{folg:steps}
+Sei \(K\) ein Zahlkörper und \(E/K\) eine elliptische Kurve. Dann gelten:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.15ex,topsep=0.35ex]
+  \item Ist \([K:\Q] > 1\), so gilt \(\sabs(L(E/K,s)) \le \tfrac{3}{2}\).
+  \item Es gilt \(\sabs(L(E/K,s)) < 2\).
+  \item Die Reihe \(L(E/K,s)\) ist bei \(s = 3\) absolut summierbar (insbesondere dann, wenn \(K\)
+        weder total reell noch ein CM-Körper ist).
+\end{enumerate}
+\end{folgerung}
+
+Die drei Aussagen in Folgerung~\ref{folg:steps} bilden gerade drei Konvergenzhypothesen innerhalb
+der öffentlich geführten Reduktionsbäume der schwachen Vermutung von Birch und Swinnerton-Dyer im
+Projekt \texttt{lefttosolve2/open-math-agents}~\cite{oma_pr224537,oma_pr224541,oma_pr224548}.
+Zur klaren Abgrenzung sei angemerkt, dass Satz~\ref{satz:main} ausschließlich die klassische
+Konvergenzhalbebene \(\operatorname{Re}(s)>\tfrac{3}{2}\) bereitstellt; die meromorphe oder
+analytische Fortsetzbarkeit von \(L(E/K,s)\) über allgemeine Zahlkörper (Hasse--Weil-Vermutung)
+sowie die schwache und starke BSD-Vermutung bleiben offen. In einer vorausgehenden Arbeit des
+Autors~\cite{drjo_h1} genügte für den Endlichkeitsschritt \(\operatorname{ord}_{s=1}(L)\neq\infty\)
+eine grobe endliche Konvergenzabszisse \(\sabs\le 5\) ohne Hasse-Schranke; hier wird nun die
+scharfe Abszissenschranke \(\tfrac{3}{2}\) erreicht.
+
+Der Aufbau ist wie folgt. Abschnitt~\ref{sec:stepanov} beweist mithilfe der Stepanow-Methode
+die elementare Hasse-Schranke \(\lvert q + 1 - \#E(\F_q)\rvert \le 20\sqrt{q}\) für alle endlichen
+Körper ungerader Charakteristik mit \(q\ge 32\). Abschnitt~\ref{sec:lokal} identifiziert die
+Restklassenkörper-Kardinalität \(q_{\fp}\) mit der Idealnorm \(\Nm(\fp)\) und leitet sowohl die
+charakteristikfreie Schranke für kleine Stellen als auch die \(\sqrt{q}\)-Schranke für große
+Stellen her. Abschnitt~\ref{sec:global} führt beide Teile über die Dirichlet-Faltung und den
+Vergleich mit der Dedekindschen Zetafunktion zum Beweis von Satz~\ref{satz:main} zusammen.
+Abschnitt~\ref{sec:lean} fasst abschließend die Lean-4-Formalisierung und Verifikation zusammen.
+
+\section{Eine elementare Hasse-Abschätzung über die Stepanow-Methode}\label{sec:stepanov}
+
+Ziel dieses Abschnitts ist der vollständig elementare Nachweis der folgenden Abschätzung.
+
+\begin{satz}\label{satz:stepanov}
+Sei \(\F_q\) ein endlicher Körper ungerader Charakteristik (\(\operatorname{char}(\F_q)\neq 2\))
+mit \(q = \abs{\F_q} \ge 32\), und sei \(E/\F_q\) eine elliptische Kurve in Weierstraß-Form. Dann
+gilt
+\[
+  \abs{\,q + 1 - \#E(\F_q)\,} \le 20\sqrt{q}.
+\]
+\end{satz}
+
+Entscheidend für die Gültigkeit über beliebigen endlichen Körpern \(\F_q\) (nicht nur Primkörpern)
+ist der Einsatz von Hasse-Ableitungen anstelle gewöhnlicher Ableitungen, wodurch
+Charakteristik-\(p\)-Hindernisse bei höheren Ableitungsordnungen vollständig vermieden werden.
+Für ein Polynom \(P\in\F_q[X]\) ist die \(m\)-te Hasse-Ableitung \(D^{(m)} P \in \F_q[X]\) durch
+die formale Taylor-Entwicklung
+\[
+  P(X + T) = \sum_{m \ge 0} \bigl(D^{(m)} P\bigr)(X)\, T^m \in \F_q[X][T]
+\]
+definiert. Auf Monomen gilt \(D^{(m)}(X^n) = \binom{n}{m} X^{n-m}\), und für Produkte gilt die
+Leibniz-Regel
+\begin{equation}\label{eq:leibniz}
+  D^{(m)}(PQ) = \sum_{r+s=m} D^{(r)}(P)\, D^{(s)}(Q).
+\end{equation}
+Verschwinden für ein \(x\in\F_q\) alle Hasse-Ableitungen \((D^{(m)} P)(x)\) mit \(0 \le m < M\),
+so ist das Taylor-Polynom \(P(x + T)\) durch \(T^M\) teilbar; die Substitution \(T = X - x\) liefert
+dann unmittelbar das Vielfachheitskriterium
+\begin{equation}\label{eq:multcrit}
+  \bigl(\forall m < M,\ (D^{(m)} P)(x) = 0\bigr) \implies (X - x)^M \mid P(X).
+\end{equation}
+
+\begin{lemma}\label{lem:hasse_clear}
+Sei \(\F_q\) ein endlicher Körper mit \(q\) Elementen.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.15ex,topsep=0.35ex]
+  \item Für jedes Polynom \(g\in\F_q[X]\), jedes \(i\in\N\) und jedes \(m < q\) gilt
+        \[
+          D^{(m)}\!\bigl(g \cdot X^{qi}\bigr) = D^{(m)}(g) \cdot X^{qi}.
+        \]
+  \item Sei \(f\in\F_q[X]\) ein Polynom vom Grad~\(3\). Dann existiert zu jedem Paar
+        \((n, m)\in\N^2\) ein Polynom \(h_{n,m}\in\F_q[X]\) mit \(\deg h_{n,m} \le 2m\) derart,
+        dass
+        \[
+          f^m \cdot D^{(m)}(f^n) = f^n \cdot h_{n,m}.
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Aufgrund des Frobenius-Endomorphismus auf \(\F_q[X]\) gilt
+\((X + 1)^{qi} = \bigl((X + 1)^i\bigr)^q\in\F_q[X^q]\). Für \(0 < s < q\) ist \(s\) kein
+Vielfaches von~\(q\), sodass der Koeffizient von \(X^s\) in \((X + 1)^{qi}\) verschwindet; dies
+bedeutet \(\binom{qi}{s} = 0\) in \(\F_q\) und folglich \(D^{(s)}(X^{qi}) = 0\). Für \(m < q\)
+bleibt daher in der Leibniz-Regel~\eqref{eq:leibniz} nur der Summand \((r, s) = (m, 0)\) stehen,
+was \(D^{(m)}(g \cdot X^{qi}) = D^{(m)}(g) \cdot X^{qi}\) liefert.
+
+(ii) Wir führen Induktion nach \(n\). Für \(n = 0\) wählt man \(h_{0,0} := 1\) und \(h_{0,m} := 0\)
+für \(m \ge 1\). Für \(n = 1\) setzt man \(h_{1,0} := 1\), für \(1 \le m \le 3\) das Polynom
+\(h_{1,m} := f^{m-1} D^{(m)}(f)\), das den Grad
+\[
+  \deg h_{1,m} \le 3(m - 1) + (3 - m) = 2m
+\]
+und die Identität \(f^m D^{(m)}(f) = f \cdot h_{1,m}\) besitzt, sowie \(h_{1,m} := 0\) für
+\(m > 3\) (wo \(D^{(m)}(f) = 0\) ist). Im Induktionsschritt von \(n\) auf \(n + 1\) liefert die
+Leibniz-Regel~\eqref{eq:leibniz}:
+\[
+  f^m D^{(m)}(f^{n+1})
+  = \sum_{r+s=m} \bigl(f^r D^{(r)}(f^n)\bigr)\bigl(f^s D^{(s)}(f)\bigr)
+  = f^{n+1} \sum_{r+s=m} h_{n,r}\, h_{1,s}.
+\]
+Setzt man \(h_{n+1,m} := \sum_{r+s=m} h_{n,r}\, h_{1,s}\), so hat jeder Summand höchstens den Grad
+\(2r + 2s = 2m\), also gilt \(\deg h_{n+1,m} \le 2m\).
+\end{proof}
+
+Der zweite Hilfssatz sichert das Nichtverschwinden des später konstruierten Stepanow-Hilfspolynoms
+über eine einfache Gradbetrachtung modulo~\(q\).
+
+\begin{lemma}\label{lem:block_inj}
+Sei \(q = 2N + 1\) ungerade, \(f\in\F_q[X]\) ein Polynom vom Grad~\(3\), und seien \(K, L \ge 1\)
+mit \(L + 1 \le N\). Sind \(A_0, \dots, A_{K-1}\) und \(B_0, \dots, B_{K-1}\) Polynome in
+\(\F_q[X]\) mit \(\deg A_i < L\) und \(\deg B_i < L\) für alle \(0 \le i < K\) und gilt
+\[
+  \sum_{i=0}^{K-1} A_i(X)\, X^{qi} + f(X)^N \sum_{i=0}^{K-1} B_i(X)\, X^{qi} = 0,
+\]
+so folgt \(A_i = B_i = 0\) für alle \(0 \le i < K\).
+\end{lemma}
+
+\begin{proof}
+Setze \(U(X) := \sum_{i=0}^{K-1} A_i(X) X^{qi}\) und \(V(X) := \sum_{i=0}^{K-1} B_i(X) X^{qi}\).
+Da \(\deg A_i < L < q\), belegen die Summanden \(A_i(X) X^{qi}\) paarweise disjunkte
+Exponentenblöcke \([qi, qi + L - 1] \subset [qi, q(i + 1) - 1]\). Insbesondere ist der Koeffizient
+von \(X^{qi + j}\) in \(U\) für \(0 \le j < q\) gleich dem Koeffizienten von \(X^j\) in \(A_i\).
+Daher gilt \(U = 0\) genau dann, wenn alle \(A_i = 0\) sind; und falls \(U \neq 0\) ist, liefert
+der führende Term sofort
+\[
+  (\deg U) \bmod q < L.
+\]
+Dieselbe Aussage gilt für \(V\).
+
+Ist \(V = 0\), so folgt \(U = 0\) und damit \(A_i = B_i = 0\) für alle~\(i\). Sei also zur
+Herleitung eines Widerspruchs \(V \neq 0\) angenommen. Dann ist auch \(U = -f^N V \neq 0\), und
+wegen \(\deg f = 3\) erhalten wir \(\deg U = 3N + \deg V\). Schreiben wir \(\deg V = tq + r\) mit
+\(t\in\N\) und \(0 \le r < L\), so ergibt sich aus \(3N = q + (N - 1)\):
+\[
+  \deg U = (t + 1)q + (N - 1 + r).
+\]
+Wegen \(r \le L - 1\) und \(L + 1 \le N\) gilt \(N - 1 + r \le 2N - 3 < 2N + 1 = q\). Folglich ist
+\((\deg U) \bmod q = N - 1 + r \ge N - 1 \ge L\), im Widerspruch zu \((\deg U) \bmod q < L\).
+\end{proof}
+
+\begin{proposition}\label{prop:stepanov_core}
+Sei \(\F_q\) ein endlicher Körper ungerader Ordnung \(q = 2N + 1\), sei \(f\in\F_q[X]\) vom
+Grad~\(3\), und sei \(\sigma\in\F_q\). Bezeichne
+\[
+  S_{\sigma} := \bigl\{x \in \F_q : f(x) \neq 0 \;\text{und}\; f(x)^N = \sigma\bigr\}.
+\]
+Erfüllen ganze Zahlen \(K, L, M \ge 1\) die Bedingungen \(L + 1 \le N\), \(M \le L\) und
+\begin{equation}\label{eq:dim_cond}
+  M(K + L) + M(M - 1) < 2KL,
+\end{equation}
+so gilt
+\[
+  M \cdot \abs{S_{\sigma}} \le q(K + 1).
+\]
+\end{proposition}
+
+\begin{proof}
+Wir betrachten den \(\F_q\)-Vektorraum
+\(\mathcal{V} := (\F_q[X]_{<L})^K \times (\F_q[X]_{<L})^K\) aller Paare
+\((\boldsymbol{A}, \boldsymbol{B}) = \bigl((A_i)_{i=0}^{K-1}, (B_i)_{i=0}^{K-1}\bigr)\) aus je
+\(K\) Polynomen vom Grad echt kleiner als~\(L\); seine Dimension beträgt
+\(\dim_{\F_q}\mathcal{V} = 2KL\). Für jedes \(s\in\N\) definieren wir die lineare Abbildung
+\(T_s \colon (\F_q[X]_{<L})^K \to \F_q[X]\) durch
+\[
+  T_s(\boldsymbol{A}) := \sum_{i=0}^{K-1} D^{(s)}(A_i)(X)\, X^i.
+\]
+Für \(0 \le s < L\) besitzt jeder Summand höchstens den Grad \((L - 1 - s) + (K - 1)\), sodass
+\(\deg T_s(\boldsymbol{A}) \le K + L - s - 2\) gilt.
+
+Seien nun \(h_r := h_{N,r}\in\F_q[X]\) die Polynome aus Lemma~\ref{lem:hasse_clear}\,(ii) mit
+\(\deg h_r \le 2r\) und \(f^r D^{(r)}(f^N) = f^N h_r\). Für jedes \(0 \le m < M\) erklären wir die
+lineare Abbildung \(Q_m \colon \mathcal{V} \to \F_q[X]\) durch
+\[
+  Q_m(\boldsymbol{A}, \boldsymbol{B})
+  := f^m\, T_m(\boldsymbol{A}) + \sum_{r+s=m} \sigma f^s h_r\, T_s(\boldsymbol{B}).
+\]
+Da \(m < M \le L\), hat der erste Term höchstens den Grad \(3m + (K + L - m - 2) = K + L + 2m - 2\),
+und für jedes Paar \((r, s)\) mit \(r + s = m\) hat der zugehörige Summand höchstens den Grad
+\(3s + 2r + (K + L - s - 2) = K + L + 2m - 2\). Insbesondere gilt
+\(\deg Q_m(\boldsymbol{A}, \boldsymbol{B}) < K + L + 2m\) für jedes \(0 \le m < M\). Das System der
+Gleichungen \(Q_m(\boldsymbol{A}, \boldsymbol{B}) = 0\) (\(0 \le m < M\)) ist daher äquivalent zum
+Verschwinden sämtlicher Koeffizienten von \(X^d\) mit \(0 \le d < K + L + 2m\) für alle
+\(0 \le m < M\). Die Gesamtzahl dieser homogenen linearen Gleichungen beträgt
+\[
+  \sum_{m=0}^{M-1} (K + L + 2m) = M(K + L) + M(M - 1) < 2KL = \dim_{\F_q}\mathcal{V}
+\]
+nach~\eqref{eq:dim_cond}. Folglich gibt es ein nichttriviales Paar
+\((\boldsymbol{A}, \boldsymbol{B}) \in \mathcal{V} \setminus \{(0, 0)\}\) mit
+\(Q_m(\boldsymbol{A}, \boldsymbol{B}) = 0\) für alle \(0 \le m < M\).
+
+Mit diesem Paar bilden wir das Hilfspolynom
+\[
+  P(X) := \sum_{i=0}^{K-1} A_i(X)\, X^{qi} + f(X)^N \sum_{i=0}^{K-1} B_i(X)\, X^{qi}.
+\]
+Nach Lemma~\ref{lem:block_inj} ist \(P \neq 0\). Für jedes \(0 \le m < M\) gilt
+\(m < L < N < q\), sodass die Leibniz-Regel~\eqref{eq:leibniz} zusammen mit
+Lemma~\ref{lem:hasse_clear}\,(i) ergibt:
+\[
+  D^{(m)} P(X)
+  = \sum_{i=0}^{K-1} D^{(m)}(A_i)(X)\, X^{qi}
+    + \sum_{r+s=m} D^{(r)}(f^N)(X) \sum_{i=0}^{K-1} D^{(s)}(B_i)(X)\, X^{qi}.
+\]
+Sei nun \(x \in S_{\sigma}\), also \(x\in\F_q\), \(f(x) \neq 0\) und \(f(x)^N = \sigma\). Wegen
+\(x^q = x\) gilt \(x^{qi} = x^i\) für alle~\(i\). Multiplizieren wir \((D^{(m)} P)(x)\) mit
+\(f(x)^m\) und nutzen im zweiten Term \(f(x)^m = f(x)^r f(x)^s\) sowie
+\(f(x)^r (D^{(r)} f^N)(x) = f(x)^N h_r(x) = \sigma h_r(x)\), so erhalten wir
+\[
+  f(x)^m \bigl(D^{(m)} P\bigr)(x)
+  = f(x)^m T_m(\boldsymbol{A})(x) + \sum_{r+s=m} \sigma f(x)^s h_r(x)\, T_s(\boldsymbol{B})(x)
+  = Q_m(\boldsymbol{A}, \boldsymbol{B})(x) = 0.
+\]
+Weil \(f(x) \neq 0\), folgt \((D^{(m)} P)(x) = 0\) für alle \(0 \le m < M\), und das
+Vielfachheitskriterium~\eqref{eq:multcrit} liefert \((X - x)^M \mid P(X)\) für jedes
+\(x \in S_{\sigma}\). Da die Polynome \((X - x)^M\) für verschiedene \(x\in S_{\sigma}\) paarweise
+teilerfremd sind, teilt ihr Produkt das von Null verschiedene Polynom~\(P\), weshalb
+\[
+  M \cdot \abs{S_{\sigma}} \le \deg P.
+\]
+Schließlich hat jede der beiden Blocksummen höchstens den Grad \((L - 1) + q(K - 1)\). Wegen
+\(L - 1 \le N - 2\) gilt \(3N + (L - 1) \le 4N - 2 < 4N + 2 = 2q\), und daher
+\[
+  \deg P \le q(K - 1) + 2q = q(K + 1).
+\]
+Zusammen ergibt sich die behauptete Ungleichung \(M \cdot \abs{S_{\sigma}} \le q(K + 1)\).
+\end{proof}
+
+\begin{proof}[Beweis von Satz~\ref{satz:stepanov}]
+Sei \(E/\F_q\) durch die Weierstraß-Gleichung
+\(y^2 + a_1 xy + a_3 y = x^3 + a_2 x^2 + a_4 x + a_6\) gegeben. Da
+\(\operatorname{char}(\F_q) \neq 2\), liefert quadratische Ergänzung durch die Bijektion
+\(z := 2y + a_1 x + a_3\) (mit Umkehrabbildung \(y = (z - a_1 x - a_3)/2\)) für jedes feste
+\(x\in\F_q\) die äquivalente Gleichung \(z^2 = f(x)\), wobei
+\[
+  f(X) := 4X^3 + b_2 X^2 + 2b_4 X + b_6 \in \F_q[X]
+\]
+mit den üblichen Weierstraß-Größen \(b_2 = a_1^2 + 4a_2\), \(b_4 = 2a_4 + a_1 a_3\) und
+\(b_6 = a_3^2 + 4a_6\) gesetzt ist. Wegen \(4 \neq 0\) in \(\F_q\) ist \(\deg f = 3\); da \(E\)
+elliptisch (also nicht-singulär) ist, entspricht jede Lösung \((x, y)\in\F_q^2\) einem affinen
+Punkt von \(E(\F_q)\).
+
+Schreibe \(q = 2N + 1\). Nach dem Eulerschen Kriterium hat \(z^2 = c\) für \(c\in\F_q\) genau eine
+Lösung für \(c = 0\), genau zwei verschiedene Lösungen \(\pm w\) für \(c \neq 0\) und \(c^N = 1\),
+sowie keine Lösung für \(c \neq 0\) und \(c^N = -1\). Da für jedes \(c\in\F_q^{\times}\) stets
+\((c^N)^2 = c^{q-1} = 1\), also \(c^N \in \{1, -1\}\) (mit \(1 \neq -1\)) gilt, zerfällt \(\F_q\)
+disjunkt in
+\[
+  S_0 := \{x \in \F_q : f(x) = 0\}, \qquad S_+ := S_1, \qquad S_- := S_{-1}.
+\]
+Damit gelten \(\abs{S_0} + \abs{S_+} + \abs{S_-} = q\), \(\abs{S_0} \le \deg f = 3\) sowie, unter
+Einschluss des unendlich fernen Punktes,
+\begin{equation}\label{eq:point_decomp}
+  \#E(\F_q) = 1 + \abs{S_0} + 2\abs{S_+}.
+\end{equation}
+
+Wir wählen nun die Parameter
+\[
+  M := \lfloor\sqrt{q}\rfloor, \qquad K := \Bigl\lfloor\frac{M}{2}\Bigr\rfloor + 3, \qquad L := N - 1.
+\]
+Aus \(q \ge 32 > 25\) folgen \(M \ge 5\) und \(M^2 \le q < (M + 1)^2\). Insbesondere gilt
+\(2M + 3 \le 5M \le M^2 \le 2N + 1\), also \(M \le N - 1 = L\). Für die
+Dimensionsbedingung~\eqref{eq:dim_cond} beachten wir \(2L = q - 3 \ge M^2 - 3\) und unterscheiden
+nach der Parität von~\(M\):
+\begin{itemize}[leftmargin=1.8em,itemsep=0.14ex,topsep=0.3ex]
+  \item Ist \(M = 2k\) (mit \(k \ge 3\)), so ist \(K = k + 3\) und \(6L \ge 12k^2 - 9\), mithin
+        \[
+          2KL - M(K + L) - M(M - 1) = 6L - 6k^2 - 4k \ge 6k^2 - 4k - 9 \ge 33 > 0.
+        \]
+  \item Ist \(M = 2k + 1\) (mit \(k \ge 2\)), so ist \(K = k + 3\) und \(L \ge 2k^2 + 2k - 1\),
+        mithin
+        \[
+          2KL - M(K + L) - M(M - 1) = 5L - 6k^2 - 9k - 3 \ge 4k^2 + k - 8 \ge 10 > 0.
+        \]
+\end{itemize}
+Proposition~\ref{prop:stepanov_core} ist daher für \(\sigma = 1\) und \(\sigma = -1\) anwendbar
+und liefert \(M\abs{S_{\sigma}} \le q(K + 1)\). Wegen \(2K \le M + 6\) und
+\(\sqrt{q} < M + 1 \le 2M\) ergibt sich
+\[
+  2M\abs{S_{\sigma}} \le q(2K + 2) \le q(M + 8) = Mq + 8\sqrt{q}\cdot\sqrt{q} \le Mq + 16M\sqrt{q},
+\]
+und Division durch \(2M > 0\) zeigt
+\[
+  \abs{S_{\sigma}} \le \frac{q}{2} + 8\sqrt{q} \qquad (\sigma \in \{1, -1\}).
+\]
+Mit~\eqref{eq:point_decomp} und \(\abs{S_0} \le 3\) folgt einerseits
+\[
+  \#E(\F_q) - (q + 1) = \abs{S_0} + 2\abs{S_+} - q \le 3 + 2\Bigl(\frac{q}{2} + 8\sqrt{q}\Bigr) - q
+  = 3 + 16\sqrt{q},
+\]
+andererseits über \(\abs{S_+} = q - \abs{S_0} - \abs{S_-}\) ebenso
+\[
+  (q + 1) - \#E(\F_q) = q - \abs{S_0} - 2\abs{S_+} = \abs{S_0} + 2\abs{S_-} - q \le 3 + 16\sqrt{q}.
+\]
+Da \(\sqrt{q} \ge \sqrt{32} > 5\) gilt, ist \(3 < 4\sqrt{q}\) und somit
+\(\abs{q + 1 - \#E(\F_q)} \le 3 + 16\sqrt{q} \le 20\sqrt{q}\).
+\end{proof}
+
+\section{Restklassenkörper und lokale Koeffizientenschranken}\label{sec:lokal}
+
+Um Satz~\ref{satz:stepanov} auf die lokalen Eulerfaktoren der globalen \(L\)-Reihe anwenden zu
+können, verknüpfen wir zunächst die lokalen Restklassenkörper \(k_{\fp} = k(\OKp)\) mit den
+Idealnormen \(\Nm(\fp)\) in \(\OK\).
+
+\begin{proposition}\label{prop:resfield}
+Sei \(K\) ein Zahlkörper vom Grad \(n_K = [K:\Q]\) und \(\fp\in\Spec(\OK)\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.15ex,topsep=0.35ex]
+  \item Die Verknüpfung \(\varphi \colon \OK \hookrightarrow \OKp \twoheadrightarrow k(\OKp)\)
+        induziert einen Ringisomorphismus \(\OK / \fp \simeq k(\OKp)\). Insbesondere gilt
+        \(q_{\fp} = \abs{k(\OKp)} = \Nm(\fp) > 1\).
+  \item Gilt \(\Nm(\fp) > 2^{n_K}\), so hat \(k(\OKp)\) nicht die Charakteristik~\(2\).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Bezeichne \(v_{\fp}\) die multiplikativ geschriebene \(\fp\)-adische Bewertung auf \(\Kp\) mit
+\(\OKp = \{z\in\Kp : v_{\fp}(z) \le 1\}\). Ein Element \(r\in\OK\) liegt genau dann in
+\(\ker\varphi\), wenn sein Bild im maximalen Ideal von \(\OKp\) liegt, also keine Einheit in
+\(\OKp\) ist; dies ist gleichbedeutend mit \(v_{\fp}(r) < 1\) und daher mit \(r\in\fp\). Somit ist
+\(\ker\varphi = \fp\).
+
+Zur Surjektivität sei \(y\in k(\OKp)\) gegeben und \(x\in\OKp\) ein Urbild unter der
+Restklassenprojektion. Da \(K\) dicht in \(\Kp\) liegt, existiert ein \(k\in K\) mit
+\(v_{\fp}(k - x) < 1\). Wegen der ultrametrischen Dreiecksungleichung gilt
+\(v_{\fp}(k) \le \max(v_{\fp}(k - x), v_{\fp}(x)) \le 1\). Daher lässt sich \(k\) als Quotient
+\(k = n/d\) mit \(n, d\in\OK\) und \(d\notin\fp\) schreiben. Weil \(\fp\) maximal in \(\OK\) ist,
+gilt \((d) + \fp = \OK\), also existieren \(c\in\OK\) und \(m\in\fp\) mit \(dc + m = 1\). In \(\Kp\)
+folgt \(nc - k = k(dc - 1) = -km\), und wegen \(v_{\fp}(k)\le 1\) sowie \(v_{\fp}(m) < 1\) ergibt
+sich
+\[
+  v_{\fp}(nc - x) \le \max\bigl(v_{\fp}(nc - k),\, v_{\fp}(k - x)\bigr) < 1.
+\]
+Damit liegt das Bild von \(nc - x\) im maximalen Ideal von \(\OKp\), also \(\varphi(nc) = y\). Der
+Homomorphiesatz liefert \(\OK/\fp \simeq k(\OKp)\), und damit \(q_{\fp} = \abs{\OK/\fp} = \Nm(\fp) > 1\).
+
+(ii) Wäre \(\operatorname{char}(k(\OKp)) = 2\), so läge \(2\in\ker\varphi = \fp\), also
+\(\fp \mid (2)\) als Ideale in \(\OK\). Anwendung der Absolutnorm ergäbe
+\(\Nm(\fp) \mid \Nm((2)) = 2^{n_K}\), im Widerspruch zu \(\Nm(\fp) > 2^{n_K}\).
+\end{proof}
+
+An den endlich vielen Stellen mit \(\Nm(\fp) \le 2^{n_K}\) oder \(\Nm(\fp) < 32\) steht
+Satz~\ref{satz:stepanov} nicht zur Verfügung; hier genügt eine charakteristikfreie triviale
+Punktschranke.
+
+\begin{lemma}\label{lem:triv_points}
+Sei \(F\) ein endlicher Körper beliebiger Charakteristik mit \(q = \abs{F}\) Elementen und \(W\)
+eine affine Weierstraß-Kurve über \(F\). Dann gilt
+\[
+  1 \le \#W(F) \le 2q + 1,
+\]
+und folglich \(\abs{q + 1 - \#W(F)} \le q\).
+\end{lemma}
+
+\begin{proof}
+Der unendlich ferne Punkt liefert die untere Schranke \(\#W(F) \ge 1\). Für jedes feste \(x\in F\)
+ist die Weierstraß-Gleichung in \(y\) ein normiertes Polynom
+\(Q_x(Y) = Y^2 + (a_1 x + a_3)Y - (x^3 + a_2 x^2 + a_4 x + a_6) \in F[Y]\) vom Grad~\(2\) und
+besitzt daher höchstens zwei Nullstellen \(y\in F\). Summiert über alle \(q\) Werte von~\(x\) und
+zuzüglich des unendlich fernen Punktes folgt \(\#W(F) \le 2q + 1\). Die Abschätzung
+\(\abs{q + 1 - \#W(F)} \le q\) liest man hieraus direkt ab.
+\end{proof}
+
+Für Stellen guter Reduktion ergibt das Produkt \((1 - aT + qT^2)\sum_{k=0}^{\infty} c_k T^k = 1\)
+die lineare Zweischritt-Rekursion
+\begin{equation}\label{eq:recurrence}
+  c_0 = 1, \qquad c_1 = a, \qquad c_{m+2} = a\, c_{m+1} - q\, c_m \quad (m \ge 0).
+\end{equation}
+
+\newpage
+\begin{lemma}\label{lem:quad_bounds}
+Sei \(q \ge 2\) eine ganze Zahl, \(a\in\Z\) und \(\sum_{k=0}^{\infty} c_k T^k = (1 - aT + qT^2)^{-1}\).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.1em,itemsep=0.15ex,topsep=0.35ex]
+  \item Gilt \(\abs{a} \le q\), so existiert eine reelle Zahl \(r\in [0, q)\) mit
+        \[
+          \abs{c_k} \le (k + 1)\, r^k \qquad \text{für alle } k\in\N.
+        \]
+  \item Gilt \(\abs{a} \le 20\sqrt{q}\), so gilt
+        \[
+          \abs{c_k} \le (21\sqrt{q})^k \qquad \text{für alle } k\in\N.
+        \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Seien \(\alpha, \beta\in\C\) die Wurzeln des quadratischen Polynoms \(T^2 - aT + q = 0\), also
+\(\alpha + \beta = a\) und \(\alpha\beta = q\).
+\begin{itemize}[leftmargin=1.8em,itemsep=0.12ex,topsep=0.25ex]
+  \item Falls \(a^2 \le 4q\), setzen wir \(s := \sqrt{4q - a^2}\) und
+        \(\alpha, \beta := \frac{1}{2}(a \pm i s)\). Dann ist
+        \(\abs{\alpha}^2 = \abs{\beta}^2 = q < q^2\), also \(\abs{\alpha} = \abs{\beta} < q\).
+  \item Falls \(a^2 > 4q\), setzen wir \(s := \sqrt{a^2 - 4q} \ge 0\). Wegen
+        \(s^2 = a^2 - 4q < a^2 \le q^2\) gilt \(s < q\), und die reellen Wurzeln
+        \(\alpha, \beta := \frac{1}{2}(a \pm s)\) erfüllen
+        \(\abs{\alpha}, \abs{\beta} \le \frac{1}{2}(\abs{a} + s) < \frac{1}{2}(q + q) = q\).
+\end{itemize}
+Damit erfüllt \(r := \max(\abs{\alpha}, \abs{\beta})\) die Ungleichung \(0 \le r < q\). Durch
+Zweischritt-Induktion nach \(k\) verifiziert man anhand von~\eqref{eq:recurrence} unmittelbar die
+Darstellung
+\[
+  c_k = \sum_{j=0}^{k} \alpha^j \beta^{k-j},
+\]
+denn für \(k = 0\) ergibt sich \(1\), für \(k = 1\) ergibt sich \(\alpha + \beta = a\), und im
+Induktionsschritt gilt
+\[
+  (\alpha + \beta)\sum_{j=0}^{m+1}\alpha^j\beta^{m+1-j} - \alpha\beta\sum_{j=0}^{m}\alpha^j\beta^{m-j}
+  = \alpha^{m+2} + \sum_{j=0}^{m+1}\alpha^j\beta^{m+2-j}
+  = \sum_{j=0}^{m+2}\alpha^j\beta^{m+2-j}.
+\]
+Die Dreiecksungleichung liefert schließlich
+\(\abs{c_k} \le \sum_{j=0}^{k} \abs{\alpha}^j \abs{\beta}^{k-j} \le (k + 1)\, r^k\).
+
+(ii) Wir führen wiederum Zweischritt-Induktion nach \(k\). Für \(k = 0\) ist \(\abs{c_0} = 1\), für
+\(k = 1\) ist \(\abs{c_1} = \abs{a} \le 20\sqrt{q} \le 21\sqrt{q}\). Im Schritt \(k = m + 2\)
+ergibt~\eqref{eq:recurrence}
+\begin{align*}
+  \abs{c_{m+2}}
+  &\le \abs{a}\,\abs{c_{m+1}} + q\,\abs{c_m} \\
+  &\le 20\sqrt{q}\,(21\sqrt{q})^{m+1} + q\,(21\sqrt{q})^m \\
+  &= 421\, q\, (21\sqrt{q})^m
+   \le 441\, q\, (21\sqrt{q})^m
+   = (21\sqrt{q})^{m+2}. \qedhere
+\end{align*}
+\end{proof}
+
+An Stellen schlechter Reduktion liest man aus~\eqref{eq:localpoly} direkt ab, dass
+\(c_{\fp,k} = 1\) (zerfallend multiplikativ), \(c_{\fp,k} = (-1)^k\) (nicht zerfallend
+multiplikativ) bzw.\ \(c_{\fp,k} = \delta_{k,0}\) (additiv) gilt, in jedem Fall also
+\(\abs{c_{\fp,k}} \le 1\) für alle \(k\in\N\). Daraus folgt sofort die Konvergenz jedes einzelnen
+lokalen Faktors oberhalb \(\operatorname{Re}(s) = 1\).
+
+\begin{folgerung}\label{folg:local_summable}
+Für jedes Primideal \(\fp\in\Spec(\OK)\) und jede reelle Zahl \(\sigma > 1\) konvergiert die
+lokale Dirichlet-Reihe absolut:
+\[
+  \sum_{n=1}^{\infty} \frac{\abs{f_{\fp}(n)}}{n^{\sigma}} < \infty.
+\]
+\end{folgerung}
+
+\begin{proof}
+Bei guter Reduktion liefern Lemma~\ref{lem:triv_points} und Lemma~\ref{lem:quad_bounds}\,(i) eine
+Zahl \(r_{\fp}\in [0, q_{\fp})\) mit \(\abs{c_{\fp,k}} \le (k + 1)\, r_{\fp}^k\); bei schlechter
+Reduktion gilt dasselbe mit \(r_{\fp} := 1 < q_{\fp}\) wegen \(\abs{c_{\fp,k}} \le 1\). Da
+\(\sigma > 1\) und \(q_{\fp} > 1\), ist \(t := r_{\fp} / q_{\fp}^{\sigma} \in [0, 1)\), und es
+folgt
+\[
+  \sum_{n=1}^{\infty} \frac{\abs{f_{\fp}(n)}}{n^{\sigma}}
+  = \sum_{k=0}^{\infty} \frac{\abs{c_{\fp,k}}}{q_{\fp}^{k\sigma}}
+  \le \sum_{k=0}^{\infty} (k + 1)\, t^k < \infty. \qedhere
+\]
+\end{proof}
+
+\section{Globaler Eulerprodukt-Vergleich und Beweis von Satz~\ref{satz:main}}\label{sec:global}
+
+Für jedes \(\fp\in\Spec(\OK)\) bezeichne \(z_{\fp}\colon\N\to\N\) den lokalen Faktor der
+Dedekindschen Zetafunktion von \(K\), definiert durch \(z_{\fp}(\Nm(\fp)^k) := 1\) für \(k\in\N\)
+und \(z_{\fp}(n) := 0\) sonst. Weiter bezeichne
+\[
+  I_K(m) := \#\bigl\{I \triangleleft \OK : \Nm(I) = m\bigr\}
+\]
+die Anzahl der ganzen Ideale in \(\OK\) der Norm~\(m\).
+
+\begin{proposition}\label{prop:smooth}
+Für jede endliche Teilmenge \(F\subset\Spec(\OK)\) und jedes \(m \ge 1\) gilt
+\[
+  \Bigl(\mathop{*}_{\fp\in F} z_{\fp}\Bigr)(m)
+  \le \#\bigl\{I\triangleleft\OK : \Nm(I) = m \text{ und } \forall\fp\in\Spec(\OK),\ \fp\mid I \Rightarrow \fp\in F\bigr\}
+  \le I_K(m).
+\]
+\end{proposition}
+
+\begin{proof}
+Bezeichne \(\mathcal{I}_F(m)\) die Menge der \(F\)-glatten Ideale der Norm~\(m\) auf der rechten
+Seite; die zweite Ungleichung ist trivial. Die erste zeigen wir durch Induktion über die endliche
+Menge~\(F\). Für \(F = \emptyset\) ist das leere Faltungsprodukt gleich \(\delta_{m,1}\), und für
+\(m = 1\) liegt \(\OK\) in \(\mathcal{I}_{\emptyset}(1)\).
+
+Sei nun \(\fp\notin F\) und die Aussage für~\(F\) bereits bewiesen. Nach Definition der
+Dirichlet-Faltung gilt
+\[
+  \Bigl(z_{\fp} \ast \mathop{*}_{\fq\in F} z_{\fq}\Bigr)(m)
+  = \sum_{\substack{d_1 d_2 = m \\ d_1 = \Nm(\fp)^k}} \Bigl(\mathop{*}_{\fq\in F} z_{\fq}\Bigr)(d_2).
+\]
+Zu jedem Paar \((d_1, d_2)\) mit \(d_1 d_2 = m\) und \(d_1 = \Nm(\fp)^k\) (wobei \(k\) wegen
+\(\Nm(\fp) > 1\) eindeutig bestimmt ist) definieren wir die Menge
+\[
+  \mathcal{T}(d_1, d_2) := \bigl\{\fp^k J : J \in \mathcal{I}_F(d_2)\bigr\}.
+\]
+Weil \(\OK\) ein Dedekindring ist, ist die Idealmultiplikation \(J \mapsto \fp^k J\) kürzbar, also
+injektiv, und die Induktionsannahme liefert
+\[
+  \Bigl(\mathop{*}_{\fq\in F} z_{\fq}\Bigr)(d_2) \le \#\mathcal{I}_F(d_2) = \#\mathcal{T}(d_1, d_2).
+\]
+Zudem liegt jedes \(\fp^k J \in \mathcal{T}(d_1, d_2)\) in \(\mathcal{I}_{F\cup\{\fp\}}(m)\), denn
+\(\Nm(\fp^k J) = \Nm(\fp)^k \Nm(J) = d_1 d_2 = m\) und jeder Primidealteiler von \(\fp^k J\) teilt
+entweder \(\fp\) (und ist dann gleich \(\fp\)) oder \(J\) (und liegt dann in~\(F\)). Schließlich sind die Mengen \(\mathcal{T}(d_1, d_2)\) und \(\mathcal{T}(d_1', d_2')\) für
+verschiedene Teilerpaare \((d_1, d_2) \neq (d_1', d_2')\) paarweise disjunkt: Aus
+\(\fp^{k_1} J_1 = \fp^{k_2} J_2\) mit \(J_1\in\mathcal{I}_F(d_2)\) und \(J_2\in\mathcal{I}_F(d_2')\)
+(die wegen \(\fp\notin F\) beide nicht durch \(\fp\) teilbar sind) folgt nach Wegkürzen von
+\(\fp^{\min(k_1,k_2)}\) notwendig \(k_1 = k_2\), also \(d_1 = \Nm(\fp)^{k_1} = \Nm(\fp)^{k_2} = d_1'\)
+und wegen \(d_1 d_2 = m = d_1' d_2'\) auch \(d_2 = d_2'\). Summieren über die disjunkte Vereinigung ergibt
+\[
+  \Bigl(\mathop{*}_{\fq\in F\cup\{\fp\}} z_{\fq}\Bigr)(m)
+  \le \sum_{(d_1, d_2)} \#\mathcal{T}(d_1, d_2)
+  = \#\Bigl(\bigcup_{(d_1, d_2)} \mathcal{T}(d_1, d_2)\Bigr)
+  \le \#\mathcal{I}_{F\cup\{\fp\}}(m). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:weighted_ideal}
+Für jeden Zahlkörper \(K\) und alle reellen Zahlen \(d, \sigma\) mit \(\sigma - d > 1\) konvergiert
+die gewichtete Idealreihe
+\[
+  \sum_{m=1}^{\infty} \frac{m^d\, I_K(m)}{m^{\sigma}} = \sum_{m=1}^{\infty} \frac{I_K(m)}{m^{\sigma - d}} < \infty.
+\]
+\end{lemma}
+
+\begin{proof}
+Nach der Dedekind--Weber-Idealasymptotik gilt
+\[
+  \lim_{x\to\infty} \frac{1}{x} \sum_{m=1}^{\lfloor x\rfloor} I_K(m) = \kappa_K,
+\]
+wobei \(\kappa_K > 0\) das Residuum der Dedekindschen Zetafunktion \(\zeta_K(s)\) bei \(s = 1\)
+bezeichnet. Insbesondere wachsen die Partialsummen \(A(x) := \sum_{m=1}^{\lfloor x\rfloor} I_K(m)\)
+höchstens linear, \(A(x) = O(x)\). Setzen wir \(s := \sigma - d > 1\), so liefert partielle
+Summation für jedes \(N \ge 1\):
+\[
+  \sum_{m=1}^{N} \frac{I_K(m)}{m^s}
+  = \frac{A(N)}{N^s} + s \int_{1}^{N} \frac{A(t)}{t^{s+1}}\,\mathrm{d}t
+  \ll N^{1 - s} + \int_{1}^{N} \frac{\mathrm{d}t}{t^s},
+\]
+was wegen \(s > 1\) für \(N\to\infty\) beschränkt bleibt. Da alle Summanden nichtnegativ sind,
+konvergiert die Reihe.
+\end{proof}
+
+Wir sind nun in der Lage, den Hauptsatz zu beweisen.
+
+\begin{proof}[Beweis von Satz~\ref{satz:main}]
+Sei \(\sigma > \tfrac{3}{2}\) beliebig. Es genügt nachzuweisen, dass
+\(\sum_{n=1}^{\infty} \abs{a_n}\, n^{-\sigma} < \infty\). Setze
+\[
+  \varepsilon := \frac{\sigma - 3/2}{2} > 0, \qquad d := \frac{1}{2} + \varepsilon.
+\]
+Dann gelten \(\sigma > 1\) und \(\sigma - d = \frac{1}{2}(\sigma + \tfrac{1}{2}) > 1\). Wegen
+\(\lim_{n\to\infty} n^{\varepsilon} = \infty\) existiert eine natürliche Zahl \(B\) derart, dass
+für alle \(n \ge B\) gleichzeitig
+\[
+  n^{\varepsilon} \ge 21, \qquad n \ge 32 \qquad \text{und} \qquad n > 2^{n_K}
+\]
+erfüllt sind. Da es in \(\OK\) nur endlich viele Ideale mit Norm kleiner als~\(B\) gibt, ist die
+Menge
+\[
+  S_0 := \bigl\{\fp\in\Spec(\OK) : \Nm(\fp) < B\bigr\}
+\]
+endlich.
+
+\emph{Schritt 1: Endlicher Kopf \(S_0\).}
+Definiere die nichtnegative arithmetische Funktion
+\(H := \mathop{*}_{\fp\in S_0} \abs{f_{\fp}}\) (mit \(H(n) = \delta_{n,1}\) für \(S_0 = \emptyset\)).
+Nach Folgerung~\ref{folg:local_summable} ist \(\sum_{n=1}^{\infty} \abs{f_{\fp}(n)}\, n^{-\sigma}\)
+für jedes \(\fp\in S_0\) konvergent. Weil das Dirichlet-Faltungsprodukt zweier absolut konvergenter
+Dirichlet-Reihen wieder absolut konvergiert, folgt durch Induktion über \(S_0\):
+\[
+  \sum_{n=1}^{\infty} \frac{H(n)}{n^{\sigma}} < \infty
+  \qquad\text{und}\qquad
+  \abs{\Bigl(\mathop{*}_{\fp\in S_0} f_{\fp}\Bigr)(m)} \le H(m)
+  \quad \text{für alle } m \ge 1.
+\]
+
+\emph{Schritt 2: Lokale Schranke für große Primideale \(\fp \notin S_0\).}
+Sei \(\fp\in\Spec(\OK)\setminus S_0\), also \(q_{\fp} = \Nm(\fp) \ge B\) nach
+Proposition~\ref{prop:resfield}\,(i). Dann gelten \(\operatorname{char}(k_{\fp}) \neq 2\) (nach
+Proposition~\ref{prop:resfield}\,(ii)), \(q_{\fp} \ge 32\) und \(q_{\fp}^{\varepsilon} \ge 21\).
+Bei guter Reduktion liefert Satz~\ref{satz:stepanov} die Abschätzung
+\(\abs{a_{\fp}} \le 20\sqrt{q_{\fp}}\), und Lemma~\ref{lem:quad_bounds}\,(ii) ergibt für jedes
+\(k\in\N\):
+\[
+  \abs{c_{\fp,k}} \le \bigl(21\sqrt{q_{\fp}}\bigr)^k
+  \le \bigl(q_{\fp}^{\varepsilon}\, q_{\fp}^{1/2}\bigr)^k
+  = \bigl(q_{\fp}^k\bigr)^d.
+\]
+Bei schlechter Reduktion gilt wegen \(q_{\fp} \ge 2\) und \(d > 0\) erst recht
+\(\abs{c_{\fp,k}} \le 1 \le (q_{\fp}^k)^d\). Folglich erfüllt jedes \(\fp\notin S_0\) für alle
+\(n\in\N\) die punktweise Abschätzung
+\begin{equation}\label{eq:tail_pointwise}
+  \abs{f_{\fp}(n)} \le n^d\, z_{\fp}(n).
+\end{equation}
+
+\emph{Schritt 3: Gleichmäßige Majorante für das Restprodukt.}
+Sei \(F\subset\Spec(\OK)\setminus S_0\) eine beliebige endliche Teilmenge. Weil
+\(n \mapsto n^d\) vollständig multiplikativ ist (\((d_1 d_2)^d = d_1^d d_2^d\)), vererbt
+sich~\eqref{eq:tail_pointwise} durch Induktion über \(F\) auf die Dirichlet-Faltung: Für jedes
+\(m \ge 1\) gilt
+\[
+  \abs{\Bigl(\mathop{*}_{\fp\in F} f_{\fp}\Bigr)(m)}
+  \le m^d \Bigl(\mathop{*}_{\fp\in F} z_{\fp}\Bigr)(m)
+  \le m^d\, I_K(m) =: T(m),
+\]
+wobei im zweiten Schritt Proposition~\ref{prop:smooth} angewandt wurde. Entscheidend ist, dass die
+Majorante \(T(m)\) nicht von \(F\) abhängt; nach Lemma~\ref{lem:weighted_ideal} konvergiert
+\(\sum_{m=1}^{\infty} T(m)\, m^{-\sigma} < \infty\).
+
+\emph{Schritt 4: Globale Abschätzung.}
+Sei nun \(n \ge 1\) fest. Da das Eulerprodukt~\eqref{eq:global_lseries} punktweise stationär ist,
+existiert eine endliche Teilmenge \(S\subset\Spec(\OK)\) mit \(S \supseteq S_0\) derart, dass
+\[
+  a_n = \Bigl(\mathop{*}_{\fp\in S} f_{\fp}\Bigr)(n)
+      = \Bigl[\Bigl(\mathop{*}_{\fp\in S_0} f_{\fp}\Bigr) \ast
+        \Bigl(\mathop{*}_{\fp\in S\setminus S_0} f_{\fp}\Bigr)\Bigr](n).
+\]
+Mit Schritt~1 und Schritt~3 (für \(F = S \setminus S_0\)) folgt durch die Dreiecksungleichung
+\[
+  \abs{a_n}
+  \le \sum_{uv = n} \abs{\Bigl(\mathop{*}_{\fp\in S_0} f_{\fp}\Bigr)(u)}
+      \cdot \abs{\Bigl(\mathop{*}_{\fp\in S\setminus S_0} f_{\fp}\Bigr)(v)}
+  \le \sum_{uv = n} H(u)\, T(v) = (H \ast T)(n).
+\]
+Diese Abschätzung gilt für jedes \(n \ge 1\) mit derselben, von \(n\) unabhängigen Majorante
+\(H \ast T\). Da sowohl \(\sum_{n=1}^{\infty} H(n)\, n^{-\sigma}\) als auch
+\(\sum_{n=1}^{\infty} T(n)\, n^{-\sigma}\) konvergieren (mit nichtnegativen Gliedern), konvergiert
+auch ihr Cauchy--Dirichlet-Produkt \(\sum_{n=1}^{\infty} (H \ast T)(n)\, n^{-\sigma}\), und das
+Majorantenkriterium liefert \(\sum_{n=1}^{\infty} \abs{a_n}\, n^{-\sigma} < \infty\). Da
+\(\sigma > \tfrac{3}{2}\) beliebig war, ist \(\sabs(L(E/K,s)) \le \tfrac{3}{2}\).
+\end{proof}
+
+\begin{proof}[Beweis von Folgerung~\ref{folg:steps}]
+Teil~(i) ist unmittelbar Satz~\ref{satz:main}. Aus \(\sabs(L(E/K,s)) \le \tfrac{3}{2} < 2\) folgt
+Teil~(ii), und aus \(\sabs(L(E/K,s)) \le \tfrac{3}{2} < 3 = \operatorname{Re}(3)\) folgt die
+absolute Summierbarkeit der Dirichlet-Reihe bei \(s = 3\), also Teil~(iii).
+\end{proof}
+
+\begin{bemerkung}
+Die Konstanten \(20\), \(21\) und \(32\) in Satz~\ref{satz:stepanov} und
+Lemma~\ref{lem:quad_bounds}\,(ii) sind bewusst großzügig gewählt, um die elementare Fallunterscheidung
+für \(M = \lfloor\sqrt{q}\rfloor\) möglichst kurz zu halten. Eine Verschärfung dieser Konstanten
+hätte auf das Endergebnis \(\sabs(L(E/K,s)) \le \tfrac{3}{2}\) keinerlei Einfluss.
+\end{bemerkung}
+
+\section{Formalisierung in Lean~4}\label{sec:lean}
+
+Der in den Abschnitten~\ref{sec:stepanov} bis~\ref{sec:global} dargestellte Beweis wurde vollständig
+in Lean~4 auf Basis von Mathlib~4 formalisiert und im öffentlichen Projekt
+\texttt{lefttosolve2/open-math-agents} ohne \texttt{sorry} und ausschließlich auf den
+Standardaxiomen (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) maschinell
+geprüft, akzeptiert und am 8.~Dezember 2026 in den Hauptzweig übernommen. Alle drei
+Einreichungen beruhen auf demselben Beweiskern (Satz~\ref{satz:stepanov} und Satz~\ref{satz:main})
+und schließen jeweils eine der drei in Folgerung~\ref{folg:steps} genannten Hypothesen ab:
+\begin{itemize}[leftmargin=1.8em,itemsep=0.14ex,topsep=0.3ex]
+  \item \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R3.H1.R2.H1.R2.H2.R1.H1}\\
+        (Folgerung~\ref{folg:steps}\,(i), Reduktion PR~\#159808, Beweis PR~\#224541~\cite{oma_pr224541});
+  \item \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R2.H2.R4.H3.R3.H1}\\
+        (Folgerung~\ref{folg:steps}\,(ii), Reduktion PR~\#156983, Beweis PR~\#224537~\cite{oma_pr224537});
+  \item \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R3.H1.R3.H4.R1.H2.R1.H1}\\
+        (Folgerung~\ref{folg:steps}\,(iii), Reduktion PR~\#160459, Beweis PR~\#224548~\cite{oma_pr224548}).
+\end{itemize}
+Die drei akzeptierten Lean-4-Dateien liegen dem lokalen Manuskriptverzeichnis bei und lassen sich
+in der zugehörigen \texttt{formal-conjectures}-Umgebung unmittelbar nachprüfen.
+
+\medskip
+{\small
+\begin{thebibliography}{10}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{fc_bsd} The Formal Conjectures Authors.
+\emph{FormalConjectures/Millennium/BSD.lean} (The Birch and Swinnerton-Dyer Conjecture),
+Commit \texttt{9097e2f90e66d2f6244209cb1c07f7120d17ec53}, 2026.
+\href{https://github.com/google-deepmind/formal-conjectures}{github.com/google-deepmind/formal-conjectures}.
+\bibitem{fc_hw} The Formal Conjectures Authors.
+\emph{FormalConjectures/Wikipedia/HasseWeil.lean} (The Hasse--Weil conjecture for elliptic curves),
+Commit \texttt{9097e2f90e66d2f6244209cb1c07f7120d17ec53}, 2026.
+\href{https://github.com/google-deepmind/formal-conjectures}{github.com/google-deepmind/formal-conjectures}.
+\bibitem{oma_pr224537} Dr.Jo (\texttt{@granaria}).
+\emph{Proof submission for \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R2.H2.R4.H3.R3.H1}},
+Pull-Request~\#224537 (akzeptiert und zusammengeführt am 8.~Dezember 2026; Reduktion PR~\#156983 von \texttt{@kasugan0-haruka}).
+\href{https://github.com/lefttosolve2/open-math-agents/pull/224537}{github.com/lefttosolve2/open-math-agents/pull/224537}.
+\bibitem{oma_pr224541} Dr.Jo (\texttt{@granaria}).
+\emph{Proof submission for \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R3.H1.R2.H1.R2.H2.R1.H1}},
+Pull-Request~\#224541 (akzeptiert und zusammengeführt am 8.~Dezember 2026; Reduktion PR~\#159808 von \texttt{@romius}).
+\href{https://github.com/lefttosolve2/open-math-agents/pull/224541}{github.com/lefttosolve2/open-math-agents/pull/224541}.
+\bibitem{oma_pr224548} Dr.Jo (\texttt{@granaria}).
+\emph{Proof submission for \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R3.H1.R3.H4.R1.H2.R1.H1}},
+Pull-Request~\#224548 (akzeptiert und zusammengeführt am 8.~Dezember 2026; Reduktion PR~\#160459 von \texttt{@CrimsonSithria}).
+\href{https://github.com/lefttosolve2/open-math-agents/pull/224548}{github.com/lefttosolve2/open-math-agents/pull/224548}.
+\bibitem{drjo_h1} Dr.Jo.
+\emph{Endliche Verschwindungsordnung meromorpher Fortsetzungen der Hasse--Weil-\(L\)-Funktion über Zahlkörpern ohne Hasse-Schranke},
+Erste Fassung vom 7.~Dezember 2026, Zenodo, DOI~\href{https://doi.org/10.5281/zenodo.24947077}{\texttt{10.5281/zenodo.24947077}}.
+\bibitem{tate1966} J.~Tate.
+\emph{On the conjectures of Birch and Swinnerton-Dyer and a geometric analog}.
+Séminaire Bourbaki, Vol.~9, Exp.~No.~306 (1966), S.~415--440 (zitiert nach~\cite{fc_bsd,fc_hw}: Conjecture~(A) und S.~416).
+\bibitem{dd2010} T.~Dokchitser und V.~Dokchitser.
+\emph{On the Birch--Swinnerton-Dyer quotients modulo squares}.
+Annals of Mathematics~172 (2010), S.~567--596 (zitiert nach~\cite{fc_bsd}: Conjecture~2.1~(1)).
+\bibitem{gross2011} B.~H.~Gross.
+\emph{Lectures on the conjecture of Birch and Swinnerton-Dyer}.
+Arithmetic of \(L\)-functions, IAS/Park City Math.\ Ser.~18, AMS (2011), S.~169--209 (zitiert nach~\cite{fc_hw}: Lecture~2, \S\,1).
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Elementarer Beweis der Konvergenzabszisse der Hasse--Weil-\(L\)-Reihe elliptischer Kurven über Zahlkörpern mittels der Stepanow-Methode\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Erste Fassung vom 8.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc · Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

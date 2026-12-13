@@ -1,0 +1,390 @@
+\section{Numerical experiments}\label{sec:num}
+
+All computations were done in Python 3.12.16 with NumPy 2.5.5 and SciPy
+1.18.1; the linear programmes are solved by the dual simplex method of
+HiGHS through the SciPy function \texttt{linprog}. The programmes and the seeds
+are part of the supplementary files. The results below are single
+simulation studies with one model family. They illustrate the statements of Sections~\ref{sec:gn} and~\ref{sec:second}; they prove nothing beyond the data sets used.
+
+\paragraph{Model.} We use the constant-velocity model with sampling
+interval one,
+\[
+\A=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad \C=\begin{pmatrix}1&0\end{pmatrix},\qquad
+\bm{Q}=\operatorname{Cov}\bm{w}_k=q\begin{pmatrix}1/3&1/2\\1/2&1\end{pmatrix},\qquad
+R=\operatorname{Var}v_k=1,
+\]
+with $\x_0=\xh_0=\bm{0}$, so $p=n=2$. The sequences $(\bm{w}_k)$ and $(v_k)$ are independent of each other, and
+each consists of independent, identically distributed variables with mean
+zero and the covariances above. They are either Gaussian or, in the second
+case, generated from independent variables that are uniformly distributed
+on $[-\sqrt3,\sqrt3]$: $v_k$ is such a variable and $\bm{w}_k$ is the
+Cholesky factor of $\bm{Q}$ applied to a vector of two of them. The
+stationary variance below uses only the first and second moments. Three gains are
+compared: the stationary gain from the Riccati equation with the true
+covariances, the least-squares gain minimising $\sum_k e_k(\K)^2$, and the
+minimax gain of \eqref{eq:minimax}. For a stabilising gain $\K$ the
+stationary variance of the innovations is $\C\bm{P}_{\K}\C\T+1$, where
+$\bm{P}_{\K}$ solves the Lyapunov equation
+$\bm{P}=\bm{A}_{\K}\bm{P}\bm{A}_{\K}\T+\operatorname{Cov}\bm{w}_k+\K\K\T$.
+We report the square root of this variance relative to its minimum, which
+is attained by the Riccati gain. This quantity is exact for the model and
+involves no further simulation. It measures how well a gain predicts in
+the stationary regime, in the mean-square sense; it is not a measure of the
+accuracy with which a gain estimates the Riccati gain.
+
+\paragraph{Globalisation.} Far from a solution the full Gauss--Newton step
+can increase $\varphi$. In the computations the step is restricted to
+$\norm{\dd}_\infty\le\Delta$, which keeps the subproblem a linear
+programme; $\Delta$ is replaced by $\tfrac12\min(\Delta,\norm{\dd}_\infty)$
+when the actual decrease $\varphi(\tht)-\varphi(\tht+\dd)$ is less than one
+tenth of the decrease predicted by the linearisation,
+$\operatorname{pred}=\varphi(\tht)-\norm{\F(\tht)+\J(\tht)\dd}$, and doubled after a step on the boundary whose actual
+decrease is at least three quarters of the predicted one. A step is taken
+only if the actual decrease is at least one tenth of the predicted one.
+The iteration stops when $\operatorname{pred}\le10^{-12}\max(1,\varphi)$,
+when $\norm{\dd}_\infty\le10^{-12}$, when $\Delta$ falls below $10^{-14}$,
+and after $200$ linear programmes at the latest. The first test indicates that $\dd=\bm{0}$ nearly minimises the linearised
+problem, that is, that the iterate is nearly a stationary point of
+$\varphi$; so does the second when the step does not lie on the boundary of
+the trust region. The third test was never met in the runs of
+Sections~\ref{sec:num0} to~\ref{sec:num4}; the smallest radius that occurred
+was $8.9\cdot10^{-8}$ (supplementary programme \texttt{stop\_check.py}). If
+the step respects the bound exactly, the test cannot be met: $\Delta$ is
+reduced only after a rejected step, whose length exceeds $10^{-12}$, to half
+the smaller of $\Delta$ and that length, so $\Delta$ stays above
+$5\cdot10^{-13}$. The solver respects the bound only up to its feasibility
+tolerance, however: in $4$ of the $42\,291$ linear programmes of these runs
+$\norm{\dd}_\infty$ exceeded $\Delta$, by at most $8.1\cdot10^{-8}$. The
+test is therefore kept as a safeguard. A stop at the limit indicates nothing. Every linear programme is counted, whether its
+step is accepted or rejected. The \emph{iteration count} of a run, also
+called its number of steps, is the number of linear programmes solved minus
+one, the last programme being the one at which a stopping test is met; it
+equals the number of accepted steps when no step is rejected. When the bound is inactive and
+the step is accepted, the step is that of Section~\ref{sec:gn}. The safeguard is
+standard and is not analysed here; Theorem~\ref{thm:conv} concerns the
+iteration without it, and all iteration counts below are counts of the
+safeguarded method. All runs start from $\K_0=(0.5,\,0.1)\T$ with $\Delta=0.5$.
+
+\subsection{One data set}\label{sec:num0}
+
+For $q=1$, $N=200$ and Gaussian disturbances (seed 2), the iteration stops after seven steps (Table~\ref{tab:iter}); the bound was
+never active, so in this run every step is a pure Gauss--Newton step. The solution has the three
+extremal indices $k=9,19,59$ with signs $-,-,+$, and the certificate of
+Proposition~\ref{prop:cert} gives $\gamma_E=0.214$ in the maximum norm of
+the parameter space. The errors of the last steps, $7.6\cdot10^{-3}$,
+$7.9\cdot10^{-5}$, $2.0\cdot10^{-8}$, show the quadratic rate. A general
+sequential quadratic programming code (SLSQP in SciPy, the \emph{reference solver} below) applied to the
+equivalent problem $\min t$ subject to $-t\le e_k(\K)\le t$ returns the
+same gain to eleven digits. Figure~\ref{fig:plane} shows the level lines of
+$\varphi$ and the iterates.
+
+\begin{table}[ht]
+\centering
+\caption{Gauss--Newton iteration for one data set ($q=1$, $N=200$).
+$\K^{*}$ is the final iterate.}\label{tab:iter}
+\begin{tabular}{rlllc}
+\toprule
+$j$ & $\varphi(\K_j)$ & $\norm{\K_j-\K^{*}}_\infty$ & $\norm{\dd_j}_\infty$ & bound active\\
+\midrule
+\tableinput{code/tables/iteration.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{The three gains for the data set of Table~\ref{tab:iter}. ``rel.\
+std'' is the exact stationary standard deviation of the innovations
+relative to the optimum; $\rho$ is the spectral radius of
+$\A-\K\C$.}\label{tab:gains}
+\begin{tabular}{lcccccc}
+\toprule
+gain & $K_1$ & $K_2$ & $\max_k\abs{e_k}$ & r.m.s.\ $e_k$ & rel.\ std & $\rho$\\
+\midrule
+\tableinput{code/tables/gains.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{code/fig_gainplane.pdf}
+\caption{Left: level lines of $\varphi$ over the gain plane for the data
+set of Table~\ref{tab:iter}, with the Gauss--Newton iterates and the three
+gains of Table~\ref{tab:gains}. Right: distance of the iterates to the
+final iterate.}\label{fig:plane}
+\end{figure}
+
+On the record the minimax gain lowers the largest error from $5.03$
+(Riccati gain) and $4.84$ (least squares) to $4.78$, and its
+stationary standard deviation of the innovations is $1.7$ per cent above the optimum and $1.4$ per cent above that of the least-squares gain
+(Table~\ref{tab:gains}).
+
+\subsection{Two hundred data sets per configuration}\label{sec:num1}
+
+Table~\ref{tab:mc} summarises $200$ independent records for each of eight
+configurations. A solution is counted as certified if it has at least three
+extremal points (relative tolerance $10^{-7}$) and $\gamma_E>10^{-6}$ and
+the iteration stopped before the limit of $200$ linear programmes; the last condition
+did not change the counts. The threshold $10^{-6}$ is a convention, not an
+error bound; the smallest $\gamma_E$ among the certified solutions was
+$1.7\cdot10^{-4}$. Of the $1600$ runs, $1593$ met the test on
+the predicted decrease ($1183$ of them also the test on the step length),
+five met only the test on the step length (all five certified, none with
+the step on the boundary of the trust region), and two stopped at the limit
+(supplementary programme \texttt{replacement\_check.py}).
+
+The columns ``cert.'', ``2-pt'', ``it.'' and $\gamma_E$ of
+Table~\ref{tab:mc} refer to the output of the Gauss--Newton method. The two prediction columns for the minimax gain are a different matter; the
+column for the least-squares gain is not affected. For a record whose
+solution is not certified, the reference solver is started at the
+Gauss--Newton output, and its gain is used for these two columns whenever its objective value is smaller, by a strict comparison without
+tolerance. This happened in $335$ of the $344$ records that are not
+certified ($47$, $41$, $33$, $38$, $47$, $41$, $51$ and $37$ in the rows of
+the table). In $333$ of them the two objective values differ by less than
+$10^{-9}$ relatively and the relative standard deviation changes by less
+than $10^{-6}$; the other two are the records that reached the limit,
+where it changes by $0.80$ and by $1.2\cdot10^{-4}$. The
+medians and upper quartiles in the table are the same to six decimal places
+with and without the replacement, so these columns also describe
+the gains returned by the Gauss--Newton method.
+
+\begin{table}[ht]
+\centering
+\caption{Simulation study, $200$ records per row. ``cert.'': solutions with
+at least three extremal points and $\gamma_E>10^{-6}$, stopped before the
+limit; ``2-pt'': solutions with two
+extremal points; ``it.'': median iteration count among certified solutions;
+$\gamma_E$: median of $\gamma_E$ among certified solutions; last three
+columns: stationary standard deviation of the innovations relative to its
+minimum, median for the least-squares gain, median and upper quartile for
+the minimax gain, with the replacement rule described in the text.}\label{tab:mc}
+\begin{tabular}{rrlrrrrrrr}
+\toprule
+$q$ & $N$ & noise & cert. & 2-pt & it. & $\gamma_E$ & LS & minimax & (75\,\%)\\
+\midrule
+\tableinput{code/tables/montecarlo.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three observations follow.
+
+\emph{The computed solutions are often, not always, consistent with the
+hypothesis of Theorem~\ref{thm:conv}.}
+Between $148$ and $165$ of $200$ solutions ($74$ to $82.5$ per cent) are
+certified. There the iteration takes six or seven steps in the median; the
+largest count was $70$. On every certified solution the objective value agrees with that of
+the reference solver to a relative difference below $6\cdot10^{-8}$.
+
+\emph{Two-point solutions.} Almost all other solutions have exactly two
+extremal points (Remark~\ref{rem:singular}); in two of the $1600$ records
+the computed point had a different number of extremal points. For the configuration
+$q=1$, $N=200$, Gaussian, the $47$ two-point cases needed $44$ iterations in
+the median (quartiles $41$ and $48.5$, maximum $63$), against seven for the
+certified cases. The
+iteration still arrived at the value found by the reference solver
+(relative difference below $10^{-12}$ in all $47$ cases). For these
+solutions the Gauss--Newton method is usable but slow, and the theory of
+Section~\ref{sec:gn} says nothing. Section~\ref{sec:num2} applies the two-stage method
+of Section~\ref{sec:second} to them.
+
+\emph{Stationary prediction error.} The median excess of the
+stationary standard deviation over the Riccati optimum ranges from $0.05$
+to $0.4$ per cent for the least-squares gain and from $2.9$ to $6.5$ per
+cent for the minimax gain, whose upper quartile reaches $12$ per cent. In every row of Table~\ref{tab:mc}, under Gaussian and under uniform
+disturbances, the median for the minimax gain is the larger: in this study
+the minimax gain did not predict better in the mean-square sense under
+either noise distribution. These are statements on
+medians over the records, not on every record. All computed
+minimax gains were stabilising.
+
+\FloatBarrier
+\subsection{Two-stage method}\label{sec:num2}
+
+The two-stage method of Section~\ref{sec:second} was run on the same
+$1600$ records from the same starting point. The second stage was
+considered only at iterates whose Gauss--Newton step satisfied
+$\norm{\dd}_\infty\le0.1$. Work is counted in linear programmes solved
+(one more than the iteration count used above) and in Newton steps; a
+Newton step costs one pass of the recursions \eqref{eq:sens} and
+\eqref{eq:sens2} and no linear programme.
+
+\begin{table}[ht]
+\centering
+\caption{Two-stage method on the records of Table~\ref{tab:mc}. ``2-pt'':
+computed solutions with two extremal points; ``s.o.'': those that pass the
+numerical check of (S1)--(S3); ``LP (GN)'' and ``LP'': median number of
+linear programmes for the Gauss--Newton method alone and for the two-stage
+method on these records; ``Newton'': median number of accepted Newton
+steps; $\mu$: median of the reduced curvature; ``rej.'': median number of
+discarded Newton steps over all $200$ records.}\label{tab:two}
+\begin{tabular}{rrlrrrrrrr}
+\toprule
+$q$ & $N$ & noise & 2-pt & s.o. & LP (GN) & LP & Newton & $\mu$ & rej.\\
+\midrule
+\tableinput{code/tables/twopoint.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Two-point solutions.} The method ended at a solution with two
+extremal points in $343$ records, in every case through the Newton stage
+(Table~\ref{tab:two}). On these records the Gauss--Newton method alone
+solved $44$ linear programmes in the median (quartiles $40$ and $47$,
+maximum $71$; the maximum belongs to the record discussed below, where
+the Gauss--Newton method ended at a different point, and is $68$ without
+it); the two-stage method solved $6$ (quartiles $5$ and $8$,
+maximum $28$) and then took $4$ Newton steps in the median (maximum $10$).
+All $343$ points pass the check of (S1)--(S3): the smallest multiplier
+was $1.9\cdot10^{-3}$, the smallest reduced curvature $\mu=0.11$ (median
+$5.9$), the smallest singular value of the matrix with the rows
+$(\bm{g}_i\T,-1)$ was $0.63$, and the largest non-extremal $\abs{e_k}$
+stayed below $\varphi$ by at least $4\cdot10^{-4}$. The objective values
+agree with those of the reference solver, started at the computed point, to
+a relative difference below $5\cdot10^{-12}$.
+Table~\ref{tab:two-iter} shows one record.
+
+\begin{table}[ht]
+\centering
+\caption{A record with a two-point solution ($q=1$, $N=200$, Gaussian,
+repetition $10$): distance $\norm{\K_j-\K^*}_\infty$ to the final point
+for the Gauss--Newton method alone and for the two-stage method (G:
+Gauss--Newton iterate, N: Newton step). The Gauss--Newton method stops
+after $47$ iterations. Extremal points $k=31,53$, both with positive sign,
+multipliers $0.32$ and $0.68$, $\mu=13.5$.}\label{tab:two-iter}
+\begin{tabular}{rccc}
+\toprule
+$j$ & Gauss--Newton & stage & two-stage\\
+\midrule
+\tableinput{code/tables/twopoint_iter.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Three-point solutions.} In $1255$ records the two-stage method ended
+in the first stage at a solution with three extremal points, with the same
+iterates as the Gauss--Newton method alone; all of them have
+$\gamma_E>10^{-6}$. The second stage was nevertheless tried on many of
+them and its result discarded: $8$ discarded Newton steps in the median,
+$18$ in the upper quartile, $188$ at most. This is the price of the simple
+switching rule.
+
+\emph{Different local minimisers.} In one record ($q=0.1$, $N=200$, uniform)
+the two methods ended at different points: the Gauss--Newton method at a
+three-point solution after $71$ linear programmes, the two-stage method at
+a two-point solution that passes (S1)--(S3) and whose objective value is
+$2.2$ per cent larger. Both points pass their numerical check for a local
+minimiser; neither method controls which one is found. The restriction $\norm{\dd}_\infty\le0.1$ matters
+here: in a run without it, the two-stage method ended in seven records, this
+one included, at a different point from the Gauss--Newton method (gains
+differing by more than $10^{-4}$), in six of them with a larger objective
+value (by up to $21$ per cent of the Gauss--Newton value; supplementary
+programme \texttt{near\_check.py}).
+
+\emph{Not covered.} In the two remaining records both methods stopped at
+the limit of $200$ linear programmes at a point with a single extremal
+point; in
+one of them the reference solver, started there, found a value $5.8$ per
+cent lower. The second stage does not treat this case, and these two
+records account for the largest numbers of discarded Newton steps ($927$
+and $902$).
+
+\subsection{Composite criterion}
+
+For the data set of Table~\ref{tab:iter} the composite problem
+\eqref{eq:lambda} was solved for increasing $\lambda$, each run started at
+the previous solution (Table~\ref{tab:lambda}). The smoothness term lowers
+the gain, reduces the largest second difference of the predictions and
+increases the largest error, as expected. For $\lambda=1,2,4$ the solution
+has four active constraints in total ($3+1$ or $2+2$ in the two blocks),
+and the last steps decrease quadratically; for $\lambda=0.25$ and $0.5$ it
+has three ($2+1$), and the iteration needs $40$ and $47$ steps with a
+linear rate. This is the composite analogue of the two-point case. A
+certificate corresponding to Proposition~\ref{prop:cert} for the norm
+\eqref{eq:stack} was not implemented. At each computed point, $4000$ random
+perturbations of the gain of size $10^{-7}$ to $10^{-1}$ did not decrease
+the objective.
+
+\begin{table}[ht]
+\centering
+\caption{Composite criterion \eqref{eq:lambda} for the data set of
+Table~\ref{tab:iter}.}\label{tab:lambda}
+\begin{tabular}{rcccccr}
+\toprule
+$\lambda$ & $K_1$ & $K_2$ & $\norm{\e}_\infty$ & $\norm{\bm{D}\hat{\y}}_\infty$ & rel.\ std & iterations\\
+\midrule
+\tableinput{code/tables/lambda.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Initial state as a parameter}\label{sec:num4}
+
+With $\tht=(\K,\xh_0)$, $p=4$, and $100$ records ($q=1$, $N=200$, Gaussian),
+$71$ computed solutions had five extremal points; of the other $29$
+records, $24$ stopped at points with two to four extremal points and five
+reached the limit of $200$ linear programmes. For a positive optimal value, at least five extremal points are
+necessary for \eqref{eq:su}, but they are not sufficient. The computed constant
+$\gamma_E$ was exactly zero for $29$ of the $71$ solutions; its median was
+$5\cdot10^{-10}$, its maximum $4.7\cdot10^{-3}$, and it exceeded the threshold $10^{-6}$ of Section~\ref{sec:num1} for $17$ solutions. The feasibility tolerance of the linear-programme solver ($10^{-7}$ by
+default) is not an error bound for $\gamma_E$, and we have none; values of
+the size of the median are therefore no evidence of a positive constant. A
+computed zero may be caused by ill-conditioning, but
+it does not show positivity, so for these records it is not established that
+the theory applies. This is the effect described in Remark~\ref{rem:x0}:
+in $68$ of the $71$ solutions one or two of the five extremal points lie at
+$k\le5$ (three in the other three solutions), and in the $29$ cases with a computed
+$\gamma_E=0$, among the linear programmes of Proposition~\ref{prop:cert}
+only those for faces $\{d_l=\pm1\}$ whose index $l$ belongs to a component
+of $\xh_0$ returned a value of at most $10^{-12}$ (two of them in $26$ of the $29$
+cases);
+none for a face belonging to a component of $\K$ did, and the smallest
+computed value among the latter was $0.08$. These are computed values
+without an error bound, and on a face with $d_l=\pm1$ the other components
+of $\dd$, those of the gain included, remain free, so such a face does not
+single out a direction that changes the initial state alone. As a measure of the
+sensitivity we use, for each solution, the maximum of
+$\abs{\partial e_k/\partial\hat x_{0,l}}$ over the extremal points with
+$k>5$ and over the two components $l$ of $\xh_0$. This componentwise
+maximum had a median of $4\cdot10^{-8}$; it
+was below $10^{-3}$ in $55$ of the $71$ solutions and reached $0.44$, so
+``typically'' in Remark~\ref{rem:x0} is meant in this sense. The counts of
+this subsection are produced by the supplementary programme
+\texttt{initial\_state\_check.py}.
+No statement on the size of the neighbourhood of Theorem~\ref{thm:conv}
+follows from these numbers: its radius is $\gamma/(7L)$, and $L$ was not
+determined.
+
+\section{Limits and open points}
+
+\begin{itemize}
+\item The convergence statement is local and conditional. Strong uniqueness is checked after the computation, numerically and at the
+computed point, and the check failed in $17.5$ to $26$ per cent of the records of Section~\ref{sec:num1}, depending on the configuration; with the initial state as a parameter (Section~\ref{sec:num4}, $p=4$) it was passed by only $17$ of the $100$ records: $\gamma_E$ exceeded $10^{-6}$ for $17$ of the $71$ solutions with five extremal points, and the other $29$ records had fewer extremal points or reached the limit. For the solutions with two extremal points the
+two-stage method of Section~\ref{sec:second} gives fast local convergence
+and a second-order check, but its switching rule is heuristic, it has no
+global convergence theory, it can end at a different local minimiser than
+the Gauss--Newton method, and it was tested on one model with $p=2$ only.
+Solutions with a single extremal point and the composite criterion are not
+covered by it.
+\item The criterion is a worst-case criterion on the given record. It gives
+no statistical optimality; in the simulations the median stationary standard
+deviation of the prediction errors was larger for the minimax gain than
+for the least-squares gain under both noise distributions. Because the criterion depends only on the
+largest errors, a single outlying measurement can determine the solution.
+\item Consistency of the minimax gain as $N\to\infty$ was not studied. The
+largest error over a record grows with $N$ for unbounded noise, so the
+question needs its own analysis.
+\item Only scalar measurements, a time-invariant model with known $\A$ and
+$\C$, and a single model family were treated. For vector measurements the
+maximum norm over all components gives the same structure, with a gain
+matrix as parameter; this was not tested.
+\item Stability of $\A-\K\C$ is not enforced (Remark~\ref{rem:stab}).
+\item The convergence theory is that of
+\cite{cromme1976,cromme1978,jittorntrum1980}; two-stage methods were described in \cite{haldmadsen1978,haldmadsen1981}, and Newton's method on
+the active-set equations is in \cite{hettichzencke1982}; the switching rule of Section~\ref{sec:second} is
+ours and heuristic. What is specific to
+this paper is the application, the computed constant $\gamma_E$ and the
+experiments; the derivative recursions are stated explicitly for this
+predictor, without a claim of novelty.
+\end{itemize}

@@ -1,0 +1,1793 @@
+% !TeX program = xelatex
+% Math Paper (Zweite Fassung vom 6. Dezember 2026)
+% Kompilieren:
+%   tectonic --keep-logs -o <zielordner> <zielordner>/erdos422_paper03_operatorturm_q1_q2_und_dual_multiplizitaet.tex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmainfont{STIX Two Text}[BoldFont={Avenir Next Demi Bold},BoldFeatures={Scale=0.9}]
+\setmathfont{STIX Two Math}
+\setsansfont{Avenir Next}[BoldFont={Avenir Next Demi Bold},Scale=0.92]
+\setmonofont{Menlo}[Scale=0.82,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}
+\newcommand{\bcal}[1]{\symbfcal{#1}}
+\newcommand{\bzero}{\symbf{0}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,xcolor,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -1ex \@minus -.2ex}%
+  {1.7ex \@plus.2ex}%
+  {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -.6ex \@minus -.2ex}%
+  {1.0ex \@plus.15ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\makeatother
+
+\geometry{margin=20.5mm,headsep=6mm,footskip=8mm}
+\emergencystretch=1.6em
+\definecolor{anthrazit}{HTML}{35363B}
+\setlist[enumerate]{topsep=2.5pt,partopsep=0pt,itemsep=1.2pt,parsep=0pt}
+\setlist[itemize]{topsep=2.5pt,partopsep=0pt,itemsep=1.2pt,parsep=0pt}
+
+\hypersetup{
+  pdftitle={Der Operator-Turm K\textasciicircum m(C) für Erdős \#422: Conolly-Palindromie, Soliton-Blockwand, Q\textasciicircum (1) ↪ Q\textasciicircum (2)-Einbettung, kausale Rechts-Tiefe und unbedingte Dual-Multiplizitäts-Dichotomie},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Math Paper · Zweite Fassung vom 6. Dezember 2026}
+}
+
+\newtheoremstyle{granaria}{5.5pt}{5.5pt}{\normalfont}{}{\bfseries}{.}{0.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{granaria}
+\newtheorem{satz}{Satz}
+\newtheorem*{definition}{Definition}
+\newtheorem*{bemerkung}{Bemerkung}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\half}{\tfrac{1}{2}}
+\newcommand{\ub}{\textunderscore\allowbreak}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\Mthree}{\mathcal{M}_3}
+\newcommand{\Cuniv}{\mathcal{C}_{\mathrm{2D\text{-}univ}}}
+\DeclareMathOperator{\dRcausal}{dR\_causal}
+\DeclareMathOperator{\dRdag}{dR\_DAG}
+\DeclareMathOperator{\truncBinom}{truncBinom}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\sffamily\footnotesize\color{anthrazit} MATH PAPER · GRANARIA\par}
+  \vspace{0.55em}
+  {\fontsize{15.5}{19.5}\selectfont\sffamily\bfseries\color{anthrazit}
+   Der Operator-Turm \(\mathcal{K}^m(C)\) für Erdős~\#422:\\[0.14em]
+   Conolly-Palindromie, Soliton-Blockwand, \(Q^{(1)}\hookrightarrow Q^{(2)}\)-Einbettung,\\[0.14em]
+   kausale Rechts-Tiefe und unbedingte Dual-Multiplizitäts-Dichotomie\par}
+  \vspace{0.95em}
+  {\large Dr.Jo\par}
+  \vspace{0.25em}
+  {\small F.R.Granaria AC · ORCID 0009-0006-5203-5100\par}
+  \vspace{0.35em}
+  {\small Zweite Fassung vom 6.~Dezember 2026\par}
+\end{center}
+
+\vspace{0.25em}
+\begin{abstract}\noindent
+Für das offene Erdős-Problem~\#422 zu Hofstadters \(Q\)-Folge\footnote{Problemstellung \cite{erdos422}, Folgenverzeichnis \cite{oeis}; klassische phänomenologische Studie \cite{pinn}.}
+\(Q(1)=Q(2)=1\), \(Q(n)=Q(n-Q(n-1))+Q(n-Q(n-2))\) (\(n\ge 3\)) untersuchen wir die globale
+Existenzfrage~(A) und die Frage nach unendlich vielen fehlenden positiven ganzen Zahlen~(B)
+entlang des Ein-Delay-Operator-Turms \(Q^{(m)}=\K^m(C)\) ausgehend von der Conolly-Folge~\(C\)
+sowie über direkte unbedingte Struktursätze für beliebige klassische Lösungen~\(Q\). Alle zehn
+Hauptsätze (\texttt{satz1}--\texttt{satz10}) sind in \texttt{Phase2Operatorturm.lean}
+(\(2\,923\)~Zeilen) unter Lean~4.28.0 fehler- und warnungsfrei ohne \texttt{sorry} und ohne
+\texttt{native\ub decide} auf Standardaxiomen maschinengeprüft.
+
+\emph{Strang~2A (Conolly und \(Q^{(1)}=\K(C)\), Sätze~1--3):}
+Unbedingter Beweis der vollständigen neunteiligen dyadischen Conolly-Algebra samt exakter
+Palindromie \(C(2^g-g-j)+C(j+2)=2^{g-1}\) (Satz~1); ausnahmefreier Erste-Hälfte-Lock-in
+\(Q^{(1)}(2^g+r)=2^{g-1}+C(r+2)=C(2^g+r+1)\) und Länge-\(g\)-Soliton-Plateau allein aus zwei
+Randankern (Satz~2); Zweite-Hälfte-Reduktion auf den Korridor \texttt{(C-Left)}/\texttt{(C-Right)}
+mit Obergrenze~\texttt{(U1)}, Endankern~\texttt{(H4)}, 2-Schritt-Antikorrelations-Blockwand~\texttt{(L1)}
+(\(Q^{(1)}(n)\ge 3\cdot 2^{g-2}+2\), Widerspruchsmarge~3) und autonomer Rand-Defizit-RG samt
+selbstheilendem Reset-Attraktor (Satz~3).
+
+\emph{Strang~2B (Stufe~2, Turm-Konvergenz und Resonanzbarrieren, Sätze~4--8):}
+Exakte dyadische Viertel-Einbettung \(Q^{(1)}\hookrightarrow Q^{(2)}\) ab scharfem \(g\ge 5\)
+und quadratischer Soliton-Schock \(Q^{(2)}(3\cdot 2^{g-1})=3\cdot 2^{g-2}+\binom{g-1}{2}+1\)
+(Satz~4); scharfe kausale Rechts-Tiefe \(\dRcausal(n)\le m\implies Q^{(m)}(n)=Q(n)\) (Satz~5);
+unbedingte Äquivalenz eines legalen Turms zur globalen Existenz einer klassischen Lösung~\(Q\)
+(Satz~6); universelle \(\mathrm{QuietMod}_q\)-Invarianz (\(\forall q\ge 2\)), exaktes
+Stufe-1-Instabilitätsband \(u\in(-\half,-\tfrac{1}{4})\) (Maximum~\(\tfrac{8}{7}\) bei
+\(-\tfrac{3}{8}\)) mit minimalem algebraischem Zeugen \(q=10,j=3\)
+(\(|\lambda^{(1)}|^2=(13+5\sqrt{5})/22>1\); Satz~7); Mod-3-Bruch-Charakterisierung,
+Sofort-Tod von \(\K_{[1,1]}(\Mthree)\) bei \(n=4\) und exakter Truncated-Binomial-Turm
+\(\boldsymbol{e}^{(m,g)}=\truncBinom(m,g)\,\boldsymbol{d}\) (Satz~8).
+
+\emph{Direkte Kern-2-Sätze (Sätze~9--10):}
+Unbedingte schließliche \(\sqrt{n}\)-Dichotomie unter \(N_R\le 2\) mit scharfer Konstante
+\(c_*=\sqrt{3/32}\approx 0{,}306186\) (Satz~9); lokale 7-Punkte- und globale
+Paritäts-Obstruktion gegen \(|2Q(n)-n|\le 1\), Unmöglichkeit schließlicher Index-Injektivität
+und exakte Doppelwerte-Untergrenze \(s_2(N)/N\ge (3-\sqrt{3})/6-o(1)\approx 21{,}13\,\%\) unter
+\(N_Q\le 2\) (bzw.\ \(\ge\half-\sqrt{\delta}\) unter \(\sum Q\le (\tfrac{1}{4}+\delta)N^2\);
+Satz~10). Eine unabhängige Python-Prüfung (11~Blöcke~\texttt{[PASS]}) samt 14-Gegner-Suite
+dokumentiert zudem die Widerlegung endlicher Primzahl-Universalkegel (Gegner~\#22A, \(q=101\)),
+den \(Q^{(4)}\)-Soliton-Zerfall bei \(g=14\) und den Bruch von \(3\cdot 2^m\) bei \(m=9\).
+\textbf{Beide Hauptfragen von Erdős~\#422 bleiben ausdrücklich offen.}
+\end{abstract}
+
+\section{Einleitung, Operator-Turm \texorpdfstring{\(\mathcal{K}^m(C)\)}{K\textasciicircum m(C)} und Gesamtübersicht}
+
+Hofstadters \(Q\)-Folge\footnote{Vgl.\ \cite{erdos422,oeis} sowie die vorangehenden Arbeiten \cite{fassung10,zenodo26de,zenodo26en,fassung43}.} ist rekursiv definiert durch
+\begin{equation}\label{eq:hofstadter}
+  Q(1)=Q(2)=1, \qquad Q(n) = Q\bigl(n - Q(n-1)\bigr) + Q\bigl(n - Q(n-2)\bigr) \qquad (n\ge 3),
+\end{equation}
+solange die beiden Elternadressen \(a_n := n - Q(n-1)\) und \(b_n := n - Q(n-2)\) legal im
+Bereich \(\{1,\dots,n-1\}\) bleiben, also \(1\le Q(n-1) < n\) und \(1\le Q(n-2) < n\).
+Das Erdős-Problem~\#422 fragt, (A)~ob \(Q(n)\) für alle \(n\ge 1\) wohldefiniert bleibt, und
+(B)~ob unendlich viele positive ganze Zahlen nicht im Wertebereich von~\(Q\) liegen. Beide
+Fragen sind bis heute offen.
+
+Während frühere Untersuchungen des Programms\footnote{Gesamtdarstellungen der Module~1--93 in \cite{zenodo26de,zenodo26en}; Module~94--95 in \cite{fassung43}; Pilot-Methoden (Phase~1) in \cite{paper01}.}
+überwiegend Energie-, Entropie- und Momentenhierarchien (Module~1--95) einsetzten,
+wurde in Phase~1~\cite{paper01} der Ein-Delay-Operator~\(\K\) eingeführt, um die doppelte
+Selbstreferenz in~\eqref{eq:hofstadter} entlang der kausalen Tiefe des rechten Elternzeigers
+aufzuspalten. Referenzpunkt ist die klassische, vollständig reguläre Conolly-Folge \(C:\N\to\N\):
+\begin{equation}\label{eq:conolly}
+  C(1)=C(2)=1, \qquad C(n) = C\bigl(n - C(n-1)\bigr) + C\bigl(n - 1 - C(n-2)\bigr) \qquad (n\ge 3).
+\end{equation}
+
+\begin{definition}[Ein-Delay-Operator \(\K\) und Operator-Turm \(Q^{(m)}\)]
+Zu einer Folge \(u:\N\to\N\) und einem vorgegebenen Startpräfix (im Standardfall \(v(1)=v(2)=1\))
+heißt \(v=\K(u)\) die Lösung der halb-entkoppelten Rekursion
+\begin{equation}\label{eq:k_op}
+  v(n) = v\bigl(n - v(n-1)\bigr) + u\bigl(n - v(n-2)\bigr) \qquad (n\ge 3),
+\end{equation}
+solange \(1\le v(n-1)<n\) und \(1\le v(n-2)<n\). Ausgehend von \(Q^{(0)} := C\) definiert die
+Iteration \(Q^{(m+1)} := \K(Q^{(m)})\) (\(m\ge 0\)) den \emph{Operator-Turm}
+\begin{equation}\label{eq:turm}
+  Q^{(m+1)}(n) = Q^{(m+1)}\!\bigl(n - Q^{(m+1)}(n-1)\bigr) + Q^{(m)}\!\bigl(n - Q^{(m+1)}(n-2)\bigr) \qquad (n\ge 3)
+\end{equation}
+mit \(Q^{(m)}(1)=Q^{(m)}(2)=1\).
+\end{definition}
+
+Bereits die erste nicht-triviale Stufe \(Q^{(1)}=\K(C)\) zeigt chaotisches, nicht-monotones
+Verhalten, besitzt jedoch nur eine einzige selbstreferentielle Kante und weist in der
+Zentrierung \(e(n)=Q^{(1)}(n)-n/2\) einen AR(2)-Energie-Eigenwert~\(\tfrac{3}{2}\ll 4\) auf
+(im Kontrast zu Pinns Eigenwert \(\lambda_*=2+\sqrt{2}\approx 3{,}414\) bei klassischem~\(Q\)~\cite{pinn,fassung43}).
+Zugleich erzeugt \(Q^{(1)}\) ein scharfes deterministisches Blockwand-Phänomen, das unendlich
+viele Werte \(3\cdot 2^{g-2}+1\) dauerhaft auslässt~\cite{paper01}.
+
+Das vorliegende Papier präsentiert die vollständige formale Ausarbeitung dieses Ansatzes
+einschließlich zehn neuer, in \texttt{Phase2Operatorturm.lean} (\(2\,923\)~Zeilen) unter
+\texttt{leanprover/lean4:v4.28.0} maschinengeprüfter Sätze (Exit~\texttt{0}, Laufzeit~\(35\,\mathrm{s}\),
+\(0\)~Fehler, \(0\)~Warnungen, \(0\)~\texttt{sorry}, \(0\)~\texttt{native\ub decide}, ausschließlich
+Standardaxiome \texttt{[propext, Classical.choice, Quot.sound]}; Satz~6 sogar konstruktiv ohne
+\texttt{Classical.choice}). Tabelle~\ref{tab:uebersicht} gibt den Überblick.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Übersicht der zehn in \texttt{Phase2Operatorturm.lean} (Lean~4.28.0, \(0\)~\texttt{sorry}) maschinengeprüften Sätze.}
+\label{tab:uebersicht}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{6.1cm}l>{\raggedright\arraybackslash}p{8.5cm}@{}}
+\toprule
+\# & Lean-4-Theoremname (\texttt{Erdos422Phase2Operatorturm.*}) & Strang & Kernergebnis \\
+\midrule
+1 & \texttt{satz1\ub conolly\ub dyadische\ub algebra\ub und\ub palindromie} & 2A & 9-teilige Conolly-Algebra + Palindromie \(C(2^g-g-j)+C(j+2)=2^{g-1}\) \\
+2 & \texttt{satz2\ub q1\ub erste\ub haelfte\ub lock\ub in\ub und\ub soliton\ub plateau} & 2A & \(Q^{(1)}(2^g+r)=2^{g-1}+C(r+2)=C(2^g+r+1)\) \& Länge-\(g\)-Plateau \\
+3 & \texttt{satz3\ub q1\ub antikorrelation\ub blockwand\ub und\ub reset\ub attraktor} & 2A & \texttt{(U1)}/\texttt{(H4)}, Antikorrelations-Blockwand \texttt{(L1)} (Marge~3), Reset-RG \\
+4 & \texttt{satz4\ub q2\ub viertel\ub einbettung\ub und\ub quadratischer\ub soliton\ub schock} & 2B & \(Q^{(1)}\hookrightarrow Q^{(2)}\) (\(g\ge 5\)) \& Schock \(3\cdot 2^{g-2}+\binom{g-1}{2}+1\) \\
+5 & \texttt{satz5\ub turm\ub kausale\ub rechtstiefen\ub koinzidenz} & 2B & \(\dRcausal(n)\le m \implies Q^{(m)}(n)=Q(n)\) (Basis~\(0\) auf \([0,L]\)) \\
+6 & \texttt{satz6\ub turm\ub praefix\ub konvergenz\ub und\ub globale\ub aequivalenz} & 2B & 1-Schritt-Konvergenz \& Äquivalenz Turm \(\implies\) globales~\(Q\) \\
+7 & \texttt{satz7\ub universelle\ub quiet\ub mod\ub q\ub invarianz\ub und\ub stufe1\ub instabilitaetsband} & 2B & \(q\mid\cdot\)-Invarianz (\(\forall q\ge 2\)), Band \((-\half,-\tfrac{1}{4})\), Zeuge \(q=10,j=3\) \\
+8 & \texttt{satz8\ub k\ub mod3\ub bruch\ub und\ub truncated\ub binomial\ub turm} & 2B & Mod-3-Bruch, Tod \(n=4\), \(\boldsymbol{e}^{(m,g)}=\truncBinom(m,g)\,\boldsymbol{d}\) \\
+9 & \texttt{satz9\ub unbedingte\ub dual\ub multiplizitaet\ub sqrt\ub n\ub dichotomie} & Kern~2 & \(2M\)-Teleskop, Schrittungleichung \& \(\sqrt{n}\)-Dichotomie \(c_*=\sqrt{3/32}\) \\
+10 & \texttt{satz10\ub paritaets\ub obstruktion\ub halb\ub band\ub und\ub injektivitaets\ub doppelwerte\ub schranke} & Kern~2 & 7-Pkt.-Obstruktion, Nicht-Injektivität, \(s_2/N\ge (3-\sqrt{3})/6-o(1)\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dyadische Conolly-Algebra und exakte Palindromie (Satz~1)}
+
+In Phase~1~\cite{paper01} (dort \texttt{satz8}) wurden die dyadischen Ankerwerte der
+Conolly-Folge~\(C\) noch als äußere Hypothesen vorausgesetzt. Satz~1 leitet nun die gesamte
+neunteilige dyadische Struktur von~\(C\) einschließlich einer zuvor nicht formalisierten
+exakten Palindromie-Identität ausschließlich aus der Rekursion~\eqref{eq:conolly} ab.
+
+\begin{satz}[Vollständige dyadische Conolly-Algebra und Conolly-Palindromie; \texttt{satz1}]\label{satz:1}
+Sei \(C:\N\to\N\) eine Lösung der Conolly-Rekursion \(C(1)=C(2)=1\) und
+\(C(n)=C(n-C(n-1))+C(n-1-C(n-2))\) für alle \(n\ge 3\). Dann gelten unbedingt alle neun
+Identitäten und Ungleichungen:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.14ex]
+\item \emph{Zweierpotenzen:} \(C(2^g)=2^{g-1}\) für alle \(g\ge 1\).
+\item \emph{Dyadischer Block-Shift:} \(C(2^g+r)=2^{g-1}+C(r+1)\) für alle \(g\ge 1\) und \(1\le r<2^g\).
+\item \emph{Slowness:} \(C(n-1)\le C(n)\le C(n-1)+1\) für alle \(n\ge 2\).
+\item \emph{End-Plateau der Länge~\(g\):} \(C(2^g-k)=2^{g-1}\) für alle \(g\ge 1\) und \(0\le k<g\).
+\item \emph{Mittelpunkts-Plateau:} \(C(3\cdot 2^{g-1}-k)=3\cdot 2^{g-2}\) für alle \(g\ge 2\) und \(1\le k<g\).
+\item \emph{Mittelpunkts-Anker~0:} \(C(3\cdot 2^{g-1})=3\cdot 2^{g-2}+1\) für alle \(g\ge 2\).
+\item \emph{Mittelpunkts-Anker~1:} \(C(3\cdot 2^{g-1}+1)=3\cdot 2^{g-2}+2\) für alle \(g\ge 3\).
+\item \emph{Scharfe Abweichung:} \(n\le 2C(n)\le n+g\) für alle \(g\ge 1\) und \(2^g\le n<2^{g+1}\).
+\item \emph{Exakte Conolly-Palindromie:} Für alle \(g\ge 2\) und alle \(0\le j\le 2^g-g-2\) gilt
+      \begin{equation}\label{eq:conolly_pal}
+        C(2^g - g - j) + C(j+2) = 2^{g-1}.
+      \end{equation}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Aus \(C(1)=C(2)=1\) und~\eqref{eq:conolly} folgen zunächst
+\(C(3)=C(3-1)+C(2-1)=C(2)+C(1)=2\) sowie \(C(4)=C(4-2)+C(3-1)=C(2)+C(2)=2\).
+
+\emph{Teile~1--3 und Grundschranken.} Wir zeigen per Induktion über \(g\ge 1\) simultan die vier
+Aussagen~\(\mathcal{A}(g)\):
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.1ex]
+\item \(C(2^j)=2^{j-1}\) für alle \(1\le j\le g\);
+\item \(C(2^j+r)=2^{j-1}+C(r+1)\) für alle \(1\le j<g\) und \(1\le r<2^j\);
+\item \(C(n-1)\le C(n)\le C(n-1)+1\) für alle \(2\le n\le 2^g\);
+\item \(k\le 2C(k)\) und \(C(k)\le k\) für alle \(1\le k\le 2^g\).
+\end{enumerate}
+\emph{Induktionsanfang \(g=1\):} Es ist \(2^1=2\). Aussage~(a) lautet \(C(2)=1=2^0\), (b)~ist leer,
+(c)~gilt für \(n=2\) wegen \(C(1)=1\le C(2)=1\le 2\), und (d)~gilt für \(k\in\{1,2\}\) wegen
+\(1\le 2C(1)=2\), \(C(1)=1\le 1\) sowie \(2\le 2C(2)=2\), \(C(2)=1\le 2\).
+
+\emph{Induktionsschritt \(g\to g+1\):} Gelte~\(\mathcal{A}(g)\). Nach~(a) ist \(C(2^g)=2^{g-1}\).
+Wir bestimmen zunächst \(C(2^g-1)=2^{g-1}\): Für \(g=1\) ist \(C(1)=1=2^0\); für \(g\ge 2\) gilt
+\(2^{g-1}\ge 2\) und \(2^g-1=2^{g-1}+(2^{g-1}-1)\) mit \(1\le 2^{g-1}-1<2^{g-1}\), sodass (b)~und~(a)
+für \(j=g-1\) liefern:
+\[
+  C(2^g-1) = 2^{g-2} + C(2^{g-1}) = 2^{g-2} + 2^{g-2} = 2^{g-1}.
+\]
+Als Nächstes beweisen wir den Block-Shift auf Stufe~\(g\),
+\(C(2^g+r)=2^{g-1}+C(r+1)\) für alle \(1\le r<2^g\), durch starke Induktion über~\(r\).
+Für \(g=1\) ist nur \(r=1\) zulässig, und \(C(3)=2=2^0+C(2)\). Sei fortan \(g\ge 2\)
+(also \(2^{g-1}\ge 2\)).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1ex]
+\item \emph{Fall \(r=1\):} Mit \(C(2^g)=C(2^g-1)=2^{g-1}\) liefert~\eqref{eq:conolly} an \(2^g+1\ge 5\):
+      \[
+        C(2^g+1) = C(2^g+1-2^{g-1}) + C(2^g-2^{g-1})
+                 = C(2^{g-1}+1) + C(2^{g-1})
+                 = \bigl(2^{g-2}+C(2)\bigr) + 2^{g-2} = 2^{g-1}+C(2),
+      \]
+      wobei (b) für \((g-1,1)\) und~(a) für \(g-1\) angewandt wurden.
+\item \emph{Fall \(r=2\):} Nach dem Fall \(r=1\) ist \(C(2^g+1)=2^{g-1}+1\). An \(2^g+2\) gibt~\eqref{eq:conolly}
+      mit (b)~für \((g-1,1)\):
+      \[
+        C(2^g+2) = C\bigl(2^g+2-(2^{g-1}+1)\bigr) + C\bigl(2^g+1-2^{g-1}\bigr)
+                 = 2\,C(2^{g-1}+1) = 2\bigl(2^{g-2}+1\bigr) = 2^{g-1}+2 = 2^{g-1}+C(3).
+      \]
+\item \emph{Fall \(3\le r<2^g\):} Nach starker Induktionshypothese gelten
+      \(C(2^g+r-1)=2^{g-1}+C(r)\) und \(C(2^g+r-2)=2^{g-1}+C(r-1)\).
+      Aus~(c) und~(d) folgt per Induktion über \(t=b-a\ge 0\), dass für alle \(2\le a\le b\le 2^g\)
+      die Monotonie \(a-C(a)\le b-C(b)\) gilt: Jeder Einzelschritt \(m\to m+1\) ändert
+      \(m-C(m)\) wegen \(C(m)\le C(m+1)\le C(m)+1\) um \(0\) oder \(+1\), und wegen \(C(m)\le m\)
+      bleiben alle Differenzen nichtnegativ. Angewandt auf \(2\le r-1<r\le 2^g-1\) erhalten wir mit
+      \(2-C(2)=1\) und \((2^g-1)-C(2^g-1)=2^{g-1}-1\):
+      \[
+        1 \le r - C(r) < 2^{g-1}, \qquad 1 \le r - 1 - C(r-1) < 2^{g-1}.
+      \]
+      Da \(C(r)\le r\) und \(C(r-1)\le r-1\), lauten die Elternadressen bei \(n=2^g+r\):
+      \[
+        (2^g+r) - \bigl(2^{g-1}+C(r)\bigr) = 2^{g-1} + \bigl(r-C(r)\bigr), \qquad
+        (2^g+r-1) - \bigl(2^{g-1}+C(r-1)\bigr) = 2^{g-1} + \bigl(r-1-C(r-1)\bigr).
+      \]
+      Anwendung von~(b) auf Stufe \(g-1\) und anschließend der Conolly-Rekursion~\eqref{eq:conolly}
+      an \(r+1\ge 4\) liefert
+      \begin{align*}
+        C(2^g+r)
+        &= \bigl(2^{g-2}+C(r-C(r)+1)\bigr) + \bigl(2^{g-2}+C(r-1-C(r-1)+1)\bigr) \\
+        &= 2^{g-1} + C\bigl(r+1-C(r)\bigr) + C\bigl(r-C(r-1)\bigr)
+         = 2^{g-1} + C(r+1).
+      \end{align*}
+\end{itemize}
+Damit ist der Block-Shift auf Stufe~\(g\) vollständig bewiesen.
+Für den Übergang \(C(2^{g+1})=2^g\) ist der Fall \(g=1\) bereits durch \(C(4)=2\) gedeckt. Für
+\(g\ge 2\) gilt \(2^g\ge 4\), sodass der Block-Shift für \(r=2^g-1\) und \(r=2^g-2\) die Werte
+\(C(2^{g+1}-1)=2^{g-1}+C(2^g)=2^g\) sowie \(C(2^{g+1}-2)=2^{g-1}+C(2^g-1)=2^g\) ergibt. Die
+Rekursion~\eqref{eq:conolly} an \(2^{g+1}\) liefert dann
+\[
+  C(2^{g+1}) = C(2^{g+1}-2^g) + C(2^{g+1}-1-2^g) = C(2^g) + C(2^g-1) = 2^{g-1} + 2^{g-1} = 2^g.
+\]
+Nun verifizieren wir~\(\mathcal{A}(g+1)\): (a)~und~(b) sind bereits gezeigt. Für~(c) sei
+\(2^g<n\le 2^{g+1}\): Bei \(n=2^{g+1}\) ist \(C(2^{g+1})=C(2^{g+1}-1)=2^g\); bei \(n=2^g+1\)
+ist \(C(2^g+1)=2^{g-1}+1=C(2^g)+1\); bei \(n=2^g+r\) mit \(2\le r<2^g\) ergibt der Block-Shift
+\(C(n)-C(n-1)=C(r+1)-C(r)\in\{0,1\}\) nach~(c) für \(r+1\le 2^g\). Für~(d) sei \(2^g<k\le 2^{g+1}\):
+Bei \(k=2^{g+1}\) gilt \(2C(2^{g+1})=2^{g+1}=k\) und \(C(2^{g+1})=2^g\le k\); bei \(k=2^g+r\)
+(\(1\le r<2^g\)) liefern (d)~für \(r+1\le 2^g\) sowie \(2^{g-1}\ge 1\) sofort
+\(k < 2^g+(r+1)\le 2^g+2C(r+1)=2C(k)\) und \(C(k)=2^{g-1}+C(r+1)\le 2^{g-1}+r+1\le 2^g+r=k\).
+Da \(n<2^n\) für alle \(n\in\N\), folgen Teile~1--3 sowie \(k\le 2C(k)\) und \(C(k)\le k\) für alle
+\(k\ge 1\).
+
+\emph{Teil~4 (End-Plateau).} Induktion über \(g\ge 1\). Für \(g=1\) ist nur \(k=0\) zulässig,
+\(C(2)=1=2^0\). Im Schritt \(g\to g+1\) deckt Teil~1 den Fall \(k=0\). Für \(1\le k<g+1\) gilt
+\(k\le g<2^g\), also \(1\le 2^g-k<2^g\); Teil~2 und die Induktionshypothese bei \((g,k-1)\) ergeben
+\[
+  C(2^{g+1}-k) = C\bigl(2^g+(2^g-k)\bigr) = 2^{g-1} + C\bigl(2^g-(k-1)\bigr) = 2^{g-1} + 2^{g-1} = 2^g.
+\]
+
+\emph{Teil~5 (Mittelpunkts-Plateau).} Für \(g\ge 2\) und \(1\le k<g\) ist \(k\le g-1<2^{g-1}\), also
+\(1\le 2^{g-1}-k<2^g\). Teil~2 und Teil~4 für \((g-1,k-1)\) liefern
+\[
+  C(3\cdot 2^{g-1}-k) = C\bigl(2^g+(2^{g-1}-k)\bigr)
+  = 2^{g-1} + C\bigl(2^{g-1}-(k-1)\bigr) = 2^{g-1} + 2^{g-2} = 3\cdot 2^{g-2}.
+\]
+
+\emph{Teile~6 und~7 (Mittelpunkts-Anker).} Für \(g\ge 2\) gilt \(2^{g-1}\ge 2\), sodass zweimalige
+Anwendung von Teil~2 ergibt:
+\[
+  C(3\cdot 2^{g-1}) = C(2^g+2^{g-1}) = 2^{g-1} + C(2^{g-1}+1) = 2^{g-1} + 2^{g-2} + C(2) = 3\cdot 2^{g-2} + 1.
+\]
+Für \(g\ge 3\) gilt \(2^{g-1}\ge 4\), also \(2^{g-1}+1<2^g\) und \(2<2^{g-1}\); zweimalige Anwendung
+von Teil~2 gibt
+\[
+  C(3\cdot 2^{g-1}+1) = C\bigl(2^g+(2^{g-1}+1)\bigr)
+  = 2^{g-1} + C(2^{g-1}+2) = 2^{g-1} + 2^{g-2} + C(3) = 3\cdot 2^{g-2} + 2.
+\]
+
+\emph{Teil~8 (Scharfe Abweichung).} Die Untergrenze \(n\le 2C(n)\) gilt nach~\(\mathcal{A}(g+1)\),(d).
+Die Obergrenze \(2C(n)\le n+g\) beweisen wir durch starke Induktion über \(g\ge 1\). Für \(g=1\)
+ist \(n\in\{2,3\}\), und es gelten \(2C(2)=2\le 3\) sowie \(2C(3)=4\le 4\). Sei nun \(g\ge 2\).
+Bei \(n=2^g\) liefert Teil~1 sofort \(2C(2^g)=2^g<2^g+g\). Andernfalls schreibe \(n=2^g+r\) mit
+\(1\le r<2^g\); nach Teil~2 ist \(2C(n)=2^g+2C(r+1)\). Ist \(r+1=2^g\), so folgt
+\(2C(n)=2^g+2^g=(2^g+r)+1<n+g\). Andernfalls gilt \(2\le r+1<2^g\); mit
+\(j:=\lfloor\log_2(r+1)\rfloor\) gelten \(1\le j<g\) und \(2^j\le r+1<2^{j+1}\), sodass die
+Induktionshypothese \(2C(r+1)\le (r+1)+j\le r+g\) und damit \(2C(n)\le 2^g+r+g=n+g\) ergibt.
+
+\emph{Teil~9 (Exakte Conolly-Palindromie).} Zunächst gilt \(g+2\le 2^g\) für alle \(g\ge 2\)
+(Basis \(4\le 4\); Schritt \((g+1)+2\le 2^g+1<2^{g+1}\)). Wir beweisen~\eqref{eq:conolly_pal} per
+Induktion über \(g\ge 2\). Für \(g=2\) ist \(2^2-2-2=0\), also \(j=0\), und \(C(2)+C(2)=2=2^1\).
+Im Schritt \(g\to g+1\) zeigen wir zuerst für jedes \(0\le t\le 2^g-g-2\): Wegen \(g+1\ge 3\) gilt
+\(1\le 2^g-g-1-t<2^g\), sodass Teil~2 und die Induktionshypothese bei~\(t\) liefern:
+\begin{align*}
+  C\bigl(2^{g+1}-(g+1)-t\bigr) + C(t+2)
+  &= C\bigl(2^g+(2^g-g-1-t)\bigr) + C(t+2) \\
+  &= 2^{g-1} + C(2^g-g-t) + C(t+2) = 2^{g-1} + 2^{g-1} = 2^g.
+\end{align*}
+Sei nun \(0\le j\le 2^{g+1}-(g+1)-2\) beliebig. Wir unterscheiden drei Zonen:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=0.1ex]
+\item \emph{Linke Zone \(j\le 2^g-g-2\):} Die Behauptung ist die eben bewiesene Gleichung für \(t=j\).
+\item \emph{Mittelzone \(2^g-g-1\le j\le 2^g-2\):} Setze \(k_1:=2^g-(j+2)\) und
+      \(k_2:=j+g+1-2^g\). Dann gelten \(0\le k_1<g\) und \(0\le k_2<g\) sowie \(j+2=2^g-k_1\) und
+      \(2^{g+1}-(g+1)-j=2^g-k_2\). Zweimalige Anwendung des End-Plateaus (Teil~4) ergibt
+      \[
+        C\bigl(2^{g+1}-(g+1)-j\bigr) + C(j+2) = C(2^g-k_2) + C(2^g-k_1) = 2^{g-1} + 2^{g-1} = 2^g.
+      \]
+\item \emph{Spiegelzone \(2^g-1\le j\le 2^{g+1}-(g+1)-2\):} Definiere die Involution
+      \(j':=2^{g+1}-(g+1)-2-j\). Dann gilt \(0\le j'\le 2^g-g-2\), und es ist
+      \(2^{g+1}-(g+1)-j=j'+2\) sowie \(j+2=2^{g+1}-(g+1)-j'\). Anwendung des ersten Falls auf
+      \(t=j'\) liefert unmittelbar \(C(2^{g+1}-(g+1)-j)+C(j+2)=2^g\). \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Stufe~1 (\texorpdfstring{\(Q^{(1)}=\mathcal{K}(C)\)}{Q\textasciicircum (1)=K(C)}): Erste-Hälfte-Lock-in, Blockwand und Reset-Attraktor (Sätze~2--3)}
+
+Für jede dyadische Schale \(I_g := [2^g,\, 2^{g+1}-1]\) bezeichnen wir den Mittelpunkt mit
+\(M_g := 3\cdot 2^{g-1}\) und das zugehörige Soliton-Niveau mit \(V_g := 3\cdot 2^{g-2}\).
+Satz~2 zeigt, dass die gesamte erste Schalenhälfte \([2^g, M_g-1]\) von \(Q^{(1)}=\K(C)\)
+ausnahmefrei an den um~\(1\) verschobenen Conolly-Verlauf gekoppelt ist und allein durch die
+zwei Randanker bei \(2^g-2\) und \(2^g-1\) vererbt wird.
+
+\begin{satz}[Erste-Hälfte-Lock-in und Soliton-Plateau von \(Q^{(1)}\); \texttt{satz2}]\label{satz:2}
+Seien \(Q^{(1)}, C:\N\to\N\) und \(g\ge 3\). Erfülle \(C\) die Conolly-Rekursion~\eqref{eq:conolly}
+und \(Q^{(1)}\) die Stufe-1-Rekursion \(Q^{(1)}(n)=Q^{(1)}(n-Q^{(1)}(n-1))+C(n-Q^{(1)}(n-2))\)
+für alle \(n\in[2^g, M_g-1]\). Gelten auf der Vorgängerschale der Erste-Hälfte-Lock-in
+\(Q^{(1)}(2^{g-1}+r)=2^{g-2}+C(r+2)\) (\(0\le r\le 2^{g-2}-2\)), das Vorgänger-Ende
+\(Q^{(1)}(M_{g-1}-1)=V_{g-1}\) sowie die beiden Randanker
+\(Q^{(1)}(2^g-2)=Q^{(1)}(2^g-1)=2^{g-1}\), so folgen rein algebraisch:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.14ex]
+\item \(Q^{(1)}(2^g+r) = 2^{g-1} + C(r+2)\) für alle \(0\le r\le 2^{g-1}-2\) (0~Ausnahmen),
+\item \(Q^{(1)}(2^g+r) = C(2^g+r+1)\) für alle \(0\le r\le 2^{g-1}-2\) (exakter Conolly-Shift),
+\item \(Q^{(1)}(M_g-1) = V_g\),
+\item \emph{Volles Soliton-Plateau der Länge~\(g\):} \(Q^{(1)}(M_g-k) = V_g\) für alle \(1\le k\le g\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir nutzen die Ergebnisse aus Satz~\ref{satz:1} für~\(C\) (einschließlich \(C(3)=2\)). Aus
+\(C(1)=1\) und der Slowness \(C(k-1)\le C(k)\le C(k-1)+1\) folgen per Induktion sofort
+\(C(k)\le k\) für alle \(k\ge 1\) sowie die Monotonie \(a-C(a)\le b-C(b)\) für alle \(2\le a\le b\).
+Ferner gilt \(k\le 2C(k)\) für alle \(k\ge 1\) (für \(k=1\) unmittelbar; für \(k\ge 2\) nach
+Satz~\ref{satz:1}, Teil~8 mit \(j=\lfloor\log_2 k\rfloor\ge 1\)). Wegen \(g\ge 3\) ist
+\(2^{g-1}\ge 4\) und \(2^{g-2}\ge 2\).
+
+\emph{Teil~1.} Wir beweisen \(Q^{(1)}(2^g+r)=2^{g-1}+C(r+2)\) für alle \(0\le r\le 2^{g-1}-2\)
+durch starke Induktion über~\(r\).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1ex]
+\item \emph{Basis \(r=0\):} Mit den Randankern \(Q^{(1)}(2^g-1)=Q^{(1)}(2^g-2)=2^{g-1}\), der
+      Vorgänger-Hälfte bei \(r'=0\) (\(Q^{(1)}(2^{g-1})=2^{g-2}+C(2)\)) und
+      \(C(2^{g-1})=2^{g-2}\) (Satz~\ref{satz:1}, Teil~1) liefert die Stufe-1-Rekursion bei \(n=2^g\):
+      \[
+        Q^{(1)}(2^g) = Q^{(1)}(2^g-2^{g-1}) + C(2^g-2^{g-1})
+                     = Q^{(1)}(2^{g-1}) + C(2^{g-1})
+                     = \bigl(2^{g-2}+C(2)\bigr) + 2^{g-2} = 2^{g-1} + C(2).
+      \]
+\item \emph{Basis \(r=1\):} Nach dem Fall \(r=0\) gilt \(Q^{(1)}(2^g)=2^{g-1}+1\). Die Rekursion
+      bei \(n=2^g+1<M_g\) ergibt mit \(Q^{(1)}(2^g-1)=2^{g-1}\), \(Q^{(1)}(2^{g-1})=2^{g-2}+1\)
+      und dem Conolly-Block-Shift \(C(2^{g-1}+1)=2^{g-2}+C(2)=2^{g-2}+1\) (Satz~\ref{satz:1}, Teil~2):
+      \[
+        Q^{(1)}(2^g+1) = Q^{(1)}(2^{g-1}) + C(2^{g-1}+1)
+                       = (2^{g-2}+1) + (2^{g-2}+1) = 2^{g-1} + 2 = 2^{g-1} + C(3).
+      \]
+\item \emph{Schritt \(2\le r\le 2^{g-1}-2\):} Nach starker Induktionshypothese für \(r-1\) und
+      \(r-2\) gelten \(Q^{(1)}(2^g+r-1)=2^{g-1}+C(r+1)\) und \(Q^{(1)}(2^g+r-2)=2^{g-1}+C(r)\).
+      Aus \(a-C(a)\ge 2-C(2)=1\) für \(a\ge 2\) folgen \(C(r+1)\le r\) und \(C(r)\le r-1\), sodass
+      \(s_a:=r-C(r+1)\ge 0\) und \(s_b:=r-C(r)\ge 1\).
+      Wegen \(r+1\le 2^{g-1}-1\) und \(C(2^{g-1}-1)=2^{g-2}\) (Satz~\ref{satz:1}, Teil~4 für
+      \(g-1\ge 2\), \(k=1\)) liefert die Monotonie von \(a\mapsto a-C(a)\):
+      \[
+        (r+1) - C(r+1) \le (2^{g-1}-1) - C(2^{g-1}-1) = 2^{g-2}-1
+        \implies s_a = r - C(r+1) \le 2^{g-2} - 2.
+      \]
+      Zudem gilt wegen \(r\le 2C(r)\) sofort \(s_b = r - C(r) \le r/2 < 2^{g-1}\).
+      Die beiden Elternadressen von \(n=2^g+r\) lauten also
+      \[
+        a_n = 2^g+r-\bigl(2^{g-1}+C(r+1)\bigr) = 2^{g-1}+s_a, \qquad
+        b_n = 2^g+r-\bigl(2^{g-1}+C(r)\bigr)   = 2^{g-1}+s_b,
+      \]
+      mit \(0\le s_a\le 2^{g-2}-2\) und \(1\le s_b<2^{g-1}\). Einsetzen der vorausgesetzten
+      Vorgänger-Hälfte bei \(s_a\) sowie des Conolly-Block-Shifts auf Stufe \(g-1\) bei \(s_b\)
+      (Satz~\ref{satz:1}, Teil~2) ergibt mit~\eqref{eq:conolly} an \(r+2\ge 4\):
+      \begin{align*}
+        Q^{(1)}(2^g+r)
+        &= Q^{(1)}(2^{g-1}+s_a) + C(2^{g-1}+s_b)
+         = \bigl(2^{g-2}+C(s_a+2)\bigr) + \bigl(2^{g-2}+C(s_b+1)\bigr) \\
+        &= 2^{g-1} + C\bigl(r+2-C(r+1)\bigr) + C\bigl(r+1-C(r)\bigr)
+         = 2^{g-1} + C(r+2).
+      \end{align*}
+\end{itemize}
+
+\emph{Teil~2.} Für alle \(0\le r\le 2^{g-1}-2\) gilt \(1\le r+1<2^g\), sodass Teil~1 und
+Satz~\ref{satz:1}, Teil~2 unmittelbar
+\(Q^{(1)}(2^g+r)=2^{g-1}+C(r+2)=C(2^g+r+1)\) liefern.
+
+\emph{Teil~3.} Da \(2^{g-1}\ge 4\), liegen \(M_g-2=2^g+(2^{g-1}-2)\) und
+\(M_g-3=2^g+(2^{g-1}-3)\) im Geltungsbereich von Teil~1. Mit Satz~\ref{satz:1}, Teilen~1 und~4
+erhalten wir
+\[
+  Q^{(1)}(M_g-2) = 2^{g-1}+C(2^{g-1}) = 2^{g-1}+2^{g-2} = V_g, \qquad
+  Q^{(1)}(M_g-3) = 2^{g-1}+C(2^{g-1}-1) = 2^{g-1}+2^{g-2} = V_g.
+\]
+Bei \(n=M_g-1\) fallen daher beide Elternadressen auf \((M_g-1)-V_g=3\cdot 2^{g-2}-1=M_{g-1}-1\).
+Zusammen mit dem vorausgesetzten Vorgänger-Ende \(Q^{(1)}(M_{g-1}-1)=V_{g-1}\) und dem
+Conolly-Mittelpunkts-Plateau \(C(M_{g-1}-1)=V_{g-1}\) (Satz~\ref{satz:1}, Teil~5 für \(g-1\ge 2\),
+\(k=1\)) folgt
+\[
+  Q^{(1)}(M_g-1) = Q^{(1)}(M_{g-1}-1) + C(M_{g-1}-1) = V_{g-1} + V_{g-1} = V_g.
+\]
+
+\emph{Teil~4.} Für \(k=1\) ist die Aussage genau Teil~3. Für \(2\le k\le g\) gilt
+\(0\le k-2<g-1<2^{g-1}\), also \(0\le 2^{g-1}-k\le 2^{g-1}-2\). Teil~1 und das Conolly-End-Plateau
+\(C(2^{g-1}-(k-2))=2^{g-2}\) (Satz~\ref{satz:1}, Teil~4) liefern
+\[
+  Q^{(1)}(M_g-k) = Q^{(1)}\bigl(2^g+(2^{g-1}-k)\bigr)
+  = 2^{g-1} + C\bigl(2^{g-1}-(k-2)\bigr) = 2^{g-1} + 2^{g-2} = V_g. \qedhere
+\]
+\end{proof}
+
+\medskip
+Für die zweite Schalenhälfte \([M_g,\, 2^{g+1}-1]\) formulieren wir die beiden linearen
+Korridor-Schranken auf \([M_g,\, 2^{g+1}-2]\):
+\begin{align}
+  \texttt{(C-Right):}&\qquad k + 2 - 2^g \le Q^{(1)}(k), \label{eq:cright}\\
+  \texttt{(C-Left):} &\qquad Q^{(1)}(k) \le k - V_g + (g - 1). \label{eq:cleft}
+\end{align}
+Satz~3 zeigt, dass sämtliche globalen Invarianten der zweiten Hälfte — die Obergrenze
+\texttt{(U1)}, die Endanker \texttt{(H4)} für den Lock-in der nächsten Schale, die
+Soliton-Blockwand \texttt{(L1)} sowie der selbstheilende Rand-Reset-Attraktor — bereits
+algebraische Konsequenzen von \texttt{(C-Right)} und \texttt{(C-Left)} sind.
+
+\begin{satz}[Zweite-Hälfte-Reduktion, Antikorrelations-Blockwand und Reset-Attraktor; \texttt{satz3}]\label{satz:3}
+Seien \(Q^{(1)}, C:\N\to\N\) mit Conolly-Rekursion~\eqref{eq:conolly} für~\(C\).
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.18ex]
+\item \emph{Teil~A (\texttt{(C-Right)} \(\implies\) \texttt{(U1)} und \texttt{(H4)}):}
+      Sei \(g\ge 3\). Erfülle \(Q^{(1)}\) auf \([M_g, 2^{g+1}-1]\) die Stufe-1-Rekursion,
+      \(Q^{(1)}(m)\le 2^{g-1}\) für alle \(m<2^g\), die Endanker
+      \(Q^{(1)}(2^g-2)=Q^{(1)}(2^g-1)=2^{g-1}\), die beiden Plateau-Anker
+      \(Q^{(1)}(M_g-1)=Q^{(1)}(M_g-2)=V_g\) sowie \texttt{(C-Right)}~\eqref{eq:cright} auf
+      \([M_g, 2^{g+1}-2]\). Dann gelten unbedingt:
+      \[
+        \forall\, n\in[M_g,\,2^{g+1}-1]:\; Q^{(1)}(n)\le 2^g
+        \quad\text{sowie}\quad
+        Q^{(1)}(2^{g+1}-2) = Q^{(1)}(2^{g+1}-1) = 2^g.
+      \]
+\item \emph{Teil~B (2-Schritt-Antikorrelations-Beweis der Blockwand \texttt{(L1)} mit Marge~3):}
+      Sei \(g\ge 4\). Gelten zusätzlich zu den Voraussetzungen aus Teil~A auf der
+      Vorgängerschale die Halbschranke \(Q^{(1)}(j)\le V_{g-1}\) (\(j<M_{g-1}\)), das
+      Soliton-Plateau \(Q^{(1)}(M_{g-1}-j)=V_{g-1}\) (\(1\le j\le g-1\)), die
+      Vorgänger-Blockwand \(Q^{(1)}(j)\ge V_{g-1}+2\) (\(j\in[M_{g-1}, 2^g-1]\)) sowie
+      \texttt{(C-Left)}~\eqref{eq:cleft} auf \([M_g, 2^{g+1}-2]\), so folgt für alle
+      \(n\in[M_g, 2^{g+1}-1]\):
+      \begin{equation}\label{eq:blockwand}
+        Q^{(1)}(n) \ge 3\cdot 2^{g-2} + 2 = V_g + 2.
+      \end{equation}
+\item \emph{Teil~C (Autonome Rand-Defizit-RG-Gleichung und selbstheilender Reset-Attraktor):}
+      \begin{enumerate}[label=(\roman*),leftmargin=1.5em,itemsep=0.1ex]
+      \item Für \(g\ge 2\), \(1\le k\) mit \(k+2<2^g\), \(n:=2^{g+1}-k\),
+            \(q_1:=2^g-Q^{(1)}(n-1)\le k\) und \(q_2:=2^g-Q^{(1)}(n-2)\le k\) (bei
+            \(Q^{(1)}(n-1),Q^{(1)}(n-2)\le 2^g\)) gilt exakt in~\(\Z\):
+            \begin{equation}\label{eq:rand_rg}
+              2^g - Q^{(1)}(n)
+              = \bigl(2^{g-1} - Q^{(1)}(2^g - (k-q_1))\bigr)
+              + \bigl(2^{g-1} - C(2^g - (k-q_2))\bigr),
+            \end{equation}
+            also mit \(q_g(k):=2^g-Q^{(1)}(2^{g+1}-k)\) und \(c_g(j):=2^{g-1}-C(2^g-j)\) die
+            autonome Rand-Defizit-RG-Gleichung
+            \(q_g(k)=q_{g-1}(k-q_g(k+1))+c_g(k-q_g(k+2))\).
+      \item Für \(g\ge 4\) und \(2\le L\le g-1\) vererbt sich ein End-Plateau
+            \(Q^{(1)}(j)=2^{g-1}\) (\(2^g-L\le j\le 2^g-1\)) unter dem Rand-Diamanten
+            \(m+2-2^g\le Q^{(1)}(m)\le 2^g\) auf \([2^{g+1}-L-2,\, 2^{g+1}-2]\)
+            mindestens als \(Q^{(1)}(2^{g+1}-k)=2^g\) für alle \(1\le k\le L\) (\(L\to L\)).
+            Ist zudem \(L=g-2\) und liegt an \(2^{g+1}-g\) noch ein striktes Defizit
+            \(Q^{(1)}(2^{g+1}-g)\le 2^g-1\) nebst der Diamantschranke an \(2^{g+1}-g\) und
+            \(2^{g+1}-g-1\) vor, so wächst das Plateau selbstheilend auf Länge \(g-1\) an:
+            \(Q^{(1)}(2^{g+1}-k)=2^g\) für alle \(1\le k\le g-1\).
+      \end{enumerate}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Aus der Slowness von~\(C\) (Satz~\ref{satz:1}, Teil~3) folgen per Induktion über \(b-a\ge 0\)
+sofort die Monotonie \(C(a)\le C(b)\) und die \(1\)-Lipschitz-Schranke \(C(b)\le C(a)+(b-a)\) für
+alle \(1\le a\le b\).
+
+\emph{Teil~A.} Wegen \(g\ge 3\) gilt \(2^g\ge 8\). Aus Monotonie und Satz~\ref{satz:1}, Teil~1
+folgt \(C(m)\le C(2^g)=2^{g-1}\) für alle \(1\le m\le 2^g\). Ferner dehnt sich \texttt{(C-Right)}
+auf den Bereich \([M_g-2,\,2^{g+1}-2]\) aus, denn für die beiden Plateau-Anker gilt wegen
+\(2^{g-2}\ge 2\):
+\((M_g-1)+2-2^g=2^{g-1}+1\le 3\cdot 2^{g-2}=Q^{(1)}(M_g-1)\) sowie
+\((M_g-2)+2-2^g=2^{g-1}\le 3\cdot 2^{g-2}=Q^{(1)}(M_g-2)\).
+
+Wir beweisen zunächst \texttt{(U1)}, also \(Q^{(1)}(n)\le 2^g\) für \(n\in[M_g,2^{g+1}-1]\), per
+starker Induktion über~\(n\). Für \(n-1\) und \(n-2\) gelten jeweils \(Q^{(1)}(n-1)\le 2^g\) und
+\(Q^{(1)}(n-2)\le 2^g\) (entweder nach Induktionshypothese, sofern \(\ge M_g\), oder wegen
+\(V_g<2^g\) an den Plateau-Ankern \(M_g-1,M_g-2\)). Da \(n-1,n-2\in[M_g-2,2^{g+1}-2]\), liefert
+erweitertes \texttt{(C-Right)}:
+\[
+  a_n = n - Q^{(1)}(n-1) \le n - \bigl((n-1)+2-2^g\bigr) = 2^g - 1 < 2^g, \qquad
+  1 \le n - 2^g \le b_n = n - Q^{(1)}(n-2) \le 2^g.
+\]
+Die vorausgesetzte Halbschranke auf \([0,2^g-1]\) liefert \(Q^{(1)}(a_n)\le 2^{g-1}\), die
+Monotonie von~\(C\) gibt \(C(b_n)\le 2^{g-1}\), und die Stufe-1-Rekursion ergibt
+\(Q^{(1)}(n)=Q^{(1)}(a_n)+C(b_n)\le 2^g\).
+
+Nun leiten wir die beiden Endanker~\texttt{(H4)} her. Für \(n_2:=2^{g+1}-2\) liegt
+\(n_2-1=2^{g+1}-3\) in \([M_g,2^{g+1}-2]\) (da \(2^{g-1}\ge 4\)) und \(n_2-2=2^{g+1}-4\) in
+\([M_g-2,2^{g+1}-2]\). Aus \texttt{(U1)} (bzw.\ den Plateau-Ankern) und erweitertem
+\texttt{(C-Right)} folgen
+\(2^g-1\le Q^{(1)}(2^{g+1}-3)\le 2^g\) und \(2^g-2\le Q^{(1)}(2^{g+1}-4)\le 2^g\).
+Daher gilt \(a_{n_2}\in\{2^g-2,2^g-1\}\) und \(b_{n_2}\in\{2^g-2,2^g-1,2^g\}\). An allen
+möglichen Werten von~\(a_{n_2}\) geben die Vorgänger-Endanker \(Q^{(1)}(a_{n_2})=2^{g-1}\), und
+an allen drei Werten von~\(b_{n_2}\) gibt das Conolly-End-Plateau wegen \(g\ge 3\) (Satz~\ref{satz:1},
+Teile~1 und~4) exakt \(C(b_{n_2})=2^{g-1}\). Somit folgt
+\(Q^{(1)}(2^{g+1}-2)=2^{g-1}+2^{g-1}=2^g\).
+Für \(n_1:=2^{g+1}-1\) erhalten wir mit \(Q^{(1)}(2^{g+1}-2)=2^g\) und
+\(2^g-1\le Q^{(1)}(2^{g+1}-3)\le 2^g\) sofort \(a_{n_1}=2^g-1\) sowie \(b_{n_1}\in\{2^g-1,2^g\}\);
+der Endanker \(Q^{(1)}(2^g-1)=2^{g-1}\) und \(C(2^g-1)=C(2^g)=2^{g-1}\) liefern
+\(Q^{(1)}(2^{g+1}-1)=2^g\).
+
+\emph{Teil~B.} Sei \(g\ge 4\) (also \(2^{g-2}\ge 4\) und \(g<2^{g-1}\)). Nach Teil~A gilt
+\texttt{(U1)} auf \([M_g,2^{g+1}-1]\). Aus Satz~\ref{satz:1}, Teilen~5--7 auf Stufe \(g-1\ge 3\)
+stehen das Mittelpunkts-Plateau \(C(M_{g-1}-j)=V_{g-1}\) (\(1\le j<g-1\)) sowie
+\(C(M_{g-1})=V_{g-1}+1\) und \(C(M_{g-1}+1)=V_{g-1}+2\) zur Verfügung.
+Wir schreiben \(n=M_g+k\) mit \(0\le k<2^{g-1}\) und beweisen \(Q^{(1)}(M_g+k)\ge V_g+2\) durch
+starke Induktion über~\(k\).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.12ex]
+\item \emph{Basis \(k=0\):} Mit \(Q^{(1)}(M_g-1)=Q^{(1)}(M_g-2)=V_g\) fallen beide Adressen auf
+      \(M_g-V_g=M_{g-1}\). Die Vorgänger-Blockwand und \(C(M_{g-1})=V_{g-1}+1\) liefern
+      \[
+        Q^{(1)}(M_g) = Q^{(1)}(M_{g-1}) + C(M_{g-1}) \ge (V_{g-1}+2) + (V_{g-1}+1) = V_g + 3 \ge V_g + 2.
+      \]
+      Zudem gibt \texttt{(C-Left)} an \(M_g\) (wegen \(M_g-V_g=V_g\)) die Obergrenze
+      \(Q^{(1)}(M_g)\le V_g+(g-1)\).
+\item \emph{Basis \(k=1\):} Bei \(M_g+1\) ist \(b_{M_g+1}=(M_g+1)-V_g=M_{g-1}+1\) und
+      \(a_{M_g+1}=(M_g+1)-Q^{(1)}(M_g)=M_{g-1}-j\) mit \(j:=Q^{(1)}(M_g)-V_g-1\). Aus
+      \(V_g+3\le Q^{(1)}(M_g)\le V_g+(g-1)\) folgt \(2\le j\le g-2\), insbesondere
+      \(1\le j\le g-1\). Daher liefert das Vorgänger-Plateau \(Q^{(1)}(a_{M_g+1})=V_{g-1}\) und
+      Satz~\ref{satz:1}, Teil~7 ergibt \(C(M_{g-1}+1)=V_{g-1}+2\), also exakt
+      \(Q^{(1)}(M_g+1)=V_{g-1}+(V_{g-1}+2)=V_g+2\).
+\item \emph{Basis \(k=2\):} Mit \(Q^{(1)}(M_g+1)=V_g+2\) sind \(a_{M_g+2}=(M_g+2)-(V_g+2)=M_{g-1}\)
+      und \(b_{M_g+2}=(M_g+2)-Q^{(1)}(M_g)=M_{g-1}-j'\) mit \(j':=Q^{(1)}(M_g)-V_g-2\).
+      Wegen \(1\le j'\le g-3<g-1\) liegt \(b_{M_g+2}\) im Conolly-Mittelpunkts-Plateau
+      (\(C(b_{M_g+2})=V_{g-1}\)), während die Vorgänger-Blockwand \(Q^{(1)}(M_{g-1})\ge V_{g-1}+2\)
+      gibt; mithin \(Q^{(1)}(M_g+2)\ge V_g+2\).
+\item \emph{Schritt \(3\le k<2^{g-1}\):} Setze \(n:=M_g+k\). Dann liegen \(n-1=M_g+(k-1)\) und
+      \(n-2=M_g+(k-2)\) in \([M_g,2^{g+1}-2]\). Wir unterscheiden zwei Fälle an \(Q^{(1)}(n-1)\):
+
+      \emph{Fall~1: \(Q^{(1)}(n-1)\le V_g+k\).} Dann gilt
+      \(a_n = n-Q^{(1)}(n-1) \ge (M_g+k)-(V_g+k) = M_{g-1}\), und \texttt{(C-Right)} an \(n-1\)
+      liefert \(a_n\le 2^g-1<2^g\); die Vorgänger-Blockwand gibt \(Q^{(1)}(a_n)\ge V_{g-1}+2\).
+      Für die rechte Adresse ergibt \texttt{(C-Left)} an \(n-2\):
+      \[
+        b_n = n - Q^{(1)}(n-2) \ge n - \bigl((n-2)-V_g+(g-1)\bigr) = M_{g-1} - (g-3).
+      \]
+      Da \(1\le g-3<g-1\), gilt nach dem Conolly-Mittelpunkts-Plateau
+      \(C(M_{g-1}-(g-3))=V_{g-1}\), also nach Monotonie \(C(b_n)\ge V_{g-1}\). Addition liefert
+      \(Q^{(1)}(n)=Q^{(1)}(a_n)+C(b_n)\ge V_g+2\).
+
+      \emph{Fall~2: \(Q^{(1)}(n-1)\ge V_g+k+1\).} Wir zeigen zunächst durch Widerspruch die
+      2-Schritt-Antikorrelation \(Q^{(1)}(n-2)\le V_g+k-1\). Angenommen, es gälte
+      \(Q^{(1)}(n-2)\ge V_g+k\). Setze \(m:=n-1=M_g+(k-1)\), sodass \(m-1=n-2\) und
+      \(m-2=M_g+(k-3)\) (\(0\le k-3<k\)). Dann erfüllt die linke Elternadresse von~\(m\)
+      \[
+        a_m = m - Q^{(1)}(m-1) \le (M_g+k-1)-(V_g+k) = M_{g-1}-1 < M_{g-1},
+      \]
+      weshalb die Vorgänger-Halbschranke \(Q^{(1)}(a_m)\le V_{g-1}\) liefert. Für \(m-2\) geben
+      die Induktionshypothese an \(k-3\) und \texttt{(U1)} die Schranken
+      \(V_g+2\le Q^{(1)}(m-2)\le 2^g\); daraus folgen \(1\le M_g+k-1-2^g\le b_m\) sowie
+      \(b_m = (M_g+k-1)-Q^{(1)}(m-2) \le M_{g-1}+(k-3)\).
+      Ist \(b_m\le M_{g-1}\), so gibt Monotonie \(C(b_m)\le C(M_{g-1})=V_{g-1}+1\le V_{g-1}+k-2\)
+      (da \(k\ge 3\)); ist \(b_m>M_{g-1}\), so liefert die \(1\)-Lipschitz-Schranke
+      \(C(b_m)\le C(M_{g-1})+(b_m-M_{g-1})\le (V_{g-1}+1)+(k-3)=V_{g-1}+k-2\).
+      Die Rekursion bei~\(m\) erzeugt damit den Widerspruch mit exakter \emph{Marge~3}:
+      \[
+        V_g + k + 1 \le Q^{(1)}(m) = Q^{(1)}(a_m) + C(b_m) \le V_{g-1} + (V_{g-1}+k-2) = V_g + k - 2.
+      \]
+      Folglich gilt \(Q^{(1)}(n-2)\le V_g+k-1\). Nun sichert \(Q^{(1)}(n-1)\ge V_g+k+1\) zusammen
+      mit \texttt{(C-Left)} an \(n-1\) (\(Q^{(1)}(n-1)\le (n-1)-V_g+(g-1)\)) die Einschließung
+      \(M_{g-1}-(g-1)\le a_n\le M_{g-1}-1\) im Vorgänger-Plateau, also \(Q^{(1)}(a_n)=V_{g-1}\).
+      Gleichzeitig gilt \(b_n=(M_g+k)-Q^{(1)}(n-2)\ge M_{g-1}+1\), woraus Monotonie und
+      Satz~\ref{satz:1}, Teil~7 sofort \(C(b_n)\ge C(M_{g-1}+1)=V_{g-1}+2\) liefern. Addition
+      ergibt erneut \(Q^{(1)}(n)=Q^{(1)}(a_n)+C(b_n)\ge V_g+2\).
+\end{itemize}
+
+\emph{Teil~C.}
+\emph{(i)} Wegen \(2^{g+1}=2\cdot 2^g\), \(Q^{(1)}(n-1),Q^{(1)}(n-2)\le 2^g\) und
+\(q_1,q_2\le k<2^g-2\) schreiben sich die beiden Elternadressen von \(n=2^{g+1}-k\) ohne Unterlauf
+in~\(\N\) als \(n-Q^{(1)}(n-1)=2^g-(k-q_1)\) und \(n-Q^{(1)}(n-2)=2^g-(k-q_2)\). Einsetzen in die
+Stufe-1-Rekursion und Subtraktion von \(2^g=2^{g-1}+2^{g-1}\) in~\(\Z\) ergibt
+unmittelbar~\eqref{eq:rand_rg}.
+
+\emph{(ii)} Wegen \(g\ge 4\) ist \(g+2<2^g\) (da \(g+1\le 2^{g-1}\) für \(g-1\ge 3\)).
+Sei zuerst \(1\le k\le L\) und \(n:=2^{g+1}-k\ge 3\). Dann liegen \(n-1\) und \(n-2\) in
+\([2^{g+1}-L-2,\,2^{g+1}-2]\), sodass die Rand-Diamant-Schranken
+\(m+2-2^g\le Q^{(1)}(m)\le 2^g\) an \(m=n-1,n-2\) liefern:
+\[
+  2^g - L \le 2^g - k \le n - Q^{(1)}(n-1) \le 2^g - 1, \qquad
+  2^g - (g-1) \le 2^g - k \le n - Q^{(1)}(n-2) \le 2^g.
+\]
+Damit greifen das vorausgesetzte Vorgänger-End-Plateau (\(Q^{(1)}(a_n)=2^{g-1}\)) und das
+Conolly-End-Plateau (\(C(b_n)=2^{g-1}\), Satz~\ref{satz:1}, Teile~1 und~4), also
+\(Q^{(1)}(2^{g+1}-k)=2^{g-1}+2^{g-1}=2^g\) für alle \(1\le k\le L\).
+
+Gilt zusätzlich \(L=g-2\) nebst dem strikten Defizit \(Q^{(1)}(2^{g+1}-g)\le 2^g-1\) und der
+Diamantschranke an \(2^{g+1}-g\) und \(2^{g+1}-g-1\), so bleibt nur der zusätzliche Index
+\(k=g-1\), also \(n:=2^{g+1}-(g-1)\) mit \(n-1=2^{g+1}-g\) und \(n-2=2^{g+1}-g-1\), zu prüfen.
+Das strikte Defizit an \(n-1\) erzwingt nun
+\[
+  n - Q^{(1)}(n-1) \ge \bigl(2^{g+1}-(g-1)\bigr) - (2^g-1) = 2^g - (g-2) = 2^g - L,
+\]
+während die Untergrenze an \(n-1\) weiterhin \(n-Q^{(1)}(n-1)\le 2^g-1\) sichert; für \(n-2\)
+geben Ober- und Untergrenze exakt \(2^g-(g-1)\le n-Q^{(1)}(n-2)\le 2^g\). Erneut liefern beide
+End-Plateaus \(Q^{(1)}(a_n)=2^{g-1}\) und \(C(b_n)=2^{g-1}\), mithin
+\(Q^{(1)}(2^{g+1}-(g-1))=2^g\).
+\end{proof}
+
+\begin{bemerkung}
+Zusammen mit dem deterministischen Fehlwert-Kriterium aus Phase~1 (\texttt{satz8} in
+\cite{paper01}) reduziert das Satzpaket~1--3 den vollständigen, unbedingten Beweis globaler
+Existenz und unendlich vieler fehlender Werte \(3\cdot 2^{g-2}+1\) von \(Q^{(1)}=\K(C)\) auf
+den alleinigen Nachweis der beiden Korridor-Schranken \texttt{(C-Left)} und \texttt{(C-Right)}.
+\end{bemerkung}
+
+\section{Stufe~2 (\texorpdfstring{\(Q^{(1)}\hookrightarrow Q^{(2)}\)}{Q\textasciicircum (1) -> Q\textasciicircum (2)}) und kausale Turm-Konvergenz (Sätze~4--6)}
+
+Während sich die Struktur von \(Q^{(1)}\) in der ersten Schalenhälfte direkt an~\(C\) bindet,
+entdeckt Satz~4 auf Stufe~2 eine exakte dyadische Viertel-Selbstähnlichkeit von \(Q^{(2)}=\K(Q^{(1)})\)
+zur gesamten Folge~\(Q^{(1)}\) sowie das Anwachsen des Soliton-Schocks von linear (\(g-1\))
+auf quadratisch (\(\binom{g-1}{2}+1\)).
+
+\begin{satz}[Viertel-Einbettung \(Q^{(1)}\hookrightarrow Q^{(2)}\) und quadratischer Soliton-Schock; \texttt{satz4}]\label{satz:4}
+Es seien \(C, Q^{(1)}, Q^{(2)}:\N\to\N\).
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.16ex]
+\item \emph{Teil~A (Exakte dyadische Viertel-Einbettung, scharf ab \(g\ge 5\)):}
+      Setze \(N_g := 5\cdot 2^{g-2}-3\) und \(W_g := 5\cdot 2^{g-3}\). Sei \(g\ge 5\), erfülle
+      \(C\) die Conolly-Rekursion~\eqref{eq:conolly} und \(Q^{(1)}\) die
+      Stufe-1-Rekursion auf \([3,\, 2^{g-2}-1]\) mit \(Q^{(1)}(1)=Q^{(1)}(2)=1\),
+      \(1\le Q^{(1)}(k)\le k\) für \(1\le k\le 2^{g-2}-2\),
+      \(k+2-2^{g-3}\le Q^{(1)}(k)\) für \(2^{g-3}\le k\le 2^{g-2}-2\) sowie den
+      Erste-Hälfte-Lock-in \(Q^{(1)}(2^{g-1}+r)=2^{g-2}+C(r+2)\) für \(0\le r\le 2^{g-2}-2\).
+      Erfüllt \(Q^{(2)}\) die Stufe-2-Rekursion
+      \(Q^{(2)}(n)=Q^{(2)}(n-Q^{(2)}(n-1))+Q^{(1)}(n-Q^{(2)}(n-2))\) für alle
+      \(n=N_g+s\) (\(3\le s\le 2^{g-2}-1\)), die Vorgänger-Einbettung
+      \(Q^{(2)}(N_{g-1}+t)=W_{g-1}+Q^{(1)}(t)\) für \(1\le t\le 2^{g-3}-1\) und die beiden
+      Startanker \(Q^{(2)}(N_g+1)=W_g+1\), \(Q^{(2)}(N_g+2)=W_g+1\), dann gilt für alle
+      \(1\le s\le 2^{g-2}-1\) exakt:
+      \begin{equation}\label{eq:viertel}
+        Q^{(2)}\bigl(5\cdot 2^{g-2} - 3 + s\bigr) = 5\cdot 2^{g-3} + Q^{(1)}(s).
+      \end{equation}
+\item \emph{Teil~B (Quadratischer Soliton-Schock, \(g\ge 4\)):}
+      Gelten bei \(M_g=3\cdot 2^{g-1}\) die Stufe-2-Rekursion, die Plateau-Anker
+      \(Q^{(2)}(M_g-1)=Q^{(2)}(M_g-2)=V_g\), der Vorgänger-Schock
+      \(Q^{(2)}(M_{g-1})=V_{g-1}+\binom{g-2}{2}+1\) sowie der lineare \(Q^{(1)}\)-Schock
+      \(Q^{(1)}(M_{g-1})=V_{g-1}+(g-2)\), so folgt exakt:
+      \begin{equation}\label{eq:quad_schock}
+        Q^{(2)}\bigl(3\cdot 2^{g-1}\bigr) = 3\cdot 2^{g-2} + \binom{g-1}{2} + 1.
+      \end{equation}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+\emph{Teil~A.} Wegen \(g\ge 5\) gelten \(2^{g-4}\ge 2\) und \(2^{g-3}\ge 4\). Wir beweisen
+\(Q^{(2)}(N_g+s)=W_g+Q^{(1)}(s)\) für \(1\le s\le 2^{g-2}-1\) durch starke Induktion über~\(s\).
+Für \(s=1\) und \(s=2\) folgen aus \(Q^{(1)}(1)=Q^{(1)}(2)=1\) und den beiden Startankern
+unmittelbar \(Q^{(2)}(N_g+1)=W_g+1=W_g+Q^{(1)}(1)\) und
+\(Q^{(2)}(N_g+2)=W_g+1=W_g+Q^{(1)}(2)\).
+
+Sei nun \(3\le s\le 2^{g-2}-1\). Nach starker Induktionshypothese für \(s-1\) und \(s-2\) gelten
+\(Q^{(2)}(N_g+s-1)=W_g+Q^{(1)}(s-1)\) und \(Q^{(2)}(N_g+s-2)=W_g+Q^{(1)}(s-2)\).
+Setze \(t_a:=s-Q^{(1)}(s-1)\) und \(t_b:=s-Q^{(1)}(s-2)\).
+Aus \(1\le Q^{(1)}(s-1)\le s-1\) und \(1\le Q^{(1)}(s-2)\le s-2\) folgen sofort \(t_a\ge 1\) und
+\(t_b\ge 2\). Für die Obergrenze von~\(t_a\) unterscheiden wir zwei Fälle: Ist \(s-1<2^{g-3}\), so
+gibt \(Q^{(1)}(s-1)\ge 1\) direkt \(t_a\le s-1\le 2^{g-3}-1\); ist dagegen
+\(2^{g-3}\le s-1\le 2^{g-2}-2\), so liefert die vorausgesetzte Schräge
+\(Q^{(1)}(s-1)\ge (s-1)+2-2^{g-3}\), also ebenfalls \(t_a\le 2^{g-3}-1\).
+Analog ergibt sich \(t_b\le 2^{g-3}\): Für \(s-2<2^{g-3}\) gilt wegen \(Q^{(1)}(s-2)\ge 1\)
+direkt \(t_b\le s-1\le 2^{g-3}\); für \(2^{g-3}\le s-2\le 2^{g-2}-2\) liefert die Schräge
+\(Q^{(1)}(s-2)\ge (s-2)+2-2^{g-3}\), mithin \(t_b\le 2^{g-3}\).
+
+Wegen \(N_g-W_g=5\cdot 2^{g-2}-3-5\cdot 2^{g-3}=5\cdot 2^{g-3}-3=N_{g-1}\) und zugleich
+\(N_g-W_g=2^{g-1}+(2^{g-3}-3)\) schreiben sich die beiden Elternadressen von \(N_g+s\) exakt als
+\[
+  (N_g+s) - Q^{(2)}(N_g+s-1) = N_{g-1} + t_a, \qquad
+  (N_g+s) - Q^{(2)}(N_g+s-2) = 2^{g-1} + r_b
+\]
+mit \(r_b:=2^{g-3}-3+t_b\). Aus \(2\le t_b\le 2^{g-3}\) und \(2^{g-3}\ge 4\) folgen
+\(0\le r_b\le 2^{g-2}-3\le 2^{g-2}-2\) sowie \(r_b+2=2^{g-3}+(t_b-1)\) mit
+\(1\le t_b-1<2^{g-3}\). Damit greifen die Vorgänger-Einbettung an~\(t_a\), der Erste-Hälfte-Lock-in
+von~\(Q^{(1)}\) an~\(r_b\) und Conollys Block-Shift auf Stufe \(g-3\ge 2\) (Satz~\ref{satz:1},
+Teil~2) an \(t_b-1\):
+\begin{align*}
+  Q^{(2)}(N_g+s)
+  &= Q^{(2)}(N_{g-1}+t_a) + Q^{(1)}(2^{g-1}+r_b) \\
+  &= \bigl(W_{g-1} + Q^{(1)}(t_a)\bigr) + \bigl(2^{g-2} + C(2^{g-3}+(t_b-1))\bigr) \\
+  &= 5\cdot 2^{g-4} + Q^{(1)}(t_a) + 2^{g-2} + 2^{g-4} + C(t_b) \\
+  &= 5\cdot 2^{g-3} + Q^{(1)}\bigl(s-Q^{(1)}(s-1)\bigr) + C\bigl(s-Q^{(1)}(s-2)\bigr)
+   = W_g + Q^{(1)}(s),
+\end{align*}
+wobei im vorletzten Schritt \(6\cdot 2^{g-4}+2^{g-2}=10\cdot 2^{g-4}=5\cdot 2^{g-3}\) und im
+letzten Schritt die Stufe-1-Rekursion für \(Q^{(1)}(s)\) verwendet wurden.
+
+\emph{Teil~B.} Wegen \(M_g-V_g=3\cdot 2^{g-1}-3\cdot 2^{g-2}=3\cdot 2^{g-2}=M_{g-1}\) fallen
+beide Elternadressen von~\(M_g\) unter den Plateau-Ankern \(Q^{(2)}(M_g-1)=Q^{(2)}(M_g-2)=V_g\)
+auf~\(M_{g-1}\). Einsetzen der Vorgänger-Schocks und der Pascal-Identität
+\(\binom{g-2}{2}+(g-2)=\binom{g-2}{2}+\binom{g-2}{1}=\binom{g-1}{2}\) (für \(g-2\ge 2\)) ergibt
+\[
+  Q^{(2)}(M_g) = Q^{(2)}(M_{g-1}) + Q^{(1)}(M_{g-1})
+  = \Bigl(V_{g-1}+\binom{g-2}{2}+1\Bigr) + \bigl(V_{g-1}+(g-2)\bigr)
+  = 3\cdot 2^{g-2} + \binom{g-1}{2} + 1. \qedhere
+\]
+\end{proof}
+
+\begin{bemerkung}
+Die Schranke \(g\ge 5\) in Teil~A ist scharf: Für die kanonischen Folgen \(Q^{(1)}=\K(C)\) und
+\(Q^{(2)}=\K(Q^{(1)})\) mit Startwerten \(1,1\) liefert direkte Auswertung bis \(n=20\) die Werte
+\((Q^{(1)}(1),\dots,Q^{(1)}(10))=(1,1,2,3,3,4,4,5,6,6)\) sowie
+\((Q^{(2)}(1),\dots,Q^{(2)}(20))=(1,1,2,3,3,4,5,5,6,6,6,8,7,9,9,9,10,11,11,12)\).
+Bei \(g=3\) (\(N_3=7, W_3=5\)) bricht~\eqref{eq:viertel} an \(s=1\):
+\(Q^{(2)}(8)=Q^{(2)}(3)+Q^{(1)}(4)=2+3=5\neq 5+Q^{(1)}(1)=6\). Dagegen bildet \(g=4\)
+(\(N_4=17, W_4=10, s\in\{1,2,3\}\)) mit \(Q^{(2)}(18)=11=10+Q^{(1)}(1)\),
+\(Q^{(2)}(19)=11=10+Q^{(1)}(2)\) und \(Q^{(2)}(20)=12=10+Q^{(1)}(3)\) die exakte Induktionsbasis
+für \(g=5\) (und \(Q^{(2)}(12)=8=3\cdot 2^1+\binom{2}{2}+1\) die Basis \(g=3\) für Teil~B).
+Wie Abschnitt~\ref{sec:verworfen} zeigt, lässt sich die Soliton-Wand nicht naiv auf beliebige
+Stufen~\(Q^{(m)}\) hochheben (Zerfall von~\(Q^{(4)}\) bei \(g=14\)).
+\end{bemerkung}
+
+\medskip
+Für den Übergang vom Operator-Turm~\(Q^{(m)}\) zur klassischen Hofstadter-Folge~\(Q\)
+präzisieren die Sätze~5 und~6 den exakten kausalen Koinzidenzhorizont und die globale
+Äquivalenz. In Phase~1~\cite{paper01} wurde heuristisch ein Horizont \(n\le 3\cdot 2^m\)
+erwogen; wie die Python-Prüfung (Abschnitt~\ref{sec:python}) aufdeckt, bricht jedoch
+\(3\cdot 2^m\) bei \(m=9\) (\(1\,523 < 1\,536\)) und selbst die reine DAG-Rechtstiefe
+\(\dRdag(n)=\max(\dRdag(a_n), 1+\dRdag(b_n))\) bei \(m=12\) (\(n=12\,055\)), weil sie nicht
+kontrolliert, dass bereits die Adressen \(Q(n-1)\) und \(Q(n-2)\) auf Stufe~\(m\) mit~\(Q\)
+übereinstimmen müssen. Die folgende kausale Rechts-Tiefe behebt beide Fehler exakt.
+
+\begin{definition}[Scharfe kausale Rechts-Tiefe \(\dRcausal\)]
+Für eine oberhalb eines Startpräfixes \([0,L]\) (\(L\ge 2\)) rechts-legale Folge \(Q:\N\to\N\)
+(\(1\le Q(n-2)<n\) für alle \(n>L\)) definiere rekursiv
+\begin{equation}\label{eq:dr_causal}
+  \dRcausal(n) :=
+  \begin{cases}
+    0, & n \le L, \\
+    \max\Bigl(\dRcausal(n-1),\; 1 + \dRcausal\bigl(n - Q(n-2)\bigr)\Bigr), & n > L.
+  \end{cases}
+\end{equation}
+\end{definition}
+
+\begin{satz}[Scharfe kausale Rechts-Tiefen-Koinzidenz; \texttt{satz5}]\label{satz:5}
+Sei \(L\ge 2\), sei \(Q:\N\to\N\) oberhalb~\(L\) eine legale Lösung der
+Hofstadter-Rekursion~\eqref{eq:hofstadter} (\(1\le Q(n-1),Q(n-2)<n\) für \(n>L\)), und sei
+\(Q^{(m)}:\N\to\N\) (\(m\ge 0\)) ein Operator-Turm mit \(Q^{(m)}(n)=Q(n)\) für alle
+\(m\ge 0, n\le L\) sowie~\eqref{eq:turm} für alle \(n>L\). Dann gilt:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.14ex]
+\item \(\dRcausal(n) = 0 \iff n \le L\),
+\item \(\forall\, m, n \in \N:\quad \dRcausal(n) \le m \implies Q^{(m)}(n) = Q(n)\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir zeigen zunächst die Monotonie \(\dRcausal(a)\le \dRcausal(b)\) für alle \(a\le b\) per
+Induktion über \(t:=b-a\ge 0\). Für \(t=0\) ist nichts zu zeigen. Im Schritt \(t\to t+1\) gilt
+für \(a+t+1\le L\) auch \(a\le L\), also \(\dRcausal(a)=0=\dRcausal(a+t+1)\); für \(a+t+1>L\)
+liefert~\eqref{eq:dr_causal} direkt
+\(\dRcausal(a+t+1)\ge \dRcausal(a+t)\ge \dRcausal(a)\).
+
+\emph{Teil~1.} Für \(n\le L\) gilt \(\dRcausal(n)=0\) nach Definition~\eqref{eq:dr_causal}.
+Ist umgekehrt \(n>L\), so folgt
+\(\dRcausal(n)\ge 1+\dRcausal(n-Q(n-2))\ge 1>0\).
+
+\emph{Teil~2.} Wir führen Induktion über \(m\ge 0\).
+Für \(m=0\) impliziert \(\dRcausal(n)\le 0\) nach Teil~1 sofort \(n\le L\), also
+\(Q^{(0)}(n)=Q(n)\) nach der Präfix-Voraussetzung.
+
+Im Induktionsschritt \(m\to m+1\) gelte die Behauptung für~\(m\). Wir beweisen
+\(\dRcausal(n)\le m+1\implies Q^{(m+1)}(n)=Q(n)\) durch starke Induktion über~\(n\in\N\).
+Für \(n\le L\) liefert erneut die Präfix-Voraussetzung \(Q^{(m+1)}(n)=Q(n)\).
+Sei nun \(n>L\) mit \(\dRcausal(n)\le m+1\). Entfalten von~\eqref{eq:dr_causal} gibt
+\[
+  \max\Bigl(\dRcausal(n-1),\; 1+\dRcausal\bigl(n-Q(n-2)\bigr)\Bigr) \le m+1.
+\]
+Hieraus folgen vier Identitäten:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=0.1ex]
+\item \(\dRcausal(n-1)\le m+1\), also nach innerer Induktionshypothese (\(n-1<n\)):
+      \(Q^{(m+1)}(n-1)=Q(n-1)\).
+\item Nach Monotonie ist \(\dRcausal(n-2)\le \dRcausal(n-1)\le m+1\), also nach innerer
+      Induktionshypothese (\(n-2<n\)): \(Q^{(m+1)}(n-2)=Q(n-2)\).
+\item Wegen \(1\le Q(n-1)\) gilt \(a_n:=n-Q(n-1)<n\); Monotonie liefert
+      \(\dRcausal(a_n)\le \dRcausal(n)\le m+1\), sodass die innere Induktionshypothese
+      \(Q^{(m+1)}(a_n)=Q(a_n)\) ergibt.
+\item Für \(b_n:=n-Q(n-2)\) folgt aus \(1+\dRcausal(b_n)\le m+1\) sofort \(\dRcausal(b_n)\le m\),
+      sodass die äußere Induktionshypothese auf Stufe~\(m\) genau \(Q^{(m)}(b_n)=Q(b_n)\) liefert.
+\end{enumerate}
+Einsetzen von~(i)--(iv) in die Turm-Rekursion~\eqref{eq:turm} und Vergleich
+mit~\eqref{eq:hofstadter} ergibt
+\[
+  Q^{(m+1)}(n) = Q^{(m+1)}\bigl(n-Q^{(m+1)}(n-1)\bigr) + Q^{(m)}\bigl(n-Q^{(m+1)}(n-2)\bigr)
+               = Q(a_n) + Q(b_n) = Q(n). \qedhere
+\]
+\end{proof}
+
+\begin{satz}[Kausale Präfix-Konvergenz und globale Turm-Äquivalenz; \texttt{satz6}]\label{satz:6}
+Für den Ein-Delay-Operator~\(\K\) und den Operator-Turm gelten unbedingt:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.14ex]
+\item \emph{Ein-Schritt-Konvergenz:} Stimmt \(u\) auf \([1,N]\) (\(N\ge 2\)) mit einer auf
+      \([3,M]\) legalen Lösung~\(Q\) von~\eqref{eq:hofstadter} überein, erfüllen \(v(1)=Q(1)\),
+      \(v(2)=Q(2)\) und \(v=\K(u)\) auf \([3,M]\) die Ein-Delay-Rekursion und gilt
+      \(k-Q(k-2)\le N\) für alle \(3\le k\le M\), so folgt \(v(k)=Q(k)\) für alle
+      \(1\le k\le M\).
+\item \emph{Globale Äquivalenz für Erdős~\#422(A):} Existiert eine Turm-Familie
+      \(T:\N\times\N\to\N\) mit \(T(m,1)=T(m,2)=1\) für alle~\(m\) sowie Legalität und
+      \(\K\)-Rekursion auf dem kausalen Dreieck \(3\le n\le m+3\),
+      \begin{gather*}
+        1\le T(m+1,n-1) < n, \qquad 1\le T(m+1,n-2) < n, \\
+        T(m+1,n) = T\bigl(m+1,n-T(m+1,n-1)\bigr) + T\bigl(m,n-T(m+1,n-2)\bigr),
+      \end{gather*}
+      so existiert eine globale legale Lösung \(Q:\N\to\N\) der klassischen
+      Hofstadter-Rekursion~\eqref{eq:hofstadter} mit \(Q(1)=Q(2)=1\) und exakter
+      Stabilisierung \(T(m,n)=Q(n)\) für alle \(1\le n\le m+2\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+\emph{Teil~1.} Wir zeigen \(v(k)=Q(k)\) für \(1\le k\le M\) per starker Induktion über~\(k\).
+Für \(k=1\) und \(k=2\) gilt dies nach Voraussetzung. Sei nun \(3\le k\le M\). Nach starker
+Induktionshypothese gelten \(v(k-1)=Q(k-1)\) und \(v(k-2)=Q(k-2)\). Wegen der Legalität von~\(Q\)
+an~\(k\) erfüllt \(a_k:=k-Q(k-1)\) die Schranken \(1\le a_k<k\), sodass die Induktionshypothese
+\(v(a_k)=Q(a_k)\) liefert. Ebenso erfüllt \(b_k:=k-Q(k-2)\) wegen \(Q(k-2)<k\) und der
+Voraussetzung die Einschließung \(1\le b_k\le N\), sodass \(u(b_k)=Q(b_k)\) folgt. Einsetzen in
+die \(\K\)-Rekursion ergibt
+\[
+  v(k) = v\bigl(k-v(k-1)\bigr) + u\bigl(k-v(k-2)\bigr) = Q(a_k) + Q(b_k) = Q(k).
+\]
+
+\emph{Teil~2.} Wir beweisen zunächst per starker Induktion über \(n\ge 1\) die
+Stabilisierungsidentität
+\[
+  \forall\, m\in\N:\qquad n\le m+2 \implies T(m,n) = T(n-2,\,n),
+\]
+wobei wir in~\(\N\) mit abgeschnittener Subtraktion (\(1-2=0\), \(2-2=0\)) schreiben. Für \(n=1\)
+gilt \(T(m,1)=1=T(0,1)\), für \(n=2\) ebenso \(T(m,2)=1=T(0,2)\). Sei nun \(n=k+3\ge 3\) und
+\(m\in\N\) mit \(k+3\le m+2\), also \(m\ge k+1\ge 1\). Dann liegen sowohl \((m-1,\,k+3)\) als auch
+\((k,\,k+3)\) im kausalen Dreieck (\(3\le k+3\le (m-1)+3\) bzw.\ \(k+3\le k+3\)), sodass
+Legalität und \(\K\)-Rekursion für \(T(m,k+3)\) und \(T(k+1,k+3)\) gelten.
+Da \(k+2\le m+2\) und \(k+2\le (k+1)+2\), liefert die starke Induktionshypothese an \(k+2\) und
+\(k+1\):
+\[
+  T(m,k+2) = T(k,k+2) = T(k+1,k+2), \qquad T(m,k+1) = T(k-1,k+1) = T(k+1,k+1).
+\]
+Setze \(a:=k+3-T(k+1,k+2)\) und \(b:=k+3-T(k+1,k+1)\). Aus der Legalität bei \((k,k+3)\) folgen
+\(1\le a\le k+2<k+3\) und \(1\le b\le k+2<k+3\). Wegen \(m\ge k+1\) gelten \(a\le m+2\),
+\(a\le (k+1)+2\), \(b\le (m-1)+2\) und \(b\le k+2\), sodass erneute Anwendung der
+Induktionshypothese an~\(a\) und~\(b\) ergibt:
+\[
+  T(m,a) = T(a-2,a) = T(k+1,a), \qquad T(m-1,b) = T(b-2,b) = T(k,b).
+\]
+Einsetzen in die \(\K\)-Rekursion bei \((m-1,k+3)\) und Vergleich mit \((k,k+3)\) zeigt
+\[
+  T(m,k+3) = T(m,a) + T(m-1,b) = T(k+1,a) + T(k,b) = T(k+1,k+3) = T\bigl((k+3)-2,\,k+3\bigr).
+\]
+
+Definiere nun die Diagonalfolge \(Q(n):=T(n-2,n)\) für alle \(n\in\N\). Dann gilt
+\(Q(1)=T(0,1)=1\), \(Q(2)=T(0,2)=1\) sowie \(T(m,n)=Q(n)\) für alle \(1\le n\le m+2\).
+Für jedes \(n\ge 3\) greifen die Voraussetzungen am Paar \((n-3,\,n)\) (mit \((n-3)+1=n-2\)).
+Wegen \(n-1,n-2\le (n-2)+2\) gibt die Stabilisierung \(T(n-2,n-1)=Q(n-1)\) und
+\(T(n-2,n-2)=Q(n-2)\), sodass sich die Legalität unmittelbar auf \(1\le Q(n-1)<n\) und
+\(1\le Q(n-2)<n\) überträgt. Insbesondere liegen \(a_n:=n-Q(n-1)\) und \(b_n:=n-Q(n-2)\) in
+\(\{1,\dots,n-1\}\), erfüllen also \(a_n\le (n-2)+2\) und \(b_n\le n-1=(n-3)+2\). Abermalige
+Anwendung der Stabilisierung liefert \(T(n-2,a_n)=Q(a_n)\) und \(T(n-3,b_n)=Q(b_n)\), und die
+Turm-Rekursion am Paar \((n-3,n)\) wird zur klassischen Hofstadter-Rekursion
+\[
+  Q(n) = T(n-2,n) = T(n-2,a_n) + T(n-3,b_n) = Q(a_n) + Q(b_n). \qedhere
+\]
+\end{proof}
+
+\begin{bemerkung}
+Der formale Beweis von Satz~\ref{satz:6} in \texttt{Phase2Operatorturm.lean} ist vollständig
+konstruktiv und kommt ohne \texttt{Classical.choice} mit den Axiomen
+\texttt{[propext, Quot.sound]} aus.
+\end{bemerkung}
+
+\section{Universelle \texorpdfstring{\textsf{QuietMod}\(_q\)}{QuietMod\_q}-Invarianz, Stufe-1-Instabilitätsband und Mod-3-Turm (Sätze~7--8)}
+
+In Phase~1~\cite{paper01} (\texttt{satz5}) wurde die exakte Invarianz des Mod-3-Unterraums
+\(3\mid Q\) samt Resonanz-Eigenwert \(\lambda_{\mathrm{mod3}}=2\) als No-Go-Barriere gegen
+rein metrische Korridor- und Dreiecksfreiheits-Kriterien bewiesen. Die Sätze~7 und~8 zeigen
+nun, dass diese Obstruktion weder auf \(q=3\) noch auf klassisches~\(Q\) beschränkt ist:
+Sie gilt universell für \emph{alle} Moduln \(q\ge 2\) und destabilisiert bereits den
+Ein-Schritt-Operator~\(\K\) auf einem expliziten Frequenzband.
+
+Für den AR(2)-Spektralnenner (Modul~30, Satz~2\footnote{Grundschranke \(D(u)\ge \tfrac{7}{32}\) in Modul~30, Satz~2; siehe \cite{zenodo26de,zenodo26en}.}) setzen wir mit \(u=\cos\theta\in\R\):
+\begin{equation}\label{eq:denom_quiet}
+  D(u) := \abs{1 + \half e^{i\theta} + \half e^{2i\theta}}^2 = 2u^2 + \tfrac{3}{2}u + \tfrac{1}{2}.
+\end{equation}
+
+\begin{satz}[Universelle \(\mathrm{QuietMod}_q\)-Invarianz und Stufe-1-Instabilitätsband; \texttt{satz7}]\label{satz:7}
+Es gelten die folgende modulare Invarianz und die exakte Bandcharakterisierung:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.16ex]
+\item \emph{Universelle \(q\mid\cdot\)-Invarianz (\(\forall\, q\ge 2\)):}
+      Für jedes \(q\ge 2\) und \(n\ge 3\) gilt bei legalen Elternadressen sowohl für die
+      klassische Rekursion~\eqref{eq:hofstadter} (unter \(q\mid Q(k)\) für alle \(k<n\)) als
+      auch für \(v=\K(u)\) nach~\eqref{eq:k_op} (unter \(q\mid v(k)\) und \(q\mid u(k)\) für
+      alle \(k<n\)) die exakte Restklassen-Entkopplung
+      \[
+        (n - a)\bmod q = n\bmod q, \qquad (n - b)\bmod q = n\bmod q
+      \]
+      für beide Elternsprünge \(a=Q(n-1),b=Q(n-2)\) (bzw.\ \(v(n-1),v(n-2)\)) sowie die
+      Erhaltung der Teilbarkeit \(q\mid Q(n)\) bzw.\ \(q\mid v(n)\).
+\item \emph{Exaktes Stufe-1-Instabilitätsband und minimaler algebraischer Zeuge:}
+      Über dem Nenner \(D(u)=2u^2+\tfrac{3}{2}u+\tfrac{1}{2}\) gelten für alle \(u\in\R\):
+      \begin{align*}
+        D(u) &\ge \tfrac{7}{32}, &
+        D(u) - \tfrac{1}{4} &= \tfrac{1}{4}(4u+1)(2u+1), \\
+        D(u) < \tfrac{1}{4} &\iff -\half < u < -\tfrac{1}{4} &
+        &\implies \abs{\lambda^{(1)}}^2 := \frac{1}{4D(u)} > 1
+                  \;\;\text{und}\;\; \abs{\lambda_Q}^2 := \frac{1}{D(u)} > 4.
+      \end{align*}
+      Am Scheitelpunkt \(u=-\tfrac{3}{8}\) erreicht \(|\lambda^{(1)}|^2\) das scharfe
+      Maximum \(D(-\tfrac{3}{8})=\tfrac{7}{32}\), \(1/(4D(-\tfrac{3}{8}))=\tfrac{8}{7}\).
+      Der minimale algebraische Kreisteilungszeuge \(u_{10} := \frac{1-\sqrt{5}}{4} = \cos(3\pi/5)\)
+      (\(q=10, j=3\)) liegt strikt im Band \((-\half,-\tfrac{1}{4})\) und erfüllt exakt
+      \begin{equation}\label{eq:u10}
+        D(u_{10}) = \frac{13 - 5\sqrt{5}}{8}, \qquad
+        \frac{1}{4D(u_{10})} = \frac{13 + 5\sqrt{5}}{22} \approx 1{,}099106 > 1.
+      \end{equation}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+\emph{Teil~1.} Ist \(a<n\) in~\(\N\) und \(q\mid a\), etwa \(a=qt\) mit \(t\in\N\), so gilt
+\(n=(n-a)+qt\), woraus unmittelbar \((n-a)\bmod q = n\bmod q\) folgt.
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1ex]
+\item \emph{Klassische Rekursion~\eqref{eq:hofstadter}:} Wegen \(1\le Q(n-1),Q(n-2)<n\) und
+      \(q\mid Q(k)\) für alle \(k<n\) gilt insbesondere \(q\mid Q(n-1)\) und \(q\mid Q(n-2)\),
+      sodass das Kongruenz-Lemma sofort \((n-Q(n-1))\bmod q=n\bmod q\) und
+      \((n-Q(n-2))\bmod q=n\bmod q\) liefert. Wegen \(a_n:=n-Q(n-1)<n\) und
+      \(b_n:=n-Q(n-2)<n\) teilen \(q\mid Q(a_n)\) und \(q\mid Q(b_n)\) beide Summanden, mithin
+      gilt \(q\mid \bigl(Q(a_n)+Q(b_n)\bigr)=Q(n)\).
+\item \emph{Ein-Delay-Operator~\eqref{eq:k_op}:} Analog folgen aus \(1\le v(n-1),v(n-2)<n\) und
+      \(q\mid v(n-1),v(n-2)\) beide Restklassen-Identitäten \((n-v(n-1))\bmod q=n\bmod q\) und
+      \((n-v(n-2))\bmod q=n\bmod q\). Wegen \(a_n:=n-v(n-1)<n\) und \(b_n:=n-v(n-2)<n\)
+      gelten nach Voraussetzung \(q\mid v(a_n)\) und \(q\mid u(b_n)\), also
+      \(q\mid \bigl(v(a_n)+u(b_n)\bigr)=v(n)\).
+\end{itemize}
+Durch Induktion über~\(n\) bleibt der Teilraum \(q\mid\cdot\) damit für jedes \(q\ge 2\) exakt
+invariant, solange Legalität vorliegt.
+
+\emph{Teil~2.} Durch quadratische Ergänzung gilt für alle \(u\in\R\):
+\[
+  D(u) = 2u^2 + \tfrac{3}{2}u + \tfrac{1}{2} = 2\Bigl(u+\tfrac{3}{8}\Bigr)^2 + \tfrac{7}{32} \ge \tfrac{7}{32} > 0,
+\]
+mit Gleichheit exakt am Scheitelpunkt \(u=-\tfrac{3}{8}\), wo \(D(-\tfrac{3}{8})=\tfrac{7}{32}\)
+und folglich \(1/\bigl(4D(-\tfrac{3}{8})\bigr)=1/(7/8)=\tfrac{8}{7}\). Weiter ergibt direktes
+Ausmultiplizieren die exakte Faktorisierung
+\[
+  D(u) - \tfrac{1}{4} = 2u^2 + \tfrac{3}{2}u + \tfrac{1}{4}
+  = \tfrac{1}{4}(8u^2 + 6u + 1) = \tfrac{1}{4}(4u+1)(2u+1).
+\]
+Das Produkt \((4u+1)(2u+1)\) ist genau dann strikt negativ, wenn die beiden Faktoren
+entgegengesetzte Vorzeichen besitzen. Da \(4u+1>0\) stets \(2u+1>0\) nach sich zieht (denn
+\(-\tfrac{1}{4}>-\half\)), ist die einzige Möglichkeit \(2u+1>0\) und \(4u+1<0\), also exakt
+\[
+  D(u) < \tfrac{1}{4} \iff (4u+1)(2u+1) < 0 \iff -\half < u < -\tfrac{1}{4}.
+\]
+Wegen \(D(u)\ge \tfrac{7}{32}>0\) liefert \(D(u)<\tfrac{1}{4}\) (also \(0<4D(u)<1\)) durch
+Division unmittelbar \(\abs{\lambda^{(1)}}^2=1/(4D(u))>1\) und \(\abs{\lambda_Q}^2=1/D(u)>4\).
+
+Betrachte nun den algebraischen Zeugen \(u_{10}:=\frac{1-\sqrt{5}}{4}\). Aus \(2^2=4<5<9=3^2\)
+und \(\sqrt{5}>0\) folgt \(2<\sqrt{5}<3\), mithin
+\[
+  -\half = \frac{1-3}{4} < \frac{1-\sqrt{5}}{4} = u_{10} < \frac{1-2}{4} = -\tfrac{1}{4},
+\]
+sodass \(u_{10}\) strikt im offenen Instabilitätsband liegt. Mit \((\sqrt{5})^2=5\) gilt
+\(u_{10}^2=\frac{6-2\sqrt{5}}{16}=\frac{3-\sqrt{5}}{8}\), und Einsetzen in~\(D\) liefert exakt
+\[
+  D(u_{10}) = 2\cdot\frac{3-\sqrt{5}}{8} + \frac{3}{2}\cdot\frac{1-\sqrt{5}}{4} + \frac{1}{2}
+            = \frac{(6-2\sqrt{5}) + (3-3\sqrt{5}) + 4}{8}
+            = \frac{13 - 5\sqrt{5}}{8}.
+\]
+Da \(4D(u_{10})=\frac{13-5\sqrt{5}}{2}>0\) und \((13-5\sqrt{5})(13+5\sqrt{5})=169-125=44\),
+folgt durch Rationalisieren des Nenners
+\[
+  \frac{1}{4D(u_{10})} = \frac{2}{13 - 5\sqrt{5}}
+                       = \frac{2(13+5\sqrt{5})}{44} = \frac{13+5\sqrt{5}}{22}.
+\]
+Wegen \(\sqrt{5}>2\) ist \(13+5\sqrt{5}>23>22\), also \(\frac{1}{4D(u_{10})}>1\).
+\end{proof}
+
+Satz~7 erklärt zweierlei: Einerseits kann bereits die \emph{erste} Operator-Stufe \(\K(u_0)\)
+für einen \(\mathrm{QuietMod}_q\)-Seed mit Mode im Band \((-\half,-\tfrac{1}{4})\) exponentiell
+wachsen und absterben (Abschnitt~\ref{sec:python} dokumentiert dies konkret für \(q=16, j=5\)
+mit Stufe-1-Tod bei \(T=391\,291\)). Andererseits entkommt jeder Resonanzmodulus \(q\) oberhalb
+einer endlichen Prüfmenge jeder endlichen Primzahl-Kegelbedingung (vgl.\ Gegner~\#22A mit
+\(q=101\) in Abschnitt~\ref{sec:python} und~\ref{sec:verworfen}).
+
+Im Fall \(q=3\) (\(u=\cos(2\pi/3)=-\half\)) liegt man genau am linken Rand des
+Stufe-1-Bandes (\(D(-\half)=\tfrac{1}{4}\), \(|\lambda^{(1)}|=1\)). Satz~8 klärt sowohl das
+nichtlineare Bruchverhalten von~\(\K\) gegen den Teilraum
+\(\Mthree := \{u:\N\to\N \mid \forall\, k\ge 1:\; u(k)\ge 1 \land 3\mid u(k)\}\) als auch die
+exakte lineare Dynamik des gekoppelten Turms~\(\K^m\) auf dem mittelwertfreien Mod-3-Eigenraum.
+
+\begin{satz}[Mod-3-Bruch, Sofort-Tod bei \(n=4\) und Truncated-Binomial-Turm; \texttt{satz8}]\label{satz:8}
+Mit \(\truncBinom(0,g):=0\) und \(\truncBinom(m,g):=\sum_{j=0}^{\min(m-1,\,g)}\binom{g}{j}\)
+für \(m\ge 1\) gelten:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.16ex]
+\item \emph{Mod-3-Bruch-Lemma für \(\K\):}
+      Gilt für \(n\ge 3\) und \(1\le v(n-1)<n\), dass \(3\mid v(k)\) für alle \(k<n\) sowie
+      \(v(n)=v(n-v(n-1))+u(n-v(n-2))\), dann gilt exakt
+      \[
+        3\mid v(n) \iff 3\mid u\bigl(n - v(n-2)\bigr),
+      \]
+      und im ersten Bruchfall \(3\nmid u(n-v(n-2))\) (mit \(v(n)<n+1\)) erzwingt der
+      Folgeschritt sofort den Restklassen-Sprung \((n+1-v(n))\bmod 3 \neq (n+1)\bmod 3\).
+\item \emph{Sofort-Tod von \(\K_{[1,1]}(\Mthree)\) bei \(n=4\):}
+      Für jede Folge \(u\in\Mthree\) und das Standard-Startpräfix \(v(1)=v(2)=1\) mit
+      \(v(3)=v(3-v(2))+u(3-v(1))\) gilt \(v(3)\ge 4\), sodass der Operator-Schritt \(n=4\)
+      sofort illegal wird (\(4-v(3)\le 0\)).
+\item \emph{Exakte Truncated-Binomial-Lösung des gekoppelten Mod-3-Turms:}
+      Sei \(\boldsymbol{d}=(d_0,d_1,d_2)^{\mathsf{T}}\in\R^3\) ein Vektor im mittelwertfreien
+      Mod-3-Eigenraum (\(d_0+d_1+d_2=0\)), und sei
+      \(\boldsymbol{e}^{(m,g)}=(e_0^{(m,g)},e_1^{(m,g)},e_2^{(m,g)})^{\mathsf{T}}\in\R^3\)
+      (\(m,g\in\N\)) eine Lösung der gekoppelten Turm-Schalengleichung
+      \begin{equation}\label{eq:mod3_turm}
+        \boldsymbol{A}_3\,\boldsymbol{e}^{(m,g+1)}
+        = \half\boldsymbol{e}^{(m,g)} + \half\boldsymbol{e}^{(m-1,g)}
+        \quad (m\ge 1), \qquad
+        \boldsymbol{A}_3 :=
+        \begin{pmatrix}
+          1 & 1/2 & 1/2 \\
+          1/2 & 1 & 1/2 \\
+          1/2 & 1/2 & 1
+        \end{pmatrix},
+      \end{equation}
+      mit den Randbedingungen \(\boldsymbol{e}^{(0,g)}=\bzero\) und
+      \(\boldsymbol{e}^{(m,0)}=\boldsymbol{d}\) (\(m\ge 1\)). Dann gilt für alle \(m,g\in\N\)
+      exakt:
+      \begin{equation}\label{eq:trunc_binom}
+        \boldsymbol{e}^{(m,g)} = \truncBinom(m,g)\,\boldsymbol{d},
+      \end{equation}
+      mit konstantem Eigenwert~\(1\) auf Stufe~\(m=1\) (\(\truncBinom(1,g)=1\)),
+      polynomiellem Wachstum \(O(g^{m-1})\) für festes~\(m\) und exakter Sättigung
+      \(\truncBinom(m,g)=2^g\) ab \(m\ge g+1\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+\emph{Teil~1 (Mod-3-Bruch-Lemma).} Aus \(1\le v(n-1)<n\) folgt \(a_n:=n-v(n-1)<n\), nach
+Voraussetzung also \(3\mid v(a_n)\). In der Gleichung \(v(n)=v(a_n)+u(n-v(n-2))\) gilt daher
+\(3\mid v(n)\iff 3\mid u(n-v(n-2))\). Liegt der erste Bruchfall \(3\nmid u(n-v(n-2))\) vor, so
+folgt \(3\nmid v(n)\), also \(v(n)\bmod 3\in\{1,2\}\). Bei \(v(n)<n+1\) gilt
+\(n+1=(n+1-v(n))+v(n)\); wäre \((n+1-v(n))\bmod 3=(n+1)\bmod 3\), so ergäbe sich
+\(v(n)\equiv 0\pmod 3\), Widerspruch. Folglich ist \((n+1-v(n))\bmod 3\neq (n+1)\bmod 3\).
+
+\emph{Teil~2 (Sofort-Tod bei \(n=4\)).} Wegen \(u\in\Mthree\) gilt \(u(2)\ge 1\) und
+\(3\mid u(2)\), also \(u(2)\ge 3\). Mit \(v(1)=v(2)=1\) ergibt sich
+\[
+  v(3) = v\bigl(3-v(2)\bigr) + u\bigl(3-v(1)\bigr) = v(2) + u(2) = 1 + u(2) \ge 4,
+\]
+sodass die linke Elternadresse \(4-v(3)\le 0\) im Schritt \(n=4\) sofort illegal wird.
+
+\emph{Teil~3 (Truncated-Binomial-Turm).} Wir beweisen zunächst die grundlegenden kombinatorischen
+Eigenschaften der abgeschnittenen Binomialsumme \(\truncBinom(m,g)\):
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.1ex]
+\item \emph{Rand- und Sättigungswerte:} Nach Definition ist \(\truncBinom(0,g)=0\); für \(m\ge 1\)
+      und \(g=0\) ist \(\min(m-1,0)=0\), also \(\truncBinom(m,0)=\binom{0}{0}=1\); für \(m=1\)
+      und beliebiges \(g\ge 0\) ist \(\min(0,g)=0\), also \(\truncBinom(1,g)=\binom{g}{0}=1\).
+      Für \(m\ge g+1\) gilt \(\min(m-1,g)=g\), sodass der binomische Lehrsatz exakt
+      \(\truncBinom(m,g)=\sum_{j=0}^g \binom{g}{j}=2^g\) liefert.
+\item \emph{Pascal-Rekursion \(\truncBinom(m,g+1)=\truncBinom(m,g)+\truncBinom(m-1,g)\) für
+      \(m\ge 1\):} Da \(\binom{g}{j}=0\) für alle \(j>g\), stimmt \(\truncBinom(k,g)\) für jedes
+      \(k\ge 0\) mit der Summe \(\sum_{j=0}^{k-1}\binom{g}{j}\) überein (leere Summe für \(k=0\)).
+      Wir zeigen für alle \(k\ge 0\) per Induktion über~\(k\) (mit \(m=k+1\)):
+      \[
+        \sum_{j=0}^{k}\binom{g+1}{j} = \sum_{j=0}^{k}\binom{g}{j} + \sum_{j=0}^{k-1}\binom{g}{j}.
+      \]
+      Für \(k=0\) lautet dies \(\binom{g+1}{0}=1=\binom{g}{0}+0\). Im Schritt \(k\to k+1\)
+      liefern die Induktionshypothese und Pascals Identität
+      \(\binom{g+1}{k+1}=\binom{g}{k+1}+\binom{g}{k}\):
+      \begin{align*}
+        \sum_{j=0}^{k+1}\binom{g+1}{j}
+        &= \sum_{j=0}^{k}\binom{g+1}{j} + \binom{g+1}{k+1}
+         = \Biggl(\sum_{j=0}^{k}\binom{g}{j} + \sum_{j=0}^{k-1}\binom{g}{j}\Biggr)
+           + \binom{g}{k+1} + \binom{g}{k} \\
+        &= \sum_{j=0}^{k+1}\binom{g}{j} + \sum_{j=0}^{k}\binom{g}{j}.
+      \end{align*}
+\end{enumerate}
+
+Nun beweisen wir~\eqref{eq:trunc_binom}, also \(\boldsymbol{e}^{(m,g)}=\truncBinom(m,g)\,\boldsymbol{d}\)
+für alle \(m\in\N\), durch Induktion über \(g\ge 0\).
+\begin{itemize}[leftmargin=1.5em,itemsep=0.1ex]
+\item \emph{Induktionsanfang \(g=0\):} Für \(m=0\) gilt
+      \(\boldsymbol{e}^{(0,0)}=\bzero=0\cdot\boldsymbol{d}=\truncBinom(0,0)\,\boldsymbol{d}\);
+      für \(m\ge 1\) gilt
+      \(\boldsymbol{e}^{(m,0)}=\boldsymbol{d}=1\cdot\boldsymbol{d}=\truncBinom(m,0)\,\boldsymbol{d}\).
+\item \emph{Induktionsschritt \(g\to g+1\):} Für \(m=0\) sichert die Randbedingung
+      \(\boldsymbol{e}^{(0,g+1)}=\bzero=\truncBinom(0,g+1)\,\boldsymbol{d}\). Sei nun \(m\ge 1\).
+      Mit der Induktionshypothese für \((m,g)\) und \((m-1,g)\) schreibt sich die
+      Schalengleichung~\eqref{eq:mod3_turm} komponentenweise als
+      \begin{align*}
+        e_0^{(m,g+1)} + \half\bigl(e_1^{(m,g+1)} + e_2^{(m,g+1)}\bigr)
+        &= \half\bigl(\truncBinom(m,g) + \truncBinom(m-1,g)\bigr)d_0, \\
+        e_1^{(m,g+1)} + \half\bigl(e_0^{(m,g+1)} + e_2^{(m,g+1)}\bigr)
+        &= \half\bigl(\truncBinom(m,g) + \truncBinom(m-1,g)\bigr)d_1, \\
+        e_2^{(m,g+1)} + \half\bigl(e_0^{(m,g+1)} + e_1^{(m,g+1)}\bigr)
+        &= \half\bigl(\truncBinom(m,g) + \truncBinom(m-1,g)\bigr)d_2.
+      \end{align*}
+      Addition aller drei Zeilen liefert links
+      \(2\bigl(e_0^{(m,g+1)}+e_1^{(m,g+1)}+e_2^{(m,g+1)}\bigr)\) und rechts wegen
+      \(d_0+d_1+d_2=0\) exakt~\(0\), sodass die Mittelwertfreiheit
+      \(e_0^{(m,g+1)}+e_1^{(m,g+1)}+e_2^{(m,g+1)}=0\) erhalten bleibt.
+      Damit reduziert sich die linke Seite der \(r\)-ten Gleichung (\(r\in\{0,1,2\}\)) zu
+      \(e_r^{(m,g+1)}+\half(-e_r^{(m,g+1)})=\half e_r^{(m,g+1)}\) (in Matrixform:
+      \(\boldsymbol{A}_3=\half(\boldsymbol{I}+\boldsymbol{J})\) wirkt auf dem mittelwertfreien
+      Unterraum als~\(\half\boldsymbol{I}\)). Multiplikation mit~\(2\) und die Pascal-Rekursion
+      aus~(b) ergeben für jedes \(r\in\{0,1,2\}\):
+      \[
+        e_r^{(m,g+1)} = \bigl(\truncBinom(m,g)+\truncBinom(m-1,g)\bigr)d_r
+                      = \truncBinom(m,g+1)\,d_r.
+      \]
+\end{itemize}
+Für festes \(m\ge 1\) ist \(\truncBinom(m,g)=\sum_{j=0}^{m-1}\binom{g}{j}\) schließlich ein
+Polynom vom Grad \(m-1\) in~\(g\), wächst also wie \(O(g^{m-1})\), bleibt bei \(m=1\) konstant
+gleich~\(1\) und sättigt ab \(m\ge g+1\) an~\(2^g\).
+\end{proof}
+
+Damit schließt Satz~\ref{satz:8} die Brücke zwischen dem neutralen Stufe-1-Eigenwert~\(1\) und
+dem exponentiellen Mod-3-Resonanz-Eigenwert \(\lambda_{\mathrm{mod3}}=2\) von klassischem~\(Q\)
+aus Phase~1 (\texttt{satz5} in \cite{paper01}).
+
+\section{Direkte Kern-2-Sätze für klassisches~\texorpdfstring{\(Q\)}{Q}: Dual-Multiplizitäts-Dichotomie und Doppelwerte-Schranke (Sätze~9--10)}
+
+Die beiden abschließenden Hauptsätze wirken ohne jede Umleitung über den Operator-Turm direkt
+auf beliebige globale legale Lösungen~\(Q\) der klassischen Hofstadter-Rekursion~\eqref{eq:hofstadter}.
+Wir setzen die ganzzahlige Zentrierung und ihre kumulative Summe
+\[
+  Z_Q(k) := 2Q(k) - k \in \Z, \qquad S_Q(N) := \sum_{k=1}^N Z_Q(k) \in \Z
+\]
+sowie die Dualfolge \(R(k) := k - Q(k)\) mit Multiplizität
+\(N_R(m; N) := \#\{k\in\{1,\dots,N\} : k - Q(k) = m\}\) an.
+
+\begin{satz}[Unbedingte Dual-Multiplizitäts-\(\sqrt{n}\)-Dichotomie; \texttt{satz9}]\label{satz:9}
+Für Lösungen~\(Q\) der Hofstadter-Rekursion~\eqref{eq:hofstadter} gelten die folgenden drei Stufen:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.18ex]
+\item \emph{Teil~9a (Exaktes \(2M\)-Teleskop):}
+      Für jedes \(M\ge 2\) und jede auf \([3,2M]\) legale Lösung~\(Q\) von~\eqref{eq:hofstadter}
+      gilt exakt in~\(\Z\):
+      \begin{equation}\label{eq:teleskop_2M}
+        4S_Q(2M) - 3Z_Q(1) - 2Z_Q(2) - 2Z_Q(2M) - Z_Q(2M-1)
+        = 2\sum_{n=3}^{2M} Z_Q(a_n) + 2\sum_{n=3}^{2M} Z_Q(b_n) + 6M - 6.
+      \end{equation}
+\item \emph{Teil~9b (Schichtkuchen-Obergrenze und dyadische Schrittungleichung unter \(N_R\le 2\)):}
+      Erfüllt \(Q\) zusätzlich \(Q(1)=Q(2)=1\), \(1\le Q(k)<k\) für \(2\le k\le 2M\),
+      \(N_R(m; 2M)\le 2\) für alle \(m\ge 1\) sowie \(\abs{Z_Q(k)}\le B\) für alle
+      \(1\le k\le 2M\) (ohne jede Nebenbedingung an \(B\) im Verhältnis zu~\(M\)), so gelten:
+      \begin{align}
+        S_Q(2M) &\le M, \label{eq:layer_cake_ub}\\
+        4S_Q(2M) - 8S_Q(M) &\ge 6M - 8B^2 - 15B - 3. \label{eq:dyad_step}
+      \end{align}
+\item \emph{Teil~9c (Unbedingte schließliche \(\sqrt{n}\)-Dichotomie mit \(c_*=\sqrt{3/32}\)):}
+      Sei \(Q:\N\to\N\) eine ab \(N_0\ge 3\) globale legale Lösung von~\eqref{eq:hofstadter}
+      mit \(1\le Q(k)\le k\) für alle \(k\ge 1\). Existiert ein \(m_0\ge 1\) mit
+      \(N_R(m; N)\le 2\) für alle \(m\ge m_0\) und alle \(N\in\N\), dann gilt für \emph{jedes}
+      \(0\le c < c_* := \sqrt{3/32}\approx 0{,}306186\) und jedes \(N_1\in\N\):
+      \begin{equation}\label{eq:sqrt_dich}
+        \exists\, n \ge N_1 :\quad \abs{Q(n) - \frac{n}{2}} > c\sqrt{n}.
+      \end{equation}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+\emph{Teil~9a (Allgemeines und \(2M\)-Teleskop).} Für jedes \(N_{\mathrm{start}}\ge 3\),
+\(N\ge N_{\mathrm{start}}\) und jedes \(n\in\{N_{\mathrm{start}},\dots,N\}\) mit legalen Eltern
+\(Q(n-1),Q(n-2)<n\) und \(Q(n)=Q(a_n)+Q(b_n)\) gilt in~\(\Z\) punktweise:
+\begin{align*}
+  2Z_Q(n) + Z_Q(n-1) + Z_Q(n-2)
+  &= \bigl(4Q(n)-2n\bigr) + \bigl(2Q(n-1)-(n-1)\bigr) + \bigl(2Q(n-2)-(n-2)\bigr) \\
+  &= 4Q(a_n) + 4Q(b_n) - 2\bigl(n-Q(n-1)\bigr) - 2\bigl(n-Q(n-2)\bigr) + 3 \\
+  &= 2Z_Q(a_n) + 2Z_Q(b_n) + 3.
+\end{align*}
+Summation über \(n=N_{\mathrm{start}},\dots,N\) ergibt die allgemeine Teleskop-Identität
+\begin{equation}\label{eq:gen_tele}
+  \begin{aligned}
+    2\sum_{n=N_{\mathrm{start}}}^N Z_Q(n)
+    + \sum_{n=N_{\mathrm{start}}}^N Z_Q(n-1)
+    + \sum_{n=N_{\mathrm{start}}}^N Z_Q(n-2)
+    &= 2\sum_{n=N_{\mathrm{start}}}^N Z_Q(a_n)
+     + 2\sum_{n=N_{\mathrm{start}}}^N Z_Q(b_n) \\
+    &\quad + 3(N+1-N_{\mathrm{start}}).
+  \end{aligned}
+\end{equation}
+Für \(N_{\mathrm{start}}=3\) und \(N=2M\) (\(M\ge 2\)) liefert Indexverschiebung
+\begin{align*}
+  \sum_{n=3}^{2M} Z_Q(n)   &= S_Q(2M) - Z_Q(1) - Z_Q(2), \\
+  \sum_{n=3}^{2M} Z_Q(n-1) &= \sum_{k=2}^{2M-1} Z_Q(k) = S_Q(2M) - Z_Q(1) - Z_Q(2M), \\
+  \sum_{n=3}^{2M} Z_Q(n-2) &= \sum_{k=1}^{2M-2} Z_Q(k) = S_Q(2M) - Z_Q(2M) - Z_Q(2M-1).
+\end{align*}
+Einsetzen in~\eqref{eq:gen_tele} (mit \(3(2M+1-3)=6M-6\)) liefert exakt~\eqref{eq:teleskop_2M}.
+
+\emph{Zwei Hilfsabschätzungen.} Für Teile~9b und~9c stellen wir zwei rein kombinatorische
+Ungleichungen voran:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.12ex]
+\item \emph{Schichtkuchen-Lemma:} Sei \(A\subset\N\) endlich, \(f:A\to\N_{\ge 1}\) mit
+      Multiplizität \(\#\{k\in A:f(k)=m\}\le 2\) für alle \(m\ge 1\), und \(L\in\N\) mit
+      \(2L\le |A|+1\). Dann gilt \(L(|A|+1-L)\le \sum_{k\in A} f(k)\).
+
+      \emph{Begründung:} Für jedes \(t\in\{1,\dots,L\}\) ist
+      \(\{k\in A:f(k)<t\}\subseteq\bigcup_{m=1}^{t-1}\{k\in A:f(k)=m\}\), also
+      \(\#\{k\in A:f(k)<t\}\le 2(t-1)\) und damit
+      \(\#\{k\in A:t\le f(k)\}=|A|-\#\{k\in A:f(k)<t\}\ge |A|-2(t-1)\). Doppelzählung ergibt
+      \[
+        \sum_{k\in A} f(k)
+        \ge \sum_{k\in A} \#\{t\in\{1,\dots,L\}: t\le f(k)\}
+        = \sum_{t=1}^L \#\{k\in A: t\le f(k)\}
+        \ge \sum_{t=1}^L \bigl(|A|-2(t-1)\bigr) = L(|A|+1-L),
+      \]
+      wobei die letzte Identität aus \(\sum_{t=1}^L 2(t-1)=L(L-1)\) folgt.
+\item \emph{Faser-Approximations-Lemma:} Sei \(I\subset\N\) endlich, \(g:I\to\{1,\dots,2M\}\)
+      mit Fasermächtigkeiten \(c(j):=\#\{k\in I:g(k)=j\}\le 2\) für alle \(1\le j\le 2M\), und
+      sei \(Z:\{1,\dots,2M\}\to\Z\) mit \(\abs{Z(j)}\le B\). Mit der Überlaufzahl
+      \(E:=\#\{k\in I:g(k)>M\}=\sum_{j=M+1}^{2M} c(j)\) gilt
+      \[
+        2\sum_{j=1}^M Z(j) - \sum_{k\in I} Z\bigl(g(k)\bigr)
+        \le B\bigl((2M - |I|) + 2E\bigr).
+      \]
+      \emph{Begründung:} Faserweise Zerlegung liefert
+      \(\sum_{k\in I} Z(g(k))=\sum_{j=1}^{2M} c(j)Z(j)\) sowie \(\sum_{j=1}^M c(j)=|I|-E\).
+      Da \(2-c(j)\ge 0\) und \(Z(j)\le B\) auf \(\{1,\dots,M\}\) sowie \(c(j)\ge 0\) und
+      \(-Z(j)\le B\) auf \(\{M+1,\dots,2M\}\), folgt
+      \begin{align*}
+        2\sum_{j=1}^M Z(j) - \sum_{k\in I} Z\bigl(g(k)\bigr)
+        &= \sum_{j=1}^M \bigl(2-c(j)\bigr)Z(j) - \sum_{j=M+1}^{2M} c(j)Z(j) \\
+        &\le B\sum_{j=1}^M \bigl(2-c(j)\bigr) + B\sum_{j=M+1}^{2M} c(j)
+         = B\bigl(2M - (|I|-E) + E\bigr) = B\bigl((2M-|I|) + 2E\bigr).
+      \end{align*}
+\end{enumerate}
+
+\emph{Teil~9b.} Auf \(A:=\{2,\dots,2M\}\) (\(|A|=2M-1\)) gilt \(R(k)=k-Q(k)\ge 1\) (wegen
+\(Q(k)<k\)) mit Multiplizität \(\le 2\) für jedes \(m\ge 1\). Das Schichtkuchen-Lemma~(a) mit
+\(L=M\) (\(2M\le (2M-1)+1\)) gibt \(\sum_{k=2}^{2M} R(k)\ge M^2\). Wegen \(Q(1)=1\) (also
+\(R(1)=0\)), \(Z_Q(k)=k-2R(k)\) und \(2\sum_{k=1}^{2M} k = 2M(2M+1)\) folgt unmittelbar~\eqref{eq:layer_cake_ub}:
+\[
+  S_Q(2M) = \sum_{k=1}^{2M} k - 2\sum_{k=2}^{2M} R(k) \le M(2M+1) - 2M^2 = M.
+\]
+
+Für~\eqref{eq:dyad_step} schreiben wir die beiden Elternsummen in~\eqref{eq:teleskop_2M} durch
+Indexverschiebung \(k=n-1\) bzw.\ \(k=n-2\) (und \(Q(k)\le k\)) als
+\[
+  \sum_{n=3}^{2M} Z_Q(a_n) = \sum_{k=2}^{2M-1} Z_Q\bigl(R(k)+1\bigr), \qquad
+  \sum_{n=3}^{2M} Z_Q(b_n) = \sum_{k=1}^{2M-2} Z_Q\bigl(R(k)+2\bigr).
+\]
+Auf \(I_a:=\{2,\dots,2M-1\}\) (\(|I_a|=2M-2\)) bildet \(g_a(k):=R(k)+1\) in \(\{1,\dots,2M\}\) ab;
+die Faser \(j=1\) ist leer (da \(R(k)\ge 1\)), und für \(2\le j\le 2M\) hat jede Faser höchstens
+Mächtigkeit \(N_R(j-1;2M)\le 2\). Jeder Überlauf-Index \(k\in I_a\) mit \(R(k)+1>M\) erfüllt
+\(k-Q(k)\ge M\), was zusammen mit \(2Q(k)-k=Z_Q(k)\ge -B\) auf
+\(2k-2M\ge 2Q(k)\ge k-B\), also \(k\ge 2M-B\) führt; somit liegt die Überlaufmenge in
+\(\{2M-B,\dots,2M-1\}\) und hat Mächtigkeit \(E_a\le B\). Lemma~(b) liefert
+\[
+  2S_Q(M) - \sum_{k=2}^{2M-1} Z_Q\bigl(R(k)+1\bigr) \le B(2+2B) = 2B^2 + 2B.
+\]
+Auf \(I_b:=\{1,\dots,2M-2\}\) (\(|I_b|=2M-2\)) bildet \(g_b(k):=R(k)+2\) in \(\{1,\dots,2M\}\) ab;
+die Faser \(j=1\) ist leer, in der Faser \(j=2\) liegt höchstens \(k=1\) (da \(R(k)\ge 1\) für
+\(k\ge 2\)), und für \(3\le j\le 2M\) gilt \(\#\{k\in I_b:g_b(k)=j\}\le N_R(j-2;2M)\le 2\).
+Jeder Überlauf-Index \(k\in I_b\) mit \(R(k)+2>M\) erfüllt \(k-Q(k)\ge M-1\) und wegen
+\(2Q(k)-k\ge -B\) folglich \(2k-2(M-1)\ge k-B\), also \(k\ge 2M-2-B\); die Überlaufmenge liegt
+in \(\{2M-2-B,\dots,2M-2\}\) und hat Mächtigkeit \(E_b\le B+1\). Lemma~(b) ergibt
+\[
+  2S_Q(M) - \sum_{k=1}^{2M-2} Z_Q\bigl(R(k)+2\bigr) \le B\bigl(2+2(B+1)\bigr) = 2B^2 + 4B.
+\]
+Mit \(Z_Q(1)=1\), \(Z_Q(2)=0\) sowie \(Z_Q(2M),Z_Q(2M-1)\ge -B\) folgt aus~\eqref{eq:teleskop_2M}:
+\begin{align*}
+  4S_Q(2M)
+  &= 3 + 2Z_Q(2M) + Z_Q(2M-1) + 2\sum_{n=3}^{2M} Z_Q(a_n) + 2\sum_{n=3}^{2M} Z_Q(b_n) + 6M - 6 \\
+  &\ge 3 - 3B + 2\bigl(2S_Q(M)-2B^2-2B\bigr) + 2\bigl(2S_Q(M)-2B^2-4B\bigr) + 6M - 6 \\
+  &= 8S_Q(M) + 6M - 8B^2 - 15B - 3,
+\end{align*}
+was genau~\eqref{eq:dyad_step} ist.
+
+\emph{Teil~9c.} Angenommen zum Widerspruch, es gebe \(0\le c<\sqrt{3/32}\) und \(N_1\in\N\) mit
+\(\abs{Q(n)-n/2}\le c\sqrt{n}\) für alle \(n\ge N_1\), also \(\abs{Z_Q(n)}\le 2c\sqrt{n}\) für
+alle \(n\ge N_1\). Dann gilt \(c^2<3/32\) und insbesondere \(2c<1\) (wegen \(4c^2<3/8<1\)).
+Setze \(K_0:=\max(N_0, N_1, 4m_0+8)\) und \(N_{\mathrm{start}}:=K_0+2\ge 5\).
+
+\emph{Schritt~1 (Wachstum von~\(R\) ab~\(K_0\)):} Für jedes \(k\ge K_0\) gilt \(k\ge 4\) (also
+\(\sqrt{k}\le k/2\)) und \(k\ge N_1\), mithin \(Z_Q(k)\le 2c\sqrt{k}\le \sqrt{k}\le k/2\). Aus
+\(Z_Q(k)=k-2R(k)\) folgt \(2R(k)\ge k/2\), also \(R(k)\ge k/4\ge m_0\ge 1\).
+
+\emph{Schritt~2 (Lineare Obergrenze für \(S_Q(2M)\)):} Sei \(M\ge K_0+1\) und
+\(A:=\{K_0,\dots,2M\}\) (\(|A|=2M+1-K_0\)). Nach Schritt~1 gilt \(R(k)\ge m_0\ge 1\) auf~\(A\),
+sodass Fasern unterhalb~\(m_0\) leer sind und alle Fasern \(m\ge m_0\) nach Voraussetzung
+Mächtigkeit \(\le 2\) haben. Das Schichtkuchen-Lemma~(a) mit \(L:=M-K_0\)
+(\(2L\le |A|+1\) und \(|A|+1-L=M+2\)) ergibt
+\[
+  \sum_{k=1}^{2M} R(k) \ge \sum_{k\in A} R(k) \ge (M-K_0)(M+2).
+\]
+Mit \(S_Q(2M)=\sum_{k=1}^{2M} k - 2\sum_{k=1}^{2M} R(k)\) und \(2\sum_{k=1}^{2M} k=2M(2M+1)\)
+folgt wegen \(M\ge 2\) und \(K_0\ge 0\):
+\[
+  S_Q(2M) \le M(2M+1) - 2(M-K_0)(M+2) = 2K_0 M + 4K_0 - 3M \le (4K_0+1)M.
+\]
+
+\emph{Schritt~3 (Allgemeine dyadische Schrittungleichung):} Definiere die von~\(M\) unabhängige
+Präfixkonstante
+\[
+  C_{\mathrm{pref}} := 2\sum_{k=1}^{N_{\mathrm{start}}-1} Z_Q(k)
+  + \sum_{k=1}^{N_{\mathrm{start}}-2} Z_Q(k)
+  + \sum_{k=1}^{N_{\mathrm{start}}-3} Z_Q(k) - 3(N_{\mathrm{start}}-1) \in \Z.
+\]
+Sei \(M\ge N_{\mathrm{start}}\) und \(B\in\N\) mit \(\abs{Z_Q(k)}\le B\) für alle \(1\le k\le 2M\).
+Indexverschiebung im allgemeinen Teleskop~\eqref{eq:gen_tele} auf \([N_{\mathrm{start}},2M]\)
+liefert exakt
+\[
+  4S_Q(2M) = 2\sum_{k\in I_a} Z_Q\bigl(R(k)+1\bigr) + 2\sum_{k\in I_b} Z_Q\bigl(R(k)+2\bigr)
+             + 6M + 2Z_Q(2M) + Z_Q(2M-1) + C_{\mathrm{pref}}
+\]
+mit \(I_a:=\{N_{\mathrm{start}}-1,\dots,2M-1\}\) und
+\(I_b:=\{N_{\mathrm{start}}-2,\dots,2M-2\}\) (\(|I_a|=|I_b|=2M-N_{\mathrm{start}}+1\)).
+Wegen \(k\ge N_{\mathrm{start}}-2=K_0\) gilt nach Schritt~1 stets \(R(k)\ge m_0\), sodass jede
+Faser von \(R(k)+1\) bzw.\ \(R(k)+2\) höchstens Mächtigkeit~\(2\) besitzt (Fasern \(<m_0+1\)
+bzw.\ \(<m_0+2\) sind leer). Exakt wie in Teil~9b liegen die Überlaufmengen in
+\(\{2M-B,\dots,2M-1\}\) (Mächtigkeit \(\le B\)) bzw.\ \(\{2M-2-B,\dots,2M-2\}\) (Mächtigkeit
+\(\le B+1\)). Zweimalige Anwendung von Lemma~(b) ergibt daher
+\begin{align*}
+  2S_Q(M) - \sum_{k\in I_a} Z_Q\bigl(R(k)+1\bigr) &\le B\bigl((N_{\mathrm{start}}-1)+2B\bigr)
+    = 2B^2 + (N_{\mathrm{start}}-1)B, \\
+  2S_Q(M) - \sum_{k\in I_b} Z_Q\bigl(R(k)+2\bigr) &\le B\bigl((N_{\mathrm{start}}-1)+2(B+1)\bigr)
+    = 2B^2 + (N_{\mathrm{start}}+1)B.
+\end{align*}
+Zusammen mit \(Z_Q(2M),Z_Q(2M-1)\ge -B\) und \(C_{\mathrm{pref}}\ge -\abs{C_{\mathrm{pref}}}\)
+erhalten wir
+\[
+  4S_Q(2M) - 8S_Q(M) \ge 6M - 8B^2 - (4N_{\mathrm{start}}+7)B - \abs{C_{\mathrm{pref}}}.
+\]
+
+\emph{Schritt~4 (Dyadisches Teleskopieren zum Widerspruch):} Setze
+\(\delta:=(6-64c^2)/16>0\), \(B_0:=\max_{1\le k\le K_0+2}\abs{Z_Q(k)}\), \(A_1:=B_0+1\),
+\(C_{\mathrm{sqrt}}:=2\bigl(32cA_1+(4N_{\mathrm{start}}+7)\cdot 2c\bigr)\ge 0\) und
+\(C_{\mathrm{const}}:=8A_1^2+(4N_{\mathrm{start}}+7)A_1+\abs{C_{\mathrm{pref}}}+1>0\).
+Wähle \(M_0\ge\max(N_{\mathrm{start}},1)\) mit
+\(M_0 > \bigl((C_{\mathrm{sqrt}}+C_{\mathrm{const}})/(8\delta)+1\bigr)^2\).
+Für jedes \(M\ge M_0\) erfüllt \(B:=B_0+\lceil 2c\sqrt{2M}\rceil\in\N\) zum einen
+\(\abs{Z_Q(k)}\le B\) für alle \(1\le k\le 2M\) (für \(k\le K_0+2\) wegen \(B_0\le B\), für
+\(k>K_0+2\) wegen \(\abs{Z_Q(k)}\le 2c\sqrt{k}\le 2c\sqrt{2M}\le B\)) und zum anderen
+\(B\le 2c\sqrt{2M}+A_1\). Mit \(\sqrt{2M}\le 2\sqrt{M}\) und
+\((2c\sqrt{2M}+A_1)^2=8c^2 M+4cA_1\sqrt{2M}+A_1^2\) folgt
+\[
+  8B^2 + (4N_{\mathrm{start}}+7)B + \abs{C_{\mathrm{pref}}}
+  \le 64c^2 M + C_{\mathrm{sqrt}}\sqrt{M} + C_{\mathrm{const}}.
+\]
+Aus \(M\ge M_0\) folgt \(\sqrt{M}>(C_{\mathrm{sqrt}}+C_{\mathrm{const}})/(8\delta)+1>1\), also
+\(C_{\mathrm{sqrt}}\sqrt{M}+C_{\mathrm{const}}\le (C_{\mathrm{sqrt}}+C_{\mathrm{const}})\sqrt{M} < 8\delta M\).
+Da \(6M-64c^2 M=16\delta M\), ergibt Schritt~3 für jedes \(M\ge M_0\):
+\[
+  4S_Q(2M) - 8S_Q(M) \ge 16\delta M - 8\delta M = 8\delta M
+  \implies \frac{S_Q(2M)}{2M} \ge \frac{S_Q(M)}{M} + \delta.
+\]
+Per Induktion über \(r\in\N\) folgt
+\(S_Q(2^r M_0)/(2^r M_0)\ge S_Q(M_0)/M_0 + r\delta\) für alle \(r\ge 0\).
+Andererseits liefert Schritt~2 für \(M=2^r M_0\ge M_0>K_0+1\) die feste Obergrenze
+\[
+  \frac{S_Q(2^{r+1}M_0)}{2^{r+1}M_0} \le \frac{(4K_0+1)\,2^r M_0}{2\cdot 2^r M_0}
+  = 2K_0 + \half < 2K_0 + 1.
+\]
+Wählt man \(r\in\N\) mit \(r>\bigl((2K_0+1)-S_Q(M_0)/M_0\bigr)/\delta\), so entsteht bei
+\(r+1\) der Widerspruch \(2K_0+1 < S_Q(M_0)/M_0 + (r+1)\delta \le S_Q(2^{r+1}M_0)/(2^{r+1}M_0) \le 2K_0+1\).
+Damit ist~\eqref{eq:sqrt_dich} bewiesen.
+\end{proof}
+
+\medskip
+Satz~10 ergänzt diese Fluktuations-Dichotomie durch eine elementare 7-Punkte-Obstruktion gegen
+das enge Band \(\abs{2Q(n)-n}\le 1\), die Widerlegung schließlicher Injektivität sowie eine
+scharfe quantitative Untergrenze für den Anteil doppelt getroffener Werte
+\[
+  s_2(N) := \#\bigl\{m\in Q([1,N]) \mid \#\{k\in[1,N] : Q(k)=m\}=2\bigr\}.
+\]
+
+\begin{satz}[Paritäts-Obstruktion, Nicht-Injektivität und Doppelwerte-Schranke; \texttt{satz10}]\label{satz:10}
+Für Folgen \(Q:\N\to\N\) und klassische Hofstadter-Lösungen gelten unbedingt:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.16ex]
+\item \emph{Teil~A (7-Punkte- und globale Paritäts-Obstruktion gegen \(\abs{2Q(n)-n}\le 1\)):}
+      Für kein \(t\ge 1\) existiert eine Folge \(Q:\N\to\N\) mit \(\abs{Z_Q(k)}\le 1\) auf den
+      sieben Indizes \(\{2t+2,\,4t,\,4t+1,\,4t+2,\,8t,\,8t+1,\,8t+2\}\) und gültiger
+      Hofstadter-Rekursion~\eqref{eq:hofstadter} an \(4t+2\) und \(8t+2\). Insbesondere
+      erfüllt keine ab \(N_0\ge 3\) globale Lösung~\(Q\) schließlich \(\abs{2Q(n)-n}\le 1\)
+      (disjunkt zu Modul~21, Satz~3\footnote{Zu Modul~21, Satz~3 vgl.\ die Gesamtdarstellungen \cite{zenodo26de,zenodo26en}.}).
+\item \emph{Teil~B1 (Unmöglichkeit schließlicher Index-Injektivität):}
+      Keine ab \(N_0\ge 3\) globale legale Lösung~\(Q\) mit \(1\le Q(k)\le k\) und
+      \(1\le a_n,b_n\) ist ab irgendeinem \(M_0\in\N\) injektiv.
+\item \emph{Teil~B2 (Exakte Doppelwerte-Ungleichung und scharfe Untergrenzen):}
+      \begin{enumerate}[label=(\roman*),leftmargin=1.5em,itemsep=0.1ex]
+      \item Für jede Folge \(Q:\N\to\N\) mit \(Q(k)\ge 1\) und Werte-Multiplizität
+            \(\#\{k\in[1,N] : Q(k)=m\}\le 2\) für alle \(m\ge 1\) gelten \(2s_2(N)\le N\) und
+            exakt in~\(\Z\):
+            \begin{equation}\label{eq:doppel_int}
+              2s_2(N)^2 - 2Ns_2(N) + N^2 + N \le 2\sum_{k=1}^N Q(k).
+            \end{equation}
+      \item Für jede ab \(N_0\ge 3\) globale legale Hofstadter-Lösung~\(Q\) mit
+            \(1\le Q(k)\le k\), \(1\le a_n,b_n\) und globaler Werte-Multiplizität \(N_Q\le 2\)
+            gilt für jedes \(\varepsilon>0\) ab einem \(N_\varepsilon\):
+            \begin{equation}\label{eq:doppel_asymp}
+              \frac{s_2(N)}{N} \ge \frac{3 - \sqrt{3}}{6} - \varepsilon
+              \approx 0{,}211325 - \varepsilon \qquad (\approx 21{,}13\,\%).
+            \end{equation}
+      \item Gilt für eine beliebige Folge mit \(Q(k)\ge 1\) und \(N_Q(\cdot; N)\le 2\)
+            zusätzlich \(\sum_{k=1}^N Q(k) \le (\tfrac{1}{4}+\delta)N^2\) (\(\delta\ge 0\),
+            \(N\ge 1\)), so folgt unmittelbar
+            \begin{equation}\label{eq:doppel_delta}
+              \frac{s_2(N)}{N} \ge \half - \sqrt{\delta}.
+            \end{equation}
+      \end{enumerate}
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+\emph{Teil~A (7-Punkte- und globale Paritäts-Obstruktion).} Für jedes \(m\in\N\) ist
+\(2Q(2m)-2m\) gerade, sodass \(\abs{Z_Q(2m)}\le 1\) exakt \(Q(2m)=m\) erzwingt; für ungerade
+Indizes lässt \(\abs{2Q(2m+1)-(2m+1)}\le 1\) genau die beiden Werte
+\(Q(2m+1)\in\{m,m+1\}\) zu.
+Erfüllt eine Folge~\(Q\) für ein \(t\ge 1\) die Bandbedingung auf den sieben Indizes, so gelten
+eindeutig \(Q(2t+2)=t+1\), \(Q(4t)=2t\), \(Q(4t+2)=2t+1\), \(Q(8t)=4t\) und \(Q(8t+2)=4t+1\),
+sowie \(Q(4t+1)\in\{2t,2t+1\}\) und \(Q(8t+1)\in\{4t,4t+1\}\).
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em,itemsep=0.1ex]
+\item Wäre \(Q(4t+1)=2t\), so lieferte die Hofstadter-Rekursion bei \(4t+2\) den Widerspruch
+      \[
+        2t+1 = Q(4t+2) = Q\bigl((4t+2)-2t\bigr) + Q\bigl((4t+2)-2t\bigr)
+             = 2Q(2t+2) = 2(t+1) = 2t+2.
+      \]
+      Daher gilt zwingend \(Q(4t+1)=2t+1\).
+\item In der Rekursion bei \(8t+2\) ist der rechte Summand stets
+      \(Q\bigl((8t+2)-Q(8t)\bigr)=Q(4t+2)=2t+1\). Für \(Q(8t+1)\) führen beide verbliebenen
+      Optionen in den Widerspruch:
+      \begin{itemize}[leftmargin=1.5em,itemsep=0.08ex]
+      \item Ist \(Q(8t+1)=4t\), so folgt \(4t+1=Q(8t+2)=Q(4t+2)+Q(4t+2)=(2t+1)+(2t+1)=4t+2\).
+      \item Ist \(Q(8t+1)=4t+1\), so folgt \(4t+1=Q(8t+2)=Q(4t+1)+Q(4t+2)=(2t+1)+(2t+1)=4t+2\).
+      \end{itemize}
+\end{enumerate}
+Damit existiert für kein \(t\ge 1\) eine solche 7-Punkte-Konfiguration.
+Gälte nun für eine ab \(N_0\ge 3\) globale Lösung~\(Q\) schließlich \(\abs{Z_Q(n)}\le 1\) für
+alle \(n\ge N_1\), so liefert \(t:=\max(N_0,N_1)+1\ge 1\) unmittelbar einen Widerspruch, da alle
+sieben Indizes \(\ge 2t+2>N_1\) und \(4t+2,8t+2\ge N_0\) sind.
+
+\emph{Zwei Hilfslemmata für Teil~B.}
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=0.12ex]
+\item \emph{Mengen-Schichtkuchen-Untergrenze:} Für jede endliche Teilmenge \(T\subset\N_{\ge 1}\)
+      gilt \(|T|(|T|+1)\le 2\sum_{m\in T} m\).
+
+      \emph{Begründung:} Für jedes \(t\in\{1,\dots,|T|\}\) ist
+      \(\{m\in T:m<t\}\subseteq\{1,\dots,t-1\}\), also \(\#\{m\in T:m<t\}\le t-1\) und
+      \(\#\{m\in T:t\le m\}\ge |T|+1-t\). Doppelzählung ergibt
+      \[
+        \sum_{m\in T} m
+        \ge \sum_{m\in T} \#\{t\in\{1,\dots,|T|\}:t\le m\}
+        = \sum_{t=1}^{|T|} \#\{m\in T:t\le m\}
+        \ge \sum_{t=1}^{|T|} (|T|+1-t) = \sum_{k=1}^{|T|} k = \frac{|T|(|T|+1)}{2}.
+      \]
+\item \emph{Dual-Alter-Energie-Obergrenze:} Für jede ab \(N_0\ge 3\) globale legale Lösung~\(Q\)
+      mit \(Q(k)\le k\) (\(k\ge 1\)) und \(1\le a_n,b_n\) (\(n\ge N_0\)) gilt für alle
+      \(N\ge N_0\) mit \(C_0:=\sum_{k=1}^{N_0-1} Q(k)\):
+      \begin{equation}\label{eq:dual_age}
+        3\sum_{k=1}^N Q(k) \le N(N+1) + C_0 + 3N.
+      \end{equation}
+      \emph{Begründung:} Für jedes \(n\in\{N_0,\dots,N\}\) liefern \(Q(a_n)\le a_n=n-Q(n-1)\) und
+      \(Q(b_n)\le b_n=n-Q(n-2)\) die punktweise Schranke
+      \(Q(n) \le \bigl((n-1)-Q(n-1)\bigr) + \bigl((n-2)-Q(n-2)\bigr) + 3\).
+      Mit \(A(k):=k-Q(k)\ge 0\) (\(k\ge 1\)) ergeben Indexverschiebung und \(N+1-N_0\le N\):
+      \[
+        \sum_{k=1}^N Q(k) = C_0 + \sum_{n=N_0}^N Q(n)
+        \le C_0 + \sum_{k=N_0-1}^{N-1} A(k) + \sum_{k=N_0-2}^{N-2} A(k) + 3N
+        \le C_0 + 2\sum_{k=1}^N \bigl(k - Q(k)\bigr) + 3N.
+      \]
+      Addition von \(2\sum_{k=1}^N Q(k)\) und \(2\sum_{k=1}^N k=N(N+1)\) liefern~\eqref{eq:dual_age}.
+\end{enumerate}
+
+\emph{Teil~B1 (Keine schließliche Index-Injektivität).} Angenommen, \(Q\) sei ab \(M_0\in\N\)
+injektiv. Setze \(M:=\max(M_0,1)\ge 1\), \(C_0:=\sum_{k=1}^{N_0-1} Q(k)\) und
+\(N:=\max(N_0,\,6M+2C_0+20)\). Da \(Q\) auf \(S:=\{M,\dots,N\}\) injektiv ist, besitzt das Bild
+\(T:=Q(S)\subset\N_{\ge 1}\) die Mächtigkeit \(|T|=N+1-M\) und erfüllt
+\(\sum_{m\in T} m=\sum_{k\in S} Q(k)\le \sum_{k=1}^N Q(k)\). Lemma~(a) liefert
+\((N+1-M)(N+2-M)\le 2\sum_{k=1}^N Q(k)\). Kombination mit~\eqref{eq:dual_age} ergibt
+\[
+  3(N+1-M)(N+2-M) \le 6\sum_{k=1}^N Q(k) \le 2N(N+1) + 2C_0 + 6N,
+\]
+also nach Umordnen \(N(N-6M) + N + 3M^2 + 6 \le 9M + 2C_0\). Wegen \(N\ge 6M+2C_0+20\) gilt
+jedoch \(N-6M\ge 20\), sodass \(N(N-6M)\ge 20(6M+2C_0+20)=120M+40C_0+400 > 9M+2C_0\) — Widerspruch.
+
+\emph{Teil~B2.}
+\emph{(i)} Setze \(A:=Q(\{1,\dots,N\})\subset\N_{\ge 1}\),
+\(c(m):=\#\{k\in\{1,\dots,N\}:Q(k)=m\}\) und \(B:=\{m\in A:c(m)=2\}\subseteq A\), sodass
+\(|B|=s_2(N)\). Für jedes \(m\in A\) gilt \(1\le c(m)\le 2\), also \(c(m)=1\) auf \(A\setminus B\)
+und \(c(m)=2\) auf~\(B\). Faserweise Summation ergibt einerseits die Zählidentität
+\[
+  N = \sum_{m\in A} c(m) = \sum_{m\in A\setminus B} 1 + \sum_{m\in B} 2 = |A| + |B|,
+\]
+woraus wegen \(B\subseteq A\) sofort \(|A|=N-s_2(N)\) und \(2s_2(N)=2|B|\le |A|+|B|=N\) folgen,
+und andererseits die Summenzerlegung
+\[
+  \sum_{k=1}^N Q(k) = \sum_{m\in A} c(m)\,m = \sum_{m\in A\setminus B} m + \sum_{m\in B} 2m
+                    = \sum_{m\in A} m + \sum_{m\in B} m.
+\]
+Zweimalige Anwendung von Lemma~(a) auf~\(A\) und~\(B\) liefert
+\[
+  (N-s_2)(N-s_2+1) + s_2(s_2+1) = |A|(|A|+1) + |B|(|B|+1) \le 2\sum_{k=1}^N Q(k),
+\]
+und Ausmultiplizieren der linken Seite ergibt exakt~\eqref{eq:doppel_int}:
+\(2s_2(N)^2 - 2Ns_2(N) + N^2 + N \le 2\sum_{k=1}^N Q(k)\).
+
+\emph{(ii)} Sei \(\varepsilon>0\), \(C_0:=\sum_{k=1}^{N_0-1} Q(k)\) und \(s:=s_2(N)\). Wähle
+\(K_\varepsilon\in\N\) mit \(K_\varepsilon>(12C_0+48)/(36\varepsilon^2+12\sqrt{3}\,\varepsilon)\)
+und setze \(N_\varepsilon:=\max(N_0,K_\varepsilon,1)\). Für jedes \(N\ge N_\varepsilon\) liefern
+\(3\times\)\eqref{eq:doppel_int} und \(2\times\)\eqref{eq:dual_age}:
+\[
+  6s^2 - 6Ns + 3N^2 + 3N \le 6\sum_{k=1}^N Q(k) \le 2N^2 + 2C_0 + 8N.
+\]
+Multiplikation mit~\(6\) und quadratische Ergänzung
+\((3N-6s)^2 = 36s^2 - 36Ns + 9N^2\) geben
+\[
+  (3N-6s)^2 \le 3N^2 + 12C_0 + 30N \le 3N^2 + 12C_0 + 48N.
+\]
+Wegen \(N\ge K_\varepsilon\) und \(N\ge 1\) gilt
+\(12C_0+48N\le (12C_0+48)N < (36\varepsilon^2+12\sqrt{3}\,\varepsilon)N^2\), womit
+\[
+  (3N-6s)^2 \le \bigl(3 + 12\sqrt{3}\,\varepsilon + 36\varepsilon^2\bigr)N^2
+            = \bigl((\sqrt{3}+6\varepsilon)N\bigr)^2.
+\]
+Da \(3N-6s\ge 0\) (wegen \(2s\le N\) nach~(i)) und \((\sqrt{3}+6\varepsilon)N\ge 0\), liefert
+Wurzelziehen \(3N-6s\le (\sqrt{3}+6\varepsilon)N\), also nach Division durch \(6N>0\)
+exakt~\eqref{eq:doppel_asymp}: \(s_2(N)/N\ge (3-\sqrt{3})/6-\varepsilon\).
+
+\emph{(iii)} Mit \(s:=s_2(N)\) ergeben~\eqref{eq:doppel_int} (unter Weglassung von \(N\ge 1\))
+und die vorausgesetzte Obergrenze
+\[
+  2s^2 - 2Ns + N^2 \le 2\sum_{k=1}^N Q(k) \le \bigl(\half + 2\delta\bigr)N^2.
+\]
+Multiplikation mit~\(2\) und Subtraktion von~\(N^2\) liefern
+\((N-2s)^2 = 4s^2-4Ns+N^2 \le 4\delta N^2 = (2\sqrt{\delta}\,N)^2\).
+Da \(N-2s\ge 0\) (nach~(i)) und \(2\sqrt{\delta}\,N\ge 0\), folgt \(N-2s\le 2\sqrt{\delta}\,N\)
+und durch Division durch \(2N>0\) unmittelbar die behauptete Schranke~\eqref{eq:doppel_delta}:
+\[
+  \frac{s_2(N)}{N} \ge \half - \sqrt{\delta}. \qedhere
+\]
+\end{proof}
+
+\section{Unabhängige Python-Verifikation und erweiterte 14-Gegner-Suite}\label{sec:python}
+
+Strikt getrennt von den formalen Lean-4-Beweisen überprüft das Skript
+\texttt{verifikation\ub phase2\ub operatorturm.py}
+(\texttt{Python 3.12.16}, \texttt{NumPy 2.5.5}, \texttt{SciPy 1.18.1}, \texttt{SymPy 1.14.0},
+\texttt{Seed = 2026}) sämtliche zehn Sätze numerisch sowie gegen eine auf 14~Gegner erweiterte
+Falsifikations-Suite. Alle elf Prüfblöcke bestanden mit \texttt{[PASS]} (vollständiges Protokoll
+in \texttt{verifikation\ub phase2\ub operatorturm.log}); Tabelle~\ref{tab:python} fasst die
+Blöcke~1--10 zusammen.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Ergebnisse der unabhängigen Python-Verifikationsblöcke~[1]--[10] (alle \texttt{[PASS]}, Seed~\texttt{2026}).}
+\label{tab:python}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Block & Bezug & Geprüfter Bereich / Methodik & Befund \\
+\midrule
+\texttt{[1]} & Satz~1 & Alle 9~Teile inkl.\ Palindromie, \(g=2\dots 18\) (\(N=524\,352\)) & \(0\)~Ausnahmen \\
+\texttt{[2]} & Satz~2 & Lock-in \& Länge-\(g\)-Plateau von \(Q^{(1)}\), \(g=3\dots 18\) & \(0\)~Ausnahmen \\
+\texttt{[3]} & Satz~3 & \texttt{(C-Left)}, \texttt{(C-Right)}, \texttt{(L1)}, RG-Gleichung, \(g=4\dots 18\) & \(0\)~Brüche; \(L_g=g-1\) (\(g=4\dots 10\)) \\
+\texttt{[4]} & Satz~4 & \(Q^{(1)}\hookrightarrow Q^{(2)}\) (\(g=3\dots 16\)), Schock (\(g=3\dots 18\)), \(Q^{(4)}\) & \(g=3\) bricht; \(Q^{(2)}\) exakt; \(Q^{(4)}\) \(-37\) bei \(g=14\) \\
+\texttt{[5-6]} & Sätze~5--6 & \(\dRcausal\) für \(m=1\dots 13\), \(N=65\,536\) & \(0\)~Fehler; \(3\cdot 2^m\) bricht \(m=9\); DAG \(m=12\) \\
+\texttt{[7]} & Satz~7 & SymPy-Identität \(u_{10}\), Minimalität \(2\le q\le 9\), Stufe-1-Tod & \(|\lambda^{(1)}|^2=1{,}099106\); \(q=16\): Tod \(391\,291\) \\
+\texttt{[8]} & Satz~8 & \(\K_{[1,1]}(\Mthree)\) \& Mod-3-Turm (\(m=1\dots 8, g=0\dots 10\)) & Tod exakt \(n=4\); \(\truncBinom\) exakt \\
+\texttt{[9]} & Satz~9 & \(2M\)-Teleskop, \(2\,000\)~Zufallstests, \(Q\) auf \([10^3, 2^{16}]\) & \(0\)~Fehler; \(2000/2000\); \(\max|\cdot|/\sqrt{n}=20{,}0909\) \\
+\texttt{[10]} & Satz~10 & 7-Pkt.-Prüfung \(t\in\{1,2,5,100\}\), Extremalfolgen & \(0\)~Lösungen; \((3-\sqrt{3})/6=0{,}211325\) scharf \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Erweiterte 14-Gegner-Suite (Block~\texttt{[11]}).}
+Die zehn Gegner aus Phase~1~\cite{paper01} werden um vier schärfere Konstruktionen erweitert:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.12ex]
+\item \texttt{SparseMixed509} (\(n_0=80\)): Startpräfix mit exakter Restklassenbalance
+      modulo~\(2,3,4,5\) (maximale Häufigkeitsdifferenz \(\le 1\) für jeden Modulus); stirbt
+      dennoch in der klassischen \(Q\)-Evolution bei \(T=509\) und im Operator-Turm \(\K^m(C)\)
+      bei Stufe \(m=6\) (\(n=509\)).
+\item \texttt{QuietMod10\ub j3} (\(q=10, j=3, n_0=1\,200, \varepsilon=0{,}08\)): Realisierung
+      des minimalen algebraischen Zeugen aus Satz~\ref{satz:7}
+      (\(|\lambda^{(1)}|\approx 1{,}04838\)); die Teilbarkeit \(10\mid Q\) bleibt bis zum
+      klassischen \(Q\)-Tod bei \(T=2\,665\) exakt erhalten, der Turm \(\K^m(C)\) tötet den
+      Seed bei \(m=3\) (\(n=3\,165\)).
+\item \texttt{QuietMod16\ub Stage1} (\(q=16, j=5, n_0=1\,200, \varepsilon=0{,}08\)):
+      Mit \(|\lambda^{(1)}|\approx 1{,}06876\) im Instabilitätsband aus Satz~\ref{satz:7} stirbt
+      dieser Gegner gegen die reguläre Hintergrundfolge \(u_0(k)=\max(16, 16\cdot\mathrm{round}(k/32))\)
+      bereits auf \emph{Stufe~\(m=1\)} unter \(\K(u_0)\) exakt bei \(T=391\,291\).
+\item \texttt{QuietMod101\ub 4Mode\ub Noise} (\textbf{Gegner~\#22A}, \(q=101\), vier
+      instabile Moden \(j\in\{30,31,32,33\}\), \(n_0=16\,384\), gaußsches Rauschen
+      \(\sigma=0{,}015\), Seed~\texttt{2026}): Da \(q=101\) oberhalb jeder Prüfmenge der
+      Primzahlen \(p\le 97\) liegt, täuscht dieser Gegner einen 7-Kriterien-Universalkegel
+      \(\Cuniv\) über \emph{drei volle dyadische Schalen} einschließlich der unmodifizierten
+      Hofstadter-Schale \(I_{14}=[16\,384,\,32\,767]\) und stirbt erst bei \(T=460\,886\).
+\end{enumerate}
+
+Tabelle~\ref{tab:gegner} dokumentiert die Turm-Separation aller 14~Gegner sowie das
+Schalen-Protokoll von Gegner~\#22A.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Erweiterte 14-Gegner-Suite (Block~\texttt{[11]}): Turm-Separation durch \(\K^m(C)\) auf 12~Gegnern sowie Stufe-1-Tod (\texttt{QuietMod16\ub Stage1}) und Universalkegel-Falsifikation (Gegner~\#22A).}
+\label{tab:gegner}
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}
+\toprule
+Gegner (Phase~1) & Turm-Stufe~\(m\) & Todesindex~\(n\) & Gegner (Phase~1 / neu) & Stufe / Status & Index~\(n\) bzw.\ \(T\) \\
+\midrule
+\texttt{SuperTrojan72} & \(3\) & \(72\) & \texttt{Slow356} & \(m=5\) & \(188\) \\
+\texttt{ZeroSelfLoop157} & \(6\) & \(157\) & \texttt{QuietMod3\ub 0.02} & \(m=5\) & \(5\,343\) \\
+\texttt{UltraClean174} & \(5\) & \(174\) & \texttt{Golomb3\ub raw} & \(m=4\) & \(18\) \\
+\texttt{FlatTrojan324} & \(6\) & \(717\) & \texttt{Golomb3\ub valid} & \(m=2\) & \(20\) \\
+\texttt{FlatTrojan791} & \(7\) & \(839\) & \texttt{SparseMixed509} (neu) & \(m=6\) & \(509\) \\
+\texttt{Slow45} & \(5\) & \(46\) & \texttt{QuietMod10\ub j3} (neu) & \(m=3\) & \(3\,165\) (\(Q\): \(2\,665\)) \\
+\midrule
+\multicolumn{3}{@{}l}{\texttt{QuietMod16\ub Stage1} (neu, \(q=16,j=5\))} & \multicolumn{3}{l@{}}{\textbf{Stufe-1-Tod} unter \(\K(u_0)\) bei \(T=391\,291\)} \\
+\multicolumn{3}{@{}l}{\texttt{QuietMod101\ub 4Mode\ub Noise} (\textbf{\#22A}, \(q=101\))} & \multicolumn{3}{l@{}}{\(\Cuniv=\texttt{True}\) auf \(I_{12},I_{13},I_{14}\) (evol.); bricht \(I_{15}\) (\texttt{U2:Rw=+0.830}); \(Q\)-Tod \(T=460\,886\)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verworfene, widerlegte und strikt empirische Hypothesen}\label{sec:verworfen}
+
+Zur Wahrung einer strengen Trennung zwischen maschinengeprüften Theoremen, numerischen
+Falsifikationen und unbewiesenen Mustern werden die im Laufe der Untersuchung widerlegten oder
+ausgesonderten Ansätze explizit protokolliert:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.16ex]
+\item \emph{Widerlegung des 2D-Universalkegels \(\Cuniv\):}
+      Ein Kandidat für einen siebenparametrigen 2D-Universalkegel (der unter anderem die
+      Mod-3-Übergangsmatrix \(\boldsymbol{P}_3\) via \(\lambda_2\le 0{,}48\), arithmetische
+      Charaktersummen über alle Primzahlen \(p\le 97\), Arbeitsquotient \(R_{\mathrm{work}}\),
+      Spektralspitze \(S_{\max}\) sowie \(A_{\mathrm{rel}}\), \(E_{\mathrm{rms}}\) und
+      \(V_{\mathrm{rms}}\) kontrolliert) wird durch Gegner~\#22A
+      (\texttt{QuietMod101\ub 4Mode\ub Noise}) aktiv widerlegt: Der Gegner passiert alle sieben
+      Kriterien über drei volle Schalen — \([4\,096,8\,191]\) (Seed), \([8\,192,16\,383]\)
+      (Seed) und die echte unmodifizierte Hofstadter-Schale \(I_{14}=[16\,384,32\,767]\) — und
+      stirbt schließlich bei \(T=460\,886\). Dies zeigt in Verbindung mit Satz~\ref{satz:7},
+      dass keine endliche Primzahlliste als arithmetische Barriere ausreicht.
+\item \emph{Widerlegung eines naiven Soliton-Hochhebens auf alle \(Q^{(m)}\):}
+      Obwohl \(Q^{(1)}\) einen linearen Soliton-Schock \(g-1\) und \(Q^{(2)}\) einen
+      quadratischen Schock \(\binom{g-1}{2}+1\) trägt (Satz~\ref{satz:4}), bricht die
+      Soliton-Wand auf Stufe~\(m=4\) erstmals bei \(g=14\): Die gemessene Schockfolge
+      \(Q^{(4)}(3\cdot 2^{g-1})-3\cdot 2^{g-2}\) für \(g=5\dots 15\) lautet
+      \[
+        [8,\; 16,\; 31,\; 57,\; 99,\; 163,\; 256,\; 386,\; 562,\; -37,\; 38]
+      \]
+      mit negativem Vorzeichenwechsel \(-37<0\) an der zehnten Position (\(g=14\)).
+      Die Aussage in Satz~\ref{satz:4} bleibt daher bewusst auf \(Q^{(1)}\hookrightarrow Q^{(2)}\)
+      und konditionale Anker beschränkt.
+\item \emph{Korrektur der Koinzidenz-Heuristiken \(n\le 3\cdot 2^m\) und \(\dRdag\):}
+      Für \(Q^{(m)}=\K^m(C)\) (\(L=3\)) versagt die Faustregel \(n\le 3\cdot 2^m\) bei \(m=9\)
+      (erster Unterschied \(n=1\,523 < 1\,536 = 3\cdot 2^9\)), und die reine DAG-Rechtstiefe
+      \(\dRdag\) versagt bei \(m=12\) am Index \(n=12\,055\). Beide sind vollständig durch
+      \(\dRcausal\) in Satz~\ref{satz:5} ersetzt.
+\item \emph{Aussonderung redundanter und zirkulärer Kandidaten:}
+      Die 2D-Lyapunov-Form \(V(x,y)=\tfrac{3}{2}x^2+\half xy+\tfrac{3}{8}y^2\) war bereits in
+      Modul~94, Satz~1~\cite{fassung43} vollständig formalisiert und wurde nicht erneut
+      aufgenommen; eine bloße Parameterverschiebung der DAG-Green-Identität (\texttt{satz9} in
+      \cite{paper01}) sowie eine \(V_{\mathrm{rd}}^{(d)}\)-Majorante mit zirkulär
+      vorausgesetzter Rückwärts-Kontraktion \(a_n,b_n\le \theta n\) wurden mangels eigenständigen
+      Fortschritts verworfen.
+\item \emph{Strikt empirische Beobachtungen (nicht als Theoreme geführt):}
+      Eine Period-6-Randstruktur sowie ein affiner Soliton-Automat für \(Q^{(1)}\) wurden
+      numerisch bis \(g=18\) (bzw.\ \(g=21\)) beobachtet, entbehren jedoch bislang eines
+      Beweises gegen Bulk-Synchronisation und sind ausdrücklich nicht Teil der Lean-4-Theoreme.
+\end{enumerate}
+
+\section{Offene Kernfragen, Ausblick und Reproduzierbarkeit}
+
+\paragraph{Ehrlicher Forschungsstand.}
+Beide Hauptfragen von Erdős~\#422 — die globale Wohldefiniertheit der klassischen
+Hofstadter-\(Q\)-Folge~(A) sowie die Existenz unendlich vieler fehlender positiver ganzer
+Zahlen~(B) — bleiben ausdrücklich \textbf{offen}.
+
+Für die erste Turmstufe \(Q^{(1)}=\K(C)\) sind mit den Sätzen~\ref{satz:1}--\ref{satz:3}
+sämtliche algebraischen, randdynamischen und kombinatorischen Bausteine maschinengeprüft;
+für den vollständig unbedingten Abschluss globaler Existenz und unendlich vieler fehlender
+Werte \(3\cdot 2^{g-2}+1\) von~\(Q^{(1)}\) verbleibt exakt \emph{eine} offene Aufgabe:
+der Beweis der beiden Zweite-Hälfte-Korridor-Schranken \texttt{(C-Left)}~\eqref{eq:cleft}
+und \texttt{(C-Right)}~\eqref{eq:cright} auf \([3\cdot 2^{g-1},\, 2^{g+1}-2]\) (empirisch
+\(0\)~Brüche über \(g=4\dots 18\)).
+
+Für den Übergang zum gesamten Operator-Turm~\(\K^m(C)\) und zur klassischen Folge~\(Q\)
+ziehen Satz~\ref{satz:7}, Gegner~\#22A und \texttt{SparseMixed509} eine scharfe methodische
+Grenze: Jede tragfähige globale Invariante muss gleichzeitig alle modularen Resonanzen
+\(q\ge 10\) und dünnbesetzte Doppelkonvergenz-Todeskegel ausschließen. Auf der anderen Seite
+eröffnen die Sätze~\ref{satz:9} und~\ref{satz:10} einen direkten, statistikfreien Zugang zu
+Kern~2: Jede globale Lösung mit schließlicher Dual-Multiplizität \(N_R\le 2\) muss unendlich
+oft \(\sqrt{n}\)-Exkursionen mit Amplitude \(\ge\sqrt{3/32}\) ausbilden, und jede globale
+Lösung mit Werte-Multiplizität \(N_Q\le 2\) trägt asymptotisch mindestens
+\((3-\sqrt{3})/6\approx 21{,}13\,\%\) Doppelwerte (bzw.\ \(50\,\%\) unter Halbdichte-Summe).
+
+\paragraph{Reproduzierbarkeit.}
+Sämtliche formalen Beweise und numerischen Prüfläufe sind lokal im Werkarchiv unter
+\path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase2_operatorturm_erdos422/}
+hinterlegt und lassen sich unmittelbar mit folgenden Befehlen reproduzieren:
+{\footnotesize\begin{itemize}[leftmargin=1.5em,itemsep=0.14ex,topsep=0.25ex]\raggedright
+\item \textbf{Lean~4 (\texttt{leanprover/lean4:v4.28.0}, Exit~\texttt{0}, \(35\,\mathrm{s}\), \(0\)~\texttt{sorry}, Protokoll \texttt{Phase2Operatorturm.log}):}\\
+      \texttt{lake +leanprover/lean4:v4.28.0 --dir} \path{anwendungen/expertenkurs/.runtime/mathlib} \texttt{env lean} \path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase2_operatorturm_erdos422/Phase2Operatorturm.lean}
+\item \textbf{Python-Gesamtverifikation (11~Blöcke~\texttt{[PASS]}, Protokoll \texttt{verifikation\ub phase2\ub operatorturm.log}):}\\
+      \path{.venv/bin/python} \path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-06_phase2_operatorturm_erdos422/verifikation_phase2_operatorturm.py}
+\end{itemize}}
+
+\FloatBarrier
+{\footnotesize
+\begin{thebibliography}{10}\raggedright
+\setlength{\itemsep}{0.6pt}\setlength{\parskip}{0pt}
+\bibitem{erdos422} Erdős Problems. \emph{Problem~\#422}. \href{https://www.erdosproblems.com/422}{erdosproblems.com/422}.
+\bibitem{oeis} OEIS Foundation. \emph{Sequence A005185}. \href{https://oeis.org/A005185}{oeis.org/A005185}.
+\bibitem{pinn} K.~Pinn. \emph{Order and Chaos in Hofstadter's \(Q(n)\) Sequence}. 1998. \href{https://arxiv.org/abs/chao-dyn/9803012v2}{arXiv:chao-dyn/9803012v2}.
+\bibitem{fassung10} Dr.Jo. \emph{Endliche Fortsetzung der Hofstadter-Q-Folge durch zweifache Faltung}. Zehnte Fassung, 29.~November 2026. \href{https://doi.org/10.5281/zenodo.24662903}{doi:10.5281/zenodo.24662903}.
+\bibitem{zenodo26en} Dr.Jo. \emph{Structural Theory, Entropy Dissipation, and Exact Primal-Dual Moment Certificates for Hofstadter's Q-Sequence (Erdős~\#422)}. Zenodo Preprint, 4.~December 2026. \href{https://doi.org/10.5281/zenodo.24839632}{doi:10.5281/zenodo.24839632}.
+\bibitem{zenodo26de} Dr.Jo. \emph{Strukturtheorie, Entropie-Dissipation und exakte Primal-Dual-Momentenzertifikate für die Hofstadter-Q-Folge (Erdős~\#422)}. Zenodo Preprint, 4.~Dezember 2026. \href{https://doi.org/10.5281/zenodo.24840110}{doi:10.5281/zenodo.24840110}.
+\bibitem{fassung43} Dr.Jo. \emph{Direkter Kern-1- und Kern-2-Angriff auf Erdős~\#422: AR(2)-Lyapunov-Möbius-Selbstkomposition, gekoppeltes Stein-Varianzgesetz und Block-Sub-2-Grad-3-Kollaps}. Dreiundvierzigste Fassung vom 5.~Dezember 2026, Werkarchiv \path{Dr.Jo/hofstadter_q_paper/hofstadter_q_kernangriff_lyapunov_moebius_stein_und_blocksub2_grad3_dreiundvierzigste_fassung_2026-12-05.tex}.
+\bibitem{paper01} Dr.Jo. \emph{Neue Methoden für Erdős~\#422 — Maschinenverifizierte Pilot-Theoreme (Phase~1)}. Stand 5.~Dezember 2026, Werkarchiv \path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-05_neue_methoden_erdos422/} (\texttt{NeueMethodenPilot.lean}).
+\end{thebibliography}
+}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\small\textbf{Impressum}\par\nobreak
+\noindent Der Operator-Turm \(\mathcal{K}^m(C)\) für Erdős~\#422: Conolly-Palindromie, Soliton-Blockwand, \(Q^{(1)}\hookrightarrow Q^{(2)}\)-Einbettung, kausale Rechts-Tiefe und unbedingte Dual-Multiplizitäts-Dichotomie (Math Paper)\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Zweite Fassung vom 6.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc\\
+Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion\\
+Sienna 39, Warsaw Towers\\
+00-121 Warszawa · Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

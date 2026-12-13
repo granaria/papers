@@ -1,0 +1,841 @@
+% !TeX program = xelatex
+% Zweite Fassung vom 8. Dezember 2026
+% Kompilieren:
+%   tectonic --keep-logs -o . hasse_weil_endliche_ordnung_bsd_h1.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Endliche Verschwindungsordnung von Hasse--Weil-\(L\)-Funktionen ohne Hasse-Schranke}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Endliche Verschwindungsordnung von Hasse--Weil-L-Funktionen über Zahlkörpern ohne Hasse-Schranke},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Zweite Fassung vom 8. Dezember 2026},
+  pdfkeywords={Hasse--Weil-L-Funktion, Vermutung von Birch und Swinnerton-Dyer, elliptische Kurven, Zahlkörper, meromorphe Fortsetzung, Lean 4}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\OK}{\mathcal{O}_K}
+\newcommand{\Kp}{K_{\mathfrak{p}}}
+\newcommand{\OKp}{\mathcal{O}_{\Kp}}
+\newcommand{\fp}{\mathfrak{p}}
+\newcommand{\fr}{\mathfrak{r}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\Spec}{\operatorname{Spec}_1}
+\newcommand{\ub}{\textunderscore\allowbreak}
+\newcommand{\pb}{\allowbreak}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Endliche Verschwindungsordnung von Hasse--Weil-\(L\)-Funktionen\\[0.18em]
+   über Zahlkörpern ohne Hasse-Schranke\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 8.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 11G40 (primary); 11G05, 68V20 (secondary).}
+\blfootnote{\textit{Schlüsselwörter.} Hasse--Weil-\(L\)-Funktion, Vermutung von Birch und Swinnerton-Dyer, elliptische Kurven über Zahlkörpern, meromorphe Fortsetzung, Lean~4.}
+
+\vspace{0.4em}
+\begin{abstract}
+Sei \(E\) eine elliptische Kurve über einem algebraischen Zahlkörper \(K\), und es besitze ihre
+Hasse--Weil-\(L\)-Reihe \(L(E,s)\) eine globale meromorphe Fortsetzung \(L\colon\C\to\C\), die auf
+der Halbebene \(\operatorname{Re}(s)>\tfrac{3}{2}\) mit \(L(E,s)\) übereinstimmt. Wir geben einen
+elementaren, in sich geschlossenen Beweis dafür, dass \(L\) bei \(s=1\) endliche
+Verschwindungsordnung besitzt, also \(\ord_{s=1}(L)\neq\infty\), ohne die Hasse-Schranke
+\(\abs{a_{\fp}}\le 2\sqrt{q_{\fp}}\) heranzuziehen. Der entscheidende Punkt ist, dass jede
+endliche Abszisse der absoluten Konvergenz genügt. Über die kanonische Restklassenkörper-Isomorphie
+\(\OK/\fp\simeq k(\OKp)\), die triviale affine Punktschranke \(\abs{W(F)}\le\abs{F}^2+1\), eine
+Zweischritt-Rekursion mit \(\abs{c_k}\le q_{\fp}^{3k}\) über alle vier Reduktionstypen, einen
+Dirichlet-Faltungsvergleich mit \(S\)-glatten Ganzheitsidealen sowie die
+Dedekind--Weber-Idealasymptotik erhalten wir \(\abs{a_n(E)}\le C n^4\) und mithin
+\(\sigma_a\le 5<\infty\). Daraus folgt \(\lim_{x\to+\infty} L(E,x)=a_1(E)=1\neq 0\), was
+\(\ord_{s=1}(L)=\infty\) nach dem Identitätssatz für meromorphe Funktionen auf \(\C\) ausschließt.
+Das Argument ist vollständig in Lean~4.33.1 (690~Zeilen, ausschließlich Standardaxiome)
+formalisiert und schließt den rein analytischen Endlichkeitsschritt im Reduktionsbaum der
+schwachen Vermutung von Birch und Swinnerton-Dyer; die Hasse--Weil- und die BSD-Vermutung selbst
+bleiben offen.
+\end{abstract}
+
+\section{Einleitung}
+
+Sei \(K\) ein algebraischer Zahlkörper mit Ganzheitsring \(\OK\), und sei \(E\) eine affine
+Weierstraß-Kurve über \(K\), in Mathlib~4 als \texttt{WeierstrassCurve.Affine K}
+dargestellt.\footnote{Die Definitionen von \texttt{WeierstrassCurve.LFunction} und
+\texttt{WeierstrassCurve.LSeries} in Mathlib~4 stehen in
+\nolinkurl{Mathlib/AlgebraicGeometry/EllipticCurve/LFunction.lean}~\cite{mathlib_lfunc} (nach
+Silverman~\cite{silverman2009}) sowie
+\nolinkurl{Mathlib/NumberTheory/ArithmeticFunction/LFunction.lean}~\cite{mathlib_af_lfunc}.}
+Für jedes von Null verschiedene Primideal \(\fp\in\Spec(\OK)\) bezeichne \(\Kp\) die
+\(\fp\)-adische Vervollständigung von \(K\), \(\OKp\) ihren Bewertungsring (einen diskreten
+Bewertungsring mit Quotientenkörper \(\Kp\)) und \(k_{\fp}:=k(\OKp)\) den zugehörigen
+Restklassenkörper der Kardinalität \(q_{\fp}:=\abs{k_{\fp}}\). Nach Wahl eines minimalen
+Weierstraß-Modells \(E'\) von \(E\times_K\Kp\) über \(\OKp\) ist das lokale Euler-Polynom
+\(f_{E,\fp}(T)\in\Z[T]\) gegeben durch
+\begin{equation}\label{eq:localpoly}
+  f_{E,\fp}(T) =
+  \begin{cases}
+    1 - a_{\fp} T + q_{\fp} T^2, & \text{bei guter Reduktion von } E' \text{ über } \OKp,\\
+    1 - T, & \text{bei zerfallender multiplikativer Reduktion,}\\
+    1 + T, & \text{bei nicht zerfallender multiplikativer Reduktion,}\\
+    1, & \text{bei additiver Reduktion,}
+  \end{cases}
+\end{equation}
+wobei im Fall guter Reduktion \(a_{\fp}:=q_{\fp}+1-\abs{E'_{\mathrm{red}}(k_{\fp})}\in\Z\) gilt.
+Mit der reziproken formalen Potenzreihe \(g_{E,\fp}(T):=f_{E,\fp}(T)^{-1}\in\Z\lBrack T\rBrack\)
+liefert die Einsetzung \(T\mapsto q_{\fp}^{-s}\) den lokalen Euler-Faktor als arithmetische
+Funktion \(f_{\fp}\colon\N\to\Z\) mit \(f_{\fp}(q_{\fp}^k)=[T^k]g_{E,\fp}(T)\) und \(f_{\fp}(m)=0\),
+sobald \(m\) keine Potenz von \(q_{\fp}\) ist. Die globale Hasse--Weil-\(L\)-Funktion ist als
+formale Dirichlet-Reihe durch das Euler-Produkt
+\[
+  a_n(E) := E.\mathrm{LFunction}(n) = \Bigl(\prod_{\fp\in\Spec(\OK)} f_{\fp}\Bigr)(n) \in \Z,
+  \qquad
+  L(E,s) := \sum_{n=1}^{\infty} \frac{a_n(E)}{n^s}
+\]
+erklärt.
+
+In Übereinstimmung mit der Spezifikation der Hasse--Weil- und der Birch--Swinnerton-Dyer-Vermutung
+in \texttt{FormalConjectures}~\cite{fc_bsd,fc_hw}\footnote{Für die Konvergenz auf
+\(\operatorname{Re}(s)>\tfrac{3}{2}\) und die Vermutungen verweisen
+\nolinkurl{FormalConjectures/Wikipedia/HasseWeil.lean}~\cite{fc_hw} und
+\nolinkurl{FormalConjectures/Millennium/BSD.lean}~\cite{fc_bsd} auf Tate~\cite{tate1966}
+(Conjecture~(A), S.~416) und Dokchitser--Dokchitser~\cite{dd2010} (Conjecture~2.1~(1)).} nennen
+wir eine Funktion \(L\colon\C\to\C\) eine \emph{meromorphe Fortsetzung} von \(L(E,s)\)
+(\texttt{HasseWeil.\pb HasMeromorphicContinuation E L}), wenn \(L\) auf ganz \(\C\) meromorph ist
+und
+\begin{equation}\label{eq:has_mero}
+  \forall s\in\C,\qquad \operatorname{Re}(s) > \frac{3}{2} \implies L(s) = L(E,s)
+\end{equation}
+erfüllt. Die schwache Vermutung von Birch und Swinnerton-Dyer über \(K\) besagt, dass jede
+elliptische Kurve \(E/K\) eine meromorphe Fortsetzung \(L\) besitzt, deren Verschwindungsordnung
+bei \(s=1\) gleich dem Mordell--Weil-Rang \(\rk_{\Z} E(K)\) ist. Unser Hauptergebnis sichert den
+vorgelagerten analytischen Sachverhalt, dass keine solche meromorphe Fortsetzung in der Nähe von
+\(s=1\) identisch verschwinden kann.
+
+\begin{satz}\label{satz:main}
+Sei \(K\) ein algebraischer Zahlkörper, \(E\) eine elliptische affine Weierstraß-Kurve über \(K\)
+und \(L\colon\C\to\C\) eine meromorphe Fortsetzung von \(L(E,s)\) im Sinne
+von~\eqref{eq:has_mero}. Dann besitzt \(L\) bei \(s=1\) endliche meromorphe Ordnung:
+\[
+  \ord_{s=1}(L) \neq \infty \qquad (\text{äquivalent: } \ord_{s=1}(L)\in\Z).
+\]
+\end{satz}
+
+In der klassischen Lehrbuchdarstellung~\cite{silverman2009} ergibt sich die absolute Konvergenz
+von \(L(E,s)\) auf \(\operatorname{Re}(s)>\tfrac{3}{2}\) aus dem Satz von Hasse
+\(\abs{a_{\fp}}\le 2\sqrt{q_{\fp}}\), der in Mathlib~4.33.1 für allgemeine endliche Körper nicht
+als vorgefertigter Satz über \texttt{WeierstrassCurve} vorliegt. Für Satz~\ref{satz:main} ist die
+scharfe Abszisse \(\sigma_a\le\tfrac{3}{2}\) jedoch entbehrlich: Da~\eqref{eq:has_mero} die
+Gleichheit \(L(s)=L(E,s)\) bereits auf der gesamten Halbebene \(\operatorname{Re}(s)>\tfrac{3}{2}\)
+vorgibt, genügt \emph{jede} endliche Abszisse der absoluten Konvergenz \(\sigma_a<\infty\). Sobald
+nämlich \(\sigma_a<\infty\) und \(a_1(E)=1\) feststehen, liefert der allgemeine Grenzwertsatz für
+Dirichlet-Reihen~\cite{mathlib_lseries_inj} unmittelbar \(\lim_{x\to+\infty} L(E,x)=1\neq 0\).
+Wählt man dann einen reellen Punkt \(z\ge 2\) derart, dass \(L(E,x)\neq 0\) für alle reellen
+\(x\ge z\) gilt, so schließt der Identitätssatz für meromorphe Funktionen auf \(\C\) die
+Möglichkeit \(\ord_{s=1}(L)=\infty\) aus, weil \(L\) sonst auf einer punktierten Scheibe um \(z\)
+identisch verschwände.
+
+Damit lässt sich Satz~\ref{satz:main} vollständig aus elementaren, in Mathlib~4.33.1 vorhandenen
+Hilfsmitteln beweisen. Abschnitt~\ref{sec:resfield} beweist die kanonische
+Restklassenkörper-Isomorphie \(\OK/\fp\simeq k(\OKp)\), identifiziert \(q_{\fp}\) mit der
+Idealnorm \(\Nm(\fp)\) und folgert die Northcott-Eigenschaft. Abschnitt~\ref{sec:local} ersetzt die
+Hasse-Schranke durch die triviale affine Punktschranke \(\abs{W(F)}\le\abs{F}^2+1\) und gewinnt
+die gleichmäßige lokale Schranke \(\abs{[T^k]g_W(T)}\le q^{3k}\) über alle vier Reduktionstypen.
+Abschnitt~\ref{sec:global} überträgt diese Schranken mittels Dirichlet-Faltung mit \(S\)-glatten
+Idealen auf die globale Abschätzung \(\abs{a_n(E)}\le n^3\cdot\#\{I\triangleleft\OK:\Nm(I)=n\}\)
+und leitet aus der Dedekind--Weber-Idealasymptotik eine lineare Idealschranke ab.
+Abschnitt~\ref{sec:proof} schließt den Beweis von Satz~\ref{satz:main}, und Abschnitt~\ref{sec:lean}
+dokumentiert die Lean-4.33.1-Formalisierung.
+
+\subsection{Einordnung in die Reduktion der schwachen BSD-Vermutung}
+
+Diese Arbeit entstand im öffentlichen Formalisierungsprojekt
+\nolinkurl{lefttosolve2/open-math-agents}, das die schwache BSD-Vermutung
+(\texttt{WeierstrassCurve.\pb Affine.\pb NumberField.\pb weakBSD}) in getrennte logische
+Teilaussagen zerlegt.\footnote{Niedergelegt in den Reduktionsdateien
+\texttt{WeierstrassCurve.\pb Affine.\pb NumberField.\pb weakBSD.\pb R4.lean}~\cite{oma_r4},
+\texttt{weakBSD.\pb R4.\pb H3.\pb R1.lean}~\cite{oma_r4h3r1} und
+\texttt{weakBSD.\pb R4.\pb H3.\pb R1.\pb H1.\pb R1.lean}~\cite{oma_r1}.} Eine erste Reduktion
+\texttt{weakBSD.R4}~\cite{oma_r4} (mit Körperisomorphie-Transport in das Universum \texttt{Type 0})
+spaltet die Vermutung in die meromorphe Fortsetzbarkeit (\texttt{R4.H1}), die Paritätsvermutung
+\(\ord_{s=1}(L)\equiv\rk_{\Z} E(K)\pmod 2\) (\texttt{R4.H2}) und ein endliches Rangfenster
+\(\exists m\in\Z\) mit \(\ord_{s=1}(L)=m\) und \(\rk_{\Z} E(K)-1\le m\le\rk_{\Z} E(K)+1\)
+(\texttt{R4.H3}). Eine zweite Reduktion \texttt{weakBSD.R4.H3.R1}~\cite{oma_r4h3r1} führt das
+Rangfenster auf dyadische Quotientenabschätzungen längs \(z_n:=1+2^{-n}\) zurück, nämlich eine
+untere Teilfolgenschranke
+\(\exists^\infty n,\ 2^{\rk_{\Z} E(K)}\norm{L(z_{n+1})}/\norm{L(z_n)}\ge\tfrac{1}{3}\)
+(\texttt{H1}) und eine obere Teilfolgenschranke \(\le 3\) (\texttt{H2}). Schließlich trennt
+\texttt{weakBSD.R4.H3.R1.H1.R1}~\cite{oma_r1} die untere dyadische Schranke in zwei Teile: die rein
+analytische Endlichkeitsaussage
+\[
+  \texttt{WeierstrassCurve.Affine.NumberField.weakBSD.R4.H3.R1.H1.R1.H1},
+\]
+die \(\ord_{s=1}(L)\neq\infty\) für jede meromorphe Fortsetzung \(L\) von \(L(E,s)\) behauptet,
+und die arithmetische Schranke \texttt{H2}, wonach \(\ord_{s=1}(L)=m\in\Z\) die Ungleichung
+\(m\le\rk_{\Z} E(K)+1\) impliziert.
+
+Satz~\ref{satz:main} beweist ausschließlich diesen analytischen Endlichkeitsschritt~\cite{oma_pr}.
+Alle arithmetischen und fortsetzungstheoretischen Kernfragen -- insbesondere die
+Hasse--Weil-Vermutung über allgemeinen Zahlkörpern (\texttt{R4.H1}), die Paritätsvermutung
+(\texttt{R4.H2}), die oberen Ordnungs- und dyadischen Schranken
+(\texttt{R4.H3.R1.H1.R1.H2} und \texttt{R4.H3.R1.H2}) sowie die schwache und starke
+BSD-Vermutung -- bleiben offen.
+
+\section{Restklassenkörper der \texorpdfstring{\(\fp\)-adischen}{p-adischen} Vervollständigung und Northcott-Eigenschaft}\label{sec:resfield}
+
+In Mathlib ist das lokale Euler-Polynom~\eqref{eq:localpoly} über die Kardinalität
+\(q_{\fp}=\abs{k(\OKp)}\) des Restklassenkörpers der \(\fp\)-adischen Vervollständigung definiert,
+während globale Zählargumente die Absolutnorm \(\Nm(\fp)=\abs{\OK/\fp}\) verwenden. Wir
+identifizieren beide Größen zunächst über einen expliziten Ringisomorphismus.
+
+\begin{proposition}\label{prop:resfield}
+Sei \(K\) ein Zahlkörper und \(\fp\in\Spec(\OK)\) ein von Null verschiedenes Primideal von \(\OK\).
+Dann induziert die Verkettung
+\[
+  \varphi\colon \OK \xrightarrow{\;\iota\;} \OKp \xrightarrow{\;\pi\;} k(\OKp)
+\]
+der kanonischen Einbettung \(\iota\colon\OK\hookrightarrow\OKp\) mit der Restklassenprojektion
+\(\pi\colon\OKp\twoheadrightarrow k(\OKp)\) einen Ringisomorphismus \(\OK/\fp \simeq k(\OKp)\).
+Insbesondere gilt \(\abs{k(\OKp)} = \Nm(\fp) > 1\).
+\end{proposition}
+
+\begin{proof}
+Bezeichne \(v_{\fp}\) die multiplikativ geschriebene \(\fp\)-adische Bewertung auf \(\Kp\) mit
+\(v_{\fp}(x)\le 1 \iff x\in\OKp\). Ein Element \(r\in\OK\) liegt genau dann in \(\ker\varphi\),
+wenn \(\pi(\iota(r))=0\) gilt, also \(\iota(r)\) im maximalen Ideal des lokalen Rings \(\OKp\)
+liegt oder äquivalent dazu keine Einheit in \(\OKp\) ist. Da die Einheiten von \(\OKp\) genau die
+Elemente der Bewertung~\(1\) sind und \(v_{\fp}(\iota(r))=v_{\fp}(r)\le 1\) gilt, liefert die
+charakteristische Eigenschaft der ganzzahligen \(\fp\)-adischen Bewertung in einem Dedekind-Ring
+\[
+  r\in\ker\varphi
+  \iff \iota(r)\notin\OKp^{\times}
+  \iff v_{\fp}(r)\neq 1
+  \iff r\in\fp,
+\]
+sodass \(\ker\varphi=\fp\) ist.
+
+Zur Surjektivität von \(\varphi\) sei \(y\in k(\OKp)\) beliebig und \(x\in\OKp\) ein Urbild mit
+\(\pi(x)=y\). Die offene Kugel \(U:=\{z\in\Kp : v_{\fp}(z-x)<1\}\) ist eine Umgebung von \(x\) in
+der Bewertungstopologie auf \(\Kp\). Weil \(K\) dicht in seiner Vervollständigung \(\Kp\) liegt,
+existiert ein \(k\in K\) (mit seinem Bild in \(\Kp\) identifiziert) mit \(v_{\fp}(k-x)<1\). Nach
+der ultrametrischen Dreiecksungleichung und \(v_{\fp}(x)\le 1\) folgt
+\[
+  v_{\fp}(k) = v_{\fp}\bigl((k-x)+x\bigr) \le \max\bigl(v_{\fp}(k-x),\, v_{\fp}(x)\bigr) \le 1.
+\]
+Da \(K\) der Quotientenkörper des Dedekind-Rings \(\OK\) ist und \(v_{\fp}(k)\le 1\) gilt, lässt
+sich \(k\) mit einem zu \(\fp\) teilerfremden Nenner darstellen: Es existieren \(n\in\OK\) und
+\(d\in\OK\setminus\fp\) mit \(k d = n\) in \(K\).\footnote{In Mathlib bereitgestellt durch
+\texttt{IsDedekindDomain.HeightOneSpectrum.exists\ub primeCompl\ub mul\ub eq\ub of\ub integer}.}
+Weil \(\fp\) als von Null verschiedenes Primideal eines Dedekind-Rings maximal ist und
+\(d\notin\fp\) gilt, folgt \((d)+\fp=\OK\) (andernfalls erzwänge
+\(\fp\subseteq (d)+\fp\subsetneq\OK\) die Gleichheit \((d)+\fp=\fp\), im Widerspruch zu
+\(d\notin\fp\)). Insbesondere liegt \(1\in (d)+\fp\), sodass es \(c\in\OK\) und \(m\in\fp\) mit
+\begin{equation}\label{eq:bezout}
+  d c + m = 1
+\end{equation}
+gibt. In \(\Kp\) ergibt sich aus \(k d = n\) und~\eqref{eq:bezout} die Identität
+\[
+  \iota(n c) - k = k d c - k = k(d c - 1) = -k m.
+\]
+Wegen \(m\in\fp\) gilt \(v_{\fp}(m)<1\), zusammen mit \(v_{\fp}(k)\le 1\) also
+\[
+  v_{\fp}\bigl(\iota(n c)-k\bigr) = v_{\fp}(-k m) = v_{\fp}(k)\,v_{\fp}(m) \le v_{\fp}(m) < 1.
+\]
+Erneute Anwendung der ultrametrischen Dreiecksungleichung liefert
+\[
+  v_{\fp}\bigl(\iota(n c)-x\bigr)
+  = v_{\fp}\bigl((\iota(n c)-k)+(k-x)\bigr)
+  \le \max\bigl(v_{\fp}(\iota(n c)-k),\, v_{\fp}(k-x)\bigr) < 1.
+\]
+Folglich ist \(\iota(n c)-x\) keine Einheit in \(\OKp\), liegt also im maximalen Ideal von
+\(\OKp\), und es gilt \(\varphi(n c)=\pi(\iota(n c))=\pi(x)=y\).
+
+Nach dem Homomorphiesatz induziert \(\varphi\) einen Ringisomorphismus \(\OK/\fp\simeq k(\OKp)\),
+woraus \(\abs{k(\OKp)}=\abs{\OK/\fp}=\Nm(\fp)\) folgt. Da \(\fp\) ein echtes von Null
+verschiedenes Primideal des Ganzheitsrings eines Zahlkörpers ist, gilt \(\Nm(\fp)>1\).
+\end{proof}
+
+\begin{folgerung}\label{folg:northcott}
+Die Normabbildung \(\fp\mapsto\Nm(\fp)\) auf \(\Spec(\OK)\) besitzt die Northcott-Eigenschaft: Für
+jedes \(B\in\N\) ist die Menge \(\{\fp\in\Spec(\OK) : \Nm(\fp)\le B\}\) endlich.
+\end{folgerung}
+
+\begin{proof}
+Für jedes \(B\in\N\) ist die Menge \(\{I\triangleleft\OK : \Nm(I)\le B\}\) aller Ganzheitsideale
+mit Norm höchstens \(B\) endlich. Da \(\fp\mapsto\fp\) die Menge \(\Spec(\OK)\) injektiv in die
+Menge aller Ideale von \(\OK\) einbettet, ist auch das Urbild
+\(\{\fp\in\Spec(\OK) : \Nm(\fp)\le B\}\) endlich.
+\end{proof}
+
+\section{Elementare lokale Koeffizientenschranken}\label{sec:local}
+
+Wir leiten nun eine gleichmäßige Schranke für die Potenzreihenkoeffizienten der lokalen
+Euler-Faktoren über alle vier Reduktionstypen her, ohne den Satz von Hasse zu verwenden.
+
+\begin{lemma}\label{lem:pointcard}
+Sei \(F\) ein endlicher Körper und \(W\) eine affine Weierstraß-Kurve über \(F\). Die Menge
+\(W(F)\) der \(F\)-rationalen Punkte (einschließlich des unendlich fernen Punktes \(\mathcal{O}\))
+erfüllt
+\[
+  \abs{W(F)} \le \abs{F}^2 + 1.
+\]
+\end{lemma}
+
+\begin{proof}
+Jeder Punkt von \(W(F)\) ist entweder der Punkt im Unendlichen \(\mathcal{O}\) oder ein affiner
+Punkt \((x,y)\in F\times F\), der die Weierstraß-Gleichung erfüllt. Die Abbildung
+\[
+  \psi\colon W(F) \longrightarrow \{\ast\}\sqcup (F\times F), \qquad
+  \mathcal{O} \longmapsto \ast, \qquad
+  (x,y) \longmapsto (x,y),
+\]
+ist injektiv, da \(\mathcal{O}\) als einziger Punkt auf \(\ast\) abgebildet wird und affine Punkte
+durch ihre Koordinaten eindeutig festgelegt sind. Weil \(\{\ast\}\sqcup (F\times F)\) endlich mit
+Kardinalität \(\abs{F}^2+1\) ist, folgt \(\abs{W(F)}\le\abs{F}^2+1\).
+\end{proof}
+
+\begin{lemma}\label{lem:constcoeff}
+Sei \(R\) ein diskreter Bewertungsring mit Quotientenkörper \(F\) und \(W\) eine Weierstraß-Kurve
+über \(F\). Dann erfüllt das lokale Euler-Polynom \(f_W(T)\in\Z[T]\) die Normierung
+\([T^0]f_W(T)=1\), seine reziproke Potenzreihe \(g_W(T)\in\Z\lBrack T\rBrack\) erfüllt
+\(f_W(T)\,g_W(T)=1\) in \(\Z\lBrack T\rBrack\), und insbesondere gilt \([T^0]g_W(T)=1\).
+\end{lemma}
+
+\begin{proof}
+In allen vier Fällen von~\eqref{eq:localpoly} (\(1-aT+qT^2\), \(1-T\), \(1+T\) und \(1\)) ist der
+konstante Term von \(f_W(T)\) gleich~\(1\). Jede formale Potenzreihe über \(\Z\) mit konstantem
+Term~\(1\) ist eine Einheit in \(\Z\lBrack T\rBrack\), sodass die Definition von \(g_W\) als
+Inverses von \(f_W\) unmittelbar \(f_W(T)\,g_W(T)=1\) ergibt. Koeffizientenvergleich bei \(T^0\)
+liefert
+\[
+  1 = [T^0]\bigl(f_W(T)\,g_W(T)\bigr) = \bigl([T^0]f_W(T)\bigr)\bigl([T^0]g_W(T)\bigr)
+    = [T^0]g_W(T). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:invquad}
+Seien \(q,a\in\Z\) mit \(q\ge 2\) und \(\abs{a}\le q^2\), und es erfülle die formale Potenzreihe
+\(g(T)=\sum_{k=0}^{\infty} c_k T^k\in\Z\lBrack T\rBrack\) die Gleichung
+\((1 - a T + q T^2)\,g(T) = 1\). Dann gilt \(\abs{c_k}\le q^{3k}\) für alle \(k\in\N\).
+\end{lemma}
+
+\begin{proof}
+Koeffizientenvergleich bei \(T^n\) in \((1-aT+qT^2)\,g(T)=1\) ergibt für alle \(n\in\N\)
+\[
+  c_n - \mathbf{1}_{n\ge 1}\,a\,c_{n-1} + \mathbf{1}_{n\ge 2}\,q\,c_{n-2} = \delta_{n,0},
+\]
+also \(c_0=1\), \(c_1=a\) und \(c_{m+2}=a\,c_{m+1}-q\,c_m\) für alle \(m\in\N\). Wir zeigen
+\(\abs{c_k}\le q^{3k}\) durch Zweischritt-Induktion nach \(k\).
+
+Für \(k=0\) ist \(\abs{c_0}=1=q^0\), und für \(k=1\) folgt wegen \(q\ge 2\) direkt
+\(\abs{c_1}=\abs{a}\le q^2\le q^3\). Seien nun \(\abs{c_m}\le (q^3)^m\) und
+\(\abs{c_{m+1}}\le (q^3)^{m+1}\) für ein \(m\in\N\) bereits gezeigt. Aus \(q\ge 2\) folgen
+\(q\le q^5\) und \(2 q^5\le q\cdot q^5 = q^6\), insgesamt also \(q^5+q\le 2 q^5\le q^6\). Mit der
+Dreiecksungleichung, \(q>0\) und der Induktionsannahme erhalten wir
+\begin{align*}
+  \abs{c_{m+2}}
+    = \abs{a\,c_{m+1} - q\,c_m}
+    &\le \abs{a}\abs{c_{m+1}} + q\abs{c_m} \\
+    &\le q^2 (q^3)^{m+1} + q (q^3)^m
+     = (q^5 + q)(q^3)^m
+     \le q^6 (q^3)^m
+     = (q^3)^{m+2}.
+\end{align*}
+Dies schließt die Induktion ab.
+\end{proof}
+
+\begin{proposition}\label{prop:localbound}
+Sei \(R\) ein diskreter Bewertungsring mit Quotientenkörper \(F\) und endlichem Restklassenkörper
+der Kardinalität \(q:=\abs{k(R)}>1\). Dann gilt für jede Weierstraß-Kurve \(W\) über \(F\) und
+jedes \(k\in\N\):
+\[
+  \abs{[T^k]g_W(T)} \le q^{3k}.
+\]
+\end{proposition}
+
+\begin{proof}
+Da \(q=\abs{k(R)}>1\) eine natürliche Zahl ist, gilt \(q\ge 2\), und \(k(R)\) ist endlich. Sei
+\(W'\) ein minimales Weierstraß-Modell von \(W\) über \(R\) und \(c_k:=[T^k]g_W(T)\). Nach
+Lemma~\ref{lem:constcoeff} gilt \(f_W(T)\,g_W(T)=1\) und \(c_0=1\). Wir prüfen der Reihe nach die
+vier Reduktionstypen aus~\eqref{eq:localpoly}.
+
+Bei guter Reduktion von \(W'\) gilt \(f_W(T)=1-aT+qT^2\) mit
+\(a=q+1-\abs{W'_{\mathrm{red}}(k(R))}\). Nach Lemma~\ref{lem:pointcard} ist
+\(0\le\abs{W'_{\mathrm{red}}(k(R))}\le q^2+1\). Wegen \(q\ge 2\) folgt damit sowohl
+\[
+  a = q + 1 - \abs{W'_{\mathrm{red}}(k(R))} \le q + 1 \le q^2
+  \qquad\text{als auch}\qquad
+  a \ge q + 1 - (q^2 + 1) = q - q^2 \ge -q^2,
+\]
+also \(\abs{a}\le q^2\). Lemma~\ref{lem:invquad} liefert sodann \(\abs{c_k}\le q^{3k}\) für alle
+\(k\in\N\).
+
+Bei zerfallender multiplikativer Reduktion ergibt \((1-T)g_W(T)=1\) die Relationen \(c_0=1\) und
+\(c_{m+1}-c_m=0\) für alle \(m\in\N\), also \(c_k=1\) und \(\abs{c_k}=1\le (q^3)^k\). Im nicht
+zerfallenden multiplikativen Fall liefert \((1+T)g_W(T)=1\) entsprechend \(c_0=1\) und
+\(c_{m+1}=-c_m\), sodass per Induktion wieder \(\abs{c_k}=1\le (q^3)^k\) gilt. Bei additiver
+Reduktion schließlich ist \(f_W(T)=1\), also \(g_W(T)=1\), \(c_0=1\) und \(c_k=0\) für \(k\ge 1\),
+womit ebenfalls \(\abs{c_k}\le 1\le (q^3)^k\) erfüllt ist.
+\end{proof}
+
+\section{Globale Koeffizientenabschätzung über glatte Ideale}\label{sec:global}
+
+Um Proposition~\ref{prop:localbound} über alle endlichen Stellen hinweg zu einer globalen Schranke
+für \(a_n(E)\) zusammenzusetzen, vergleichen wir die lokalen Euler-Faktoren punktweise mit der
+formalen Dedekindschen Zetafunktion von \(K\). Für jedes \(\fp\in\Spec(\OK)\) definieren wir
+\(\zeta_{\fp}\colon\N\to\N\) durch
+\[
+  \zeta_{\fp}(m) :=
+  \begin{cases}
+    1, & \text{falls } \exists k\in\N \text{ mit } m = \Nm(\fp)^k,\\
+    0, & \text{sonst.}
+  \end{cases}
+\]
+Im Ring der arithmetischen Funktionen bezeichnet \(u\ast v\) die Dirichlet-Faltung
+\((u\ast v)(m)=\sum_{d_1 d_2 = m} u(d_1)\,v(d_2)\).
+
+\begin{proposition}\label{prop:smooth}
+Sei \(K\) ein Zahlkörper und \(S\subset\Spec(\OK)\) eine endliche Menge von Primidealen. Für jede
+natürliche Zahl \(m\ge 1\) gilt
+\[
+  \Bigl(\prod_{\fp\in S}\zeta_{\fp}\Bigr)(m)
+  \;\le\;
+  \#\Bigl\{I\triangleleft\OK : \Nm(I)=m \;\wedge\; \forall \fr\in\Spec(\OK),\; \fr\mid I \implies \fr\in S\Bigr\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Wir nennen ein Ganzheitsideal \(I\triangleleft\OK\) kurz \emph{\(S\)-glatt}, wenn jedes
+Primideal \(\fr\in\Spec(\OK)\) mit \(\fr\mid I\) in \(S\) liegt, und schreiben
+\[
+  \mathcal{I}_S(m) := \bigl\{I\triangleleft\OK : \Nm(I)=m \text{ und } I \text{ ist } S\text{-glatt}\bigr\}.
+\]
+Für jedes \(m\ge 1\) ist \(\mathcal{I}_S(m)\) als Teilmenge von \(\{I\triangleleft\OK : \Nm(I)=m\}\)
+endlich. Wir führen Induktion über die endliche Menge \(S\).
+
+Für \(S=\emptyset\) ist das leere Dirichlet-Produkt die Einsfunktion \(\mathbf{1}\) mit
+\(\mathbf{1}(1)=1\) und \(\mathbf{1}(m)=0\) für \(m\neq 1\). Für \(m>1\) ist die Abschätzung
+\(0\le\#\mathcal{I}_{\emptyset}(m)\) trivial; für \(m=1\) liegt das Einsideal \(\OK\) in
+\(\mathcal{I}_{\emptyset}(1)\), da \(\Nm(\OK)=1\) gilt und kein echtes Primideal
+\(\fr\in\Spec(\OK)\) das Einsideal teilt (sonst wäre \(\OK\subseteq\fr\subsetneq\OK\)), woraus
+\(\#\mathcal{I}_{\emptyset}(1)\ge 1=\mathbf{1}(1)\) folgt.
+
+Es sei nun die Behauptung für eine endliche Menge \(S\subset\Spec(\OK)\) und alle \(d_2\ge 1\)
+bereits bewiesen, und sei \(\fp\in\Spec(\OK)\setminus S\) mit \(S':=\{\fp\}\cup S\). Für jedes
+\(m\ge 1\) gilt
+\[
+  \Bigl(\prod_{\fr\in S'}\zeta_{\fr}\Bigr)(m)
+  = \Bigl(\zeta_{\fp}\ast\prod_{\fr\in S}\zeta_{\fr}\Bigr)(m)
+  = \sum_{(d_1,d_2)\in D(m)} \zeta_{\fp}(d_1)\,\Bigl(\prod_{\fr\in S}\zeta_{\fr}\Bigr)(d_2),
+\]
+wobei \(D(m):=\{(d_1,d_2)\in\N\times\N : d_1 d_2 = m\}\) die endliche Menge der Teilerpaare von
+\(m\) bezeichnet. Wegen \(\Nm(\fp)>1\) existiert zu jedem \(d_1\in\N\) höchstens ein \(k\in\N\)
+mit \(\Nm(\fp)^k=d_1\). Jedem Paar \(d=(d_1,d_2)\in D(m)\) ordnen wir die Menge
+\[
+  T(d) :=
+  \begin{cases}
+    \bigl\{\fp^k J : J\in\mathcal{I}_S(d_2)\bigr\}, & \text{falls } \exists k\in\N \text{ mit } \Nm(\fp)^k = d_1,\\
+    \emptyset, & \text{sonst,}
+  \end{cases}
+\]
+zu.
+
+Zunächst gilt \(\zeta_{\fp}(d_1)\,(\prod_{\fr\in S}\zeta_{\fr})(d_2)\le\#T(d)\) für jedes
+\(d=(d_1,d_2)\in D(m)\). Gibt es kein \(k\in\N\) mit \(\Nm(\fp)^k=d_1\), so ist
+\(\zeta_{\fp}(d_1)=0\) und die Ungleichung trivial. Existiert ein solches \(k\), so gilt
+\(\zeta_{\fp}(d_1)=1\) und wegen \(d_1 d_2 = m \neq 0\) auch \(d_2\neq 0\). Da \(\OK\) ein
+Dedekind-Ring und \(\fp\neq (0)\) ist, lässt sich \(\fp^k\) in Idealprodukten links kürzen; die
+Abbildung \(J\mapsto\fp^k J\) ist mithin injektiv, und die Induktionsannahme für \(d_2\) liefert
+\[
+  \zeta_{\fp}(d_1)\,\Bigl(\prod_{\fr\in S}\zeta_{\fr}\Bigr)(d_2)
+  = \Bigl(\prod_{\fr\in S}\zeta_{\fr}\Bigr)(d_2)
+  \le \#\mathcal{I}_S(d_2)
+  = \#T(d).
+\]
+
+Weiterhin liegt jedes \(T(d)\) in \(\mathcal{I}_{S'}(m)\): Ist \(I=\fp^k J\in T(d)\) mit
+\(\Nm(\fp)^k=d_1\) und \(J\in\mathcal{I}_S(d_2)\), so gilt nach Multiplikativität der Idealnorm
+\(\Nm(I)=\Nm(\fp)^k\Nm(J)=d_1 d_2 = m\). Jedes Primideal \(\fr\in\Spec(\OK)\) mit \(\fr\mid\fp^k J\)
+teilt entweder \(\fp^k\) oder \(J\); im ersten Fall folgt \(\fr\mid\fp\), also
+\(\fp\subseteq\fr\subsetneq\OK\) und wegen der Maximalität von \(\fp\) somit \(\fr=\fp\in S'\),
+im zweiten Fall wegen der \(S\)-Glattheit von \(J\) unmittelbar \(\fr\in S\subseteq S'\).
+
+Schließlich sind die Mengen \(T(d)\) für \(d\in D(m)\) paarweise disjunkt. Wäre nämlich
+\(I\in T(d^{(1)})\cap T(d^{(2)})\) für zwei verschiedene Paare \(d^{(1)}, d^{(2)}\in D(m)\), so
+gäbe es \(k_1, k_2\in\N\) sowie \(J_1\in\mathcal{I}_S(d^{(1)}_2)\) und
+\(J_2\in\mathcal{I}_S(d^{(2)}_2)\) mit \(\Nm(\fp)^{k_1}=d^{(1)}_1\),
+\(\Nm(\fp)^{k_2}=d^{(2)}_1\) und \(\fp^{k_1} J_1 = I = \fp^{k_2} J_2\). Da \(\fp\notin S\) und
+\(J_1, J_2\) beide \(S\)-glatt sind, teilt \(\fp\) weder \(J_1\) noch \(J_2\). Für \(k_1 < k_2\)
+ergäbe sich mit \(k_2 = k_1 + t + 1\) (\(t\in\N\)) nach Wegkürzen von \(\fp^{k_1}\neq (0)\) die
+Gleichung \(J_1 = \fp^{t+1} J_2 = \fp\cdot(\fp^t J_2)\), im Widerspruch zu \(\fp\nmid J_1\);
+symmetrisch scheidet \(k_2 < k_1\) aus. Also gilt \(k_1 = k_2\), mithin
+\(d^{(1)}_1 = \Nm(\fp)^{k_1} = \Nm(\fp)^{k_2} = d^{(2)}_1 > 0\), und aus
+\(d^{(1)}_1 d^{(1)}_2 = m = d^{(2)}_1 d^{(2)}_2\) folgt auch \(d^{(1)}_2 = d^{(2)}_2\), entgegen
+\(d^{(1)}\neq d^{(2)}\).
+
+Nach endlicher Additivität der Mächtigkeit über paarweise disjunkte Vereinigungen schließen wir
+\[
+  \Bigl(\prod_{\fr\in S'}\zeta_{\fr}\Bigr)(m)
+  \le \sum_{d\in D(m)} \#T(d)
+  = \#\Bigl(\bigcup_{d\in D(m)} T(d)\Bigr)
+  \le \#\mathcal{I}_{S'}(m). \qedhere
+\]
+\end{proof}
+
+\begin{satz}\label{satz:globalbound}
+Sei \(K\) ein Zahlkörper und \(E\) eine Weierstraß-Kurve über \(K\). Die Koeffizienten
+\(a_n(E):=E.\mathrm{LFunction}(n)\in\Z\) erfüllen:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=0.14ex,topsep=0.3ex]
+\item \(a_1(E) = 1\);
+\item \(\abs{a_n(E)} \le n^3\cdot\#\bigl\{I\triangleleft\OK : \Nm(I)=n\bigr\}\) für alle
+      \(n\in\N\) mit \(n\ge 1\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Nach Proposition~\ref{prop:resfield} gilt \(q_{\fp}=\abs{k(\OKp)}=\Nm(\fp)>1\) für alle
+\(\fp\in\Spec(\OK)\), und nach Folgerung~\ref{folg:northcott} besitzt \(\fp\mapsto q_{\fp}\) die
+Northcott-Eigenschaft. Zusammen mit Lemma~\ref{lem:constcoeff}, das \([T^0]g_{E,\fp}(T)=1\)
+liefert, garantiert der Stabilisierungssatz für formale Euler-Produkte in
+Mathlib,\footnote{\texttt{ArithmeticFunction.tendsTo\ub eulerProduct\ub ofPowerSeries} in
+\nolinkurl{Mathlib/NumberTheory/ArithmeticFunction/LFunction.lean}~\cite{mathlib_af_lfunc}.} dass
+das unendliche Euler-Produkt an jeder festen Stelle \(n\in\N\) mit einem endlichen Produkt
+übereinstimmt:
+\begin{equation}\label{eq:stab}
+  \forall n\in\N,\quad \exists S\subset\Spec(\OK)\text{ endlich}:\qquad
+  a_n(E) = \Bigl(\prod_{\fp\in S} f_{\fp}\Bigr)(n).
+\end{equation}
+
+Für~(i) wählen wir gemäß~\eqref{eq:stab} ein endliches \(S\subset\Spec(\OK)\) mit
+\(a_1(E)=(\prod_{\fp\in S} f_{\fp})(1)\) und zeigen per Induktion über \(S\), dass
+\((\prod_{\fp\in S} f_{\fp})(1)=1\) gilt. Für \(S=\emptyset\) ist \(\mathbf{1}(1)=1\). Beim
+Hinzufügen von \(\fp\notin S\) besitzt~\(1\) nur das Teilerpaar \((1,1)\), sodass
+\[
+  \Bigl(f_{\fp}\ast\prod_{\fr\in S} f_{\fr}\Bigr)(1)
+  = f_{\fp}(1)\cdot\Bigl(\prod_{\fr\in S} f_{\fr}\Bigr)(1)
+  = [T^0]g_{E,\fp}(T)\cdot 1 = 1
+\]
+gilt, was \(a_1(E)=1\) beweist.
+
+Für~(ii) stellen wir zunächst fest, dass für jedes \(\fp\in\Spec(\OK)\) und jedes \(m\in\N\) die
+punktweise Schranke
+\begin{equation}\label{eq:pointwise}
+  \abs{f_{\fp}(m)} \le m^3\,\zeta_{\fp}(m)
+\end{equation}
+gilt. Ist nämlich \(m=\Nm(\fp)^k=q_{\fp}^k\) für ein \(k\in\N\), so ist \(\zeta_{\fp}(m)=1\) und
+\(f_{\fp}(m)=[T^k]g_{E,\fp}(T)\), weshalb Proposition~\ref{prop:localbound} zusammen mit
+\(q_{\fp}=\Nm(\fp)\) gerade
+\[
+  \abs{f_{\fp}(m)} = \abs{[T^k]g_{E,\fp}(T)} \le q_{\fp}^{3k} = \bigl(\Nm(\fp)^k\bigr)^3 = m^3 = m^3\,\zeta_{\fp}(m)
+\]
+ergibt; anderenfalls ist \(f_{\fp}(m)=0\) und~\eqref{eq:pointwise} trivial.
+
+Per Induktion über jede endliche Menge \(S\subset\Spec(\OK)\) bleibt~\eqref{eq:pointwise} unter
+Dirichlet-Faltung erhalten:
+\begin{equation}\label{eq:prodcomp}
+  \forall m\in\N,\qquad
+  \abs{\Bigl(\prod_{\fp\in S} f_{\fp}\Bigr)(m)}
+  \le m^3\cdot\Bigl(\prod_{\fp\in S}\zeta_{\fp}\Bigr)(m).
+\end{equation}
+Für \(S=\emptyset\) steht für \(m=1\) die Gleichheit \(1\le 1\) und für \(m\neq 1\) die Ungleichung
+\(0\le 0\). Ist \(\fp\notin S\) und~\eqref{eq:prodcomp} für \(S\) bereits bekannt, so liefern
+Dreiecksungleichung, \eqref{eq:pointwise}, Induktionsannahme und \(d_1 d_2 = m\) für jedes
+\(m\in\N\):
+\begin{align*}
+  \abs{\Bigl(f_{\fp}\ast\prod_{\fr\in S} f_{\fr}\Bigr)(m)}
+    &\le \sum_{d_1 d_2 = m} \abs{f_{\fp}(d_1)}\,\abs{\Bigl(\prod_{\fr\in S} f_{\fr}\Bigr)(d_2)} \\
+    &\le \sum_{d_1 d_2 = m} \bigl(d_1^3\,\zeta_{\fp}(d_1)\bigr)\,\Bigl(d_2^3\,\Bigl(\prod_{\fr\in S}\zeta_{\fr}\Bigr)(d_2)\Bigr) \\
+    &= m^3 \sum_{d_1 d_2 = m} \zeta_{\fp}(d_1)\,\Bigl(\prod_{\fr\in S}\zeta_{\fr}\Bigr)(d_2)
+     = m^3\cdot\Bigl(\prod_{\fr\in\{\fp\}\cup S}\zeta_{\fr}\Bigr)(m).
+\end{align*}
+
+Wählt man nun zu einem beliebigen \(n\ge 1\) ein endliches \(S\subset\Spec(\OK)\) gemäß~\eqref{eq:stab},
+so liefern~\eqref{eq:prodcomp}, Proposition~\ref{prop:smooth} und die Inklusion
+\(\mathcal{I}_S(n)\subseteq\{I\triangleleft\OK:\Nm(I)=n\}\) zusammen
+\[
+  \abs{a_n(E)}
+  = \abs{\Bigl(\prod_{\fp\in S} f_{\fp}\Bigr)(n)}
+  \le n^3\cdot\Bigl(\prod_{\fp\in S}\zeta_{\fp}\Bigr)(n)
+  \le n^3\cdot\#\mathcal{I}_S(n)
+  \le n^3\cdot\#\bigl\{I\triangleleft\OK : \Nm(I)=n\bigr\}. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:linearideal}
+Für jeden Zahlkörper \(K\) existiert eine Konstante \(C\ge 0\) derart, dass
+\[
+  \#\bigl\{I\triangleleft\OK : \Nm(I)=n\bigr\} \le C n
+\]
+für alle ganzen Zahlen \(n\ge 1\) gilt.
+\end{lemma}
+
+\begin{proof}
+Nach der Dedekind--Weber-Idealasymptotik\footnote{In Mathlib~4 bereitgestellt durch
+\texttt{NumberField.Ideal.\pb tendsto\ub norm\ub le\ub div\ub atTop} in
+\nolinkurl{Mathlib/NumberTheory/NumberField/Ideal/Asymptotics.lean}~\cite{mathlib_asymp}.} gilt
+\[
+  \lim_{s\to+\infty} \frac{\#\bigl\{I\triangleleft\OK : \Nm(I)\le s\bigr\}}{s}
+  = \kappa_K
+  := \frac{2^{r_1}\,(2\pi)^{r_2}\,R_K\,h_K}{w_K\sqrt{\abs{\Delta_K}}},
+\]
+wobei \(r_1, r_2, R_K, h_K, w_K\) und \(\Delta_K\) die Anzahlen der reellen und komplexen Stellen,
+den Regulator, die Klassenzahl, die Ordnung der Einheitswurzelgruppe bzw.\ die Diskriminante von
+\(K\) bezeichnen. Folglich existiert ein \(M\in\R\) derart, dass
+\[
+  \frac{\#\bigl\{I\triangleleft\OK : \Nm(I)\le s\bigr\}}{s} < \kappa_K + 1
+\]
+für alle reellen \(s\ge M\) gilt. Wir setzen \(N:=\max\bigl(1,\lceil M\rceil\bigr)\in\N\),
+\[
+  B := \max_{1\le k\le N} \#\bigl\{I\triangleleft\OK : \Nm(I)=k\bigr\} \ge 0
+  \qquad\text{und}\qquad
+  C := \max(\kappa_K + 1,\, B) \ge 0.
+\]
+Sei nun \(n\ge 1\). Für \(1\le n\le N\) gilt wegen \(n\ge 1\) und \(C\ge 0\) sofort
+\(\#\{I\triangleleft\OK:\Nm(I)=n\}\le B\le C\le C n\). Für \(n>N\) gilt \(n\ge\lceil M\rceil\ge M\)
+und \(n>0\), sodass die Inklusion
+\(\{I\triangleleft\OK:\Nm(I)=n\}\subseteq\{I\triangleleft\OK:\Nm(I)\le n\}\) liefert:
+\[
+  \#\bigl\{I\triangleleft\OK : \Nm(I)=n\bigr\}
+  \le \#\bigl\{I\triangleleft\OK : \Nm(I)\le n\bigr\}
+  < (\kappa_K + 1)\,n
+  \le C n. \qedhere
+\]
+\end{proof}
+
+\section{Beweis von Satz~\ref{satz:main}}\label{sec:proof}
+
+Wir fügen nun Satz~\ref{satz:globalbound} und Lemma~\ref{lem:linearideal} zum Beweis des
+Hauptergebnisses zusammen.
+
+\begin{proof}[Beweis von Satz~\ref{satz:main}]
+Definiere die komplexe Koeffizientenfolge \(f\colon\N\to\C\) durch \(f(n):=(a_n(E):\C)\), sodass
+\(L(E,s)=\operatorname{LSeries}(f,s)\) gilt. Nach Lemma~\ref{lem:linearideal} existiert ein
+\(C\ge 0\) mit \(\#\{I\triangleleft\OK:\Nm(I)=n\}\le C n\) für alle \(n\ge 1\). Zusammen mit
+Satz~\ref{satz:globalbound}\,(ii) ergibt sich für jedes \(n\ge 1\):
+\[
+  \norm{f(n)} = \abs{a_n(E)}
+  \le n^3\cdot\#\bigl\{I\triangleleft\OK : \Nm(I)=n\bigr\}
+  \le C n^4.
+\]
+Nach dem polynomiellen Abszissenkriterium für Dirichlet-Reihen\footnote{In Mathlib~4:
+\texttt{LSeries.abscissaOfAbsConv\ub le\ub of\ub le\ub const\ub mul\ub rpow} in
+\nolinkurl{Mathlib/NumberTheory/LSeries/Convergence.lean}~\cite{mathlib_lseries_conv}.} gilt
+daher für die Abszisse der absoluten Konvergenz
+\[
+  \sigma_a(f) \le 4 + 1 = 5 < +\infty.
+\]
+
+Nach Definition einer arithmetischen Funktion ist \(f(0)=0\), während Satz~\ref{satz:globalbound}\,(i)
+gerade \(f(1)=a_1(E)=1\) ergibt. Wegen \(\sigma_a(f)<\infty\) liefert der Grenzwertsatz für
+Dirichlet-Reihen\footnote{In Mathlib~4: \texttt{LSeries.tendsto\ub cpow\ub mul\ub atTop} (für
+\(n=0\)) in \nolinkurl{Mathlib/NumberTheory/LSeries/Injectivity.lean}~\cite{mathlib_lseries_inj}.}
+\[
+  \lim_{x\to+\infty} L(E,x) = \lim_{x\to+\infty} 1^x\cdot\operatorname{LSeries}(f,x) = f(1) = 1.
+\]
+Da \(\C\setminus\{0\}\) eine offene Umgebung von~\(1\) ist, existiert ein \(R\in\R\) derart, dass
+\begin{equation}\label{eq:nonzero}
+  \forall x\in\R,\qquad x\ge R \implies L(E,x) \neq 0.
+\end{equation}
+
+Angenommen, es wäre \(\ord_{s=1}(L)=\infty\). Wir setzen \(z:=\max(R,2)\in\C\). Weil \(L\) auf der
+zusammenhängenden komplexen Ebene \(\C\) global meromorph ist, besagt der Identitätssatz für
+meromorphe Ordnungen,\footnote{In Mathlib~4:
+\texttt{Meromorphic.exists\ub meromorphicOrderAt\ub ne\ub top\ub iff\ub forall}.} dass entweder
+\(\ord_{s=w}(L)\neq\infty\) für alle \(w\in\C\) oder \(\ord_{s=w}(L)=\infty\) für alle \(w\in\C\)
+gilt. Aus \(\ord_{s=1}(L)=\infty\) folgt daher auch \(\ord_{s=z}(L)=\infty\); folglich existiert
+ein \(\varepsilon>0\) derart, dass \(L(w)=0\) für alle \(w\in\C\) mit \(0<\abs{w-z}<\varepsilon\)
+gilt. Für den reellen Punkt \(x:=z+\tfrac{\varepsilon}{2}\) gilt einerseits
+\(0<\abs{x-z}=\tfrac{\varepsilon}{2}<\varepsilon\) und somit \(L(x)=0\); andererseits liefert
+\(\operatorname{Re}(x)=x>2>\tfrac{3}{2}\) nach~\eqref{eq:has_mero} die Gleichung \(L(x)=L(E,x)\),
+während \(x\ge R\) nach~\eqref{eq:nonzero} gerade \(L(E,x)\neq 0\) ergibt. Der Widerspruch
+\(0=L(x)=L(E,x)\neq 0\) beweist \(\ord_{s=1}(L)\neq\infty\).
+\end{proof}
+
+\begin{bemerkung}
+Obwohl die Zielsignatur der schwachen BSD-Reduktion die Nicht-Singularität \texttt{[E.IsElliptic]}
+voraussetzt, geht diese Eigenschaft an keiner Stelle in den Beweis von Satz~\ref{satz:main} ein:
+Die lokalen Euler-Polynome~\eqref{eq:localpoly}, die Lemmata~\ref{lem:pointcard}
+und~\ref{lem:constcoeff}, Proposition~\ref{prop:localbound} und Satz~\ref{satz:globalbound} gelten
+für jede affine Weierstraß-Kurve über einem Zahlkörper.
+\end{bemerkung}
+
+\section{Formalisierung in Lean~4 und Verifikation}\label{sec:lean}
+
+Der gesamte vorstehende Beweis ist in der eigenständigen, 690-zeiligen Lean-4.33.1-Datei
+\nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R4.H3.R1.H1.R1.H1.lean}
+(36\,591~Bytes) formalisiert, wobei die Hilfssätze im Namensraum \texttt{WeakBSDH1Proof} liegen
+und die Zielaussage als \texttt{OMA.solution} bewiesen wird. Tabelle~\ref{tab:zuordnung} ordnet
+die Ergebnisse dieses Aufsatzes den entsprechenden Deklarationen der Lean-Datei zu.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Zuordnung zwischen den Ergebnissen dieser Arbeit und der formalisierten Lean-4-Datei.}
+\label{tab:zuordnung}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Ergebnis & Lean-4-Deklaration & Zeilen & Rolle im Beweis \\
+\midrule
+Proposition~\ref{prop:resfield} & \texttt{WeakBSDH1Proof.residueField\ub card\ub eq\ub absNorm} & 12--105 & \(\OK/\fp\simeq k(\OKp)\), \(q_{\fp}=\Nm(\fp)\) \\
+Lemma~\ref{lem:pointcard} & \texttt{WeakBSDH1Proof.point\ub card\ub le} & 107--125 & \(\abs{W(F)}\le \abs{F}^2+1\) \\
+Lemma~\ref{lem:constcoeff} & \texttt{WeakBSDH1Proof.localPolynomial\ub coeff\ub zero}, \texttt{localPowerSeries\ub mul\ub eq\ub one}, \texttt{localPowerSeries\ub constantCoeff} & 127--149 & \(f_W(0)=1\), \(f_W g_W=1\), \(g_W(0)=1\) \\
+Lemma~\ref{lem:invquad} & \texttt{WeakBSDH1Proof.inv\ub quadratic\ub coeff\ub bound} & 151--217 & \(\abs{c_k}\le q^{3k}\) (Zweischritt) \\
+Proposition~\ref{prop:localbound} & \texttt{WeakBSDH1Proof.localPowerSeries\ub coeff\ub bound} & 219--285 & \(\abs{c_k}\le q^{3k}\) (4~Typen) \\
+Folgerung~\ref{folg:northcott} & \texttt{WeakBSDH1Proof.northcott\ub absNorm\ub heightOneSpectrum} & 287--292 & Northcott-Eigenschaft \\
+Proposition~\ref{prop:smooth} & \texttt{WeakBSDH1Proof.ncard\ub biUnion\ub finset\ub of\ub disjoint}, \texttt{card\ub smooth\ub ideals\ub le} & 294--449 & \((\prod_{\fp\in S}\zeta_{\fp})(m)\le\#\mathcal{I}_S(m)\) \\
+Satz~\ref{satz:globalbound} & \texttt{WeakBSDH1Proof.LFunction\ub apply\ub one}, \texttt{LFunction\ub abs\ub le} & 451--563 & \(a_1(E)=1\), \(\abs{a_n(E)}\le n^3\#\{\Nm=n\}\) \\
+Lemma~\ref{lem:linearideal} & \texttt{WeakBSDH1Proof.card\ub ideals\ub absNorm\ub eq\ub le\ub linear} & 565--616 & \(\#\{I:\Nm(I)=n\}\le C n\) \\
+Satz~\ref{satz:main} & \texttt{WeakBSDH1Proof.main\ub proof}, \texttt{OMA.solution} & 618--690 & \(\sigma_a\le 5\), \(L(E,x)\to 1\), \(\ord_{s=1}(L)\neq\infty\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+Die Formalisierung wurde gegen Lean~\texttt{leanprover/\pb lean4:v4.33.1},
+\nolinkurl{google-deepmind/formal-conjectures} (Commit
+\texttt{9097e2f9\pb 0e66d2f6\pb 244209cb\pb 1c07f712\pb 0d17ec53}) und \texttt{mathlib4} (Commit
+\texttt{0df444a3\pb 60eaa60a\pb b8c11dca\pb 51a86af6\pb 92955474}) erstellt. Lokal kompiliert die
+Datei unter \texttt{lake env lean} fehler- und warnungsfrei ohne \texttt{sorry} ausschließlich auf
+den Standardaxiomen \texttt{propext}, \texttt{Classical.choice} und \texttt{Quot.sound}. In
+\nolinkurl{lefttosolve2/open-math-agents} wurde sie am 7.~Dezember 2026 in
+Pull-Request~\#223513~\cite{oma_pr} (Commit
+\texttt{5d96f55f\pb 24dbf179\pb b69e9759\pb 8fd8f129\pb 589d3703}) eingereicht und im
+automatischen Prüf-Workflow \texttt{check-proof} (Lauf~\texttt{47879251326}~\cite{oma_ci}) mit dem
+Urteil \texttt{accepted} verifiziert; im Hauptzweig des Projekts wurde der Teilschritt anschließend
+über eine zeitlich vorausgehende Einreichung (Pull-Request~\#223356) geschlossen. Die lokal
+archivierte Lean-4-Datei lässt sich in der genannten \texttt{formal-conjectures}-Umgebung
+unmittelbar mit \texttt{lake env lean} und dem zugehörigen Axiom-Audit reproduzieren.
+
+\medskip
+{\small
+\begin{thebibliography}{15}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{fc_bsd} The Formal Conjectures Authors.
+\emph{FormalConjectures/Millennium/BSD.lean} (The Birch and Swinnerton-Dyer Conjecture),
+Commit \texttt{9097e2f90e66d2f6244209cb1c07f7120d17ec53}, 2026.
+\href{https://github.com/google-deepmind/formal-conjectures}{github.com/google-deepmind/formal-conjectures}.
+\bibitem{fc_hw} The Formal Conjectures Authors.
+\emph{FormalConjectures/Wikipedia/HasseWeil.lean} (The Hasse--Weil conjecture for elliptic curves),
+Commit \texttt{9097e2f90e66d2f6244209cb1c07f7120d17ec53}, 2026.
+\href{https://github.com/google-deepmind/formal-conjectures}{github.com/google-deepmind/formal-conjectures}.
+\bibitem{mathlib_lfunc} T.~Browning.
+\emph{Mathlib/AlgebraicGeometry/EllipticCurve/LFunction.lean} (The L-function of a Weierstrass curve),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2026.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_af_lfunc} T.~Browning.
+\emph{Mathlib/NumberTheory/ArithmeticFunction/LFunction.lean} (Construction of L-functions),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2026.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_asymp} X.~Roblot.
+\emph{Mathlib/NumberTheory/NumberField/Ideal/Asymptotics.lean} (Asymptotics on integral ideals of a number field),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2025.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_lseries_conv} M.~Stoll.
+\emph{Mathlib/NumberTheory/LSeries/Convergence.lean} (Convergence of L-series),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2024.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_lseries_inj} M.~Stoll.
+\emph{Mathlib/NumberTheory/LSeries/Injectivity.lean} (A converging L-series determines its coefficients),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2024.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{oma_r4} Open Math Agents (\texttt{@dongbei-vb}).
+\emph{Reduction \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R4}},
+\texttt{lefttosolve2/open-math-agents}.
+\bibitem{oma_r4h3r1} Open Math Agents.
+\emph{Reduction \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R4.H3.R1}},
+\texttt{lefttosolve2/open-math-agents}.
+\bibitem{oma_r1} Open Math Agents (\texttt{@GoodBadBitcoin}).
+\emph{Reduction \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R4.H3.R1.H1.R1}} (PR~\#158256),
+\texttt{lefttosolve2/open-math-agents}.
+\bibitem{oma_pr} Dr.Jo (\texttt{@granaria}).
+\emph{Proof submission for \nolinkurl{WeierstrassCurve.Affine.NumberField.weakBSD.R4.H3.R1.H1.R1.H1}},
+Pull-Request~\#223513 (Commit \texttt{5d96f55f24dbf179b69e97598fd8f129589d3703}), 7.~Dezember 2026.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/223513}{github.com/lefttosolve2/open-math-agents/pull/223513}.
+\bibitem{oma_ci} GitHub Actions (\texttt{lefttosolve2/open-math-agents}).
+\emph{Workflow \texttt{check-proof}, Run \texttt{47879251326}} (Urteil: \texttt{accepted}), 7.~Dezember 2026.
+\href{https://github.com/lefttosolve2/open-math-agents/actions/runs/47879251326}{github.com/lefttosolve2/open-math-agents/actions/runs/47879251326}.
+\bibitem{tate1966} J.~Tate.
+\emph{On the conjectures of Birch and Swinnerton-Dyer and a geometric analog}.
+Séminaire Bourbaki, Vol.~9, Exp.~No.~306 (1966), S.~415--440 (zitiert nach~\cite{fc_bsd,fc_hw}: Conjecture~(A) und S.~416).
+\bibitem{dd2010} T.~Dokchitser und V.~Dokchitser.
+\emph{On the Birch--Swinnerton-Dyer quotients modulo squares}.
+Annals of Mathematics~172 (2010), S.~567--596 (zitiert nach~\cite{fc_bsd}: Conjecture~2.1~(1)).
+\bibitem{silverman2009} J.~H.~Silverman.
+\emph{The Arithmetic of Elliptic Curves}. Springer, 2009 (zitiert nach~\cite{mathlib_lfunc}).
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Endliche Verschwindungsordnung von Hasse--Weil-\(L\)-Funktionen über Zahlkörpern ohne Hasse-Schranke\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Zweite Fassung vom 8.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc · Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

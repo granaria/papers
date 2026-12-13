@@ -1,0 +1,18 @@
+Python 3.12.16, NumPy 2.5.5, SciPy 1.18.1
+(1.0, 200, 'gauss'): Gauss-Newton (6.2) {'first or second test': 200}; two-stage (6.3) {'first or second test': 153, 'newton': 47}
+(1.0, 200, 'uniform'): Gauss-Newton (6.2) {'first or second test': 200}; two-stage (6.3) {'newton': 43, 'first or second test': 157}
+(1.0, 1000, 'gauss'): Gauss-Newton (6.2) {'first or second test': 200}; two-stage (6.3) {'first or second test': 165, 'newton': 35}
+(1.0, 1000, 'uniform'): Gauss-Newton (6.2) {'first or second test': 200}; two-stage (6.3) {'first or second test': 160, 'newton': 40}
+(0.1, 200, 'gauss'): Gauss-Newton (6.2) {'first or second test': 199, 'limit': 1}; two-stage (6.3) {'first or second test': 153, 'newton': 46, 'limit': 1}
+(0.1, 200, 'uniform'): Gauss-Newton (6.2) {'first or second test': 200}; two-stage (6.3) {'first or second test': 158, 'newton': 42}
+(0.1, 1000, 'gauss'): Gauss-Newton (6.2) {'first or second test': 200}; two-stage (6.3) {'first or second test': 148, 'newton': 52}
+(0.1, 1000, 'uniform'): Gauss-Newton (6.2) {'first or second test': 199, 'limit': 1}; two-stage (6.3) {'first or second test': 161, 'newton': 38, 'limit': 1}
+total 6.2 Gauss-Newton: {'first or second test': 1598, 'limit': 2}
+total 6.3 two-stage: {'first or second test': 1255, 'newton': 343, 'limit': 2}
+6.1: first or second test; 6.4 (lambda): {'0.0': 'first or second test', '0.25': 'first or second test', '0.5': 'first or second test', '1.0': 'first or second test', '2.0': 'first or second test', '4.0': 'first or second test'}; 6.5 (p=4, 100 runs): {'first or second test': 95, 'limit': 5}
+linear programmes in total: 42291; largest ratio |d|_inf/Delta: 1.2366870400963956; smallest Delta that occurred: 8.859e-08
+LPs with |d|_inf > Delta*(1+1e-12): 4; largest absolute excess: 8.081e-08
+  6.2/6.3 (1.0, 200, 'gauss') rep 82: Delta=3.414e-07, |d|_inf=4.222e-07, excess=8.081e-08
+  6.2/6.3 (1.0, 1000, 'gauss') rep 40: Delta=9.537e-07, |d|_inf=9.988e-07, excess=4.509e-08
+  6.5 rep 31: Delta=1.907e-06, |d|_inf=1.968e-06, excess=6.079e-08
+  6.5 rep 31: Delta=9.537e-07, |d|_inf=9.840e-07, excess=3.033e-08

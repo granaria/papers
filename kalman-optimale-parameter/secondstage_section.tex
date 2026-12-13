@@ -1,0 +1,262 @@
+\section{Solutions with fewer than \texorpdfstring{$p+1$}{p+1} extremal points}\label{sec:second}
+
+This section treats the case left open by Theorem~\ref{thm:conv}: the
+maximum norm, $\F=\e$, and a local minimiser $\ths$ of $\varphi$ with
+$\varphi^*>0$ whose extremal set $E$ has $m=\abs{E}\le p$ elements. Nothing
+in it is new in substance. Second-order conditions for minimax problems are
+standard; see \cite[Theorem~3.3.14]{hettichzencke1982} for the semi-infinite
+case. Cromme \cite[Example~6 and Lemma~4.2]{cromme1978} treats
+solutions that are unique only to second order by a method with second
+derivatives. Newton's method on the Kuhn--Tucker equations of the active
+set, with second derivatives of the Lagrangian, is Method~5.4.1 of Hettich
+and Zencke \cite{hettichzencke1982}, stated there for semi-infinite problems
+and traced to \cite{hettich1976} for Chebyshev approximation; their
+Theorem~5.4.2 gives local superlinear convergence under a second-order
+sufficient condition and a rank condition; the regularity of the matrix of
+the system is taken there from their Theorem~3.3.8 (Remark~3.3.16), and
+Corollary~3.3.15 gives local uniqueness of the solution.
+Proposition~\ref{prop:newton} below is the special case of a finite index
+set with strictly positive multipliers; the quadratic rate stated there is
+that of the standard local convergence theorem for Newton's method. The combination
+of a linear-programming stage with a second stage on these equations is the
+two-stage method of Hald and Madsen
+\cite{haldmadsen1978,haldmadsen1981}; the following description is taken
+from \cite{haldmadsen1981}. Their second
+stage does not use second derivatives: the corresponding block of the
+Jacobian is started by finite differences and then updated by a
+quasi-Newton formula. They switch to the second stage when the step of the
+first stage lies on the bound of the trust region, the set of nearly active
+functions has been the same at the latest three different first-stage
+iterates, and least-squares multipliers are nonnegative with a small
+residual in the stationarity equation; they switch back when the residual
+of the system is not reduced by a fixed factor, a function outside the active set becomes
+the largest, or a multiplier becomes negative. For these rules they state
+that a convergent sequence has a stationary limit (their Theorem~1, proved
+in \cite{haldmadsen1978}) and prove that, at a non-degenerate limit, for
+suitably chosen parameters, a sufficiently accurate difference
+approximation and a locally linearly convergent quasi-Newton update, the
+iteration ends either in the first stage with
+quadratic convergence or in the second stage. Non-degeneracy in their sense
+implies (S1) and (S2) below \cite[Proposition~1]{haldmadsen1981}. We use
+exact second derivatives instead of quasi-Newton estimates and a different,
+heuristic switching rule, so that their convergence results do not carry
+over to the method below. What this section contributes is the recursion for the
+second derivatives of the innovations, stated explicitly for this predictor
+without a claim of novelty, a simple
+heuristic switching rule, and a test on the simulated records. In this section
+$\lambda_i$ and $\bm{\lambda}$ denote multipliers; the weight $\lambda$ of
+\eqref{eq:lambda} does not occur.
+
+Throughout this section $\abs{\cdot}$ is the Euclidean norm on $\R^p$. We
+write $\bm{g}_i=\sigma_i\nabla e_i(\ths)$ for $i\in E$, $\bm{G}\in\R^{m\times
+p}$ for the matrix with the rows $\bm{g}_i\T$, and
+$\bm{H}_i=\nabla^2e_i(\ths)$.
+
+\begin{definition}\label{def:so}
+The point $\ths$ satisfies the \emph{second-order conditions} if
+\begin{enumerate}
+\item[(S1)] there are multipliers $\lambda_i>0$ $(i\in E)$ with
+$\sum_{i\in E}\lambda_i=1$ and $\sum_{i\in E}\lambda_i\bm{g}_i=\bm{0}$;
+\item[(S2)] the vectors $(\bm{g}_i,-1)\in\R^{p+1}$, $i\in E$, are linearly
+independent;
+\item[(S3)] with $\bm{W}=\sum_{i\in E}\lambda_i\sigma_i\bm{H}_i$ there is
+$\mu>0$ such that $\dd\T\bm{W}\dd\ge\mu\abs{\dd}^2$ for all $\dd$ with
+$\bm{G}\dd=\bm{0}$; the largest such $\mu$ is called the \emph{reduced
+curvature}.
+\end{enumerate}
+\end{definition}
+
+By (S1) the rows of $\bm{G}$ are linearly dependent, so
+$\operatorname{rank}\bm{G}\le m-1\le p-1$ and the null space of $\bm{G}$ is
+not trivial. For $p=m=2$ the conditions say that the two signed gradients
+are antiparallel and not zero, and that $\bm{z}\T\bm{W}\bm{z}>0$ for the
+direction $\bm{z}$ orthogonal to them.
+
+\begin{proposition}[second derivatives]\label{prop:sens2}
+Let $\bm{s}_{i,k}$ be the $i$-th column of $\bm{S}_k$ in \eqref{eq:sens},
+let $\bm{u}_i$ be the $i$-th unit vector of $\R^n$, and define
+$\bm{h}_{ij,k}\in\R^n$ by $\bm{h}_{ij,0}=\bm{0}$ and
+\begin{equation}\label{eq:sens2}
+\bm{h}_{ij,k+1}=(\A-\K\C)\,\bm{h}_{ij,k}-(\C\bm{s}_{i,k})\,\bm{u}_j-(\C\bm{s}_{j,k})\,\bm{u}_i .
+\end{equation}
+Then $\partial^2\xh_k/\partial K_i\partial K_j=\bm{h}_{ij,k}$ and
+$\partial^2e_k/\partial K_i\partial K_j=-\C\bm{h}_{ij,k}$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:sens},
+$\bm{s}_{i,k+1}=(\A-\K\C)\bm{s}_{i,k}+e_k\bm{u}_i$. Differentiating with
+respect to $K_j$ and using $\partial(\K\C)/\partial K_j=\bm{u}_j\C$ and
+$\partial e_k/\partial K_j=-\C\bm{s}_{j,k}$ gives \eqref{eq:sens2}.
+\end{proof}
+
+The recursion costs $O(n^4)$ operations per time step for all pairs
+$(i,j)$ together. It is stated for $\tht=\K$, so $p=n$; the initial state
+is kept fixed in this section.
+
+\begin{proposition}[growth of second order]\label{prop:growth}
+Let $\e$ be twice continuously differentiable near $\ths$ and let {\rm(S1)}
+and {\rm(S3)} hold. Then there is $r>0$ such that
+\[
+\varphi(\ths+\dd)\ \ge\ \varphi^*+\tfrac{\mu}{4}\abs{\dd}^2\qquad(\abs{\dd}\le r).
+\]
+In particular $\ths$ is a strict local minimiser. It is not a strongly unique
+local minimiser in the sense of Definition~\ref{def:su}, because the growth
+is not linear:
+$\varphi(\ths+t\bm{z})-\varphi^*=O(t^2)$ for every $\bm{z}$ with
+$\bm{G}\bm{z}=\bm{0}$.
+\end{proposition}
+
+\begin{proof}
+For $i\in E$ and small $\dd$,
+\begin{equation}\label{eq:taylor2}
+\varphi(\ths+\dd)\ \ge\ \sigma_ie_i(\ths+\dd)=\varphi^*+\bm{g}_i\T\dd+\tfrac12\dd\T\sigma_i\bm{H}_i\dd+\rho_i(\dd),
+\qquad\abs{\rho_i(\dd)}\le\omega(\abs{\dd})\abs{\dd}^2,
+\end{equation}
+with $\omega(t)\to0$ as $t\to0$. Let $M$ bound the spectral norms of the
+$\bm{H}_i$ and of $\bm{W}$. Write $\dd=\bm{u}+\bm{v}$ with
+$\bm{G}\bm{u}=\bm{0}$ and $\bm{v}$ orthogonal to the null space of
+$\bm{G}$. The number
+\[
+c_1=\min\{\max_{i\in E}\bm{g}_i\T\bm{v}:\ \bm{v}\perp\ker\bm{G},\ \abs{\bm{v}}=1\}
+\]
+is positive (if $\bm{G}=\bm{0}$ there is no such $\bm{v}$ and
+\eqref{eq:growth2} alone gives the claim): if $\max_i\bm{g}_i\T\bm{v}\le0$, then
+$\sum_i\lambda_i\bm{g}_i\T\bm{v}=0$ and $\lambda_i>0$ give
+$\bm{g}_i\T\bm{v}=0$ for all $i$, so $\bm{v}\in\ker\bm{G}$ and
+$\bm{v}=\bm{0}$. Taking the maximum over $i$ in \eqref{eq:taylor2} gives
+\begin{equation}\label{eq:growth1}
+\varphi(\ths+\dd)\ \ge\ \varphi^*+c_1\abs{\bm{v}}-\bigl(\tfrac{M}{2}+\omega\bigr)\abs{\dd}^2,
+\end{equation}
+and the combination of \eqref{eq:taylor2} with the weights $\lambda_i$
+gives, by (S1),
+\begin{equation}\label{eq:growth2}
+\varphi(\ths+\dd)\ \ge\ \varphi^*+\tfrac12\dd\T\bm{W}\dd-\omega\abs{\dd}^2 .
+\end{equation}
+If $c_1\abs{\bm{v}}\ge(\tfrac{M}{2}+\omega+\tfrac{\mu}{4})\abs{\dd}^2$, the
+claim follows from \eqref{eq:growth1}. Otherwise
+$\abs{\bm{v}}\le c_2\abs{\dd}^2$ with a constant $c_2$, hence
+$\abs{\bm{u}}^2\ge\abs{\dd}^2(1-c_2^2\abs{\dd}^2)$ and, by (S3),
+\[
+\dd\T\bm{W}\dd\ \ge\ \mu\abs{\bm{u}}^2-2M\abs{\bm{u}}\abs{\bm{v}}-M\abs{\bm{v}}^2
+\ \ge\ \mu\abs{\dd}^2-c_3\abs{\dd}^3
+\]
+for small $\dd$. With \eqref{eq:growth2} this gives
+$\varphi(\ths+\dd)-\varphi^*\ge(\tfrac{\mu}{2}-\omega-\tfrac{c_3}{2}\abs{\dd})\abs{\dd}^2\ge\tfrac{\mu}{4}\abs{\dd}^2$
+for $\abs{\dd}\le r$ with $r$ small enough.
+
+For the last statement, $\bm{g}_i\T\bm{z}=0$ for $i\in E$, so
+$\sigma_ie_i(\ths+t\bm{z})=\varphi^*+O(t^2)$ for these $i$, while
+$\abs{e_k(\ths+t\bm{z})}<\varphi^*$ for $k\notin E$ and small $t$ by
+continuity.
+\end{proof}
+
+\subsection{Newton's method on the extremal set}
+
+Fix the index set $E$ and the signs $\sigma_i$. A point satisfying (S1) is
+a zero of the map
+\begin{equation}\label{eq:kkt}
+\bm{\Phi}(\tht,\phi,\bm{\lambda})=
+\begin{pmatrix}
+\sum_{i\in E}\lambda_i\sigma_i\nabla e_i(\tht)\\[2pt]
+\bigl(\sigma_ie_i(\tht)-\phi\bigr)_{i\in E}\\[2pt]
+\sum_{i\in E}\lambda_i-1
+\end{pmatrix}\in\R^{p+m+1},
+\end{equation}
+which has as many components as unknowns.
+
+\begin{proposition}\label{prop:newton}
+Let $\e$ be three times continuously differentiable near $\ths$ and let
+{\rm(S1)}--{\rm(S3)} hold. Then the Jacobian of $\bm{\Phi}$ at
+$(\ths,\varphi^*,\bm{\lambda})$ is nonsingular, and Newton's method for
+$\bm{\Phi}=\bm{0}$ converges quadratically to this point from every
+starting point sufficiently close to it.
+\end{proposition}
+
+\begin{proof}
+The Jacobian is
+\[
+\begin{pmatrix}\bm{W}&\bm{0}&\bm{G}\T\\ \bm{G}&-\bm{1}&\bm{0}\\ \bm{0}\T&0&\bm{1}\T\end{pmatrix}.
+\]
+Let $(\dd,\delta,\bm{\eta})$ be in its null space:
+$\bm{W}\dd+\bm{G}\T\bm{\eta}=\bm{0}$, $\bm{G}\dd=\delta\bm{1}$,
+$\bm{1}\T\bm{\eta}=0$. Multiplying the second equation by
+$\bm{\lambda}\T$ and using (S1) gives $\delta=0$, so $\bm{G}\dd=\bm{0}$.
+Multiplying the first by $\dd\T$ gives $\dd\T\bm{W}\dd=0$, hence
+$\dd=\bm{0}$ by (S3). Then $\sum_i\eta_i(\bm{g}_i,-1)=\bm{0}$, and
+$\bm{\eta}=\bm{0}$ by (S2). The second statement is the local convergence
+theorem for Newton's method; $\bm{\Phi}$ has a Lipschitz continuous
+derivative near the solution.
+\end{proof}
+
+Each Newton step needs $\e$, $\J$ and the second derivatives on $E$, that
+is, one pass of the recursions \eqref{eq:sens} and \eqref{eq:sens2}, and
+the solution of a linear system of order $p+m+1$. No linear programme is
+solved. The proposition says nothing about how $E$ is found.
+
+\subsection{A two-stage method}
+
+The following combination was used in the computations. The first stage
+is the safeguarded Gauss--Newton iteration of Section~\ref{sec:num}. In
+every iteration except the first (iterations are counted by linear
+programmes, as in Section~\ref{sec:num}), if the Gauss--Newton step satisfies
+$\norm{\dd}_\infty\le0.1$ (this is the step of the safeguarded method; the
+condition holds, up to the feasibility tolerance of the solver, whenever
+its trust-region radius satisfies $\Delta\le0.1$), the second stage
+is considered, unless a stopping test is met, before it is decided whether
+that step is accepted, for $m=p,p-1,\dots,2$:
+\begin{enumerate}
+\item \emph{Candidate.} $E$ consists of the $m$ largest values $\abs{e_i}$,
+with the signs of these $e_i$; $\bm{\lambda}$ is the least-squares solution
+of $\bm{G}\T\bm{\lambda}=\bm{0}$, $\bm{1}\T\bm{\lambda}=1$.
+\item \emph{Pretest.} The candidate is dropped unless $\bm{\lambda}>\bm{0}$,
+$\abs{\bm{G}\T\bm{\lambda}}\le0.2\max_i\abs{\bm{g}_i}$, and
+$\bm{Z}\T\bm{W}\bm{Z}$ is positive definite, where the columns of $\bm{Z}$
+are the last $p-m+1$ columns of $\bm{V}$ in a full singular value
+decomposition $\bm{G}=\bm{U}\bm{\Sigma}\bm{V}\T$ with a $p\times p$ matrix
+$\bm{V}$ and the singular values in decreasing order; if $\bm{G}$ has rank $m$, these are the right singular vector of the
+smallest singular value and, for $p>m$, a basis of the kernel of $\bm{G}$;
+if $\bm{G}$ has rank $m-1$, as (S1) and (S2) imply at a solution, they form
+an orthonormal basis of the kernel of $\bm{G}$, the subspace of (S3). A
+reduced decomposition does not provide them for $p>m$.
+\item \emph{Newton stage.} At most ten Newton steps for \eqref{eq:kkt} are
+taken from the current iterate, with this $\bm{\lambda}$ and with $\phi$
+equal to the mean of the $\sigma_ie_i$, $i\in E$, as starting values.
+\item \emph{Acceptance.} The result is accepted, and the method stops, if
+the residual of \eqref{eq:kkt} is below $10^{-11}$ (the first block
+relative to $\max(1,\max_{i,l}\abs{G_{il}})$, the second relative to
+$\phi$, the third absolutely), all
+$\lambda_i>0$, $\bm{Z}\T\bm{W}\bm{Z}$ is positive definite at the new
+point, the $e_i$ with $i\in E$ have kept their signs, no $\abs{e_k}$ with
+$k\notin E$ exceeds $\phi$, and $\varphi$ is not larger than at the current
+Gauss--Newton iterate (the last two up to a relative tolerance of
+$10^{-9}$), and the smallest singular value of the matrix with the rows
+$(\bm{g}_i\T,-1)$ exceeds $10^{-8}$. Otherwise the result is discarded,
+the next smaller $m$ is tried, and after $m=2$ the first stage continues.
+\end{enumerate}
+An accepted point therefore satisfies (S1)--(S3) within these tolerances
+on an active set $E$. The test admits $\abs{e_k}=\phi$ for $k\notin E$, so
+$E$ need not be the whole extremal set. For such a subset the inequality of
+Proposition~\ref{prop:growth} remains valid, because its proof uses, besides (S1) and (S3) on $E$, only
+$\varphi(\ths)=\sigma_ie_i(\ths)$ for $i\in E$ and $\varphi\ge\max_{i\in
+E}\sigma_ie_i$. The last statement of the proposition, that $\ths$ is not
+strongly unique, does not carry over: its proof needs
+$\abs{e_k(\ths)}<\varphi^*$ for $k\notin E$. In the runs of
+Section~\ref{sec:num2} every accepted set was the whole extremal set. The
+objective value is
+not larger, within the tolerance, than that of the iterate from which the
+second stage started. This is a numerical statement, with the
+reservations made for $\gamma_E$. If no candidate is
+ever accepted, the method is the first stage unchanged. The thresholds
+$0.1$, $0.2$ and ten and the choice of the candidate set are heuristics. We prove
+no global convergence, and nothing guarantees that the second stage is
+started when a solution with $m\le p$ extremal points is near. Solutions
+with a single extremal point ($m=1$, a stationary point of one $e_i$) and
+the composite criterion \eqref{eq:lambda} are not treated.
+
+After the computation, (S1)--(S3) can be checked at the computed point in
+the same way as $\gamma_E$: one computes the extremal set with a tolerance,
+the least-squares multipliers, the smallest singular value of the matrix
+with the rows $(\bm{g}_i\T,-1)$, and the smallest eigenvalue $\mu$ of
+$\bm{Z}\T\bm{W}\bm{Z}$. The reservations stated after
+Proposition~\ref{prop:cert} apply here as well.

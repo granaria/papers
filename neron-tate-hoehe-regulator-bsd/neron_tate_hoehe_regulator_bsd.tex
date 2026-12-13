@@ -1,0 +1,794 @@
+% !TeX program = xelatex
+% Erste Fassung vom 11. Dezember 2026
+% Kompilieren:
+%   tectonic --keep-logs -o . neron_tate_hoehe_regulator_bsd.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Néron--Tate-Höhe, Northcott-Eigenschaft und Positivität des BSD-Regulators}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={Kanonische Néron-Tate-Höhe, Northcott-Eigenschaft und strikte Positivität des BSD-Regulators elliptischer Kurven über Zahlkörpern in Lean 4},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Erste Fassung vom 11. Dezember 2026},
+  pdfkeywords={Elliptische Kurven, Néron--Tate-Höhe, Parallelogrammgesetz, Northcott-Eigenschaft, Regulator, Vermutung von Birch und Swinnerton-Dyer, Lean 4}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{satz}{Satz}[section]
+\newtheorem{proposition}[satz]{Proposition}
+\newtheorem{lemma}[satz]{Lemma}
+\newtheorem{folgerung}[satz]{Folgerung}
+\theoremstyle{remark}
+\newtheorem{bemerkung}[satz]{Bemerkung}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\hhat}{\hat{h}}
+\newcommand{\hx}{h_x}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\tors}{\mathrm{tors}}
+\newcommand{\ub}{\textunderscore\allowbreak}
+\newcommand{\pb}{\allowbreak}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Kanonische Néron--Tate-Höhe, Northcott-Eigenschaft\\[0.18em]
+   und strikte Positivität des BSD-Regulators\\[0.18em]
+   elliptischer Kurven über Zahlkörpern in Lean~4\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 11.~Dezember 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 11G05 (primär); 11G40, 11G50, 68V20 (sekundär).}
+\blfootnote{\textit{Schlüsselwörter.} Elliptische Kurven, Néron--Tate-Höhe, approximatives Parallelogrammgesetz, Northcott-Eigenschaft, Regulator, Vermutung von Birch und Swinnerton-Dyer, Lean~4.}
+
+\vspace{0.4em}
+\begin{abstract}
+Wir präsentieren eine vollständige, in Lean~4.33.1 formalisierte und allein auf den drei
+Standardaxiomen beruhende Beweiskette für die kanonische Néron--Tate-Höhe und den Regulator einer
+elliptischen Weierstraß-Kurve \(E\) über einem Körper \(K\) mit zulässigen Absolutbeträgen und
+insbesondere über jedem algebraischen Zahlkörper. Ausgangspunkt sind zwei offene Baustellen der aktuellen
+Mathlib-4-Bibliothek: Erstens beweisen wir charakteristikunabhängig über beliebigen Körpern die
+projektive Identität für den quadratischen Morphismus \(\boldsymbol{\Phi}\colon\PP^2\to\PP^2\)
+(\texttt{WeierstrassCurve.\pb addSubMap}) auf dem symmetrischen Quadrat \(\boldsymbol{\sigma}(P,Q)\)
+der \(x\)-Koordinatenabbildung. Zweitens beweisen wir mittels einer exakten nicht-archimedischen
+Gleichheit und der elementaren archimedischen Schranke \(AB\le 2M\le 4AB\) die lokale
+Höhenabschätzung für \(\boldsymbol{\sigma}(P,Q)\) mit der expliziten Konstante
+\(\lvert\mathcal{M}_\infty\rvert\log 2\) und folgern daraus das approximative Parallelogrammgesetz
+von Tate und Silverman für die naive \(x\)-Höhe. Über die Tate-Teleskopierung erhalten wir
+Konvergenz der kanonischen Höhe \(\hhat(P)=\lim_{n\to\infty}4^{-n}\hx(2^n P)\), das exakte
+Parallelogrammgesetz, die \(\Z\)-Bilinearität der Néron--Tate-Paarung sowie die vollständige
+Repräsentanten- und \(\GL_r(\Z)\)-Basisunabhängigkeit des Regulators. Unter der
+Northcott-Eigenschaft von \(K\) folgen daraus die Endlichkeit der Niveaumengen
+\(\{P\in E(K):\hhat(P)\le B\}\), die Torsionscharakterisierung
+\(\hhat(P)=0\iff P\in E(K)_\tors\) sowie ein elementarer Beweis der strikten Positivität
+\(\Reg(E)>0\) ohne Rückgriff auf den Satz von Minkowski, allein mittels
+Gaußklammer-Approximation \(\lfloor k w_i\rfloor\) eines angenommenen Kernvektors. Die gesamte
+Beweiskette (27~Hauptsätze, 977~Zeilen) kompiliert fehler- und warnungsfrei gegen Mathlib~4 und
+\texttt{FormalConjectures} ohne \texttt{sorry}.
+\end{abstract}
+
+\section{Einleitung}\label{sec:einleitung}
+
+In der starken Vermutung von Birch und Swinnerton-Dyer über einem algebraischen Zahlkörper
+\(K\)\footnote{Zur Formulierung über allgemeinen Zahlkörpern verweist
+\nolinkurl{FormalConjectures/Millennium/BSD.lean}~\cite{fc_bsd} auf
+Dokchitser--Dokchitser~\cite{dd2010} (Conjecture~2.1); die Formalisierung des Regulators in
+\nolinkurl{FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/Regulator.lean}~\cite{fc_reg}
+verweist auf Silverman~\cite{silverman2009} (Chapter~VIII, \S\S5--6 und~\S9).} erscheint im
+Leitkoeffizienten von \(L(E/K,s)\) bei \(s=1\) der elliptische Regulator
+\[
+  \Reg(E/K) = \abs{\det \boldsymbol{G}(P_1,\dots,P_r)},
+  \qquad
+  G_{ij} = \langle P_i, P_j\rangle_{\mathrm{NT}}
+  := \frac{\hhat(P_i + P_j) - \hhat(P_i) - \hhat(P_j)}{2},
+\]
+wobei \(P_1,\dots,P_r\in E(K)\) Urbilder einer \(\Z\)-Basis des freien Quotienten
+\(E(K)/E(K)_\tors\) bezeichnen und \(\hhat(P):=\lim_{n\to\infty} 4^{-n}\hx(2^n P)\) die durch die
+\(K\)-relative logarithmische \(x\)-Höhe \(\hx\) (in der Normierung von Mathlib~4, die ohne
+Division durch \([K:\Q]\) unmittelbar mit der Formulierung in~\cite{fc_bsd,dd2010} übereinstimmt)
+definierte kanonische Néron--Tate-Höhe ist.
+
+Für eine maschinengeprüfte Formulierung in Lean~4 werfen diese Definitionen vier grundlegende
+Korrektheitsfragen auf:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item Existiert der Grenzwert \(\lim_{n\to\infty} 4^{-n}\hx(2^n P)\) tatsächlich, sodass der
+        totale Grenzwertoperator \texttt{Filter.limUnder} keinen Auswahl-Füllwert liefert?
+  \item Ist die daraus durch Polarisierung erklärte Paarung \(\langle\cdot,\cdot\rangle_{\mathrm{NT}}\)
+        exakt \(\Z\)-bilinear und annulliert sie die gesamte Torsionsuntergruppe \(E(K)_\tors\)?
+  \item Ist \(\abs{\det\boldsymbol{G}(P_1,\dots,P_r)}\) unabhängig sowohl von der Wahl der
+        Repräsentanten \(P_i\) modulo Torsion als auch von der gewählten \(\Z\)-Basis von
+        \(E(K)/E(K)_\tors\) -- und stimmt dieser Wert mithin mit der über \texttt{Module.\pb finBasis} und
+        \texttt{Quotient.\pb out} definierten Größe
+        \texttt{WeierstrassCurve.\pb Affine.\pb Point.\pb regulator} überein?
+  \item Ist \(\Reg(E/K)\) über jedem Zahlkörper strikt positiv, sodass der Regulator den
+        BSD-Quotienten niemals trivialerweise annullieren kann?
+\end{enumerate}
+
+Die vorliegende Arbeit beantwortet alle vier Fragen vollständig und ohne Lücken in Lean~4.33.1.
+Dabei knüpfen wir unmittelbar an die in Mathlib~4 begonnenen Vorarbeiten von M.~Stoll an:
+\nolinkurl{Mathlib/AlgebraicGeometry/EllipticCurve/Affine/AddSubMap.lean}~\cite{mathlib_addsub}
+stellt die quadratische Polynomabbildung \(\boldsymbol{\Phi}=\texttt{W.addSubMap}\) und das
+symmetrische Quadrat \(\boldsymbol{\sigma}(P,Q)=\texttt{P.sym2x Q}\) bereit, lässt jedoch die
+Verifikation der Gruppenidentität als offenes \texttt{TODO}; ebenso formuliert
+\nolinkurl{Mathlib/NumberTheory/Height/EllipticCurve.lean}~\cite{mathlib_hec} die
+Morphismen-Höhenabschätzung
+\(\abs{h(\boldsymbol{\Phi}(\boldsymbol{x}))-2 h(\boldsymbol{x})}\le C\), führt das approximative
+Parallelogrammgesetz aber ebenfalls noch als \texttt{TODO}. Beide Lücken werden hier geschlossen
+und bis zur strikten Positivität des Regulators durchgeführt.
+
+\begin{satz}[Hauptergebnisse]\label{satz:haupt}
+Sei \(K\) ein Körper mit einer Familie zulässiger Absolutbeträge
+\texttt{[Height.AdmissibleAbsValues K]}\footnote{Im Sinne von
+\nolinkurl{Mathlib/NumberTheory/Height/Basic.lean}~\cite{mathlib_hbasic}; für jeden algebraischen
+Zahlkörper stellt \nolinkurl{Mathlib/NumberTheory/Height/NumberField.lean}~\cite{mathlib_hnf} diese
+Instanz samt Northcott-Eigenschaft bereit.} und \(W\) eine elliptische affine Weierstraß-Kurve über
+\(K\). Dann gelten:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{Projektive Additions-Subtraktions-Identität (charakteristikunabhängig):} Für alle
+        \(P,Q\in W(K)\) existiert ein \(c\in K^\times\) mit
+        \(\boldsymbol{\Phi}(\boldsymbol{\sigma}(P,Q)) = c\,\boldsymbol{\sigma}(P+Q,P-Q)\).
+  \item \emph{Approximatives Parallelogrammgesetz:} Es existiert ein \(C\in\R\) derart, dass
+        \[
+          \abs{\hx(P+Q) + \hx(P-Q) - 2\hx(P) - 2\hx(Q)} \le C
+          \qquad\text{für alle } P,Q\in W(K).
+        \]
+  \item \emph{Konvergenz, Quadratizität und Bilinearität:} Für alle \(P\in W(K)\) konvergiert
+        \(4^{-n}\hx(2^n P)\) für \(n\to\infty\) gegen \(\hhat(P)\); mit \(C\) aus~\textup{(b)} gelten
+        \(\abs{\hhat(P)-\hx(P)}\le C/3\), das exakte Parallelogrammgesetz
+        \(\hhat(P+Q)+\hhat(P-Q)=2\hhat(P)+2\hhat(Q)\), \(\hhat(nP)=n^2\hhat(P)\) für alle
+        \(n\in\Z\), und \(\langle\cdot,\cdot\rangle_{\mathrm{NT}}\) ist symmetrisch, \(\Z\)-bilinear
+        sowie translationsinvariant unter \(W(K)_\tors\).
+  \item \emph{Wohldefiniertheit des Regulators:} Für je zwei \(\Z\)-Basen \(b_1,b_2\) von
+        \(W(K)/W(K)_\tors\) gleicher endlicher Indexmenge und beliebige Repräsentantenfamilien
+        \(P^{(1)},P^{(2)}\) gilt
+        \(\abs{\det\boldsymbol{G}(P^{(1)})}=\abs{\det\boldsymbol{G}(P^{(2)})}\); im endlich erzeugten Fall
+        stimmt dieser Wert mit \texttt{Point.regulator W} überein.
+  \item \emph{Northcott-Eigenschaft, Torsionscharakterisierung und strikte Positivität:} Genügt
+        \(K\) zusätzlich der Northcott-Eigenschaft für die logarithmische Höhe
+        (\texttt{Northcott} für \texttt{Height.\pb logHeight}\textsubscript{\texttt{1}}, insbesondere
+        für jeden Zahlkörper \(K\)), so ist \(\{P\in W(K):\hhat(P)\le B\}\) für jedes \(B\in\R\)
+        endlich, es gilt
+        \[
+          \hhat(P) = 0 \iff P \in W(K)_\tors,
+        \]
+        und für jede endliche Indexmenge \(I\) sowie jede in \(W(K)/W(K)_\tors\) über \(\Z\) linear
+        unabhängige Familie \((P_i)_{i\in I}\) ist \(\abs{\det\boldsymbol{G}(P)}>0\). Insbesondere gilt für jede
+        elliptische Kurve \(E\) über einem Zahlkörper \(K\), sofern der torsionsfreie Quotient
+        \(E(K)/E(K)_\tors\) als \(\Z\)-Modul endlich erzeugt ist
+        (\texttt{Module.Finite}), stets \(\Reg(E)>0\).
+\end{enumerate}
+\end{satz}
+
+\begin{bemerkung}[Abgrenzung zur BSD-Vermutung]
+Alle Sätze dieser Arbeit betreffen ausschließlich die Höhen- und Regulatorstruktur auf \(E(K)\).
+Im Unterschied zu \nolinkurl{FormalConjectures/Millennium/BSD.lean}~\cite{fc_bsd}, wo die noch mit
+\texttt{sorry} versehene lokale Instanz \texttt{EllipticCurveRank.\pb mordell\ub weil} in
+\texttt{bsdQuotient} eingeht, übernimmt unsere Formalisierung die endliche Erzeugbarkeit des
+torsionsfreien Quotienten ausdrücklich als saubere Typklassenhypothese. Der Satz von Mordell--Weil,
+die Hasse--Weil-Vermutung sowie die schwache und starke Vermutung von Birch und Swinnerton-Dyer
+bleiben hier unbewiesen.
+\end{bemerkung}
+
+\section{Projektive Identität für die Additions-Subtraktions-Abbildung}\label{sec:addsub}
+
+Sei \(K\) ein beliebiger Körper (beliebiger Charakteristik, einschließlich \(\operatorname{char} K\in\{2,3\}\))
+und \(W\colon y^2 + a_1 xy + a_3 y = x^3 + a_2 x^2 + a_4 x + a_6\) eine elliptische affine
+Weierstraß-Kurve über \(K\) mit Standardgrößen
+\begin{align*}
+  b_2 &= a_1^2 + 4 a_2, &
+  b_4 &= 2 a_4 + a_1 a_3, &
+  b_6 &= a_3^2 + 4 a_6, \\
+  b_8 &= a_1^2 a_6 + 4 a_2 a_6 - a_1 a_3 a_4 + a_2 a_3^2 - a_4^2.
+\end{align*}
+Für jeden nicht-singulären Punkt \(P\in W(K)\) definiert Mathlib~4\footnote{Siehe
+\nolinkurl{Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Point.lean}~\cite{mathlib_point},
+\texttt{WeierstrassCurve.Affine.Point.xRep}, sowie
+\nolinkurl{Mathlib/AlgebraicGeometry/EllipticCurve/Affine/AddSubMap.lean}~\cite{mathlib_addsub},
+\texttt{sym2x} und \texttt{addSubMap}.} den projektiven Koordinatenvektor
+\(\boldsymbol{x}(P)=(x_0(P),x_1(P))\in K^2\) durch \(\boldsymbol{x}(\mathcal{O})=(1,0)\) und
+\(\boldsymbol{x}(x,y)=(x,1)\) sowie für \(P,Q\in W(K)\) das symmetrische Quadrat
+\(\boldsymbol{\sigma}(P,Q)\in K^3\setminus\{\boldsymbol{0}\}\) durch
+\[
+  \boldsymbol{\sigma}(P,Q)
+  := \bigl(x_0(P) x_0(Q),\;
+           x_0(P) x_1(Q) + x_1(P) x_0(Q),\;
+           x_1(P) x_1(Q)\bigr).
+\]
+Die quadratische Polynomabbildung \(\boldsymbol{\Phi}=(\Phi_0,\Phi_1,\Phi_2)\colon K^3\to K^3\)
+(\texttt{W.addSubMap}) lautet in den Koordinaten \(\boldsymbol{z}=(s,t,u)\):
+\begin{align*}
+  \Phi_0(s,t,u) &= s^2 - b_4 s u - b_6 t u - b_8 u^2, \\
+  \Phi_1(s,t,u) &= 2 t s + b_2 s u + b_4 t u + b_6 u^2, \\
+  \Phi_2(s,t,u) &= t^2 - 4 s u.
+\end{align*}
+Da \(W\) elliptisch ist (\(\Delta_W\in K^\times\)), sichert das Mathlib-Lemma
+\texttt{WeierstrassCurve.\pb addSubMap\ub ne\ub zero}~\cite{mathlib_addsub} bereits
+\(\boldsymbol{\Phi}(\boldsymbol{z})\neq\boldsymbol{0}\) für jeden Vektor
+\(\boldsymbol{z}\in K^3\setminus\{\boldsymbol{0}\}\).
+
+\begin{satz}[Charakteristikunabhängige \texttt{addSubMap}-Identität]\label{satz:addsub}
+Sei \(W\) eine elliptische affine Weierstraß-Kurve über einem beliebigen Körper \(K\). Für alle
+\(P,Q\in W(K)\) existiert ein \(c\in K^\times\) mit
+\begin{equation}\label{eq:addsub_sym2x}
+  \boldsymbol{\Phi}\bigl(\boldsymbol{\sigma}(P,Q)\bigr)
+  = c\cdot \boldsymbol{\sigma}(P+Q, P-Q).
+\end{equation}
+\end{satz}
+
+\begin{proof}
+Wir unterscheiden die Randfälle mit \(\mathcal{O}\) und die affinen Fälle.
+
+\emph{Fall 1: \(P=\mathcal{O}\) oder \(Q=\mathcal{O}\).} Für \(P=Q=\mathcal{O}\) ist
+\(\boldsymbol{\sigma}(\mathcal{O},\mathcal{O})=(1,0,0)\) und
+\(\boldsymbol{\Phi}(1,0,0)=(1,0,0)=1\cdot\boldsymbol{\sigma}(\mathcal{O},\mathcal{O})\). Ist
+\(P=\mathcal{O}\) und \(Q=(x_2,y_2)\) affin, so gilt
+\(\boldsymbol{\sigma}(\mathcal{O},Q)=(x_2,1,0)\) und wegen \(\boldsymbol{x}(-Q)=\boldsymbol{x}(Q)\)
+auch \(\boldsymbol{\sigma}(Q,-Q)=(x_2^2,2x_2,1)=\boldsymbol{\Phi}(x_2,1,0)\), also~\eqref{eq:addsub_sym2x}
+mit \(c=1\). Der Fall \(P=(x_1,y_1),\,Q=\mathcal{O}\) ist symmetrisch.
+
+\emph{Fall 2: \(P=(x_1,y_1)\) und \(Q=(x_2,y_2)\) mit \(x_1=x_2\).} Nach der
+Weierstraß-Gleichung gilt \(Q=P\) oder \(Q=-P\) (\texttt{Point.X\ub eq\ub iff}~\cite{mathlib_point}).
+Wegen \(\boldsymbol{\sigma}(P,-P)=\boldsymbol{\sigma}(P,P)\) und
+\(\boldsymbol{\sigma}(\mathcal{O},P+P)=\boldsymbol{\sigma}(P+P,\mathcal{O})\) reduziert sich
+\(Q=-P\) sofort auf \(Q=P\). Sei also \(Q=P=(x_1,y_1)\), sodass \(P-P=\mathcal{O}\) und
+\(\boldsymbol{\sigma}(P,P)=(x_1^2,2x_1,1)\) gilt. Wir definieren die Polynome
+\begin{align*}
+  F_1 &:= y_1^2 + a_1 x_1 y_1 + a_3 y_1 - \bigl(x_1^3 + a_2 x_1^2 + a_4 x_1 + a_6\bigr), \\
+  d_1 &:= 2y_1 + a_1 x_1 + a_3 = y_1 - \operatorname{negY}(x_1,y_1).
+\end{align*}
+Direktes Ausmultiplizieren im Polynomring \(\Z[a_1,\dots,a_6,x_1,y_1]\) liefert die beiden über
+jedem Körper gültigen Identitäten
+\begin{equation}\label{eq:doubling_id}
+  \Phi_2(x_1^2,2x_1,1) = 0,
+  \qquad
+  \Phi_1(x_1^2,2x_1,1) = d_1^2 - 4 F_1.
+\end{equation}
+Auf dem Kurvenpunkt \(P\in W(K)\) gilt \(F_1=0\), also \(\Phi_1(x_1^2,2x_1,1)=d_1^2\).
+Ist \(y_1=\operatorname{negY}(x_1,y_1)\) (also \(P\) ein \(2\)-Torsionspunkt mit \(P+P=\mathcal{O}\)
+und \(d_1=0\)), so verschwinden nach~\eqref{eq:doubling_id} die zweite und dritte Koordinate von
+\(\boldsymbol{\Phi}(x_1^2,2x_1,1)\). Weil \(\boldsymbol{\sigma}(P,P)\neq\boldsymbol{0}\) und \(W\)
+elliptisch ist, liefert \texttt{addSubMap\ub ne\ub zero} zwingend
+\(c:=\Phi_0(x_1^2,2x_1,1)\neq 0\), und es folgt
+\(\boldsymbol{\Phi}(\boldsymbol{\sigma}(P,P))=(c,0,0)=c\cdot\boldsymbol{\sigma}(\mathcal{O},\mathcal{O})\).
+Ist dagegen \(y_1\neq\operatorname{negY}(x_1,y_1)\), also \(d_1\neq 0\), so ist \(P+P=(x_{2P},y_{2P})\)
+affin mit Tangentensteigung \(\ell=N_0/d_1\), wobei \(N_0:=3x_1^2+2a_2 x_1+a_4-a_1 y_1\), und
+\(x_{2P}=\ell^2+a_1\ell-a_2-2x_1\)\footnote{Nach
+\nolinkurl{Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Formula.lean}~\cite{mathlib_formula},
+\texttt{slope} und \texttt{addX}.}. Setzt man \(c:=d_1^2\neq 0\), so gilt in \(K\) zunächst
+\(d_1^2 x_{2P} = N_0^2 + a_1 N_0 d_1 - (a_2 + 2x_1)d_1^2\), und im Polynomring
+\(\Z[a_1,\dots,a_6,x_1,y_1]\) besteht die exakte Ganzzahlidentität
+\[
+  \Phi_0(x_1^2,2x_1,1) - \bigl(N_0^2 + a_1 N_0 d_1 - (a_2 + 2x_1)d_1^2\bigr)
+  = (a_1^2 + 4a_2 + 8x_1)\,F_1.
+\]
+Auswertung mit \(F_1=0\) gibt \(\Phi_0(x_1^2,2x_1,1)=d_1^2 x_{2P}\).
+Zusammen mit~\eqref{eq:doubling_id} steht \(\boldsymbol{\Phi}(x_1^2,2x_1,1)=d_1^2(x_{2P},1,0)=c\cdot\boldsymbol{\sigma}(P+P,\mathcal{O})\).
+
+\emph{Fall 3: \(P=(x_1,y_1)\) und \(Q=(x_2,y_2)\) mit \(x_1\neq x_2\).} Setze \(D:=x_1-x_2\neq 0\)
+und \(c:=D^2\neq 0\). Sowohl \(P+Q=(x_+,y_+)\) als auch \(P-Q=P+(-Q)=(x_-,y_-)\) sind affin mit
+den Sekantensteigungen \(\ell_+=N_+/D\) und \(\ell_-=N_-/D\), wobei \(N_+:=y_1-y_2\) und
+\(N_-:=y_1-\operatorname{negY}(x_2,y_2)=y_1+y_2+a_1 x_2+a_3\). Wir definieren die Polynome
+\(X_\pm := N_\pm^2 + a_1 N_\pm D - (a_2+x_1+x_2)D^2\) sowie die beiden Kurvenpolynome \(F_1, F_2\)
+in \((x_1,y_1)\) bzw.\ \((x_2,y_2)\). Auf den Kurvenpunkten gelten \(F_1=F_2=0\) und
+\(X_\pm = D^2 x_\pm\). Im Polynomring \(\Z[a_1,\dots,a_6,x_1,y_1,x_2,y_2]\) bestehen die drei
+exakten Identitäten
+\begin{align*}
+  \Phi_2(x_1 x_2,\, x_1+x_2,\, 1) &= (x_1+x_2)^2 - 4x_1 x_2 = D^2, \\
+  \Phi_1(x_1 x_2,\, x_1+x_2,\, 1) - (X_+ + X_-) &= -2 F_1 - 2 F_2, \\
+  D^2\,\Phi_0(x_1 x_2,\, x_1+x_2,\, 1) - X_+ X_- &= q_1 F_1 + q_2 F_2,
+\end{align*}
+wobei \(q_1, q_2\in\Z[a_1,\dots,a_6,x_1,y_1,x_2,y_2]\) die expliziten Kofaktoren
+\begin{align*}
+  q_1 &= -a_1^2 x_1 x_2 + a_1^2 x_2^2 - a_1 a_3 x_1 + a_1 a_3 x_2 - a_1 x_1 y_1 + 2a_1 x_2 y_2
+         + a_2 x_1^2 - 4a_2 x_1 x_2 + 2a_2 x_2^2 \\
+      &\quad - a_3 y_1 + 2a_3 y_2 - a_4 x_1 - a_6 + x_1^3 - 2x_1^2 x_2 - 2x_1 x_2^2 + 2x_2^3
+         - y_1^2 + 2y_2^2, \\
+  q_2 &= a_1^2 x_1^2 - a_1^2 x_1 x_2 + a_1 a_3 x_1 - a_1 a_3 x_2 - a_1 x_2 y_2
+         + 4a_2 x_1^2 - 4a_2 x_1 x_2 + a_2 x_2^2 \\
+      &\quad - a_3 y_2 + 2a_4 x_1 - a_4 x_2 + a_6 + 4x_1^3 - 2x_1^2 x_2 - 2x_1 x_2^2 + x_2^3
+         - y_2^2
+\end{align*}
+sind. Auswertung mit \(F_1=F_2=0\) liefert unmittelbar \(D^2(x_+ + x_-)=X_+ + X_-=\Phi_1(x_1 x_2,x_1+x_2,1)\)
+und nach Division der dritten Gleichung durch \(D^2\neq 0\) ebenso
+\(D^2(x_+ x_-)=\Phi_0(x_1 x_2,x_1+x_2,1)\), also genau~\eqref{eq:addsub_sym2x}.
+\end{proof}
+
+\section{Lokale Abschätzung für \texorpdfstring{\(\boldsymbol{\sigma}(P,Q)\)}{sigma(P,Q)} und approximatives Parallelogrammgesetz}\label{sec:approx}
+
+Sei nun \(K\) ein Körper mit einer Familie zulässiger Absolutbeträge
+\texttt{[Height.AdmissibleAbsValues K]}~\cite{mathlib_hbasic}, bestehend aus einer endlichen
+Multimenge \(\mathcal{M}_\infty\) archimedischer Absolutbeträge und einer Menge
+\(\mathcal{M}_0\) nicht-archimedischer Absolutbeträge mit Produktformel und endlichem multiplikativen
+Träger (für jedes \(x\in K^\times\) gilt \(v(x)=1\) für fast alle \(v\in\mathcal{M}_0\)). Für einen
+von Null verschiedenen Vektor \(\boldsymbol{z}\in K^m\) weicht daher \(\max_i v(z_i)\) nur an
+endlich vielen \(v\in\mathcal{M}_0\) von~\(1\) ab, sodass die multiplikative Höhe
+\[
+  H(\boldsymbol{z})
+  := \prod_{v\in\mathcal{M}_\infty}\max_i v(z_i)
+     \cdot \prod_{v\in\mathcal{M}_0}\max_i v(z_i),
+  \qquad
+  h(\boldsymbol{z}) := \log H(\boldsymbol{z}),
+\]
+und die naive \(x\)-Höhe eines Punktes \(P\in W(K)\) lautet
+\(\hx(\mathcal{O})=0\) bzw.\ \(\hx(x,y)=h_1(x)=\log H(x,1)\). Direkt aus
+\(h(1,0)=h(0,1)=h_1(0)=0\) folgt die Identität
+\(h(\boldsymbol{x}(P))=\hx(P)\) für alle \(P\in W(K)\).
+
+Der Schlüssel zum Übergang von \(\boldsymbol{\Phi}\) auf die naive Höhe ist ein elementares
+lokales Ungleichungspaar, das ohne Polynomfaktorisierung oder Mahler-Maß für \emph{jeden}
+Absolutbetrag \(v\colon K\to\R_{\ge 0}\) gilt.
+
+\begin{lemma}[Lokale Kreuzabschätzung]\label{lem:local_sym2x}
+Sei \(v\colon K\to\R_{\ge 0}\) ein Absolutbetrag und seien \(a,b,c,d\in K\). Setze
+\[
+  A := \max\bigl(v(a),v(b)\bigr), \qquad
+  B := \max\bigl(v(c),v(d)\bigr), \qquad
+  M := \max\bigl(v(ac),\,v(ad+bc),\,v(bd)\bigr).
+\]
+Dann gelten:
+\begin{equation}\label{eq:local_sym2x}
+  A B \le 2 M, \qquad M \le 2 A B,
+  \qquad\text{und}\qquad
+  v \text{ nicht-archimedisch} \implies M = A B.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Da \(v(ac),v(ad),v(bc),v(bd)\le AB\), liefert die Dreiecksungleichung sofort
+\(v(ad+bc)\le v(ad)+v(bc)\le 2AB\), also \(M\le 2AB\); im nicht-archimedischen Fall folgt ebenso
+\(v(ad+bc)\le \max(v(ad),v(bc))\le AB\), mithin \(M\le AB\).
+
+Für die untere Schranke genügt es nach Vertauschen von \((a,b)\) und \((c,d)\), die Fälle
+\(A=v(a),\,B=v(c)\) bzw.\ \(A=v(b),\,B=v(d)\) (in denen \(AB=v(ac)\le M\) bzw.\ \(AB=v(bd)\le M\)
+sofort gilt) von dem Kreuzfall \(A=v(a),\,B=v(d)\) (und symmetrisch \(A=v(b),\,B=v(c)\)) zu
+trennen. Im Kreuzfall gelten \(v(a)v(c)\le M\), \(v(b)v(d)\le M\) und \(v(ad+bc)\le M\), weshalb
+\[
+  \bigl(v(a)v(d)\bigr)\bigl(v(b)v(c)\bigr)
+  = \bigl(v(a)v(c)\bigr)\bigl(v(b)v(d)\bigr)
+  \le M^2.
+\]
+Mit \(ad=(ad+bc)-bc\) liefert die Dreiecksungleichung \(v(a)v(d)\le M + v(b)v(c)\). Multiplikation
+mit \(v(a)v(d)\ge 0\) ergibt
+\[
+  \bigl(v(a)v(d)\bigr)^2 \le M\,v(a)v(d) + M^2.
+\]
+Wäre \(v(a)v(d) > 2M\), so ergäbe sich wegen \(M\ge 0\) unmittelbar
+\[
+  \bigl(v(a)v(d)\bigr)^2 > 2M\,v(a)v(d) \ge M\,v(a)v(d) + 2M^2 \ge M\,v(a)v(d) + M^2,
+\]
+im Widerspruch zur vorigen Ungleichung. Also ist \(AB=v(a)v(d)\le 2M\).
+
+Ist \(v\) zudem nicht-archimedisch und wäre \(v(a)v(d)>M\), so zwänge die ultrametrische Ungleichung
+\(v(a)v(d)\le \max\bigl(v(ad+bc),\,v(bc)\bigr)\) wegen \(v(ad+bc)\le M<v(a)v(d)\) zur Ungleichung
+\(v(a)v(d)\le v(b)v(c)\), womit \((v(a)v(d))^2\le v(a)v(d)v(b)v(c)\le M^2\), im Widerspruch zu
+\(v(a)v(d)>M\ge 0\). Somit gilt \(AB\le M\) und daher \(M=AB\).
+\end{proof}
+
+\begin{proposition}[Höhe des symmetrischen Quadrats]\label{prop:sym2x_height}
+Für jede affine Weierstraß-Kurve \(W\) über \(K\) und alle \(P,Q\in W(K)\) gilt
+\begin{equation}\label{eq:sym2x_height}
+  \abs{h\bigl(\boldsymbol{\sigma}(P,Q)\bigr) - \bigl(\hx(P) + \hx(Q)\bigr)}
+  \le \abs{\mathcal{M}_\infty}\log 2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Da \(\boldsymbol{x}(P),\boldsymbol{x}(Q)\neq\boldsymbol{0}\) und
+\(\boldsymbol{\sigma}(P,Q)\neq\boldsymbol{0}\), sind alle lokalen Maxima \(A_v,B_v,M_v\) strikt
+positiv. Nach Lemma~\ref{lem:local_sym2x} stimmen die nicht-archimedischen Produkte exakt überein:
+\(\prod_{v\in\mathcal{M}_0} M_v = \bigl(\prod_{v\in\mathcal{M}_0} A_v\bigr)\bigl(\prod_{v\in\mathcal{M}_0} B_v\bigr)\neq 0\),
+sodass ihr Logarithmus in der Differenz \(h(\boldsymbol{\sigma}(P,Q))-(\hx(P)+\hx(Q))\) vollständig
+herausfällt. Für jeden archimedischen Betrag \(v\in\mathcal{M}_\infty\) liefert~\eqref{eq:local_sym2x}
+\(\abs{\log M_v - \log(A_v B_v)}\le \log 2\); Summation über die Multimenge \(\mathcal{M}_\infty\)
+mittels Dreiecksungleichung ergibt~\eqref{eq:sym2x_height}.
+\end{proof}
+
+\begin{satz}[Approximatives Parallelogrammgesetz]\label{satz:approx_para}
+Sei \(W\) eine elliptische affine Weierstraß-Kurve über einem Körper \(K\) mit zulässigen
+Absolutbeträgen. Dann existiert eine Konstante \(C\in\R\) mit
+\[
+  \abs{\hx(P+Q) + \hx(P-Q) - 2\hx(P) - 2\hx(Q)} \le C
+  \qquad\text{für alle } P,Q\in W(K).
+\]
+\end{satz}
+
+\begin{proof}
+Nach \texttt{WeierstrassCurve.\pb abs\ub logHeight\ub addSubMap\ub sub\ub two\ub mul\ub logHeight\ub le}~\cite{mathlib_hec}
+existiert ein \(C_0\in\R\) mit
+\(\abs{h(\boldsymbol{\Phi}(\boldsymbol{z})) - 2h(\boldsymbol{z})}\le C_0\) für alle
+\(\boldsymbol{z}\in K^3\) (angewandt hier auf \(\boldsymbol{\sigma}(P,Q)\neq\boldsymbol{0}\)).
+Setze \(c_\infty:=\abs{\mathcal{M}_\infty}\log 2\) und \(C:=C_0+3c_\infty\).
+Für beliebige \(P,Q\in W(K)\) liefert Satz~\ref{satz:addsub} ein \(c\in K^\times\) mit
+\(\boldsymbol{\Phi}(\boldsymbol{\sigma}(P,Q))=c\,\boldsymbol{\sigma}(P+Q,P-Q)\). Wegen der
+projektiven Skaleninvarianz der Höhe (\texttt{Height.logHeight\ub smul\ub eq\ub logHeight}~\cite{mathlib_hbasic})
+gilt daher
+\[
+  \abs{h\bigl(\boldsymbol{\sigma}(P+Q,P-Q)\bigr) - 2 h\bigl(\boldsymbol{\sigma}(P,Q)\bigr)} \le C_0.
+\]
+Kombination mit Proposition~\ref{prop:sym2x_height}, angewandt auf \((P+Q,P-Q)\) und zweifach auf
+\((P,Q)\), ergibt durch die Dreiecksungleichung unmittelbar die Schranke \(C_0+3c_\infty\).
+\end{proof}
+
+\section{Konvergenz der kanonischen Höhe, Bilinearität und Regulator-Invarianz}\label{sec:kanonisch}
+
+Wir betrachten nun die Tate-Folge
+\[
+  t_n(P) := \frac{\hx(2^n P)}{4^n} \qquad (n\in\N,\,P\in W(K))
+\]
+und die in \nolinkurl{Regulator.lean}~\cite{fc_reg} über \texttt{Filter.atTop.limUnder} definierte
+kanonische Höhe \(\hhat(P)\) samt der Néron--Tate-Paarung
+\(\langle P,Q\rangle_{\mathrm{NT}} := \tfrac{1}{2}\bigl(\hhat(P+Q)-\hhat(P)-\hhat(Q)\bigr)\).
+
+\begin{satz}[Tate-Teleskopierung und exaktes Parallelogrammgesetz]\label{satz:tate}
+Sei \(W\) eine elliptische affine Weierstraß-Kurve über \(K\) und \(C\in\R\) eine Konstante gemäß
+Satz~\ref{satz:approx_para}. Dann gelten für alle \(P,Q\in W(K)\):
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Es gilt \(\abs{\hx(2P)-4\hx(P)}\le C\); die Folge \((t_n(P))_{n\in\N}\) ist eine
+        Cauchy-Folge mit \(\abs{t_n(P)-t_{n+1}(P)}\le \tfrac{C}{4}\cdot 4^{-n}\) und Grenzwert
+        \(\lim_{n\to\infty} t_n(P) = \hhat(P)\).
+  \item \(\abs{\hhat(P)-\hx(P)}\le C/3\), \(\hhat(\mathcal{O})=0\), \(\hhat(-P)=\hhat(P)\) und
+        \(\hhat(P)\ge 0\).
+  \item \(\hhat(P+Q)+\hhat(P-Q)=2\hhat(P)+2\hhat(Q)\) und \(\hhat(nP)=n^2\hhat(P)\) für alle
+        \(n\in\Z\).
+  \item \(\langle\cdot,\cdot\rangle_{\mathrm{NT}}\) ist symmetrisch, \(\Z\)-bilinear und
+        invariant unter Addition beliebiger Torsionspunkte \(T,U\in W(K)_\tors\):
+        \(\langle P+T,\,Q+U\rangle_{\mathrm{NT}} = \langle P,Q\rangle_{\mathrm{NT}}\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Setzt man \(Q=P\) in Satz~\ref{satz:approx_para} und nutzt \(\hx(\mathcal{O})=0\), so folgt
+\(\abs{\hx(2P)-4\hx(P)}\le C\). Ersetzung von \(P\) durch \(2^n P\) und Division durch
+\(4^{n+1}\) liefern \(\abs{t_n(P)-t_{n+1}(P)}\le \tfrac{C}{4}\cdot 4^{-n}\). Da \(\R\) vollständig
+ist, konvergiert die geometrisch majorisierte Cauchy-Folge \((t_n(P))_{n\in\N}\) gegen einen
+eindeutigen Grenzwert \(l\in\R\); folglich stimmt \texttt{Filter.atTop.limUnder} exakt mit \(l\)
+überein, und die geometrische Reihe gibt
+\(\abs{\hhat(P)-\hx(P)}=\abs{l-t_0(P)}\le \frac{C/4}{1-1/4}=\frac{C}{3}\). Die Aussagen \(\hhat(\mathcal{O})=0\), \(\hhat(-P)=\hhat(P)\) (wegen
+\(\boldsymbol{x}(-2^n P)=\boldsymbol{x}(2^n P)\)) und \(\hhat(P)\ge 0\) (da
+\(\max(v(x),1)\ge 1\) an jeder Stelle gilt und mithin \(\hx\ge 0\) sowie \(t_n(P)\ge 0\) folgen)
+ergeben sich unmittelbar aus der Grenzwertbildung.
+
+Für das exakte Parallelogrammgesetz wendet man Satz~\ref{satz:approx_para} auf \((2^n P, 2^n Q)\)
+an und dividiert durch \(4^n\):
+\[
+  \abs{t_n(P+Q) + t_n(P-Q) - 2 t_n(P) - 2 t_n(Q)} \le C\cdot 4^{-n} \xrightarrow{n\to\infty} 0.
+\]
+Grenzübergang \(n\to\infty\) liefert \(\hhat(P+Q)+\hhat(P-Q)=2\hhat(P)+2\hhat(Q)\). Daraus folgt
+\(\hhat(mP)=m^2\hhat(P)\) für \(m\in\N\) per Zweischritt-Induktion (mit \((m+1)P\pm P\)) und wegen
+\(\hhat(-P)=\hhat(P)\) auch für alle \(n\in\Z\).
+
+Aus dem exakten Parallelogrammgesetz folgen rein algebraisch
+\(\langle -P,Q\rangle_{\mathrm{NT}}=-\langle P,Q\rangle_{\mathrm{NT}}\) sowie
+\(\langle P+R,Q\rangle_{\mathrm{NT}}+\langle P-R,Q\rangle_{\mathrm{NT}}=2\langle P,Q\rangle_{\mathrm{NT}}\)
+(durch Subtraktion der Parallelogrammgleichungen für \((P,R)\) und \((P+Q,R)\)). Addition dieser
+Identität mit der vertauschten Form für \((R,P)\) eliminiert die Differenzen und liefert die
+Additivität \(\langle P+R,Q\rangle_{\mathrm{NT}}=\langle P,Q\rangle_{\mathrm{NT}}+\langle R,Q\rangle_{\mathrm{NT}}\),
+mithin die \(\Z\)-Linearität im ersten Argument und durch Symmetrie im zweiten. Ist
+\(T\in W(K)_\tors\), also \(nT=\mathcal{O}\) für ein \(n\in\Z\setminus\{0\}\), so ergibt
+\(n\langle T,Q\rangle_{\mathrm{NT}}=\langle nT,Q\rangle_{\mathrm{NT}}=0\) unmittelbar
+\(\langle T,Q\rangle_{\mathrm{NT}}=0\) und folglich die Torsions-Verschiebungsinvarianz.
+\end{proof}
+
+Für jede endliche Familie \(P=(P_i)_{i\in I}\) von Punkten in \(W(K)\) sei
+\(\boldsymbol{G}(P):=\bigl(\langle P_i,P_j\rangle_{\mathrm{NT}}\bigr)_{i,j\in I}\) ihre
+Néron--Tate-Gram-Matrix und \(\Reg(P):=\abs{\det\boldsymbol{G}(P)}\).
+
+\begin{satz}[Repräsentanten- und Basisunabhängigkeit des Regulators]\label{satz:reg_invar}
+Sei \(I\) eine endliche Indexmenge und \(\pi\colon W(K)\twoheadrightarrow W(K)/W(K)_\tors\) die
+kanonische Quotientenabbildung.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Gilt \(\pi(P_i)=\pi(P'_i)\) für alle \(i\in I\), so ist \(\Reg(P)=\Reg(P')\).
+  \item Sind \(b_1,b_2\) zwei \(\Z\)-Basen von \(W(K)/W(K)_\tors\) mit Indexmenge \(I\) und
+        \(P^{(1)},P^{(2)}\colon I\to W(K)\) beliebige Urbilder mit \(\pi(P^{(k)}_i)=b_k(i)\), so
+        gilt \(\Reg(P^{(1)})=\Reg(P^{(2)})\).
+  \item Ist \(W(K)/W(K)_\tors\) endlich erzeugt über \(\Z\), so stimmt \(\Reg(P)\) für jede
+        \(\Z\)-Basis \(b\) mit Indexmenge \(\operatorname{Fin}(\rk_{\Z} W(K))\) und jede
+        Repräsentantenwahl \(P\) mit \texttt{WeierstrassCurve.\pb Affine.\pb Point.\pb regulator W}
+        überein.
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Gilt \(\pi(P_i)=\pi(P'_i)\), so liegt \(P'_i-P_i\) in \(W(K)_\tors\), und Satz~\ref{satz:tate}\,(iv)
+liefert \(\boldsymbol{G}(P)=\boldsymbol{G}(P')\), also~(i). Für~(ii) sei
+\(\boldsymbol{U}\in\Z^{I\times I}\) die Basiswechselmatrix von \(b_1\) nach \(b_2\) mit Inverser
+\(\boldsymbol{V}\in\Z^{I\times I}\) (\(\boldsymbol{U}\boldsymbol{V}=\boldsymbol{1}\)), und sei
+\(\boldsymbol{A}\) das Bild von \(\boldsymbol{U}\) in \(\R^{I\times I}\). Definiert man
+\(Q_j:=\sum_{i\in I} U_{ij} P^{(1)}_i\in W(K)\), so gilt \(\pi(Q_j)=b_2(j)=\pi(P^{(2)}_j)\).
+Aufgrund der \(\Z\)-Bilinearität (Satz~\ref{satz:tate}\,(iv)) rechnet man eintragsweise
+\[
+  \boldsymbol{G}(Q) = \boldsymbol{A}^{\top}\,\boldsymbol{G}(P^{(1)})\,\boldsymbol{A}.
+\]
+Wegen \(\det(\boldsymbol{U})\det(\boldsymbol{V})=1\) in \(\Z\) ist \(\det\boldsymbol{U}=\pm 1\),
+mithin \(\det\boldsymbol{A}=\pm 1\) und
+\(\Reg(P^{(2)})=\Reg(Q)=\abs{\det\boldsymbol{A}}^2\Reg(P^{(1)})=\Reg(P^{(1)})\).
+Für~(iii) folgt aus \texttt{finrank\ub quotient\ub eq\ub of\ub le\ub torsion}~\cite{mathlib_torsion}
+die Gleichheit \(\rk_{\Z}(W(K)/W(K)_\tors)=\rk_{\Z} W(K)\); Umindizierung der kanonischen Basis
+\texttt{Module.finBasis} liefert eine Basis auf \(\operatorname{Fin}(\rk_{\Z} W(K))\), deren
+Determinante unter simultaner Zeilen- und Spaltenumindizierung invariant bleibt.
+\end{proof}
+
+\section{Northcott-Eigenschaft und strikte Positivität des Regulators}\label{sec:northcott}
+
+Wir setzen ab jetzt zusätzlich die Northcott-Eigenschaft für die logarithmische Höhe auf \(K\)
+voraus (\texttt{Northcott} für \texttt{Height.\pb logHeight}\textsubscript{\texttt{1}}), die nach
+\nolinkurl{Mathlib/NumberTheory/Height/NumberField.lean}~\cite{mathlib_hnf} für jeden algebraischen
+Zahlkörper \(K\) gilt.
+
+\begin{proposition}[Northcott-Eigenschaft und Torsionscharakterisierung]\label{prop:northcott}
+Für jedes \(B\in\R\) sind die Mengen
+\[
+  \{P\in W(K) : \hx(P)\le B\}
+  \qquad\text{und}\qquad
+  \{P\in W(K) : \hhat(P)\le B\}
+\]
+endlich. Insbesondere gilt für jeden Punkt \(P\in W(K)\):
+\begin{equation}\label{eq:tors_char}
+  \hhat(P) = 0 \iff P \in W(K)_\tors,
+  \qquad\text{und}\qquad
+  P\notin W(K)_\tors \implies \hhat(P) > 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Ordnet man jedem Punkt \(P\in W(K)\) seine \(x\)-Koordinate in \(K\cup\{\infty\}\) zu, so liegt
+das Bild von \(\{P\in W(K):\hx(P)\le B\}\) in \(\{x\in K:h_1(x)\le B\}\cup\{\infty\}\), was nach
+der Northcott-Eigenschaft von \(K\) endlich ist. Jede Faser enthält höchstens zwei Punkte
+(\(\{\mathcal{O}\}\) über \(\infty\) und höchstens \(\{P_0,-P_0\}\) über jedem \(x\in K\) nach
+\texttt{Point.X\ub eq\ub iff}~\cite{mathlib_point}). Daher ist \(\{P\in W(K):\hx(P)\le B\}\)
+endlich. Mit \(\abs{\hhat(P)-\hx(P)}\le C/3\) (Satz~\ref{satz:tate}\,(ii)) folgt
+\(\{P:\hhat(P)\le B\}\subseteq\{P:\hx(P)\le B+C/3\}\), also auch die Endlichkeit der
+\(\hhat\)-Niveaumenge.
+
+Ist \(P\in W(K)_\tors\), so folgt \(\hhat(P)=0\) aus \(\hhat(nP)=n^2\hhat(P)\). Umgekehrt impliziert
+\(\hhat(P)=0\) nach Satz~\ref{satz:tate}\,(iii) die Gleichung \(\hhat(mP)=m^2\hhat(P)=0\) für alle
+\(m\in\N\). Die Bahn \(\{mP:m\in\N\}\) liegt folglich in der endlichen Menge \(\{Q:\hhat(Q)\le 0\}\).
+Nach dem Schubfachprinzip existieren \(m\neq n\) in \(\N\) mit \(mP=nP\), also \((m-n)P=\mathcal{O}\)
+mit \(m-n\neq 0\), mithin \(P\in W(K)_\tors\). Da \(\hhat(P)\ge 0\), ergibt sich für Nicht-Torsion
+sofort \(\hhat(P)>0\).
+\end{proof}
+
+Das Hauptergebnis dieses Abschnitts ist ein bemerkenswert kurzer, vollständig elementarer Beweis der
+Nichtentartung der Néron--Tate-Gram-Matrix. Anstelle einer reellen Erweiterung auf
+\(W(K)\otimes_{\Z}\R\) mit Kompaktheit oder dem Minkowskischen Gitterpunktsatz genügt eine direkte
+Gaußklammer-Approximation im angenommenen reellen Kern.
+
+\begin{satz}[Strikte Positivität des Regulators]\label{satz:reg_pos}
+Sei \(I\) eine endliche Indexmenge und \((P_i)_{i\in I}\) eine Familie in \(W(K)\), deren Bilder
+\((\pi(P_i))_{i\in I}\) in \(W(K)/W(K)_\tors\) über \(\Z\) linear unabhängig sind. Dann gilt
+\[
+  \Reg(P) = \abs{\det\boldsymbol{G}(P)} > 0.
+\]
+Insbesondere gilt für jede elliptische Kurve \(E\) über einem algebraischen Zahlkörper \(K\),
+sofern der Quotient \(E(K)/E(K)_\tors\) als \(\Z\)-Modul endlich erzeugt ist
+(\texttt{Module.Finite}), stets
+\[
+  \operatorname{Reg}(E) = \texttt{WeierstrassCurve.\pb Affine.\pb Point.\pb regulator E} > 0.
+\]
+\end{satz}
+
+\begin{proof}
+Angenommen, es wäre \(\det\boldsymbol{G}(P)=0\). Dann existiert ein von Null verschiedener Vektor
+\(\boldsymbol{w}\in\R^I\) mit \(\boldsymbol{G}(P)\boldsymbol{w}=\boldsymbol{0}\), und wir wählen
+einen Index \(i_0\in I\) mit \(w_{i_0}\neq 0\). Für jedes \(k\in\N\) definieren wir den
+ganzzahligen Vektor \(\boldsymbol{u}(k)\in\Z^I\) und den Fehlervektor \(\boldsymbol{\delta}(k)\in\R^I\)
+durch
+\[
+  u_i(k) := \lfloor k w_i\rfloor \in \Z,
+  \qquad
+  \delta_i(k) := u_i(k) - k w_i \in (-1,0]
+  \qquad (i\in I),
+\]
+sodass \(\abs{\delta_i(k)}\le 1\) für alle \(i\in I\) und \(k\in\N\) gilt, und bilden den Punkt
+\(Q_k := \sum_{i\in I} u_i(k)\,P_i \in W(K)\).
+
+Wegen \(\langle R,R\rangle_{\mathrm{NT}}=\hhat(R)\) (aus \(\hhat(2R)=4\hhat(R)\)) und der
+\(\Z\)-Bilinearität (Satz~\ref{satz:tate}\,(iv)) gilt
+\[
+  \hhat(Q_k)
+  = \langle Q_k, Q_k\rangle_{\mathrm{NT}}
+  = \sum_{i,j\in I} u_i(k)\,G_{ij}\,u_j(k).
+\]
+Schreibt man \(u_j(k)=k w_j + \delta_j(k)\) und nutzt sowohl
+\(\sum_j G_{ij}(k w_j) = k(\boldsymbol{G}\boldsymbol{w})_i = 0\) als auch -- aufgrund der Symmetrie
+\(G_{ij}=G_{ji}\) -- \(\sum_i (k w_i) G_{ij} = k(\boldsymbol{G}\boldsymbol{w})_j = 0\), so fallen
+sämtliche \(k\)-abhängigen Terme exakt weg:
+\[
+  \hhat(Q_k)
+  = \sum_{i,j\in I} \delta_i(k)\,G_{ij}\,\delta_j(k)
+  \le \sum_{i,j\in I} \abs{\delta_i(k)}\,\abs{G_{ij}}\,\abs{\delta_j(k)}
+  \le \sum_{i,j\in I} \abs{G_{ij}} =: B.
+\]
+Die Schranke \(B\) hängt nicht von \(k\) ab. Folglich liegt die gesamte Folge \((Q_k)_{k\in\N}\) in
+der nach Proposition~\ref{prop:northcott} endlichen Menge \(\{Q\in W(K):\hhat(Q)\le B\}\).
+
+Wähle nun eine natürliche Zahl \(N > 2/\abs{w_{i_0}}\), sodass \(N\abs{w_{i_0}}>2\). Für je zwei
+natürliche Zahlen \(t_1 < t_2\) gilt \(t_2 - t_1 \ge 1\) und mithin
+\[
+  \abs{t_2 N w_{i_0} - t_1 N w_{i_0}} = (t_2 - t_1)\,N\abs{w_{i_0}} > 2.
+\]
+Da die Gaußklammer jedes reelle Argument um höchstens \(1\) verschiebt, kann
+\(u_{i_0}(t_1 N) = u_{i_0}(t_2 N)\) nicht eintreten (sonst wäre
+\(\abs{t_2 N w_{i_0}-t_1 N w_{i_0}}\le 1\)). Andererseits zwingt die Endlichkeit von
+\(\{Q_k:k\in\N\}\) nach dem Schubfachprinzip zu einem Paar \(a\neq b\) in \(\N\) mit
+\(Q_{aN} = Q_{bN}\). Anwendung von \(\pi\) liefert
+\[
+  \sum_{i\in I} \bigl(u_i(aN) - u_i(bN)\bigr)\,\pi(P_i) = 0
+  \qquad\text{in } W(K)/W(K)_\tors.
+\]
+Wegen der \(\Z\)-linearen Unabhängigkeit von \((\pi(P_i))_{i\in I}\) folgt
+\(u_i(aN)=u_i(bN)\) für alle \(i\in I\), insbesondere \(u_{i_0}(aN)=u_{i_0}(bN)\), im Widerspruch
+zur obigen Trennung für \(a<b\) bzw.\ \(b<a\). Also ist \(\det\boldsymbol{G}(P)\neq 0\) und damit
+\(\Reg(P)>0\).
+
+Die Spezialisierung auf \texttt{Point.regulator E} ergibt sich sofort, da die in der Definition von
+\texttt{Point.regulator} gewählten Urbilder \(P_0(i)=\texttt{Quotient.out}(b_0(i))\) die
+\(\Z\)-Basis \(b_0=\texttt{Module.finBasis}\) von \(E(K)/E(K)_\tors\) repräsentieren und somit
+\(\Z\)-linear unabhängig sind.
+\end{proof}
+
+\section{Formalisierung in Lean~4 und Verifikation}\label{sec:lean}
+
+Alle Ergebnisse dieser Arbeit sind in der 977-zeiligen, eigenständigen Lean-4.33.1-Datei
+\texttt{NeronTateRegulator.lean} (27~exportierte Hauptsätze im Namensraum
+\texttt{WeierstrassCurve.\pb Affine.\pb Point}) formalisiert. Sie importiert ausschließlich vier
+\texttt{sorry}-freie Module:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item \nolinkurl{FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/Regulator.lean}~\cite{fc_reg},
+  \item \nolinkurl{Mathlib/LinearAlgebra/Dimension/Torsion/Basic.lean}~\cite{mathlib_torsion},
+  \item \nolinkurl{Mathlib/NumberTheory/Height/EllipticCurve.lean}~\cite{mathlib_hec},
+  \item \nolinkurl{Mathlib/NumberTheory/Height/NumberField.lean}~\cite{mathlib_hnf}.
+\end{itemize}
+Tabelle~\ref{tab:zuordnung} gibt die vollständige Zuordnung zwischen den Ergebnissen dieses
+Aufsatzes und den Deklarationen der Lean-Datei an.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\caption{Zuordnung zwischen den Ergebnissen dieser Arbeit und der formalisierten Lean-4-Datei \nolinkurl{NeronTateRegulator.lean}.}
+\label{tab:zuordnung}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{6.5cm}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{4.5cm}@{}}
+\toprule
+Ergebnis & Lean-4-Deklaration (\texttt{WeierstrassCurve.Affine.Point.*}) & Zeilen & Rolle im Beweis \\
+\midrule
+Satz~\ref{satz:addsub} & \texttt{addSubMap\ub sym2x} (mit \texttt{\ub self}, \texttt{\ub ne}) & 43--229 & \(\boldsymbol{\Phi}(\boldsymbol{\sigma}(P,Q))=c\boldsymbol{\sigma}(P+Q,P-Q)\) \\
+Lemma~\ref{lem:local_sym2x} & \texttt{local\ub sym2x\ub cross}, \texttt{local\ub sym2x} & 257--341 & \(AB\le 2M\le 4AB\); ultrametr.\ \(M=AB\) \\
+Proposition~\ref{prop:sym2x_height} & \texttt{logHeight\ub xRep\ub eq\ub naiveHeight}, \texttt{abs\ub logHeight\ub sym2x\ub sub\ub add\ub le} & 238--423 & \(\lvert h(\boldsymbol{\sigma})-(\hx(P)+\hx(Q))\rvert\le\lvert\mathcal{M}_\infty\rvert\log 2\) \\
+Satz~\ref{satz:approx_para} & \texttt{approx\ub parallelogram\ub law} & 436--450 & \(\lvert\hx(P+Q)+\hx(P-Q)-2\hx(P)-2\hx(Q)\rvert\le C\) \\
+Satz~\ref{satz:tate}\,(i)--(iii) & \texttt{tendsto\ub canonicalHeight}, \texttt{abs\ub canonicalHeight\ub sub\ub naiveHeight\ub le}, \texttt{canonicalHeight\ub parallelogram}, \texttt{canonicalHeight\ub zsmul} & 456--579 & Tate-Teleskopierung, \(\abs{\hhat-\hx}\le C/3\), exaktes Parallelogrammgesetz \\
+Satz~\ref{satz:tate}\,(iv) & \texttt{neronTatePairing\ub add\ub left}, \texttt{\ub zsmul\ub left}, \texttt{\ub eq\ub zero\ub of\ub torsion\ub left/right}, \texttt{\ub add\ub torsion} & 581--640 & Symmetrie, \(\Z\)-Bilinearität, Torsionsinvarianz \\
+Satz~\ref{satz:reg_invar} & \texttt{regulatorOf\ub eq\ub of\ub mkQ\ub eq}, \texttt{regulatorOf\ub eq\ub of\ub basis}, \texttt{regulatorOf\ub eq\ub regulator} & 644--717 & Repräsentanten- und \(\GL_r(\Z)\)-Invarianz; \texttt{Point.regulator} \\
+Proposition~\ref{prop:northcott} & \texttt{finite\ub naiveHeight\ub le}, \texttt{finite\ub canonicalHeight\ub le}, \texttt{canonicalHeight\ub eq\ub zero\ub iff\ub torsion}, \texttt{canonicalHeight\ub pos\ub of\ub not\ub torsion} & 756--834 & Northcott auf \(W(K)\), \(\hhat(P)=0\iff P\in W(K)_\tors\) \\
+Satz~\ref{satz:reg_pos} & \texttt{regulatorOf\ub pos\ub of\ub linearIndependent}, \texttt{regulator\ub pos}, \texttt{numberField\ub regulator\ub pos} & 836--973 & \(\lfloor k w_i\rfloor\)-Kernbeweis, \(\Reg(E)>0\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+Die Formalisierung wurde gegen Lean~\texttt{leanprover/\pb lean4:v4.33.1},
+\nolinkurl{google-deepmind/formal-conjectures} (Commit
+\texttt{9097e2f9\pb 0e66d2f6\pb 244209cb\pb 1c07f712\pb 0d17ec53}) und \texttt{mathlib4} (Commit
+\texttt{0df444a3\pb 60eaa60a\pb b8c11dca\pb 51a86af6\pb 92955474}) geprüft. Die Datei
+\nolinkurl{NeronTateRegulator.lean} (SHA-256
+\texttt{2e665be7\pb 59bf6a2a\pb df69a9d1\pb 2913e751\pb 7d02eced\pb c14005c0\pb 73d87595\pb cf49eaf2})
+kompiliert lokal unter \texttt{lake env lean} mit Exit-Code~0, 0~Fehlern, 0~Warnungen und
+0~\texttt{sorry}; der vollständige Axiom-Audit aller 27~exportierten Hauptsätze bestätigt
+ausschließlich die Standardaxiome \texttt{propext}, \texttt{Classical.choice} und
+\texttt{Quot.sound}.
+
+\medskip
+{\small
+\begin{thebibliography}{12}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{fc_bsd} The Formal Conjectures Authors.
+\emph{FormalConjectures/Millennium/BSD.lean} (The Birch and Swinnerton-Dyer Conjecture),
+Commit \texttt{9097e2f90e66d2f6244209cb1c07f7120d17ec53}, 2026.
+\href{https://github.com/google-deepmind/formal-conjectures}{github.com/google-deepmind/formal-conjectures}.
+\bibitem{fc_reg} The Formal Conjectures Authors.
+\emph{FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/Regulator.lean} (Heights and the regulator of an elliptic curve),
+Commit \texttt{9097e2f90e66d2f6244209cb1c07f7120d17ec53}, 2026.
+\href{https://github.com/google-deepmind/formal-conjectures}{github.com/google-deepmind/formal-conjectures}.
+\bibitem{mathlib_addsub} M.~Stoll.
+\emph{Mathlib/AlgebraicGeometry/EllipticCurve/Affine/AddSubMap.lean} (The addition-and-subtraction map on x-coordinates),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2026.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_hec} M.~Stoll.
+\emph{Mathlib/NumberTheory/Height/EllipticCurve.lean} (The naïve height and the approximate parallelogram law),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2026.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_hbasic} M.~Stoll.
+\emph{Mathlib/NumberTheory/Height/Basic.lean} (Admissible absolute values and heights),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2025.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_hnf} M.~Stoll und R.~Stephan.
+\emph{Mathlib/NumberTheory/Height/NumberField.lean} (Heights over number fields),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2025.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_point} D.~K.~Angdinata.
+\emph{Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Point.lean} (Nonsingular points and the group law in affine coordinates),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2025.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_formula} D.~K.~Angdinata.
+\emph{Mathlib/AlgebraicGeometry/EllipticCurve/Affine/Formula.lean} (Group law formulae in affine coordinates),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}, 2025.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{mathlib_torsion} A.~Yang.
+\emph{Mathlib/LinearAlgebra/Dimension/Torsion/Basic.lean} (\texttt{finrank\ub quotient\ub eq\ub of\ub le\ub torsion}),
+Mathlib~4, Commit \texttt{0df444a360eaa60ab8c11dca51a86af692955474}.
+\href{https://github.com/leanprover-community/mathlib4}{github.com/leanprover-community/mathlib4}.
+\bibitem{dd2010} T.~Dokchitser und V.~Dokchitser.
+\emph{On the Birch--Swinnerton-Dyer quotients modulo squares}.
+Annals of Mathematics~172 (2010), S.~567--596 (zitiert nach~\cite{fc_bsd}: Conjecture~2.1).
+\bibitem{silverman2009} J.~H.~Silverman.
+\emph{The Arithmetic of Elliptic Curves}, 2.~Aufl.
+Graduate Texts in Mathematics~106, Springer, 2009 (zitiert nach~\cite{fc_reg}: Chapter~VIII, \S\S5--6 und~\S9).
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Impressum}\\
+Kanonische Néron--Tate-Höhe, Northcott-Eigenschaft und strikte Positivität des BSD-Regulators elliptischer Kurven über Zahlkörpern in Lean~4\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Erste Fassung vom 11.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo,PAc · Verantwortlich: Dr.Jo Wei,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

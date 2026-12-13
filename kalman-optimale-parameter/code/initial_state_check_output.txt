@@ -1,0 +1,9 @@
+five-point solutions: 71
+other records: {'2 extremal points': 14, 'limit of 200': 5, '3 extremal points': 5, '4 extremal points': 5}
+gamma_E exactly zero: 29  > 1e-6: 17
+gamma_E median: 4.828319390615611e-10  maximum: 0.004697371016458544
+number of extremal points with k <= 5: {2: 63, 3: 3, 1: 5}
+zero cases with the minimum on a face of an x0 component only: 29
+zero cases by number of x0 faces with value zero: {2: 26, 1: 3}
+zero cases: smallest value on a face of a K component: 0.08110623455550374
+largest |d e_k / d x0| over extremal k > 5: median 3.6037289490204916e-08  below 1e-3 in 55 solutions, maximum 0.43678386705447914

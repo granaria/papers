@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "mo-225299-unterer-schwanz-ldp"
+  description: >-
+    Lean-4-Formalisierung (Mathlib 4) des unteren Schwanzschritts mo-225299.R1.H1
+    zur MathOverflow-Frage 225299: Für den unendlichen d-ären Wurzelbaum (d >= 2)
+    mit i.i.d. Exp(1/d)-verteilten Kantengewichten ist c := liminf E[X_n] > 0
+    (konkret c >= 1/(32 e)), und es existiert eine stetige, konvexe untere
+    Schwanzratenfunktion L mit L(c) = 0, strenger Antitonie auf (0, c],
+    Surjektivität von (0, c) auf (0, infty) und lim -(1/n) log P(X_n <= x) = L(x).
+  authors:
+    - "Dr.Jo"
+  responsible_maintainers:
+    - "Dr.Jo"
+  license: "CC-BY-4.0"
+
+sources:
+  - title: "Untere Schwanzratenfunktion und Positivität des Grenzmittels für minimal gewichtete Wurzelteilbäume im unendlichen d-ären Baum (Erste Fassung vom 9. Dezember 2026)"
+    authors:
+      - "Dr.Jo"
+    id: "Dr.Jo/ToArxiv/mo-225299-unterer-schwanz-ldp/mo_225299_unterer_schwanz_ldp.pdf"
+    type: "original-proof"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Lokaler Preprint-Stand (noch nicht auf Zenodo/arXiv veröffentlicht); Ausarbeitung aus der akzeptierten Lean-4-Datei mo-225299.R1.H1.lean."
+  - title: "LDP respectively almost sure convergence in the context of randomly weighted trees"
+    authors:
+      - "ssbm"
+    id: "https://mathoverflow.net/questions/225299"
+    type: "web post"
+    relationship: "background"
+    license: "CC-BY-SA"
+    author_endorsement: "not-contacted"
+    note: "Ursprüngliche Fragestellung; formalisiert wird ausschließlich Teilschritt mo-225299.R1.H1 der Reduktion R1."
+
+related_formalizations:
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/226825"
+    relationship: "builds-on"
+    note: "Akzeptierter und zusammengeführter Upstream-PR unter @granaria (9. Dezember 2026, 18:34:29 UTC)."
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/225058"
+    relationship: "builds-on"
+    note: "Komplementärer oberer Schwanzschritt mo-225299.R1.H2 unter @granaria (Zenodo DOI 10.5281/zenodo.24977240)."
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/221864"
+    relationship: "builds-on"
+    note: "Reduktion mo-225299.R1 (OMAReductions.R_mo_225299_R1) von @UlteriorAI."
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.CO"
+  msc2020:
+    - "60F10"
+    - "05C05"
+    - "60C05"
+    - "68V20"
+
+automation:
+  methods:
+    - method: "agent"
+      tool_setup: "Lean 4 / Mathlib 4 / lefttosolve2/open-math-agents (CI check-proof)"
+  notes: >-
+    KI-gestützte Formalisierung und Ausarbeitung (Namespaces TeamClaudeLowerTree
+    und TeamCodexLowerLDP in mo-225299.R1.H1.lean); im Upstream-Prüfsystem von
+    lefttosolve2/open-math-agents (Run 48371256394) maschinell geprüft, akzeptiert
+    und gemergt.
+
+status:
+  scope: >-
+    Bewiesen sind c > 0 (c >= 1/(32 e)) sowie die untere Schwanzratenfunktion L
+    auf (0, c] für d >= 2 (Teilschritt mo-225299.R1.H1). Der unäre Fall d = 1
+    (mo-225299.R1.H3) sowie der Gesamtabschluss des Basisproblems mo-225299 bleiben
+    ausdrücklich außerhalb des Geltungsbereichs dieser Arbeit.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "OMA.solution"
+      file: "mo-225299.R1.H1.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "TeamCodexLowerLDP.lower_ldp_profile"
+      file: "mo-225299.R1.H1.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "TeamClaudeLowerTree.card_fam_le"
+      file: "mo-225299.R1.H1.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "TeamClaudeLowerTree.lower_tail_chernoff_upper"
+      file: "mo-225299.R1.H1.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "TeamClaudeLowerTree.lower_tail_supermult"
+      file: "mo-225299.R1.H1.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+    - declaration: "TeamClaudeLowerTree.mean_le_depth_search"
+      file: "mo-225299.R1.H1.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+
+fidelity:
+  divergences: >-
+    Die Lean-Datei hängt von OMAReductions.R_mo_225299_R1 (lefttosolve2/open-math-agents)
+    ab und formuliert die logarithmische Rate über asymptotische Schrankenpaare für
+    alle a < L(x) und b > L(x) (Filter atTop). Das deutsche Preprint fasst die
+    Hilfsaussagen aus TeamClaudeLowerTree und TeamCodexLowerLDP in klassischer
+    Prosa-Satzstruktur (Satz 1.1 bis Lemma 4.3) zusammen; Aussageumfang und offene
+    Restschritte sind deckungsgleich.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Dr.Jo"
+  notes: >-
+    Lean-4-Beweis im Upstream-CI von lefttosolve2/open-math-agents (PR #226825,
+    Run 48371256394) maschinell verifiziert, akzeptiert und am 9. Dezember 2026
+    gemergt; keine externe menschliche Peer-Review.
+
+alignment:
+  - paper: "Satz 1.1 (Untere Schwanzratenfunktion und Positivität von c)"
+    declaration: "OMA.solution"
+    file: "mo-225299.R1.H1.lean"
+    notes: "Instanziiert TeamCodexLowerLDP.lower_ldp_profile für OMA.R_mo_225299_R1.H1."
+  - paper: "Lemma 2.1 (Kombinatorik, Pfropfung und Momentenschranken)"
+    declaration: "TeamClaudeLowerTree.mA_depth"
+    file: "mo-225299.R1.H1.lean"
+    notes: "Zusammen mit mA_step, mA_two_step, integral_minAverage_le und second_moment_le."
+  - paper: "Proposition 2.2 (Abzählung gewurzelter Teilbäume)"
+    declaration: "TeamClaudeLowerTree.card_fam_le"
+    file: "mo-225299.R1.H1.lean"
+    notes: "Mit SS_step und SS_le_two."
+  - paper: "Proposition 2.3 (Chernoff-Schranke und Positivität des unteren Schwanzes)"
+    declaration: "TeamClaudeLowerTree.lower_tail_chernoff_upper"
+    file: "mo-225299.R1.H1.lean"
+    notes: "Zusammen mit chernoff_tree und lower_tail_pos."
+  - paper: "Proposition 3.1 (Zweizweig-Supermultiplikativität)"
+    declaration: "TeamClaudeLowerTree.lower_tail_supermult"
+    file: "mo-225299.R1.H1.lean"
+  - paper: "Lemma 3.2, Satz 3.3, Lemma 4.1 und Lemma 4.3 (Fekete, Konvexität, c > 0 und Barriere)"
+    declaration: "TeamCodexLowerLDP.lower_ldp_profile"
+    file: "mo-225299.R1.H1.lean"
+    notes: "Enthält die privaten Bausteine tail_fekete, rate_exists, rate_convex und depth_barrier."
+  - paper: "Proposition 4.2 (Tiefensuch-Ungleichung)"
+    declaration: "TeamClaudeLowerTree.mean_le_depth_search"
+    file: "mo-225299.R1.H1.lean"
+    notes: "Mit exists_selector, depth_miss und depth_integral_mul."

@@ -1,0 +1,1695 @@
+% !TeX program = xelatex
+% Math Paper — Paket 1 (Phase 1 Pilot — Erdős #422)
+% Zweite Fassung vom 6. Dezember 2026
+% Kompilieren:
+%   tectonic --keep-logs -o . erdos422_paper01_neue_methoden_pilot.tex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmainfont{STIX Two Text}[BoldFont={Avenir Next Demi Bold},BoldFeatures={Scale=0.9}]
+\setmathfont{STIX Two Math}
+\setsansfont{Avenir Next}[BoldFont={Avenir Next Demi Bold},Scale=0.92]
+\setmonofont{Menlo}[Scale=0.80,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}}
+\newcommand{\bzero}{\symbf{0}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,xcolor,url,placeins}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-}
+
+\linespread{1.04}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.6ex \@plus -0.8ex \@minus -.2ex}%
+  {1.3ex \@plus .2ex}%
+  {\normalfont\Large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.9ex \@plus -.5ex \@minus -.2ex}%
+  {0.8ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \sbox\@tempboxa{{\footnotesize\textbf{#1:} #2}}%
+  \ifdim \wd\@tempboxa >\hsize
+    {\footnotesize\raggedright\textbf{#1:} #2\par}%
+  \else
+    \global \@minipagefalse
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip\belowcaptionskip}
+\makeatother
+
+\geometry{margin=20.5mm,headsep=6.0mm,footskip=8.0mm}
+\emergencystretch=1.4em
+\definecolor{anthrazit}{HTML}{35363B}
+
+\hypersetup{
+  pdftitle={Neue strukturelle Methoden für Erdős \#422: Unbedingte Nicht-Monotonie, scharfe Dual-Alter-Energie, Mod-3-Resonanzbarriere, Operator-Turm Q\textasciicircum(1) und superharmonische Minimalität},
+  pdfauthor={Dr.Jo},
+  pdfsubject={Math Paper · Zweite Fassung vom 6. Dezember 2026}
+}
+
+\newtheoremstyle{granaria}{6.5pt}{6.5pt}{\normalfont}{}{\bfseries}{.}{\newline}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{granaria}
+\newtheorem{satz}{Satz}
+\newtheorem{folgerung}[satz]{Folgerung}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\half}{\tfrac{1}{2}}
+\newcommand{\ub}{\textunderscore\allowbreak}
+\newcommand{\opK}{\mathcal{K}}
+\newcommand{\HK}{\mathrm{HK}}
+\newcommand{\Vup}{V^{\uparrow}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\comp}{\operatorname{comp}}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\sffamily\footnotesize\color{anthrazit} MATH PAPER · GRANARIA\par}
+  \vspace{0.55em}
+  {\sffamily\bfseries\LARGE\color{anthrazit}
+   Neue strukturelle Methoden für Erdős~\#422:\\[0.14em]
+   Unbedingte Nicht-Monotonie, scharfe Dual-Alter-Energie,\\[0.14em]
+   Mod-3-Resonanzbarriere, Operator-Turm~\(Q^{(1)}\)\\[0.14em]
+   und superharmonische Minimalität\par}
+  \vspace{0.95em}
+  {\large Dr.Jo\par}
+  \vspace{0.22em}
+  {\small F.R.Granaria AC · ORCID 0009-0006-5203-5100\par}
+  \vspace{0.32em}
+  {\small Zweite Fassung vom 6.~Dezember 2026\par}
+\end{center}
+
+\vspace{0.45em}
+\begin{abstract}\noindent
+Für Hofstadters selbstreferentielle \(Q\)-Folge \(Q(1)=Q(2)=1\),
+\(Q(n)=Q(n-Q(n-1))+Q(n-Q(n-2))\) (\(n\ge 3\)) bleiben beide Kernfragen des
+Erdős-Problems~\#422 \cite{erdos422,oeis} — globale Existenz (Frage~A) und unendlich viele
+ausgelassene positive ganze Zahlen (Frage~B) — ausdrücklich \textbf{offen}. Um über die vier
+abgeschlossenen Altpfeiler der bisherigen 95~Lean-4-Module \cite{zenodo26de,zenodo26en,fassung43}
+hinauszugelangen, entwickelt und prüft diese Arbeit fünf methodisch disjunkte strukturelle
+Werkzeuge in einem eigenständigen, unter Lean~4.28.0 fehler- und warnungsfrei ohne
+\texttt{sorry} und ohne \texttt{native\ub decide} ausschließlich auf Standardaxiomen
+maschinengeprüften Pilotmodul (9~Hauptsätze \texttt{satz1}--\texttt{satz9} mit vollständig ausgeführten Beweisen):
+(1)~die \emph{unbedingte Nicht-Monotonie} jeder globalen positiven Lösung ab beliebigem
+Startpräfix (Satz~1), die \emph{scharfe Dual-Alter-Energie} \(\liminf N^{-2}\sum_{k=1}^N
+(k-Q(k))\ge \tfrac{1}{6}\) samt exaktem Scharfheitszeugen \texttt{Golomb3} (Sätze~2--3) sowie
+das lokale 1-Schritt-\emph{Paritäts-Kaskaden-Lemma} unter \(\Delta Q\le 1\) (Satz~4);
+(2)~die \emph{\texttt{QuietMod3}-Resonanzbarriere} mit exakter Mod-3-Unterraum-Invarianz und
+Schalen-Eigenwert \(\lambda_{\mathrm{mod3}}=2\) (Satz~5), ergänzt durch die universelle
+\emph{Hermite-Kraft-Ungleichung} \(\HK(\mu,v,\bar{d})\) samt Blow-up-Barriere (Satz~6);
+(3)~die \emph{Kreisbündel-Monodromie-Instabilität} von \texttt{Golomb3\ub raw} bei \(k=6\) für
+alle \(\alpha\in(0,1)\) (Satz~7);
+(4)~den \emph{Operator-Turm} \(Q^{(m)}=\opK^m(C)\) ausgehend von der Conolly-Folge~\(C\), mit
+maschinengeprüfter Soliton-Schock-Induktion an \(3\cdot 2^{g-1}\) und unbedingtem,
+momentenfreiem Blockwand-Fehlwert-Kriterium für \(Q^{(1)}=\opK(C)\) (Satz~8); sowie
+(5)~die exakte \emph{DAG-Green-Fluss-Identität} und die \emph{Minimalität} des monotonen
+superharmonischen Potentials~\(\Vup\) (Satz~9).
+Getrennt von den formalen Beweisen dokumentieren unabhängige Python- und C-Verifikationen
+(6/6~Prüfblöcke \texttt{[PASS]}) eine erweiterte 10-Gegner-Suite — darunter den vollständigen
+10/10-Gegner-Tod im Operator-Turm~\(\opK^m(C)\) (\(m\in[2,7]\)), die Widerlegung reiner
+Korridor-, Dreiecksfreiheits-, Nilpotenz- und \(F_{1/2}\)-Homotopie-Ansätze sowie den exakten
+64-Bit-C-Zeugen \(n^*=184\,074\,837\) (\(\Vup(n^*)=n^*+318\,819\)), der zusammen mit Satz~9
+jedes monotone superharmonische Legalitätszertifikat \(V(n)\le n\) auf dem klassischen
+Hofstadter-DAG ausschließt.
+\end{abstract}
+
+\section{Einleitung und methodische Abgrenzung}
+
+Hofstadters \(Q\)-Folge~\cite{oeis,pinn} ist rekursiv definiert durch
+\[
+  Q(1)=1,\qquad Q(2)=1,\qquad
+  Q(n)=Q\bigl(n-Q(n-1)\bigr)+Q\bigl(n-Q(n-2)\bigr)\qquad (n\ge 3),
+\]
+solange beide Rückwärtsadressen \(a_n:=n-Q(n-1)\) und \(b_n:=n-Q(n-2)\) die Legalitätsbedingung
+\(1\le a_n,b_n < n\) erfüllen. Erdős-Problem~\#422~\cite{erdos422} fragt erstens, ob \(Q(n)\) für
+alle \(n\ge 1\) wohldefiniert bleibt (\emph{Frage~A}), und zweitens, ob die Bildmenge \(Q(\N)\)
+unendlich viele positive ganze Zahlen auslässt (\emph{Frage~B}). Beide Fragen sind bis heute
+unentschieden.
+
+Das bisherige maschinengestützte Forschungsprogramm zu Erdős~\#422 umfasst bis zur
+dreiundvierzigsten Fassung 95~Lean-4-Module mit 1\,202~Sätzen und 783~Hilfslemmata
+(1\,985~Deklarationen)\footnote{Siehe die zehnte Fassung~\cite{fassung10}, die
+eigenständigen Zenodo-Gesamtdarstellungen in deutscher~\cite{zenodo26de} und englischer
+Sprache~\cite{zenodo26en} sowie die lokale dreiundvierzigste Fassung~\cite{fassung43} mit den
+Modulen~94--95.}. Inhaltlich decken diese 95~Module vier weitgehend ausgeschöpfte analytische
+Pfeiler ab:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.12ex,topsep=0.35ex]
+\item \emph{AR(2)-, \(L^{10}\)- und Gowers-Theorie:} lineare AR(2)-Dekohärenz um \(Q(n)\approx\half n\),
+      Pinns Silberverhältnis-Eigenwert \(\lambda_*=2+\sqrt{2}\)~\cite{pinn} und zugehörige
+      Lyapunov-Möbius-Kontraktionen~\cite{fassung43};
+\item \emph{Entropie-, Dual-Walk-, Rényi-, Hölder- und Logistikhüllen:} skalare Energie- und
+      Entropiedissipationsschranken auf dyadischen Schalen~\cite{zenodo26de,zenodo26en};
+\item \emph{Nash--Sobolev-, Blachman--Stam- und Stein-Kern-Methoden:} diskrete Informations- und
+      Varianzungleichungen für gekoppelte Elternverteilungen~\cite{fassung43};
+\item \emph{Primal-Dual-Poisson-Momentenzertifikate:} Grad-3- bis Grad-12-Kumulanten- und
+      Block"=Sub"=2"=Kollaps"=Schranken für das Auslassungsverhalten der Belegungszahlen~\cite{zenodo26de,fassung43}.
+\end{enumerate}
+
+Diese vier Pfeiler stoßen an strukturell gut verstandene Abschlussgrenzen: Bei Frage~A bleibt der
+unbedingte Nachweis der Nicht-Nachbarkanten-Dekohärenz samt \(L^\infty\)-Exkursionskontrolle über
+alle Schalen offen; bei Frage~B sperrt die statistische Natur der Momentenzertifikate einen rein
+deterministischen Nachweis unendlich vieler fehlender Werte~\cite{fassung43}. Ziel der
+vorliegenden Arbeit ist daher der bewusste methodische Ausbruch aus diesen vier Altpfeilern durch
+strikt disjunkte Ansätze aus der Ordnungstheorie, der diskreten Resonanzanalyse, der
+Hermite-Quadratur, der Operator-Iteration und der DAG-Potentialtheorie, verbunden mit sofortiger
+Kreuz-Falsifikation gegen eine verschärfte Prüfsuite aus zehn gegnerischen Startpräfixen.
+
+Die Arbeit trennt konsequent zwischen:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.1ex,topsep=0.3ex]
+\item \textbf{Maschinengeprüften Theoremen} (Abschnitte~2--4): Alle neun Sätze
+      (\texttt{satz1}--\texttt{satz9}) sind in dem eigenständigen Lean-4-Modul
+      \path{NeueMethodenPilot.lean} unter \texttt{leanprover/lean4:v4.28.0} in 10\,s mit
+      Exit-Code~\texttt{0}, \texttt{0}~Fehlern, \texttt{0}~Warnungen, \texttt{0}~\texttt{sorry}
+      und \texttt{0}~\texttt{native\ub decide} ausschließlich auf Standardaxiomen formalisiert;
+\item \textbf{Numerischen Verifikationen und Falsifikationen} (Abschnitt~5): Sechs
+      reproduzierbare Python"=Prüfblöcke in \texttt{verifikation\ub neue\ub methoden.py} (alle
+      \texttt{[PASS]}) sowie ein unabhängiger 64"=Bit"=C"=Zeuge (\texttt{verifikation\ub v\ub up\ub 184m.c})
+      für den ersten Bruch des minimalen monotonen superharmonischen Potentials~\(\Vup\);
+\item \textbf{Ehrlicher Gesamtbilanz} (Abschnitt~6): Einordnung jedes Ansatzes in
+      \emph{maschinenbewiesen}, \emph{empirisch}, \emph{widerlegt/verworfen} und \emph{offen},
+      samt konkretem Forschungsfahrplan für den Operator-Turm~\(Q^{(m)}=\opK^m(C)\).
+\end{itemize}
+
+\section{Kombinatorische und ordnungstheoretische Sätze (Sätze 1--4)}
+
+Wir beginnen mit vier rein kombinatorischen bzw.\ arithmetischen Sätzen, die vollständig ohne
+Momente, Entropien oder spektrale Annahmen auskommen. Im Folgenden bezeichne
+\(\Delta Q(n):=Q(n)-Q(n-1)\) die erste Differenz, \(u(n):=n-Q(n-1)\) den linken Elternindex,
+\(A(k):=k-Q(k)\) das \emph{Dual-Alter} und \(Z(k):=2Q(k)-k\) das ganzzahlige zentrierte Profil.
+
+\begin{satz}[Unbedingte Nicht-Monotonie]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz1\ub unbedingte\ub nicht\ub monotonie}}\\[0.2em]
+Sei \(Q:\N\to\N\) eine Folge und \(N_0\in\N\) derart, dass
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.08ex,topsep=0.25ex]
+\item \(Q(n)\ge 1\) für alle \(n\ge 1\) (Positivität),
+\item \(Q(n-1)<n\) und \(Q(n-2)<n\) für alle \(n\ge N_0\) (Legalität ab \(N_0\)),
+\item \(Q(n)=Q(n-Q(n-1))+Q(n-Q(n-2))\) für alle \(n\ge N_0\) (Hofstadter-Rekursion ab \(N_0\)).
+\end{enumerate}
+Dann existiert \emph{kein} \(M\in\N\) mit \(Q(n)\le Q(n+1)\) für alle \(n\ge M\). Insbesondere
+müssen echte Abstiege \(\Delta Q(n)\le -1\) zwingend unendlich oft auftreten — unabhängig vom
+endlichen Startpräfix und ohne jede Obergrenze an die positiven Sprunghöhen.
+\end{satz}
+
+\begin{proof}
+Angenommen, es existiere ein \(M\in\N\) derart, dass \(Q(n)\le Q(n+1)\) für alle \(n\ge M\) gilt.
+Wir setzen \(M':=\max(M,N_0,3)\); dann gelten \(M\le M'\), \(N_0\le M'\) und \(3\le M'\). Durch
+vollständige Induktion über \(k:=b-a\ge 0\) folgt aus der Schrittmonotonie unmittelbar
+\begin{equation*}
+  Q(a)\le Q(b)\qquad\text{für alle } a,b\in\N \text{ mit } M'\le a\le b.
+\end{equation*}
+Wir führen diese Annahme in fünf vollständig ausgeführten Schritten zum Widerspruch.
+
+\smallskip\noindent
+\textbf{Schritt~1 (Unbeschränktheit von \(Q\)).}
+Wir zeigen, dass zu jedem \(B\in\N\) ein \(n\ge M'\) mit \(Q(n)>B\) existiert. Angenommen, für ein
+\(B\in\N\) gelte \(Q(m)\le B\) für alle \(m\ge M'\). Dann ist die Wertemenge
+\(S:=\{Q(m): m\ge M'\}\subseteq\{0,1,\dots,B\}\) endlich und wegen \(Q(M')\in S\) nichtleer; sie
+nimmt daher ein Maximum \(c:=\max S\) an. Wähle \(K\ge M'\) mit \(Q(K)=c\). Aus \(K\ge M'\ge 3\ge 1\)
+und der Positivitätsannahme folgt \(c=Q(K)\ge 1\). Für jedes \(m\ge K\) liefert die Monotonie
+\(c=Q(K)\le Q(m)\), während die Maximalität von \(c\) umgekehrt \(Q(m)\le c\) erzwingt; folglich
+gilt \(Q(m)=c\) für alle \(m\ge K\). Setzen wir nun \(n:=\max(K+c+2,M')\), so gelten \(n\ge M'\ge N_0\)
+sowie \(n-1\ge K+c+1\ge K\), \(n-2\ge K+c\ge K\) und \(n-c\ge K+2\ge K\). Damit ergibt sich
+\(Q(n)=Q(n-1)=Q(n-2)=Q(n-c)=c\). Einsetzen in die Hofstadter-Rekursion bei \(n\ge N_0\) liefert
+\[
+  c = Q(n) = Q\bigl(n-Q(n-1)\bigr) + Q\bigl(n-Q(n-2)\bigr) = Q(n-c) + Q(n-c) = 2c,
+\]
+im Widerspruch zu \(c\ge 1\). Mithin ist \(Q\) auf \([M',\infty)\) unbeschränkt.
+
+\smallskip\noindent
+\textbf{Schritt~2 (Divergenz und Strukturformeln für \(u(n):=n-Q(n-1)\)).}
+Zunächst setzen wir \(D:=\max_{0\le j\le N_0} Q(j)\) und bemerken, dass \(Q(k)\le k+D\) für alle
+\(k\in\N\) gilt: Für \(k\le N_0\) ist \(Q(k)\le D\le k+D\); für \(k>N_0\) gilt \(k+1\ge N_0\),
+sodass die Legalität bei \(k+1\) unmittelbar \(Q(k)=Q((k+1)-1)<k+1\), also \(Q(k)\le k\le k+D\),
+ergibt.
+
+Wir beweisen nun, dass zu jedem \(B\in\N\) ein \(K\in\N\) existiert mit \(u(n)>B\) für alle
+\(n\ge K\). Sei \(B\in\N\) vorgegeben, und setze \(C:=\max_{0\le j\le B+1} Q(j)\). Nach Schritt~1
+existiert ein \(K_0\ge M'\) mit \(Q(K_0)>B+C+D+2\). Wir wählen \(K:=K_0+2\) und betrachten ein
+beliebiges \(n\ge K\). Angenommen, es wäre \(u(n)=n-Q(n-1)\le B\). Wegen \(n\ge K_0+2\ge M'+2\)
+gelten \(n\ge N_0\), \(n-1\ge M'\) und \(n-2\ge K_0\ge M'\). Die Monotonie liefert
+\(Q(n-1)\le Q(n)\) sowie \(Q(n-2)\ge Q(K_0)>B+C+D+2\); die Legalität bei \(n\) liefert
+\(Q(n-1)<n\) und \(Q(n-2)<n\). Aus \(n-Q(n-1)\le B\) folgen einerseits \(n-B\le Q(n-1)\le Q(n)\)
+und andererseits \(Q(u(n))\le C\). Mit der linearen Obergrenze \(Q(k)\le k+D\) an der Stelle
+\(k=n-Q(n-2)\) ergibt die Rekursion
+\[
+  n - B \;\le\; Q(n) \;=\; Q\bigl(u(n)\bigr) + Q\bigl(n-Q(n-2)\bigr)
+  \;\le\; C + \bigl(n - Q(n-2)\bigr) + D,
+\]
+woraus \(Q(n-2)\le B+C+D\) folgt — im Widerspruch zu \(Q(n-2)>B+C+D+2\). Also gilt \(u(n)>B\) für
+alle \(n\ge K_0+2\).
+
+Wähle demgemäß ein \(K_1\in\N\) mit \(u(n)>M'+2\) für alle \(n\ge K_1\) und definiere
+\[
+  N_1 := \max(M'+3,\; K_1+2).
+\]
+Dann gelten \(N_1\ge M'+3\) sowie \(u(n)\ge M'+2\) für alle \(n\ge N_1-2\). Überdies besitzt \(u\)
+zwei elementare Eigenschaften:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Schrittweitenbeschränkung:} Für jedes \(n\ge M'+1\) gilt \(Q(n-1)\le Q(n)\) (wegen
+      \(n-1\ge M'\)) sowie \(Q(n-1)<n\) und \(Q(n)<n+1\) (Legalität bei \(n\) und \(n+1\ge N_0\)),
+      also
+      \[
+        u(n+1) = (n+1) - Q(n) \le (n+1) - Q(n-1) = \bigl(n - Q(n-1)\bigr) + 1 = u(n) + 1.
+      \]
+\item \emph{Umgeformte Rekursion:} Für jedes \(n\ge M'+2\) liefert die Legalität bei
+      \(n-1\ge N_0\) die Ungleichung \(Q(n-2)<n-1\), mithin
+      \(n-Q(n-2)=((n-1)-Q(n-2))+1=u(n-1)+1\) und damit
+      \[
+        Q(n) = Q\bigl(u(n)\bigr) + Q\bigl(u(n-1)+1\bigr).
+      \]
+\end{itemize}
+
+\smallskip\noindent
+\textbf{Schritt~3 (Zwei-Sprung-Lemma).}
+Sei \(n\ge N_1\) mit zwei unmittelbar aufeinanderfolgenden strikten Anstiegen
+\(Q(n-2)<Q(n-1)<Q(n)\). Wir zeigen:
+\[
+  Q(n+1)=Q(n) \qquad\text{und}\qquad Q\bigl(u(n)+1\bigr)=Q\bigl(u(n-1)+1\bigr).
+\]
+Wegen \(n\ge N_1\ge M'+3\) liegen \(n+1\), \(n\) und \(n-1\) sämtlich oberhalb von \(N_1-2\),
+sodass \(u(n+1),u(n),u(n-1)\ge M'+2\) sowie die Legalitätsbedingungen \(Q(n)<n+1\), \(Q(n-1)<n\)
+und \(Q(n-2)<n-1\) erfüllt sind. Da \(Q(n-1)\ge Q(n-2)+1\) und \(Q(n)\ge Q(n-1)+1\) in \(\N\)
+gelten, folgen
+\begin{align*}
+  u(n+1) &= (n+1) - Q(n) \le (n+1) - \bigl(Q(n-1)+1\bigr) = n - Q(n-1) = u(n),\\
+  u(n)   &= n - Q(n-1) \le n - \bigl(Q(n-2)+1\bigr) = (n-1) - Q(n-2) = u(n-1).
+\end{align*}
+Da alle Argumente mindestens \(M'+2>M'\) sind, ergibt die Monotonie von \(Q\):
+\[
+  Q\bigl(u(n+1)\bigr)\le Q\bigl(u(n)\bigr) \qquad\text{und}\qquad
+  Q\bigl(u(n)+1\bigr)\le Q\bigl(u(n-1)+1\bigr).
+\]
+Addition und Einsetzen der umgeformten Rekursion bei \(n+1\) und \(n\) (beide \(\ge M'+2\)) führen auf
+\[
+  Q(n+1) = Q\bigl(u(n+1)\bigr) + Q\bigl(u(n)+1\bigr)
+  \le Q\bigl(u(n)\bigr) + Q\bigl(u(n-1)+1\bigr) = Q(n).
+\]
+Andererseits gilt \(Q(n)\le Q(n+1)\) wegen \(n\ge N_1>M'\). Folglich müssen alle Ungleichungen
+Gleichheiten sein; insbesondere gelten \(Q(n+1)=Q(n)\) und \(Q(u(n)+1)=Q(u(n-1)+1)\).
+
+\smallskip\noindent
+\textbf{Schritt~4 (Erstbesuchs-Operator und Erstbesuchs-Push).}
+Zunächst sei \(r>u(N_1)\) beliebig. Wegen \(u(n)\to\infty\) (Schritt~2) ist die Menge
+\(\{n\in\N : n\ge N_1 \text{ und } u(n)\ge r\}\) nichtleer und besitzt ein Minimum
+\(m:=\min\{n\ge N_1 : u(n)\ge r\}\). Wegen \(u(N_1)<r\) ist \(m>N_1\), also \(m-1\ge N_1\).
+Aufgrund der Minimalität von \(m\) gilt \(u(k)<r\) für alle \(k\in[N_1,m-1]\), insbesondere
+\(u(m-1)\le r-1\). Andererseits liefert die Schrittweitenbeschränkung (da \(m-1\ge N_1>M'+1\))
+\[
+  r \le u(m) \le u(m-1)+1 \le r,
+\]
+woraus exakt \(u(m)=r\) und \(u(m-1)=r-1\) folgen. Die umgeformte Rekursion bei \(m>N_1\ge M'+3\)
+ergibt daher
+\[
+  Q(m) = Q\bigl(u(m)\bigr) + Q\bigl(u(m-1)+1\bigr) = Q(r) + Q\bigl((r-1)+1\bigr) = 2Q(r).
+\]
+
+Sei nun \(r>u(N_1)+1\) eine \emph{Plateau-Kante} mit \(Q(r-1)=Q(r)<Q(r+1)\). Wegen
+\(u(N_1)\ge M'+2\) gilt \(r-1>M'+2>M'\). Wir wenden die Erstbesuchs-Konstruktion sowohl auf \(r\)
+als auch auf \(r-1\) (beide \(>u(N_1)\)) an und erhalten
+\[
+  r_1 := \min\{n\ge N_1 : u(n)\ge r\}, \qquad r_- := \min\{n\ge N_1 : u(n)\ge r-1\}
+\]
+mit \(r_1,r_->N_1\), \(u(r_1)=r\), \(u(r_1-1)=r-1\), \(Q(r_1)=2Q(r)\) sowie \(u(r_-)=r-1\) und
+\(Q(r_-)=2Q(r-1)\). Da \(r_1\ge N_1\) und \(u(r_1)=r\ge r-1\) gilt, erzwingt die Minimalität von
+\(r_-\) die Ungleichung \(r_-\le r_1\); wegen \(u(r_-)=r-1\neq r=u(r_1)\) gilt sogar \(r_-<r_1\),
+also \(N_1<r_-\le r_1-1\). Mit der Monotonie von \(Q\) auf \([M',\infty)\) und \(Q(r-1)=Q(r)\) folgt
+\[
+  2Q(r) = 2Q(r-1) = Q(r_-) \le Q(r_1-1) \le Q(r_1) = 2Q(r),
+\]
+mithin \(Q(r_1-1)=Q(r_1)\). Wegen der Legalität \(Q(r_1-1)<r_1\) ergibt sich daraus
+\[
+  u(r_1+1) = (r_1+1) - Q(r_1) = (r_1+1) - Q(r_1-1) = \bigl(r_1-Q(r_1-1)\bigr) + 1 = u(r_1)+1 = r+1,
+\]
+und die umgeformte Rekursion bei \(r_1+1>N_1\ge M'+3\) liefert
+\[
+  Q(r_1+1) = Q\bigl(u(r_1+1)\bigr) + Q\bigl(u(r_1)+1\bigr) = Q(r+1) + Q(r+1) = 2Q(r+1).
+\]
+Aus \(Q(r)<Q(r+1)\) folgen \(Q(r+1)-Q(r)\ge 1\) sowie \(Q(r_1)=2Q(r)<2Q(r+1)=Q(r_1+1)\). Ferner
+liefern die Legalitätsbedingungen \(Q(r_1)<r_1+1\) und \(Q(r_1+1)<r_1+2\) bei \(r_1+1,r_1+2\ge N_0\):
+\begin{align*}
+  u(r_1+2) + 2\bigl(Q(r+1)-Q(r)\bigr)
+  &= \bigl((r_1+2) - Q(r_1+1)\bigr) + \bigl(Q(r_1+1) - Q(r_1)\bigr) \\
+  &= (r_1+2) - Q(r_1) = u(r_1+1) + 1 = r + 2.
+\end{align*}
+Wegen \(Q(r+1)-Q(r)\ge 1\) folgt \(u(r_1+2)\le r\), also \(u(r_1+2)+1\le r+1\). Schließlich gilt
+wegen \(r_1+2>N_1\) auch \(u(r_1+2)\ge M'+2\), sodass Monotonie von \(Q\) sowohl
+\(Q(u(r_1+2))\le Q(r)\) als auch \(Q(r_1+1)\le Q(r_1+2)\) ergibt. Mit der umgeformten Rekursion
+bei \(r_1+2\) folgt
+\[
+  2Q(r+1) = Q(r_1+1) \le Q(r_1+2) = Q\bigl(u(r_1+2)\bigr) + Q\bigl(u(r_1+1)+1\bigr)
+  \le Q(r) + Q(r+2).
+\]
+Subtraktion von \(Q(r)<Q(r+1)\) erzwingt \(Q(r+1)<Q(r+2)\). Zusammenfassend produziert der
+Erstbesuchs-Push zu jeder Plateau-Kante \(r>u(N_1)+1\) ein \(r_1>N_1\) mit
+\begin{equation*}
+  u(r_1)=r,\quad u(r_1+1)=r+1,\quad Q(r_1-1)=Q(r_1)<Q(r_1+1),\quad
+  Q(r+1)<Q(r+2),\quad u(r_1+2)+1\le r+1.
+\end{equation*}
+
+\smallskip\noindent
+\textbf{Schritt~5 (Plateau-Kante \(r_0\) und Doppel-Erstbesuch \(r_0\to r_1\to r_2\)).}
+Wir setzen
+\[
+  U_{\max} := \max_{0\le j\le u(N_1)+2} u(j)
+  \qquad\text{und}\qquad
+  B_0 := \max\bigl(u(N_1)+2,\; U_{\max}+2,\; N_1\bigr).
+\]
+Zunächst zeigen wir die Existenz einer Plateau-Kante \(r_0>B_0\) mit
+\(Q(r_0-1)=Q(r_0)<Q(r_0+1)\):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item Nach Schritt~1 existiert ein \(k_1\ge M'\) mit \(Q(k_1)>Q(B_0+2)\). Wäre \(k_1\le B_0+2\), so
+      erzwänge Monotonie \(Q(k_1)\le Q(B_0+2)\); also ist \(k_1>B_0+2\). Wäre \(Q(k)\ge Q(k+1)\)
+      (und damit \(Q(k)=Q(k+1)\)) für alle \(k\ge B_0+2\), so wäre \(Q\) ab \(B_0+2\) konstant
+      gleich \(Q(B_0+2)\), im Widerspruch zu \(Q(k_1)>Q(B_0+2)\). Folglich existiert ein
+      \(k_0\ge B_0+2\) mit \(Q(k_0)<Q(k_0+1)\).
+\item Gilt bereits \(Q(k_0-1)=Q(k_0)\), so leistet \(r_0:=k_0>B_0\) das Gewünschte.
+\item Andernfalls gilt wegen \(k_0-1\ge B_0+1>N_1>M'\) nach Monotonie
+      \(Q(k_0-1)<Q(k_0)<Q(k_0+1)\). Das Zwei-Sprung-Lemma (Schritt~3) bei \(n=k_0+1>N_1\) liefert
+      \(Q(k_0+2)=Q(k_0+1)\). Wie eben erzwingt die Unbeschränktheit von \(Q\) (angewandt auf die
+      Schranke \(Q(k_0+2)\)) die Nichtleerheit der Menge \(\{j\ge k_0+2 : Q(j)<Q(j+1)\}\). Sei
+      \(r_0\) ihr Minimum; dann gilt \(r_0\ge k_0+2>B_0\) und \(Q(r_0)<Q(r_0+1)\). Ist
+      \(r_0=k_0+2\), so gilt \(Q(r_0-1)=Q(k_0+1)=Q(k_0+2)=Q(r_0)\); ist \(r_0>k_0+2\), so folgt aus
+      der Minimalität von \(r_0\) an der Stelle \(r_0-1\ge k_0+2\) die Ungleichung
+      \(Q(r_0-1)\ge Q(r_0)\), die zusammen mit der Monotonie wieder \(Q(r_0-1)=Q(r_0)\) ergibt.
+\end{itemize}
+Damit ist eine Plateau-Kante \(r_0>B_0\) gefunden. Nun wenden wir Schritt~4 zweimal an:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.08ex,topsep=0.25ex]
+\item Wegen \(r_0>B_0\ge u(N_1)+2>u(N_1)+1\) liefert Schritt~4 ein \(r_1>N_1\) mit \(u(r_1)=r_0\),
+      \(u(r_1+1)=r_0+1\), \(Q(r_1-1)=Q(r_1)<Q(r_1+1)\), \(Q(r_0+1)<Q(r_0+2)\) und
+      \(u(r_1+2)+1\le r_0+1\).
+\item Es gilt zwingend \(r_1>u(N_1)+1\): Wäre \(r_1\le u(N_1)+1\le u(N_1)+2\), so folgte nach
+      Definition von \(U_{\max}\) die Schranke \(r_0=u(r_1)\le U_{\max}<B_0\), im Widerspruch zu
+      \(r_0>B_0\).
+\item Folglich ist \(r_1>u(N_1)+1\) abermals eine Plateau-Kante, sodass ein zweiter Aufruf von
+      Schritt~4 (mit Erstbesuch \(r_2\) von \(r_1\)) insbesondere den strikten Sprung
+      \(Q(r_1+1)<Q(r_1+2)\) liefert.
+\end{enumerate}
+Damit liegen bei \(n:=r_1+2>N_1\) zwei aufeinanderfolgende strikte Sprünge
+\(Q(r_1)<Q(r_1+1)<Q(r_1+2)\) vor. Das Zwei-Sprung-Lemma (Schritt~3) bei \(n=r_1+2\) erzwingt daher
+\[
+  Q\bigl(u(r_1+2)+1\bigr) = Q\bigl(u(r_1+1)+1\bigr) = Q(r_0+2).
+\]
+Andererseits gelten wegen \(r_1+2>N_1\) die Abschätzung \(u(r_1+2)+1\ge M'+3>M'\) und die zuvor
+hergeleitete Ungleichung \(u(r_1+2)+1\le r_0+1\). Die Monotonie von \(Q\) auf \([M',\infty)\) liefert
+somit
+\[
+  Q(r_0+2) = Q\bigl(u(r_1+2)+1\bigr) \le Q(r_0+1) < Q(r_0+2),
+\]
+ein Widerspruch. Die Annahme schließlicher Monotonie ist damit widerlegt. Gäbe es nur endlich viele
+Indizes \(n\ge 2\) mit \(Q(n)<Q(n-1)\), so wäre \(Q\) oberhalb des größten solchen Index schwach
+monoton wachsend; folglich treten echte Abstiege \(\Delta Q(n)\le -1\) unendlich oft auf.
+\end{proof}
+
+Während Satz~1 das qualitative Verhalten der Differenzen \(\Delta Q\) einschränkt, verschärft
+Satz~2 die untere Energieabschätzung für das Dual-Alter \(A(k)=k-Q(k)\) von der älteren
+Konstante \(\tfrac{1}{18}\) (Modul~51)\footnote{Zur älteren Dual-Alter-Schranke \(\tfrac{1}{18}\)
+aus Modul~51 im Rahmen des zweiten Altpfeilers siehe die Gesamtdarstellung~\cite{zenodo26de}.}
+auf die exakt scharfe Konstante~\(\tfrac{1}{6}\).
+
+\begin{satz}[Scharfe Dual-Alter-Energie \(\ge \tfrac{1}{6}\)]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz2\ub scharfe\ub dual\ub alter\ub energie\ub ein\ub sechstel}}\\[0.2em]
+Seien \(Q:\N\to\N\) und \(N_0\ge 3\) mit \(Q(k)\le k\) für alle \(k\ge 1\) sowie für alle
+\(n\ge N_0\): \(n-Q(n-1)\ge 1\), \(n-Q(n-2)\ge 1\) und
+\(Q(n)=Q(n-Q(n-1))+Q(n-Q(n-2))\). Dann gilt für jedes \(N\ge N_0\) exakt in~\(\Z\):
+\[
+  \sum_{k=1}^{N} k \;\le\; 3\sum_{k=1}^{N}\bigl(k-Q(k)\bigr)
+  \;+\; \left(\sum_{k=1}^{N_0-1} Q(k) + 3N\right).
+\]
+Insbesondere gilt unbedingt
+\(\displaystyle\liminf_{N\to\infty}\frac{1}{N^2}\sum_{k=1}^{N} A(k)\ge \frac{1}{6}\).
+\end{satz}
+
+\begin{proof}
+Sei \(N\ge N_0\) beliebig, und schreibe \(A(k):=k-Q(k)\in\Z\) für \(k\ge 1\). Da \(Q(k)\le k\) für
+alle \(k\ge 1\) vorausgesetzt ist, gilt \(A(k)\ge 0\) für alle \(k\in\{1,\dots,N\}\).
+
+\smallskip\noindent
+\textbf{Schritt~1 (Punktweise Dual-Alter-Ungleichung).}
+Für jedes \(n\ge N_0\ge 3\) sind \(n-1\ge 2\), \(n-2\ge 1\) sowie die beiden Rückwärtsadressen
+\(a_n:=n-Q(n-1)\ge 1\) und \(b_n:=n-Q(n-2)\ge 1\) positive ganze Zahlen. Zudem liefern
+\(Q(n-1)\le n-1<n\) und \(Q(n-2)\le n-2<n\), dass die Differenzen \(a_n\) und \(b_n\) exakt als
+ganzzahlige Differenzen in \(\Z\) gelten. Wendet man die Schranke \(Q(k)\le k\) auf \(k=a_n\) und
+\(k=b_n\) an und setzt in die Rekursion \(Q(n)=Q(a_n)+Q(b_n)\) ein, so erhält man in \(\Z\):
+\begin{align*}
+  Q(n) &= Q(a_n) + Q(b_n) \;\le\; a_n + b_n \;=\; \bigl(n - Q(n-1)\bigr) + \bigl(n - Q(n-2)\bigr) \\
+       &= \bigl((n-1) - Q(n-1)\bigr) + \bigl((n-2) - Q(n-2)\bigr) + 3 \\
+       &= A(n-1) + A(n-2) + 3.
+\end{align*}
+
+\smallskip\noindent
+\textbf{Schritt~2 (Aufspaltung und Indexverschiebung).}
+Da \(3\le N_0\le N\), zerfällt \(\{1,\dots,N\}\) disjunkt in
+\(\{1,\dots,N_0-1\}\sqcup\{N_0,\dots,N\}\), sodass
+\[
+  \sum_{k=1}^{N} Q(k) = \sum_{k=1}^{N_0-1} Q(k) + \sum_{n=N_0}^{N} Q(n).
+\]
+Summation der punktweisen Abschätzung aus Schritt~1 über \(n\in\{N_0,\dots,N\}\) ergibt
+\[
+  \sum_{n=N_0}^{N} Q(n)
+  \;\le\; \sum_{n=N_0}^{N} A(n-1) + \sum_{n=N_0}^{N} A(n-2) + \sum_{n=N_0}^{N} 3.
+\]
+Wir schätzen die drei Summen rechts einzeln ab:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item Die Bijektion \(n\mapsto k:=n-1\) bildet \(\{N_0,\dots,N\}\) auf
+      \(\{N_0-1,\dots,N-1\}\subseteq\{1,\dots,N\}\) ab (da \(N_0-1\ge 2\ge 1\)). Wegen
+      \(A(k)\ge 0\) für alle \(k\in\{1,\dots,N\}\) folgt
+      \(\sum_{n=N_0}^{N} A(n-1) = \sum_{k=N_0-1}^{N-1} A(k) \le \sum_{k=1}^{N} A(k)\).
+\item Die Bijektion \(n\mapsto k:=n-2\) bildet \(\{N_0,\dots,N\}\) auf
+      \(\{N_0-2,\dots,N-2\}\subseteq\{1,\dots,N\}\) ab (da \(N_0-2\ge 1\)). Abermals wegen
+      \(A(k)\ge 0\) folgt
+      \(\sum_{n=N_0}^{N} A(n-2) = \sum_{k=N_0-2}^{N-2} A(k) \le \sum_{k=1}^{N} A(k)\).
+\item Wegen \(N_0\ge 3\ge 1\) beträgt die Anzahl der Summanden \(N-N_0+1\le N\), also
+      \(\sum_{n=N_0}^{N} 3 = 3(N-N_0+1) \le 3N\).
+\end{itemize}
+Zusammengenommen ergibt dies
+\[
+  \sum_{n=N_0}^{N} Q(n) \;\le\; 2\sum_{k=1}^{N} A(k) + 3N.
+\]
+
+\smallskip\noindent
+\textbf{Schritt~3 (Exakte Dual-Alter-Identität und \(\liminf\)-Schranke).}
+Aus der punktweisen Identität \(k = (k-Q(k)) + Q(k) = A(k)+Q(k)\) folgt durch Summation über
+\(k\in\{1,\dots,N\}\) und Einsetzen der obigen Schranken exakt in~\(\Z\):
+\begin{align*}
+  \sum_{k=1}^{N} k
+  &= \sum_{k=1}^{N} A(k) + \sum_{k=1}^{N_0-1} Q(k) + \sum_{n=N_0}^{N} Q(n) \\
+  &\le \sum_{k=1}^{N} A(k) + \sum_{k=1}^{N_0-1} Q(k) + 2\sum_{k=1}^{N} A(k) + 3N
+   = 3\sum_{k=1}^{N} A(k) + \left(\sum_{k=1}^{N_0-1} Q(k) + 3N\right).
+\end{align*}
+Dies beweist die erste Behauptung. Setzen wir \(C_0:=\sum_{k=1}^{N_0-1} Q(k)\) (unabhängig von
+\(N\)) und nutzen die Gaußsche Summenformel \(\sum_{k=1}^{N} k = \half N(N+1)\), so liefert
+Division durch \(3N^2>0\) für alle \(N\ge N_0\):
+\[
+  \frac{1}{N^2}\sum_{k=1}^{N} A(k)
+  \;\ge\; \frac{N(N+1)}{6N^2} - \frac{C_0 + 3N}{3N^2}
+  \;=\; \frac{1}{6} - \frac{5}{6N} - \frac{C_0}{3N^2}.
+\]
+Für \(N\to\infty\) verschwinden beide Restterme, womit unbedingt
+\(\liminf_{N\to\infty} N^{-2}\sum_{k=1}^{N} A(k)\ge \tfrac{1}{6}\) folgt.
+\end{proof}
+
+\medskip\noindent
+\textit{Folgerung für Präfix-Kollisionen (und deren Grenze).}
+Aus der Dual-Alter-Identität \(\sum_{k=1}^N Q(k)=\half N(N+1)-\sum_{k=1}^N A(k)\) und Satz~2 folgt
+unmittelbar
+\[
+  \limsup_{N\to\infty}\frac{1}{N^2}\sum_{k=1}^{N} Q(k)
+  \;=\; \frac{1}{2} - \liminf_{N\to\infty}\frac{1}{N^2}\sum_{k=1}^{N} A(k)
+  \;\le\; \frac{1}{2} - \frac{1}{6} \;=\; \frac{1}{3}.
+\]
+Bezeichne \(M_N:=|Q(\{1,\dots,N\})|\) die Anzahl der paarweise verschiedenen Werte im Präfix
+\(\{1,\dots,N\}\), geordnet als \(v_1<v_2<\dots<v_{M_N}\). Für positive Lösungen (\(Q(k)\ge 1\))
+gilt \(v_j\ge j\) für alle \(1\le j\le M_N\) (und ohne Positivität stets \(v_j\ge j-1\)). Wählt
+man zu jedem Wert \(v_j\) einen Repräsentanten \(k_j\in\{1,\dots,N\}\) mit \(Q(k_j)=v_j\), so folgt
+\[
+  \sum_{k=1}^{N} Q(k) \;\ge\; \sum_{j=1}^{M_N} v_j
+  \;\ge\; \sum_{j=1}^{M_N} j \;=\; \frac{M_N(M_N+1)}{2} \;\ge\; \frac{M_N^2}{2}
+\]
+(bzw.\ \(\ge\half M_N(M_N-1)\) ohne Positivität). Division durch \(N^2\) ergibt
+\(\limsup_{N\to\infty}\half(M_N/N)^2\le\tfrac{1}{3}\), mithin die unbedingte
+Präfix-Kollisionsschranke
+\[
+  \limsup_{N\to\infty}\frac{M_N}{N} \;\le\; \sqrt{\frac{2}{3}},
+  \qquad\text{also}\qquad
+  \liminf_{N\to\infty}\left(1-\frac{M_N}{N}\right) \;\ge\; 1-\sqrt{\frac{2}{3}}\approx 0{,}1835.
+\]
+Überdies liefert die Cauchy--Schwarz-Ungleichung für die Vielfachheiten
+\(c_v:=|\{k\in\{1,\dots,N\}: Q(k)=v\}|\) auf \(I_N:=Q(\{1,\dots,N\})\) (mit
+\(\sum_{v\in I_N} c_v=N\) und \(|I_N|=M_N\)) die Quadratsummenschranke
+\[
+  \sum_{v\in I_N} c_v^2 \;\ge\; \frac{N^2}{M_N},
+  \qquad\text{also}\qquad
+  \liminf_{N\to\infty}\frac{1}{N}\sum_{v\in I_N} c_v^2 \;\ge\; \sqrt{\frac{3}{2}}.
+\]
+Dies beweist jedoch allein noch \emph{keine} global fehlenden Werte (Frage~B), da im Prinzip
+spätere Indizes \(n>N\) zuvor ausgelassene Werte nachträglich treffen könnten.
+
+Dass die Konstante \(\tfrac{1}{6}\) in Satz~2 ohne Zusatzannahmen an das Startpräfix
+unverbesserlich ist, zeigt Golombs 3-periodische Lösung
+\[
+  Q_G(n) := \begin{cases}
+    3, & n\equiv 1 \pmod 3,\\
+    n, & n\equiv 2 \pmod 3,\\
+    n-2, & n\equiv 0 \pmod 3,
+  \end{cases}
+\]
+mit dem Startpräfix \((3,2,1)\), das ab \(n\ge 4\) strikt legal (\(1\le Q_G(n)\le n\)) bleibt:
+
+\begin{satz}[Exakter Scharfheitszeuge \texttt{Golomb3}]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz3\ub golomb3\ub scharfheitszeuge}}\\[0.2em]
+Die Folge \(Q_G\) (\texttt{golomb3}) genügt für alle \(n\ge 4\) exakt der Hofstadter-Rekursion
+\(Q_G(n)=Q_G(n-Q_G(n-1))+Q_G(n-Q_G(n-2))\), und auf jedem Dreierblock \(m\ge 1\) gilt exakt
+\[
+  \sum_{j=1}^{3}\bigl((3m+j)-Q_G(3m+j)\bigr) \;=\; (3m-2)+0+2 \;=\; 3m.
+\]
+Folglich ist \(\sum_{k=1}^{3K}(k-Q_G(k))=\tfrac{3}{2}K(K-1)\), sodass
+\((3K)^{-2}\sum_{k=1}^{3K} A_G(k)\to \tfrac{1}{6}\) exakt angenommen wird.
+\end{satz}
+
+\begin{proof}
+Wir prüfen zunächst Legalität und Hofstadter-Rekursion für alle \(n\ge 4\) durch vollständige
+Fallunterscheidung nach \(n\bmod 3\in\{0,1,2\}\). Dabei notieren wir vorab die Legalität von
+\(Q_G(n)\) selbst für \(n\ge 4\): Ist \(n\equiv 1\pmod 3\), so ist \(1\le Q_G(n)=3<n\); ist
+\(n\equiv 2\pmod 3\), so ist \(1\le Q_G(n)=n\le n\); ist \(n\equiv 0\pmod 3\), so gilt \(n\ge 6\)
+und damit \(1\le 4\le Q_G(n)=n-2<n\). Die Startwerte für \(n=1,2,3\) lauten \(Q_G(1)=3\),
+\(Q_G(2)=2\) und \(Q_G(3)=3-2=1\).
+
+\smallskip\noindent
+\textbf{Teil~1 (Rekursion für alle \(n\ge 4\)).}
+Seien \(a_n:=n-Q_G(n-1)\) und \(b_n:=n-Q_G(n-2)\).
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Fall~1: \(n\equiv 0\pmod 3\).} Wegen \(n\ge 4\) gilt \(n\ge 6\). Es gelten
+      \(n-1\equiv 2\pmod 3\) und \(n-2\equiv 1\pmod 3\), also \(Q_G(n-1)=n-1\) und \(Q_G(n-2)=3\).
+      Die Rückwärtsadressen lauten daher \(a_n=n-(n-1)=1\) und \(b_n=n-3\ge 3\) (beide in
+      \([1,n-1]\)). Wegen \(1\equiv 1\pmod 3\) und \(n-3\equiv 0\pmod 3\) erhält man \(Q_G(1)=3\)
+      sowie \(Q_G(n-3)=(n-3)-2=n-5\), mithin
+      \[
+        Q_G(a_n) + Q_G(b_n) = Q_G(1) + Q_G(n-3) = 3 + (n-5) = n - 2 = Q_G(n).
+      \]
+\item \emph{Fall~2: \(n\equiv 1\pmod 3\).} Hier gelten \(n-1\equiv 0\pmod 3\) und
+      \(n-2\equiv 2\pmod 3\), also \(Q_G(n-1)=(n-1)-2=n-3\) und \(Q_G(n-2)=n-2\). Die
+      Rückwärtsadressen sind \(a_n=n-(n-3)=3\) und \(b_n=n-(n-2)=2\) (beide in \([1,n-1]\)). Mit
+      \(Q_G(3)=1\) und \(Q_G(2)=2\) folgt
+      \[
+        Q_G(a_n) + Q_G(b_n) = Q_G(3) + Q_G(2) = 1 + 2 = 3 = Q_G(n).
+      \]
+\item \emph{Fall~3: \(n\equiv 2\pmod 3\).} Wegen \(n\ge 4\) gilt \(n\ge 5\). Es gelten
+      \(n-1\equiv 1\pmod 3\) und \(n-2\equiv 0\pmod 3\), also \(Q_G(n-1)=3\) und
+      \(Q_G(n-2)=(n-2)-2=n-4\). Damit sind \(a_n=n-3\ge 2\) und \(b_n=n-(n-4)=4\) (beide in
+      \([1,n-1]\)). Wegen \(n-3\equiv 2\pmod 3\) und \(4\equiv 1\pmod 3\) gelten \(Q_G(n-3)=n-3\)
+      und \(Q_G(4)=3\), folglich
+      \[
+        Q_G(a_n) + Q_G(b_n) = Q_G(n-3) + Q_G(4) = (n-3) + 3 = n = Q_G(n).
+      \]
+\end{itemize}
+In allen drei Restklassen ist die Hofstadter-Rekursion exakt erfüllt.
+
+\smallskip\noindent
+\textbf{Teil~2 (Exakte Blocksumme und Grenzwert \(\tfrac{1}{6}\)).}
+Für jedes \(m\ge 0\) (insbesondere für jedes \(m\ge 1\)) gelten \(3m+1\equiv 1\), \(3m+2\equiv 2\)
+und \(3m+3\equiv 0\pmod 3\). Direktes Einsetzen in die Definition von \(Q_G\) liefert für
+\(A_G(k):=k-Q_G(k)\):
+\begin{align*}
+  A_G(3m+1) &= (3m+1) - Q_G(3m+1) = (3m+1) - 3 = 3m - 2,\\
+  A_G(3m+2) &= (3m+2) - Q_G(3m+2) = (3m+2) - (3m+2) = 0,\\
+  A_G(3m+3) &= (3m+3) - Q_G(3m+3) = (3m+3) - (3m+1) = 2.
+\end{align*}
+Die Blocksumme über \(\{3m+1,3m+2,3m+3\}\) beträgt somit exakt \((3m-2)+0+2=3m\) (was auch für
+\(m=0\) gilt: \(A_G(1)+A_G(2)+A_G(3)=(-2)+0+2=0=3\cdot 0\)). Für jedes \(K\ge 1\) zerfällt
+\(\{1,\dots,3K\}\) disjunkt in die \(K\) Dreierblöcke mit \(m=0,1,\dots,K-1\), sodass
+\[
+  \sum_{k=1}^{3K} A_G(k)
+  \;=\; \sum_{m=0}^{K-1}\sum_{j=1}^{3} A_G(3m+j)
+  \;=\; \sum_{m=0}^{K-1} 3m
+  \;=\; 3\cdot\frac{(K-1)K}{2} \;=\; \frac{3}{2}K(K-1).
+\]
+Division durch \((3K)^2=9K^2\) ergibt schließlich
+\[
+  \frac{1}{(3K)^2}\sum_{k=1}^{3K} A_G(k)
+  \;=\; \frac{3K(K-1)}{18K^2}
+  \;=\; \frac{1}{6}\left(1 - \frac{1}{K}\right)
+  \;\xrightarrow[K\to\infty]{}\; \frac{1}{6}.
+\]
+Damit wird die Schranke \(\tfrac{1}{6}\) aus Satz~2 exakt erreicht (der zugehörige Lean-4-Beweis
+kommt konstruktiv ohne \texttt{Classical.choice} aus).
+\end{proof}
+
+\medskip
+Der vierte kombinatorische Baustein betrachtet lokale Dual-Monotonie (\(\Delta Q\le 1\)) und
+gewinnt seinen entscheidenden Beitrag rein aus der Parität aufeinanderfolgender Elternindizes:
+
+\begin{satz}[Paritäts-Kaskade unter \(\Delta Q\le 1\)]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz4\ub paritaets\ub kaskade\ub dual\ub monoton}}\\[0.2em]
+Sei \(Q:\N\to\N\), \(n\ge 3\), \(M\in\Z\) mit \(Q(n-1)<n\), \(Q(n-2)<n-1\) und
+\(Q(n)=Q(a_n)+Q(b_n)\) (\(a_n=n-Q(n-1)\), \(b_n=n-Q(n-2)\)). Gelten die lokalen Sprungschranken
+\(Q(n)\le Q(n-1)+1\) und \(Q(n-1)\le Q(n-2)+1\) sowie die Elternschranken \(Z(a_n)\le M\) und
+\(Z(b_n)\le M\) für \(Z(k):=2Q(k)-k\), so folgt unbedingt
+\[
+  Z(n) \;\le\; M+1
+  \qquad\Bigl(\text{äquivalent } Q(n)-\half n \;\le\; \tfrac{M}{2}+\half\Bigr).
+\]
+\end{satz}
+
+\begin{proof}
+Zur Abkürzung schreiben wir \(a:=a_n=n-Q(n-1)\) und \(b:=b_n=n-Q(n-2)\). Wegen \(n\ge 3\),
+\(Q(n-1)<n\) und \(Q(n-2)<n-1<n\) stimmen die natürlichen Differenzen \(n-1\), \(n-2\), \(a\) und
+\(b\) exakt mit den entsprechenden Differenzen in \(\Z\) überein; insbesondere gilt
+\(a+b=2n-Q(n-1)-Q(n-2)\).
+
+\smallskip\noindent
+\textbf{Schritt~1 (Exakte ganzzahlige Identität).}
+Einsetzen von \(Z(k)=2Q(k)-k\) sowie der Rekursionsgleichung \(Q(n)=Q(a)+Q(b)\) liefert in \(\Z\):
+\begin{align*}
+  2Z(a) + 2Z(b) + 3
+  &= 2\bigl(2Q(a)-a\bigr) + 2\bigl(2Q(b)-b\bigr) + 3 \\
+  &= 4\bigl(Q(a)+Q(b)\bigr) - 2(a+b) + 3 \\
+  &= 4Q(n) - 2\bigl(2n - Q(n-1) - Q(n-2)\bigr) + 3 \\
+  &= \bigl(4Q(n)-2n\bigr) + \bigl(2Q(n-1)-(n-1)\bigr) + \bigl(2Q(n-2)-(n-2)\bigr) \\
+  &= 2Z(n) + Z(n-1) + Z(n-2).
+\end{align*}
+
+\smallskip\noindent
+\textbf{Schritt~2 (Umformung der lokalen Sprungschranken).}
+Für jeden Index \(k\ge 2\) gilt die Differenzidentität
+\(Z(k)-Z(k-1)=2(Q(k)-Q(k-1))-1\). Aus \(Q(n)\le Q(n-1)+1\) folgt daher
+\(Z(n)-Z(n-1)\le 2\cdot 1 - 1 = 1\), also
+\[
+  Z(n-1) \;\ge\; Z(n) - 1.
+\]
+
+\smallskip\noindent
+\textbf{Schritt~3 (Paritätsanalyse nach \(\Delta Q(n-1)\le 1\)).}
+Wegen \(Q(n-1)\le Q(n-2)+1\) in \(\Z\) treten genau zwei disjunkte Fälle auf:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Fall~1: \(Q(n-1)=Q(n-2)+1\).}
+      Dann sind die beiden Elternindizes unmittelbar benachbart:
+      \[
+        b = n - Q(n-2) = n - \bigl(Q(n-1)-1\bigr) = \bigl(n - Q(n-1)\bigr) + 1 = a + 1.
+      \]
+      Daher besitzen \(Z(a)=2Q(a)-a\) und \(Z(b)=2Q(b)-(a+1)\) entgegengesetzte Parität; exakt gilt
+      \[
+        Z(a) + Z(b) = 2\bigl(Q(a) + Q(b) - a\bigr) - 1,
+      \]
+      sodass \(Z(a)+Z(b)\) ungerade ist. Da \(2M\) gerade ist, gilt zwingend \(Z(a)+Z(b)\neq 2M\).
+      Zusammen mit der aus \(Z(a)\le M\) und \(Z(b)\le M\) folgenden Obergrenze \(Z(a)+Z(b)\le 2M\)
+      erzwingt die Ganzzahligkeit die verschärfte Schranke
+      \[
+        Z(a) + Z(b) \;\le\; 2M - 1.
+      \]
+      Zugleich liefert \(Q(n-1)-Q(n-2)=1\) die Gleichheit \(Z(n-1)-Z(n-2)=1\), also
+      \(Z(n-2)=Z(n-1)-1\ge Z(n)-2\). Einsetzen in die Identität aus Schritt~1 ergibt
+      \begin{align*}
+        4Z(n) - 3
+        &= 2Z(n) + \bigl(Z(n)-1\bigr) + \bigl(Z(n)-2\bigr) \\
+        &\le 2Z(n) + Z(n-1) + Z(n-2)
+         = 2\bigl(Z(a)+Z(b)\bigr) + 3
+         \le 2(2M-1) + 3 = 4M + 1,
+      \end{align*}
+      mithin \(4Z(n)\le 4M+4\) und folglich \(Z(n)\le M+1\).
+\item \emph{Fall~2: \(Q(n-1)\le Q(n-2)\).}
+      In diesem Fall gilt \(Z(n-1)-Z(n-2)=2(Q(n-1)-Q(n-2))-1\le -1\), also
+      \(Z(n-2)\ge Z(n-1)+1\ge Z(n)\). Mit der unmittelbaren Schranke \(Z(a)+Z(b)\le 2M\) liefert
+      die Identität aus Schritt~1:
+      \begin{align*}
+        4Z(n) - 1
+        &= 2Z(n) + \bigl(Z(n)-1\bigr) + Z(n) \\
+        &\le 2Z(n) + Z(n-1) + Z(n-2)
+         = 2\bigl(Z(a)+Z(b)\bigr) + 3
+         \le 4M + 3,
+      \end{align*}
+      woraus abermals \(4Z(n)\le 4M+4\), also \(Z(n)\le M+1\), folgt.
+\end{itemize}
+Division der Ungleichung \(2Q(n)-n\le M+1\) durch \(2\) liefert die äquivalente Form
+\(Q(n)-\half n\le \tfrac{M}{2}+\half\).
+\end{proof}
+
+\medskip\noindent
+\textit{Ehrliche Abgrenzung.}
+Satz~4 ist ein scharfes lokales 1-Schritt-Lemma. Eine weitergehende globale Iteration zu einer
+Asymptotik \(Z(n)\le \half\log_2 n + O(1)\) erwies sich bei der kritischen Gegenprüfung wegen
+einer Skalen-Zirkularität (die Schrittweite der Eltern hängt ihrerseits von \(Z\) ab) als nicht
+schließbar und wurde gestrichen.
+
+\section{Resonanzbarrieren, Hermite-Kraft-Schranken und Monodromie (Sätze 5--7)}
+
+Während die Sätze~1--4 konstruktive Einschränkungen an legale Lösungen liefern, errichten die
+Sätze~5--7 scharfe strukturelle No-Go-Barrieren und untersuchen Deformations- sowie
+Exponential-Obergrenzen.
+
+\begin{satz}[\texttt{QuietMod3}-Resonanzbarriere]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz5\ub quiet\ub mod3\ub invarianz\ub und\ub eigenwert\ub zwei}}\\[0.2em]
+Es gelten die beiden folgenden Aussagen:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Exakte Mod-3-Unterraum-Invarianz und Restklassen-Entkopplung:} Erfüllt \(Q:\N\to\N\)
+      an einer Stelle \(n\ge 3\) die Legalitätsbedingungen \(1\le Q(n-1)<n\), \(1\le Q(n-2)<n\),
+      die Teilbarkeitsbedingungen \(3\mid Q(k)\) für alle \(k<n\) (insbesondere \(3\mid Q(n-1)\)
+      und \(3\mid Q(n-2)\)) sowie \(Q(n)=Q(n-Q(n-1))+Q(n-Q(n-2))\), so gelten exakt
+      \[
+        (n-Q(n-1))\bmod 3 = n\bmod 3,\qquad
+        (n-Q(n-2))\bmod 3 = n\bmod 3,\qquad
+        3\mid Q(n).
+      \]
+\item \emph{Exakter Schalen-Eigenwert \(\lambda_{\mathrm{mod3}}=2\):} Seien
+      \(\boldsymbol{\delta}=(\delta_0,\delta_1,\delta_2)^{\mathsf{T}}\in\R^3\) und
+      \(\boldsymbol{e}=(e_0,e_1,e_2)^{\mathsf{T}}\in\R^3\) zwei Vektoren mit
+      \(\delta_0+\delta_1+\delta_2=0\), die das gekoppelte 3-Restklassen-AR(2)-System
+      \[
+        \boldsymbol{M}\boldsymbol{e} = \boldsymbol{\delta},
+        \qquad
+        \boldsymbol{M} := \begin{pmatrix}
+          1 & 1/2 & 1/2 \\
+          1/2 & 1 & 1/2 \\
+          1/2 & 1/2 & 1
+        \end{pmatrix}
+      \]
+      erfüllen (also \(e_r+\half(e_{r-1}+e_{r-2})=\delta_r\) zyklisch modulo~3). Dann gilt exakt
+      \(\boldsymbol{e}=2\boldsymbol{\delta}\), d.\,h.\ \(e_0=2\delta_0\), \(e_1=2\delta_1\),
+      \(e_2=2\delta_2\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen beide Teile nacheinander.
+
+\smallskip\noindent
+\textbf{Teil~1 (Mod-3-Unterraum-Invarianz und Restklassen-Entkopplung).}
+Schreibe \(a_n:=n-Q(n-1)\) und \(b_n:=n-Q(n-2)\). Aus den Legalitätsbedingungen
+\(1\le Q(n-1)<n\) und \(1\le Q(n-2)<n\) folgen unmittelbar \(1\le a_n<n\) und \(1\le b_n<n\). Da
+\(3\mid Q(n-1)\) und \(3\mid Q(n-2)\) gelten, existieren natürliche Zahlen \(q_1,q_2\in\N\) mit
+\(Q(n-1)=3q_1\) und \(Q(n-2)=3q_2\). Schreibe \(n=3q+r\) mit \(q\in\N\) und
+\(r:=n\bmod 3\in\{0,1,2\}\). Wäre \(q_1\ge q+1\), so folgte \(Q(n-1)=3q_1\ge 3q+3>3q+r=n\), im
+Widerspruch zu \(Q(n-1)<n\); daher gilt \(q_1\le q\), und analog \(q_2\le q\). Damit ergeben sich in
+\(\N\) die Darstellungen
+\[
+  a_n = n - Q(n-1) = 3(q-q_1) + r, \qquad b_n = n - Q(n-2) = 3(q-q_2) + r
+\]
+mit \(q-q_1,q-q_2\in\N\) und \(r\in\{0,1,2\}\). Wegen der Eindeutigkeit der Division mit Rest
+modulo~\(3\) folgen exakt
+\[
+  \bigl(n-Q(n-1)\bigr)\bmod 3 = r = n\bmod 3 \qquad\text{und}\qquad
+  \bigl(n-Q(n-2)\bigr)\bmod 3 = r = n\bmod 3.
+\]
+Da ferner \(a_n<n\) und \(b_n<n\) gelten, liefert die Voraussetzung \(3\mid Q(k)\) für alle \(k<n\)
+insbesondere \(3\mid Q(a_n)\) und \(3\mid Q(b_n)\), also \(Q(a_n)=3s_1\) und \(Q(b_n)=3s_2\) für
+geeignete \(s_1,s_2\in\N\). Einsetzen in die Rekursion ergibt
+\[
+  Q(n) = Q(a_n) + Q(b_n) = 3(s_1+s_2),
+\]
+mithin \(3\mid Q(n)\).
+
+\emph{Induktive Fortpflanzung:} Gilt auf einem Startpräfix \(n_0\ge 3\) die Bedingung \(3\mid Q(k)\)
+für alle \(k<n_0\) und bleibt \(Q\) auf einem Intervall \(n_0\le n\le N\) legal mit
+\(1\le Q(n-1),Q(n-2)<n\) und \(Q(n)=Q(a_n)+Q(b_n)\), so liefert starke Induktion über
+\(n\in\{n_0,\dots,N\}\) mittels des soeben bewiesenen Einzelschritts unmittelbar \(3\mid Q(n)\)
+sowie \(a_n\equiv b_n\equiv n\pmod 3\) für alle \(n\in\{n_0,\dots,N\}\). Der Unterraum \(3\mid Q\)
+ist damit exakt invariant, und die drei Restklassen modulo~\(3\) entkoppeln vollständig.
+
+\smallskip\noindent
+\textbf{Teil~2 (Exakter Schalen-Eigenwert \(\lambda_{\mathrm{mod3}}=2\)).}
+In Komponenten ausgeschrieben lautet das System \(\boldsymbol{M}\boldsymbol{e}=\boldsymbol{\delta}\):
+\begin{align*}
+  e_0 + \half(e_2 + e_1) &= \delta_0,\\
+  e_1 + \half(e_0 + e_2) &= \delta_1,\\
+  e_2 + \half(e_1 + e_0) &= \delta_2.
+\end{align*}
+Addiert man alle drei Gleichungen, so erhält man
+\[
+  (e_0+e_1+e_2) + \half\bigl((e_2+e_1)+(e_0+e_2)+(e_1+e_0)\bigr)
+  = 2(e_0+e_1+e_2) = \delta_0+\delta_1+\delta_2 = 0,
+\]
+woraus zwingend \(e_0+e_1+e_2=0\) folgt. Damit gilt für jede Restklasse \(r\in\{0,1,2\}\) (Indizes
+modulo~\(3\)) die Identität \(e_{r-1}+e_{r-2}=-e_r\), und die drei Gleichungen vereinfachen sich
+komponentenweise zu
+\[
+  \delta_0 = e_0 - \half e_0 = \half e_0, \qquad
+  \delta_1 = e_1 - \half e_1 = \half e_1, \qquad
+  \delta_2 = e_2 - \half e_2 = \half e_2.
+\]
+Multiplikation mit~\(2\) liefert exakt \(e_0=2\delta_0\), \(e_1=2\delta_1\) und \(e_2=2\delta_2\),
+also \(\boldsymbol{e}=2\boldsymbol{\delta}\). Bezeichnet \(\boldsymbol{J}\in\R^{3\times 3}\) die
+Einsmatrix (alle Einträge gleich~\(1\)) und \(\boldsymbol{I}\in\R^{3\times 3}\) die Einheitsmatrix,
+so gilt \(\boldsymbol{M}=\half(\boldsymbol{I}+\boldsymbol{J})\); auf dem zweidimensionalen
+Nullsummen-Eigenraum \(E_0:=\{\boldsymbol{v}\in\R^3 : v_0+v_1+v_2=0\}\) erfüllt jeder Vektor
+\(\boldsymbol{J}\boldsymbol{v}=\bzero\), also \(\boldsymbol{M}\boldsymbol{v}=\half\boldsymbol{v}\)
+und damit \(\boldsymbol{M}^{-1}\boldsymbol{v}=2\boldsymbol{v}\), was exakt den
+Schalen-Eigenwert \(\lambda_{\mathrm{mod3}}=2\) belegt.
+\end{proof}
+
+\medskip\noindent
+\textit{Strukturelle Bedeutung.}
+Satz~5 verschärft die ältere Mod-3-Beobachtung aus Modul~56\footnote{Zur älteren
+Mod-3-Analyse in Modul~56 siehe die Gesamtdarstellung~\cite{zenodo26de}.} zu einer vollständigen
+No-Go-Barriere: Im invarianten Unterraum \(3\mid Q\) entkoppeln die drei Restklassen modulo~3
+vollständig, und jede nullsummige relative Schalenstörung \(\boldsymbol{\delta}\) verdoppelt sich
+von Generation zu Generation (\(\lambda_{\mathrm{mod3}}=2\)). Startet man mit beliebig kleiner
+Amplitude \(\varepsilon>0\), so verbleibt die Trajektorie \texttt{QuietMod3} über
+\(\Theta(\log_2(1/\varepsilon))\) volle dyadische Schalen tief im Goldenen-Schnitt-Korridor
+\((\varphi^{-2},\varphi^{-1})\) ohne ein einziges DAG-Dreieck und mit nilpotenter
+Schalen-Übergangsmatrix \(\boldsymbol{C}_{g\to g}^2=\bzero\), bricht aber wegen des Eigenwerts~2
+unausweichlich aus und stirbt (Abschnitt~5.1). Jeder gültige Existenzbeweis für Erdős~\#422 muss
+daher zwingend eine Mod-3-Mischungseigenschaft ausnutzen, die den Unterraum \(3\mid Q\) verlässt.
+
+\medskip
+Der sechste Satz liefert eine universelle Exponential-Obergrenze für die gewichtete Pfadtiefe im
+Hofstadter-DAG, die das klassische Tiefen-Wachstumsmaß~\(\tau_Q\) eliminiert, zugleich aber eine
+exakte Blow-up-Grenze offenlegt. Für \(\mu<\bar{d}\) und \(v\ge 0\) mit \(\delta:=\bar{d}-\mu>0\)
+definieren wir die \emph{Hermite-Kraft-Funktion}
+\[
+  \HK(\mu,v,\bar{d}) := \frac{\delta^2}{\delta^2+v}\,2^{\mu - v/\delta}
+  \;+\; \frac{v}{\delta^2+v}\,2^{\bar{d}}.
+\]
+
+\begin{satz}[Hermite-Kraft-Ungleichung \& Blow-up-Barriere]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz6\ub hermite\ub kraft\ub ungleichung\ub und\ub blowup\ub barriere}}\\[0.2em]
+Es gelten:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.08ex,topsep=0.25ex]
+\item Für jede endliche Indexmenge \(S\), jede diskrete Wahrscheinlichkeitsverteilung mit
+      Gewichtsvektor \(\boldsymbol{w}=(w_i)_{i\in S}\) (\(w_i\ge 0\), \(\sum_{i\in S} w_i=1\))
+      und Stützstellenvektor \(\boldsymbol{x}=(x_i)_{i\in S}\) mit Träger \(x_i\le\bar{d}\),
+      Mittelwert \(\mu=\sum_{i\in S} w_i x_i < \bar{d}\) und Varianz
+      \(v=\sum_{i\in S} w_i (x_i-\mu)^2\) gilt unbedingt
+      \[
+        \sum_{i\in S} w_i \, 2^{x_i} \;\le\; \HK(\mu,v,\bar{d}).
+      \]
+\item \emph{Blow-up-Barriere:} Bei entarteter Varianz \(v=0\) und jedem \(d<\bar{d}\) gilt
+      exakt \(\HK(d,0,\bar{d})=2^d\).
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen zunächst das elementare 1-Variablen-Hermite-Lemma und leiten daraus die Teile~1 und~2
+vollständig her.
+
+\smallskip\noindent
+\textbf{Hilfslemma (Hermite-Quadratur-Schranke, \texttt{exp\ub le\ub hermite\ub quad}).}
+Für jedes reelle \(a>0\) und jedes \(s\le a\) gilt
+\[
+  e^s \;\le\; 1 + s + \frac{e^a - 1 - a}{a^2}\,s^2.
+\]
+\emph{Beweis des Hilfslemmas.} Setze \(K:=(e^a-1-a)/a^2\) und definiere auf \(\R\) die zweimal
+stetig differenzierbare Funktion
+\[
+  \psi(t) := 1 + t + K t^2 - e^t, \qquad
+  \psi'(t) = 1 + 2Kt - e^t, \qquad
+  \psi''(t) = 2K - e^t.
+\]
+Direktes Einsetzen liefert die drei Rand- und Berührbedingungen
+\[
+  \psi(0) = 1 - e^0 = 0, \qquad
+  \psi'(0) = 1 - e^0 = 0, \qquad
+  \psi(a) = 1 + a + \frac{e^a-1-a}{a^2}\,a^2 - e^a = 0.
+\]
+Da \(\psi\) auf \([0,a]\) stetig und auf \((0,a)\) differenzierbar ist mit \(\psi(0)=\psi(a)=0\),
+existiert nach dem Satz von Rolle ein \(s_1\in(0,a)\) mit \(\psi'(s_1)=0\). Eine zweite Anwendung
+des Satzes von Rolle auf \(\psi'\) auf dem Intervall \([0,s_1]\) (wegen \(\psi'(0)=\psi'(s_1)=0\))
+ergibt ein \(s_2\in(0,s_1)\) mit \(\psi''(s_2)=0\), also \(2K=e^{s_2}\). Aus der strengen
+Monotonie von \(t\mapsto e^t\) auf \(\R\) folgt
+\[
+  \psi''(t) = e^{s_2} - e^t > 0 \quad (t<s_2), \qquad
+  \psi''(t) = e^{s_2} - e^t < 0 \quad (t>s_2).
+\]
+Daher ist \(\psi'\) auf \((-\infty,s_2]\) streng monoton wachsend und auf \([s_2,\infty)\) streng
+monoton fallend. Wir prüfen nun \(\psi(s)\ge 0\) auf den drei Teilbereichen von \((-\infty,a]\):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Bereich \(s\le 0\):} Für jedes \(t<0<s_2\) gilt \(\psi'(t)<\psi'(0)=0\). Folglich ist
+      \(\psi\) auf \((-\infty,0]\) monoton fallend, sodass \(\psi(s)\ge \psi(0)=0\).
+\item \emph{Bereich \(0<s\le s_1\):} Für \(t\in(0,s_2]\) gilt \(\psi'(t)>\psi'(0)=0\) (strenges
+      Wachstum von \(\psi'\) auf \((-\infty,s_2]\)); für \(t\in(s_2,s_1)\) gilt
+      \(\psi'(t)>\psi'(s_1)=0\) (strenges Fallen von \(\psi'\) auf \([s_2,\infty)\)). Mithin
+      gilt \(\psi'(t)\ge 0\) auf \((0,s_1)\), sodass \(\psi\) auf \([0,s_1]\) monoton wächst und
+      \(\psi(s)\ge\psi(0)=0\) erfüllt.
+\item \emph{Bereich \(s_1<s\le a\):} Für \(t\in(s_1,a)\) gilt \(s_2<s_1<t\), also
+      \(\psi'(t)<\psi'(s_1)=0\). Daher ist \(\psi\) auf \([s_1,a]\) monoton fallend und genügt
+      \(\psi(s)\ge\psi(a)=0\).
+\end{itemize}
+In allen drei Bereichen gilt \(\psi(s)\ge 0\), was äquivalent zu \(e^s\le 1+s+Ks^2\) ist.
+
+\smallskip\noindent
+\textbf{Teil~1 (Beweis der Hermite-Kraft-Ungleichung).}
+Wegen \(w_i\ge 0\) und \((x_i-\mu)^2\ge 0\) gilt \(v=\sum_{i\in S} w_i(x_i-\mu)^2\ge 0\). Mit
+\(\delta:=\bar{d}-\mu>0\) ist daher \(\delta^2+v\ge \delta^2>0\). Wir definieren
+\[
+  x_0 := \mu - \frac{v}{\delta}, \qquad
+  L := \bar{d} - x_0 = (\bar{d}-\mu) + \frac{v}{\delta} = \delta + \frac{v}{\delta}
+    = \frac{\delta^2+v}{\delta} > 0,
+\]
+sowie \(c:=\ln 2>0\) und \(a:=cL>0\), und verwenden \(2^y = e^{cy}\) für alle \(y\in\R\).
+
+Für jedes \(i\in S\) impliziert die Trägerbedingung \(x_i\le\bar{d}\) sofort
+\(x_i-x_0\le \bar{d}-x_0=L\), mithin \(s_i:=c(x_i-x_0)\le cL=a\). Anwendung des Hilfslemmas auf
+\(s_i\le a\) und Multiplikation mit \(2^{x_0}>0\) liefert mithilfe von
+\(2^{x_i}=e^{cx_i}=e^{cx_0}e^{c(x_i-x_0)}=2^{x_0}e^{s_i}\) die punktweise Schranke
+\[
+  2^{x_i} \;\le\; 2^{x_0}\left(1 + c(x_i-x_0)
+    + \frac{e^a-1-a}{a^2}\,c^2(x_i-x_0)^2\right).
+\]
+Als Nächstes berechnen wir die verschobenen Momente bezüglich \(x_0\) exakt. Wegen
+\(\sum_{i\in S} w_i=1\) und \(\sum_{i\in S} w_i x_i=\mu\) gelten
+\begin{align*}
+  \sum_{i\in S} w_i(x_i-x_0) &= \sum_{i\in S} w_i x_i - x_0\sum_{i\in S} w_i = \mu - x_0 = \frac{v}{\delta},\\
+  \sum_{i\in S} w_i(x_i-\mu) &= \sum_{i\in S} w_i x_i - \mu\sum_{i\in S} w_i = \mu - \mu = 0.
+\end{align*}
+Aus der binomischen Zerlegung
+\((x_i-x_0)^2=\bigl((x_i-\mu)+(\mu-x_0)\bigr)^2=(x_i-\mu)^2+2(\mu-x_0)(x_i-\mu)+(\mu-x_0)^2\)
+erhalten wir für das zweite verschobene Moment:
+\begin{align*}
+  \sum_{i\in S} w_i(x_i-x_0)^2
+  &= \sum_{i\in S} w_i(x_i-\mu)^2 + 2(\mu-x_0)\sum_{i\in S} w_i(x_i-\mu)
+     + (\mu-x_0)^2\sum_{i\in S} w_i \\
+  &= v + 0 + \left(\frac{v}{\delta}\right)^2
+   = \frac{v}{\delta}\left(\delta + \frac{v}{\delta}\right)
+   = \frac{v}{\delta}\cdot\frac{\delta^2+v}{\delta}
+   = \frac{v}{\delta}\,L.
+\end{align*}
+Multipliziert man nun die punktweise Ungleichung mit \(w_i\ge 0\), summiert über \(i\in S\) und
+setzt \(\sum_{i\in S} w_i=1\) sowie die beiden Momentenidentitäten ein, so ergibt sich mit \(a=cL\):
+\begin{align*}
+  \sum_{i\in S} w_i\,2^{x_i}
+  &\le 2^{x_0}\left(1 + c\sum_{i\in S} w_i(x_i-x_0)
+       + \frac{e^a-1-a}{a^2}\,c^2\sum_{i\in S} w_i(x_i-x_0)^2\right) \\
+  &= 2^{x_0}\left(1 + c\,\frac{v}{\delta} + \frac{e^a-1-a}{c^2 L^2}\,c^2\,\frac{v}{\delta}L\right) \\
+  &= 2^{x_0}\left(1 + \frac{cv}{\delta} + \frac{v}{\delta L}\bigl(e^a - 1 - cL\bigr)\right).
+\end{align*}
+Hier heben sich \(+\frac{cv}{\delta}\) und \(-\frac{v}{\delta L}\cdot cL=-\frac{cv}{\delta}\)
+exakt auf. Wegen \(\delta L=\delta^2+v\) gilt zudem \(1-\frac{v}{\delta L}=\frac{\delta^2}{\delta^2+v}\),
+und wegen \(x_0+L=\bar{d}\) gilt \(2^{x_0}e^a=e^{c x_0+cL}=e^{c\bar{d}}=2^{\bar{d}}\). Daher
+vereinfacht sich die rechte Seite exakt zu
+\[
+  \sum_{i\in S} w_i\,2^{x_i}
+  \;\le\; 2^{x_0}\left(\frac{\delta^2}{\delta^2+v} + \frac{v}{\delta^2+v}\,e^a\right)
+  \;=\; \frac{\delta^2}{\delta^2+v}\,2^{\mu-v/\delta} + \frac{v}{\delta^2+v}\,2^{\bar{d}}
+  \;=\; \HK(\mu,v,\bar{d}).
+\]
+
+\smallskip\noindent
+\textbf{Teil~2 (Blow-up-Barriere bei \(v=0\)).}
+Für \(v=0\) und jedes \(d<\bar{d}\) ist \(\delta:=\bar{d}-d>0\), also \(\delta^2\neq 0\).
+Unmittelbares Einsetzen in die Definition von \(\HK\) liefert
+\[
+  \HK(d,0,\bar{d})
+  = \frac{\delta^2}{\delta^2+0}\,2^{d-0/\delta} + \frac{0}{\delta^2+0}\,2^{\bar{d}}
+  = 1\cdot 2^d + 0 = 2^d. \qedhere
+\]
+\end{proof}
+
+\medskip\noindent
+Wendet man Satz~6 auf die normierte Rückwärtspfad-Tiefenverteilung zur Wurzel~\(n\) des
+Hofstadter-DAG an — mit rekursivem Mittelwert \(\mu_n=1+\half(\mu_{a_n}+\mu_{b_n})\), Varianz
+\(v_n=\half(v_{a_n}+v_{b_n})+\tfrac{1}{4}(\mu_{a_n}-\mu_{b_n})^2\) und Maximaltiefe
+\(\bar{d}_n=1+\max(\bar{d}_{a_n},\bar{d}_{b_n})\) —, so erhält man das beidseitige
+\emph{Hermite-Kraft-Sandwich} \(2^{\mu_n}\le Q(n)\le \HK(\mu_n,v_n,\bar{d}_n)\) (die untere
+Schranke ist Jensens Ungleichung für die konvexe Funktion \(x\mapsto 2^x\)). Teil~2 legt jedoch
+zugleich eine scharfe strukturelle Barriere frei: Betrachtet man den entarteten Verdopplungs-DAG
+\(a(n)=b(n)=n-1\) (\(n\ge 3\)) mit Blatt \(Q_{\mathrm{bu}}(2)=1\), so folgt induktiv der exakte
+Blow-up-Zeuge
+\[
+  Q_{\mathrm{bu}}(n) = Q_{\mathrm{bu}}(n-1) + Q_{\mathrm{bu}}(n-1) = 2^{n-2}
+  \qquad (n\ge 2).
+\]
+Jeder der \(2^{n-2}\) Rückwärtspfade von \(n\) zum Blatt~\(2\) besitzt dieselbe Länge \(d_n=n-2\);
+die Pfadtiefenverteilung ist die Punktmasse bei \(n-2\) mit Mittelwert \(\mu_n=n-2\)
+(\(\mu_2=0\), \(\mu_n=1+\half(\mu_{n-1}+\mu_{n-1})=n-2\)) und Varianz \(v_n=0\)
+(\(v_2=0\), \(v_n=\half(v_{n-1}+v_{n-1})+\tfrac{1}{4}(\mu_{n-1}-\mu_{n-1})^2=0\)). Für jede
+strikte Obergrenze \(\bar{d}>n-2\) kollabiert das Hermite-Kraft-Sandwich nach Teil~2 zur exakten
+Identität
+\[
+  2^{\mu_n} = 2^{n-2} = Q_{\mathrm{bu}}(n) = \HK(n-2,0,\bar{d}),
+\]
+obwohl die Legalitätsschranke \(Q_{\mathrm{bu}}(n)<n+1\) bereits bei \(n=5\)
+(\(Q_{\mathrm{bu}}(5)=8>5\)) verletzt wird. Gegenüber varianzfreien Blow-ups wie auch gegenüber
+ruhigen \texttt{QuietMod3}-Präfixen ist \(\HK\) allein daher blind und bedarf einer separaten
+Kontrolle von~\(\mu_n\).
+
+\medskip
+Als glättungsfreie ganzzahlige Deformationsbrücke zwischen Hofstadters \(Q\)-Folge (\(\alpha=0\))
+und Conollys Folge (\(\alpha=1\)) wurde die Kreisbündel-Familie \(F_\alpha(k,\theta)\) für
+\(\alpha\in(0,1)\) und \(\theta\in[0,1)\) mit Startpräfix \texttt{Golomb3\ub raw} \((3,2,1)\)
+untersucht:
+\begin{gather*}
+  F_\alpha(1,\theta)=3,\qquad F_\alpha(2,\theta)=2,\qquad F_\alpha(3,\theta)=1,\\
+  F_\alpha(k,\theta) = F_\alpha\bigl(k-F_\alpha(k-1,\theta),\,\theta\bigr)
+  + F_\alpha\bigl(k-\lfloor\theta+\alpha\rfloor-F_\alpha(k-2,\theta),\,\{\theta+\alpha\}\bigr).
+\end{gather*}
+
+\begin{satz}[Monodromie-Instabilität von \texttt{Golomb3\ub raw}]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz7\ub golomb\ub monodromie\ub tod\ub bei\ub sechs}}\\[0.2em]
+Für \emph{jedes} reelle \(\alpha\in(0,1)\) existiert eine Phase \(\theta\in[0,1)\) derart, dass
+exakt
+\[
+  F_\alpha(4,\theta) = 3 \qquad\text{und}\qquad F_\alpha(5,\theta) = 6
+\]
+gelten (mit \(F_\alpha(4,\{\theta+\alpha\})=4\)). Im nächsten Schritt \(k=6\) bricht folglich die
+linke Adresse \(6-F_\alpha(5,\theta)=0\) ab.
+\end{satz}
+
+\begin{proof}
+Sei \(\alpha\in(0,1)\) beliebig vorgegeben. Wir konstruieren eine explizite Phase \(\theta\in[0,1)\)
+und werten anschließend alle Schritte \(k=1,\dots,6\) exakt aus.
+
+\smallskip\noindent
+\textbf{Schritt~1 (Konstruktion der Phase \(\theta\) und Bestimmung der Ganzzahlanteile).}
+Definiere
+\[
+  \ell := \max(0,\; 1-2\alpha) \qquad\text{und}\qquad \theta := \frac{\ell + (1-\alpha)}{2}.
+\]
+Aus \(\alpha<1\) folgt \(0<1-\alpha\), und aus \(\alpha>0\) folgt \(1-2\alpha<1-\alpha\); mithin
+gilt \(\ell<1-\alpha\). Da zudem \(\ell\ge 0\) gilt, liegt der Mittelpunkt \(\theta\) strikt im
+Intervall \((\ell,1-\alpha)\), erfüllt also
+\[
+  0 \;\le\; \ell \;<\; \theta \;<\; 1-\alpha \;<\; 1.
+\]
+Insbesondere gilt \(\theta\in[0,1)\). Wegen \(\theta\ge 0\) und \(\alpha>0\) folgt
+\(0<\theta+\alpha<1\), sodass
+\[
+  \lfloor\theta+\alpha\rfloor = 0 \qquad\text{und}\qquad
+  \theta' := \{\theta+\alpha\} = \theta+\alpha \in (0,1).
+\]
+Andererseits erzwingt \(\theta>\ell\ge 1-2\alpha\) die Ungleichung
+\(\theta'+\alpha = \theta+2\alpha > 1\), während \(\theta'<1\) und \(\alpha<1\) die obere Schranke
+\(\theta'+\alpha < 2\) liefern. Folglich gilt \(1<\theta'+\alpha<2\) und damit
+\[
+  \lfloor\theta'+\alpha\rfloor = 1 \qquad\text{und}\qquad
+  \{\theta'+\alpha\} = \theta'+\alpha-1 \in (0,1).
+\]
+
+\smallskip\noindent
+\textbf{Schritt~2 (Explizite Auswertung für \(k=1,\dots,6\)).}
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Schritte \(k=1,2,3\):} Nach Definition des Startpräfixes \texttt{Golomb3\ub raw} gilt
+      phasenunabhängig für jedes \(\varphi\in[0,1)\) (insbesondere für \(\varphi\in\{\theta,\theta',\{\theta'+\alpha\}\}\)):
+      \[
+        F_\alpha(1,\varphi)=3, \qquad F_\alpha(2,\varphi)=2, \qquad F_\alpha(3,\varphi)=1.
+      \]
+\item \emph{Schritt \(k=4\) an der Phase \(\theta\):} Mit \(\lfloor\theta+\alpha\rfloor=0\) und
+      \(\{\theta+\alpha\}=\theta'\) liefert die Rekursion
+      \begin{align*}
+        F_\alpha(4,\theta)
+        &= F_\alpha\bigl(4 - F_\alpha(3,\theta),\,\theta\bigr)
+           + F_\alpha\bigl(4 - \lfloor\theta+\alpha\rfloor - F_\alpha(2,\theta),\,\{\theta+\alpha\}\bigr) \\
+        &= F_\alpha(4-1,\,\theta) + F_\alpha(4-0-2,\,\theta')
+         = F_\alpha(3,\theta) + F_\alpha(2,\theta') = 1 + 2 = 3.
+      \end{align*}
+\item \emph{Schritt \(k=4\) an der verschobenen Phase \(\theta'=\{\theta+\alpha\}\):} Mit
+      \(\lfloor\theta'+\alpha\rfloor=1\) liefert die Rekursion
+      \begin{align*}
+        F_\alpha(4,\theta')
+        &= F_\alpha\bigl(4 - F_\alpha(3,\theta'),\,\theta'\bigr)
+           + F_\alpha\bigl(4 - \lfloor\theta'+\alpha\rfloor - F_\alpha(2,\theta'),\,\{\theta'+\alpha\}\bigr) \\
+        &= F_\alpha(4-1,\,\theta') + F_\alpha(4-1-2,\,\{\theta'+\alpha\})
+         = F_\alpha(3,\theta') + F_\alpha(1,\{\theta'+\alpha\}) = 1 + 3 = 4.
+      \end{align*}
+\item \emph{Schritt \(k=5\) an der Phase \(\theta\):} Mit \(F_\alpha(4,\theta)=3\),
+      \(F_\alpha(3,\theta)=1\), \(\lfloor\theta+\alpha\rfloor=0\) und \(\{\theta+\alpha\}=\theta'\)
+      folgt
+      \begin{align*}
+        F_\alpha(5,\theta)
+        &= F_\alpha\bigl(5 - F_\alpha(4,\theta),\,\theta\bigr)
+           + F_\alpha\bigl(5 - \lfloor\theta+\alpha\rfloor - F_\alpha(3,\theta),\,\{\theta+\alpha\}\bigr) \\
+        &= F_\alpha(5-3,\,\theta) + F_\alpha(5-0-1,\,\theta')
+         = F_\alpha(2,\theta) + F_\alpha(4,\theta') = 2 + 4 = 6.
+      \end{align*}
+\item \emph{Schritt \(k=6\) (Abbruch):} Die linke Rückwärtsadresse bei \(k=6\) an der Phase
+      \(\theta\) lautet
+      \[
+        6 - F_\alpha(5,\theta) = 6 - 6 = 0 < 1,
+      \]
+      verletzt also die Legalitätsbedingung \(1\le a_6<6\), sodass die Trajektorie zwingend bei
+      \(k=6\) stirbt. \qedhere
+\end{itemize}
+\end{proof}
+
+\medskip\noindent
+Obwohl Satz~7 die 3-periodische Golomb-Lösung für jeden positiven Winkel \(\alpha\in(0,1)\) sofort
+bei \(k=6\) eliminiert, erweist sich \(F_\alpha\) in Abschnitt~5.1 als \emph{unstetige}
+Homotopie: Bei \(\alpha=\half\) überleben sieben von acht tödlichen \(Q\)-Gegnern weit über ihren
+eigentlichen Todesindex hinaus.
+
+\section{Der Operator-Turm \texorpdfstring{\(Q^{(m)}=\opK^m(C)\)}{Q\^(m)=K\^m(C)} und DAG-Dualität (Sätze 8--9)}
+
+Der aussichtsreichste konstruktive Fortschritt dieser Arbeit ist die Zerlegung von Erdős~\#422
+entlang der Rechts-Tiefe des DAG durch einen \emph{Ein-Delay-Operator}~\(\opK\). Ausgehend von der
+wohlverstandenen, global definierten und monotonen Conolly-Folge
+\[
+  C(1)=1,\qquad C(2)=1,\qquad
+  C(n)=C\bigl(n-C(n-1)\bigr)+C\bigl(n-1-C(n-2)\bigr)\qquad (n\ge 3)
+\]
+definieren wir den \emph{Operator-Turm} \((Q^{(m)})_{m\ge 0}\) durch \(Q^{(0)}:=C\) und
+\[
+  Q^{(m+1)}(1)=Q^{(m+1)}(2)=1,\qquad
+  Q^{(m+1)}(n):=Q^{(m+1)}\!\bigl(n-Q^{(m+1)}(n-1)\bigr)
+  + Q^{(m)}\!\bigl(n-Q^{(m+1)}(n-2)\bigr)
+\]
+für \(n\ge 3\), kurz \(Q^{(m+1)}=\opK(Q^{(m)})=\opK^{m+1}(C)\). Jede Erhöhung der Stufe \(m\)
+vergrößert die exakte Übereinstimmung mit der klassischen Hofstadter-Folge mindestens exponentiell:
+\(Q^{(m)}(n)=Q(n)\) für alle \(n\le 3\cdot 2^{m-1}\).
+
+Bereits die erste Stufe \(Q^{(1)}=\opK(C)\) zeigt zwei außergewöhnliche Eigenschaften:
+Erstens reduziert sich die Abweichung \(e(n):=Q^{(1)}(n)-\half n\) wegen der bekannten
+Conolly-Zerlegung \(C(b)=\half b + \delta_C(b)\) (\(0\le\delta_C(b)\le g/2\) auf Schale~\(g\)) auf
+\[
+  e(n)+\half e(n-1)+\half e(n-2) \;=\; e(a_n)+\tfrac{3}{4}+\delta_C(b_n)
+\]
+mit nur \emph{einer} selbstreferentiellen Kante; der zugehörige AR(2)-Energie-Eigenwert fällt von
+\(2+\sqrt{2}\approx 3{,}414\) auf exakt \(\tfrac{3}{2}\ll 4\), sodass bereits das zweite Moment
+(\(L^2\) statt \(L^{10}\) bei~\(Q\)) prinzipiell für punktweise Legalität ausreicht
+(\(2^g(\tfrac{3}{2})^g=3^g\ll 4^g\)). Zweitens erzwingt \(Q^{(1)}\) einen rein
+\emph{deterministischen, nicht-statistischen} Fehlwert-Mechanismus an den Dyadengrenzen
+\(m_g:=3\cdot 2^{g-1}\), dessen Induktionskern und globales Auslassungskriterium Satz~8 ohne
+\texttt{Classical.choice} formalisiert:
+
+\begin{satz}[Soliton-Schock-Induktion für \(Q^{(1)}\) \& Blockwand-Fehlwert-Kriterium]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz8\ub q1\ub soliton\ub schock\ub und\ub blockwand\ub fehlwerte}}\\[0.2em]
+Es gelten die beiden folgenden Aussagen:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Exakte Soliton-Schock-Fortpflanzung:} Sei \(g\ge 4\), \(m:=3\cdot 2^{g-1}\),
+      \(m_h:=3\cdot 2^{g-2}\) und \(m_q:=3\cdot 2^{g-3}\). Erfüllen \(Q_1,C:\N\to\N\) an den
+      Stellen \(m\) und \(m+1\) die Stufe-1-Rekursion
+      \(Q_1(n)=Q_1(n-Q_1(n-1))+C(n-Q_1(n-2))\) zusammen mit den sechs Ankerbedingungen
+      \begin{gather*}
+        Q_1(m-1)=Q_1(m-2)=m_h,\qquad Q_1(m_h)=m_q+(g-2),\qquad Q_1(m_h-(g-2))=m_q,\\
+        C(m_h)=m_q+1,\qquad C(m_h+1)=m_q+2,
+      \end{gather*}
+      so springt \(Q_1\) bei \(m\) exakt auf den Schockwert und landet bei \(m+1\) zwei Einheiten
+      oberhalb des Plateaus:
+      \[
+        Q_1(m) = m_h+(g-1) \qquad\text{und}\qquad Q_1(m+1) = m_h+2.
+      \]
+\item \emph{Unbedingtes Blockwand-Fehlwert-Kriterium (0~Momente, 0~Stochastik):} Besitzt eine
+      Folge \(f:\N\to\N\) zu Folgen \(V,m:\N\to\N\) die globale Trennung
+      \[
+        \forall g,\;\forall n<m(g):\; f(n)\le V(g), \qquad
+        \forall g,\;\forall n\ge m(g):\; f(n)\ge V(g)+2
+      \]
+      mit unbeschränkter Schwellenfolge (\(\forall B\in\N,\;\exists g:\; V(g)+1>B\)), so wird
+      jeder Wert \(V(g)+1\) dauerhaft ausgelassen; insbesondere existiert zu jedem \(B\in\N\) ein
+      \(v>B\) mit \(v\notin\im(f)\), sodass \(\N\setminus\im(f)\) unendlich ist.
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen beide Teile vollständig ohne nichtkonstruktive Hilfsmittel.
+
+\smallskip\noindent
+\textbf{Teil~1 (Exakte Soliton-Schock-Fortpflanzung an \(m=3\cdot 2^{g-1}\) und \(m+1\)).}
+Wegen \(g\ge 4\) gelten \(g-1=(g-2)+1\) und \(g-2=(g-3)+1\) mit \(g-3\ge 1\), woraus
+\(2^{g-1}=2\cdot 2^{g-2}\) und \(2^{g-2}=2\cdot 2^{g-3}\) folgen. Damit bestehen zwischen
+\(m=3\cdot 2^{g-1}\), \(m_h=3\cdot 2^{g-2}\) und \(m_q=3\cdot 2^{g-3}\) die exakten
+Verdopplungsbeziehungen
+\[
+  m = 2m_h \qquad\text{und}\qquad m_h = 2m_q.
+\]
+Ferner zeigen wir durch Induktion über \(k\in\N\), dass stets \(k<2^k\) gilt: Für \(k=0\) ist
+\(0<1=2^0\); aus \(k<2^k\) folgt \(k+1\le 2^k<2\cdot 2^k=2^{k+1}\). Angewandt auf \(k=g-2\ge 2\)
+ergibt dies
+\[
+  g - 2 \;<\; 2^{g-2} \;<\; 3\cdot 2^{g-2} = m_h,
+\]
+sodass insbesondere \(m_h-(g-2)\ge 1\) und \(m_h+(g-1)\le 2m_h = m < m+1\) gelten; sämtliche
+folgenden Subtraktionen bleiben damit strikt positiv in~\(\N\).
+
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Berechnung von \(Q_1(m)\):} Aus den beiden Plateau-Enden \(Q_1(m-1)=Q_1(m-2)=m_h\) und
+      \(m=2m_h\) folgen beide Rückwärtsadressen zu
+      \[
+        m - Q_1(m-1) = 2m_h - m_h = m_h, \qquad m - Q_1(m-2) = 2m_h - m_h = m_h.
+      \]
+      Einsetzen in die Stufe-1-Rekursion bei \(n=m\) zusammen mit \(Q_1(m_h)=m_q+(g-2)\),
+      \(C(m_h)=m_q+1\) und \(2m_q=m_h\) liefert exakt
+      \[
+        Q_1(m) = Q_1(m_h) + C(m_h) = \bigl(m_q + (g-2)\bigr) + (m_q + 1)
+               = 2m_q + (g-1) = m_h + (g-1).
+      \]
+\item \emph{Berechnung von \(Q_1(m+1)\):} Mit dem soeben bewiesenen Schockwert
+      \(Q_1(m)=m_h+(g-1)\), der Ankerbedingung \(Q_1(m-1)=m_h\) und \(m=2m_h\) lauten die
+      Rückwärtsadressen bei \(n=m+1\):
+      \begin{align*}
+        (m+1) - Q_1(m) &= (2m_h+1) - \bigl(m_h+(g-1)\bigr) = m_h - (g-2) \ge 1,\\
+        (m+1) - Q_1(m-1) &= (2m_h+1) - m_h = m_h + 1.
+      \end{align*}
+      Einsetzen in die Stufe-1-Rekursion bei \(n=m+1\) unter Verwendung von
+      \(Q_1(m_h-(g-2))=m_q\), \(C(m_h+1)=m_q+2\) und \(2m_q=m_h\) ergibt exakt
+      \[
+        Q_1(m+1) = Q_1\bigl(m_h-(g-2)\bigr) + C(m_h+1) = m_q + (m_q + 2)
+                 = 2m_q + 2 = m_h + 2.
+      \]
+\end{itemize}
+
+\smallskip\noindent
+\textbf{Teil~2 (Unbedingtes Blockwand-Fehlwert-Kriterium).}
+Sei \(g\in\N\) beliebig und betrachte den Wert \(v_g:=V(g)+1\). Für jeden Index \(n\in\N\) gilt
+entweder \(n<m(g)\) oder \(n\ge m(g)\):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item Ist \(n<m(g)\), so erzwingt die erste Trennungsbedingung \(f(n)\le V(g)<V(g)+1=v_g\), also
+      \(f(n)\neq v_g\).
+\item Ist \(n\ge m(g)\), so erzwingt die zweite Trennungsbedingung \(f(n)\ge V(g)+2>V(g)+1=v_g\),
+      also abermals \(f(n)\neq v_g\).
+\end{itemize}
+Folglich gilt \(f(n)\neq V(g)+1\) für alle \(n\in\N\), d.\,h.\ jeder Wert \(V(g)+1\) liegt in
+\(\N\setminus\im(f)\). Zu jeder vorgegebenen Schranke \(B\in\N\) existiert nach Voraussetzung ein
+\(g\in\N\) mit \(v:=V(g)+1>B\); nach dem eben Bewiesenen gilt \(v\notin\im(f)\). Da
+\(\N\setminus\im(f)\) somit keine obere Schranke besitzt, ist \(\N\setminus\im(f)\) unendlich.
+
+\emph{Spezialisierung auf die Blockwand \(3\cdot 2^{g-2}+1\) von \(Q^{(1)}\):} Genügt \(f=Q^{(1)}\)
+für alle \(g\ge 5\) den Blockwand-Ungleichungen mit \(m(g)=3\cdot 2^{g-1}\) und
+\(V(g)=3\cdot 2^{g-2}\), so ist die Schwellenfolge \(V(g)+1=3\cdot 2^{g-2}+1\) wegen
+\(3\cdot 2^{g-2}+1>2^{g-2}>g-2\) unbeschränkt (zu \(B\in\N\) wählt man \(g:=\max(5,B+2)\)), sodass
+jeder einzelne Wert \(3\cdot 2^{g-2}+1\) dauerhaft ausgelassen wird.
+\end{proof}
+
+\medskip
+Der neunte und abschließende Satz wendet Zeitumkehr und diskrete Potentialtheorie auf beliebige
+legale 2-Eltern-DAGs \((a,b)\) (\(1\le a(k),b(k)<k\) für \(k\ge 3\)) an. Für \(T\ge 2\) sei
+\(\varphi_T(m)\) (\texttt{dagPathCount}) die exakte Anzahl gerichteter Rückwärtspfade von der
+Wurzel~\(T\) zum Knoten~\(m\), rekursiv definiert durch \(\varphi_T(m)=0\) (\(m>T\)),
+\(\varphi_T(T)=1\) und
+\[
+  \varphi_T(m) := \sum_{k=\max(3,m+1)}^{T} \varphi_T(k)\bigl(\mathbf{1}_{a(k)=m}+\mathbf{1}_{b(k)=m}\bigr)
+  \qquad (m<T).
+\]
+Ferner definieren wir das \emph{minimale monotone superharmonische Potential} \(\Vup\)
+(\texttt{vUp}) — zugleich den Bellman-Wert des 0-diskontierten Slide-or-Split-Spiels auf dem DAG
+— durch
+\[
+  \Vup(0)=0,\quad \Vup(1)=\Vup(2)=1,\quad
+  \Vup(n):=\max\bigl(\Vup(n-1),\,\Vup(a(n))+\Vup(b(n))\bigr)\quad (n\ge 3).
+\]
+
+\begin{satz}[DAG-Green-Identität \& Minimalität von \(\Vup\)]
+{\footnotesize\color{anthrazit}\textit{Lean~4:} \texttt{Erdos422NeueMethoden.satz9\ub dag\ub green\ub slack\ub fluss\ub und\ub superharmonische\ub minimalitaet}}\\[0.2em]
+Es gelten:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Exakte DAG-Green-Identität:} Für jeden legalen 2-Eltern-DAG \((a,b)\) mit
+      \(1\le a(k),b(k)<k\) (\(k\ge 3\)), jedes Potential \(V:\N\to\Z\) und jedes \(T\ge 2\) gilt
+      exakt:
+      \[
+        \sum_{m=3}^{T} \varphi_T(m)\bigl(V(a(m))+V(b(m))-V(m)\bigr)
+        \;=\; \varphi_T(1)\,V(1) + \varphi_T(2)\,V(2) - V(T).
+      \]
+      Für das Hofstadter-Potential \(V=Q\) (\(Q(1)=Q(2)=1\)) verschwindet die linke Seite und
+      ergibt \(Q(T)=\varphi_T(1)+\varphi_T(2)\); für das lineare Potential \(V(m)=m\) mit dem
+      lokalen Slack \(D(m):=m-a(m)-b(m)=Q(m-1)+Q(m-2)-m\) folgt daraus die exakte
+      \emph{Slack-Fluss-Zerlegung}
+      \[
+        T - Q(T) \;=\; \varphi_T(2) + \sum_{m=3}^{T} \varphi_T(m)\,D(m).
+      \]
+\item \emph{Exakte Minimalität von \(\Vup\):} Ist \(V:\N\to\N\) ein beliebiges monotones
+      superharmonisches Potential auf \((a,b)\) — d.\,h.\ \(V(1)\ge 1\), \(V(2)\ge 1\),
+      \(V(n-1)\le V(n)\) und \(V(a(n))+V(b(n))\le V(n)\) für alle \(n\ge 3\) —, so gilt für alle
+      \(n\ge 1\):
+      \[
+        \Vup(n) \;\le\; V(n).
+      \]
+\end{enumerate}
+\end{satz}
+
+\begin{proof}
+Wir beweisen beide Teile im Detail.
+
+\smallskip\noindent
+\textbf{Teil~1 (Exakte DAG-Green-Identität und Spezialisierungen).}
+Sei \((a,b)\) ein legaler 2-Eltern-DAG mit \(1\le a(k),b(k)<k\) für alle \(k\ge 3\), \(V:\N\to\Z\)
+ein beliebiges Potential und \(T\ge 2\).
+
+\emph{Schritt~1a (Erweiterung der Pfadsummation):} Für jedes \(m<T\) gilt nach Definition
+\[
+  \varphi_T(m) = \sum_{k=\max(3,m+1)}^{T}
+    \varphi_T(k)\bigl(\mathbf{1}_{a(k)=m}+\mathbf{1}_{b(k)=m}\bigr).
+\]
+Für jedes \(k\in\{3,\dots,T\}\) mit \(k\le m\) erzwingt die Legalitätsbedingung \(a(k)<k\le m\)
+und \(b(k)<k\le m\), also \(\mathbf{1}_{a(k)=m}=\mathbf{1}_{b(k)=m}=0\). Alle Zusatzterme mit
+\(3\le k\le m\) verschwinden somit identisch, weshalb wir den Summationsbereich für jedes \(m<T\)
+auf \(\{3,\dots,T\}\) erweitern dürfen:
+\[
+  \varphi_T(m) = \sum_{k=3}^{T}
+    \varphi_T(k)\bigl(\mathbf{1}_{a(k)=m}+\mathbf{1}_{b(k)=m}\bigr)
+  \qquad (m<T).
+\]
+Insbesondere ergibt sich für \(T=2\) die leere Summe \(\varphi_2(1)=0\), während nach Definition
+\(\varphi_T(T)=1\) für alle \(T\ge 2\) gilt.
+
+\emph{Schritt~1b (Exakte Doppelsummen-Identität):} Für jedes \(k\in\{3,\dots,T\}\) liefert die
+Legalität \(1\le a(k)<k\le T\) und \(1\le b(k)<k\le T\), also \(a(k),b(k)\in\{1,\dots,T-1\}\).
+Daher selektieren die Indikatorfunktionen in der Summe über \(m\in\{1,\dots,T-1\}\) exakt die
+beiden Elternwerte:
+\[
+  \sum_{m=1}^{T-1}\mathbf{1}_{a(k)=m}\,V(m) = V(a(k)), \qquad
+  \sum_{m=1}^{T-1}\mathbf{1}_{b(k)=m}\,V(m) = V(b(k)).
+\]
+Multiplikation mit \(\varphi_T(k)\), Summation über \(k\in\{3,\dots,T\}\), Vertauschung der beiden
+endlichen Summen und Einsetzen von Schritt~1a (da jedes \(m\in\{1,\dots,T-1\}\) die Bedingung
+\(m<T\) erfüllt) ergeben:
+\begin{align*}
+  \sum_{k=3}^{T}\varphi_T(k)\bigl(V(a(k))+V(b(k))\bigr)
+  &= \sum_{k=3}^{T}\sum_{m=1}^{T-1}\varphi_T(k)
+     \bigl(\mathbf{1}_{a(k)=m}+\mathbf{1}_{b(k)=m}\bigr)\,V(m) \\
+  &= \sum_{m=1}^{T-1}\left(\sum_{k=3}^{T}\varphi_T(k)
+     \bigl(\mathbf{1}_{a(k)=m}+\mathbf{1}_{b(k)=m}\bigr)\right) V(m)
+   = \sum_{m=1}^{T-1}\varphi_T(m)\,V(m).
+\end{align*}
+
+\emph{Schritt~1c (Randabspaltung für \(T=2\) und \(T\ge 3\)):}
+Ist \(T=2\), so ist die Summe \(\sum_{m=3}^{2}\) leer (Wert~\(0\)), während die rechte Seite wegen
+\(\varphi_2(1)=0\) und \(\varphi_2(2)=1\) ebenfalls \(0\cdot V(1)+1\cdot V(2)-V(2)=0\) ergibt.
+Sei nun \(T\ge 3\). Dann bestehen die disjunkten Zerlegungen
+\(\{1,\dots,T-1\}=\{1,2\}\sqcup\{3,\dots,T-1\}\) und
+\(\{3,\dots,T\}=\{3,\dots,T-1\}\sqcup\{T\}\). Mithilfe von Schritt~1b (nach Umbenennung
+\(k\mapsto m\)) und \(\varphi_T(T)=1\) erhalten wir:
+\begin{align*}
+  \sum_{m=3}^{T}\varphi_T(m)\bigl(V(a(m))+V(b(m))-V(m)\bigr)
+  &= \sum_{m=3}^{T}\varphi_T(m)\bigl(V(a(m))+V(b(m))\bigr) - \sum_{m=3}^{T}\varphi_T(m)\,V(m) \\
+  &= \sum_{m=1}^{T-1}\varphi_T(m)\,V(m) - \sum_{m=3}^{T}\varphi_T(m)\,V(m) \\
+  &= \left(\varphi_T(1)\,V(1)+\varphi_T(2)\,V(2)+\sum_{m=3}^{T-1}\varphi_T(m)\,V(m)\right) \\
+  &\qquad - \left(\sum_{m=3}^{T-1}\varphi_T(m)\,V(m) + \varphi_T(T)\,V(T)\right) \\
+  &= \varphi_T(1)\,V(1) + \varphi_T(2)\,V(2) - V(T).
+\end{align*}
+Alle inneren Summanden auf \(\{3,\dots,T-1\}\) heben sich exakt weg.
+
+\emph{Schritt~1d (Spezialisierung auf\/ \(V=Q\) und \(V(m)=m\)):}
+Sei nun \((a,b)\) der Hofstadter-DAG mit \(a(m)=m-Q(m-1)\), \(b(m)=m-Q(m-2)\) (legal für
+\(3\le m\le T\)), \(Q(1)=Q(2)=1\) und \(Q(m)=Q(a(m))+Q(b(m))\).
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item Setzt man \(V(m):=Q(m)\), so verschwindet jeder Summand \(Q(a(m))+Q(b(m))-Q(m)=0\), weshalb
+      die DAG-Green-Identität \(0=\varphi_T(1)\cdot 1+\varphi_T(2)\cdot 1-Q(T)\), also exakt
+      \(Q(T)=\varphi_T(1)+\varphi_T(2)\), liefert.
+\item Setzt man \(V(m):=m\), so gilt mit dem lokalen Slack
+      \(D(m):=m-a(m)-b(m)=Q(m-1)+Q(m-2)-m\) die Beziehung
+      \(V(a(m))+V(b(m))-V(m)=-D(m)\). Einsetzen in die DAG-Green-Identität ergibt
+      \[
+        -\sum_{m=3}^{T}\varphi_T(m)\,D(m)
+        = \varphi_T(1)\cdot 1 + \varphi_T(2)\cdot 2 - T
+        = \bigl(\varphi_T(1)+\varphi_T(2)\bigr) + \varphi_T(2) - T
+        = Q(T) + \varphi_T(2) - T.
+      \]
+      Umstellen nach \(T-Q(T)\) liefert exakt die Slack-Fluss-Zerlegung
+      \(T-Q(T)=\varphi_T(2)+\sum_{m=3}^{T}\varphi_T(m)\,D(m)\).
+\end{itemize}
+
+\smallskip\noindent
+\textbf{Teil~2 (Exakte Minimalität von \(\Vup\)).}
+Wir zeigen \(\Vup(n)\le V(n)\) für alle \(n\ge 1\) durch starke Induktion über \(n\) (und halten
+zusätzlich \(\Vup(0)=0\le V(0)\) fest, da \(V\) Werte in \(\N\) annimmt):
+\begin{itemize}[leftmargin=1.6em,itemsep=0.08ex,topsep=0.25ex]
+\item \emph{Induktionsanfang (\(n=1,2\)):} Nach Definition von \(\Vup\) und Voraussetzung gelten
+      \(\Vup(1)=1\le V(1)\) sowie \(\Vup(2)=1\le V(2)\).
+\item \emph{Induktionsschritt (\(n\ge 3\)):} Als Induktionsvoraussetzung gelte \(\Vup(k)\le V(k)\)
+      für alle \(k\in\N\) mit \(k<n\). Wegen \(1\le n-1<n\) ergibt sich aus Induktionsvoraussetzung
+      und Monotonie von \(V\):
+      \[
+        \Vup(n-1) \;\le\; V(n-1) \;\le\; V(n).
+      \]
+      Ferner garantieren die Legalitätsbedingungen \(a(n)<n\) und \(b(n)<n\) (für \(a(n),b(n)\ge 1\)
+      per Induktionsvoraussetzung bzw.\ trivial \(\Vup(0)=0\le V(0)\) falls ein Index \(0\) wäre)
+      \[
+        \Vup\bigl(a(n)\bigr) \le V\bigl(a(n)\bigr) \qquad\text{und}\qquad
+        \Vup\bigl(b(n)\bigr) \le V\bigl(b(n)\bigr).
+      \]
+      Addition und Superharmonizität von \(V\) liefern
+      \[
+        \Vup\bigl(a(n)\bigr) + \Vup\bigl(b(n)\bigr)
+        \;\le\; V\bigl(a(n)\bigr) + V\bigl(b(n)\bigr)
+        \;\le\; V(n).
+      \]
+      Da beide Argumente des Maximums durch \(V(n)\) nach oben beschränkt sind, folgt unmittelbar
+      \[
+        \Vup(n) = \max\Bigl(\Vup(n-1),\; \Vup\bigl(a(n)\bigr)+\Vup\bigl(b(n)\bigr)\Bigr) \;\le\; V(n).
+      \]
+\end{itemize}
+Damit ist \(\Vup(n)\le V(n)\) für alle \(n\ge 1\) bewiesen.
+\end{proof}
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Übersicht aller 9~maschinengeprüften Hauptsätze in \texttt{NeueMethodenPilot.lean} (\texttt{leanprover/lean4:v4.28.0}, Exit-Code~\texttt{0}, Laufzeit~10\,s, 0~Fehler, 0~Warnungen, 0~\texttt{sorry}, 0~\texttt{native\ub decide}). Axiomkürzel: \texttt{P}=\texttt{propext}, \texttt{C}=\texttt{Classical.choice}, \texttt{Q}=\texttt{Quot.sound}.}
+\label{tab:lean9}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{7.4cm}c>{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+Nr. & Lean-Deklaration (\texttt{Erdos422NeueMethoden.}) & Axiome & Mathematischer Kern \\
+\midrule
+1 & \texttt{satz1\ub unbedingte\ub nicht\ub monotonie} & \texttt{P,C,Q} & \(\Delta Q\ge 0\) ab beliebigem \(M,N_0\) unmöglich \\
+2 & \texttt{satz2\ub scharfe\ub dual\ub alter\ub energie\ub ein\ub sechstel} & \texttt{P,C,Q} & \(\sum_{k=1}^N k \le 3\sum A(k) + C_0 + 3N\) (\(\liminf\ge \tfrac{1}{6}\)) \\
+3 & \texttt{satz3\ub golomb3\ub scharfheitszeuge} & \texttt{P,Q} & \texttt{Golomb3} erfüllt Rekursion (\(n\ge 4\)), erreicht \(\tfrac{1}{6}\) \\
+4 & \texttt{satz4\ub paritaets\ub kaskade\ub dual\ub monoton} & \texttt{P,C,Q} & Unter \(\Delta Q\le 1\): \(Z(a_n),Z(b_n)\le M \Rightarrow Z(n)\le M+1\) \\
+5 & \texttt{satz5\ub quiet\ub mod3\ub invarianz\ub und\ub eigenwert\ub zwei} & \texttt{P,C,Q} & \(3\mid Q\) invariant; \(\boldsymbol{M}\boldsymbol{e}=\boldsymbol{\delta} \Rightarrow \boldsymbol{e}=2\boldsymbol{\delta}\) \\
+6 & \texttt{satz6\ub hermite\ub kraft\ub ungleichung\ub und\ub blowup\ub barriere} & \texttt{P,C,Q} & \(\sum w_i 2^{x_i}\le\HK(\mu,v,\bar{d})\); \(\HK(d,0,\bar{d})=2^d\) \\
+7 & \texttt{satz7\ub golomb\ub monodromie\ub tod\ub bei\ub sechs} & \texttt{P,C,Q} & \(\forall\alpha\in(0,1)\,\exists\theta:\; F_\alpha(5,\theta)=6\) (Tod \(k=6\)) \\
+8 & \texttt{satz8\ub q1\ub soliton\ub schock\ub und\ub blockwand\ub fehlwerte} & \texttt{P,Q} & \(Q^{(1)}\)-Schock an \(3\cdot 2^{g-1}\); Blockwand \(\Rightarrow |\N\setminus\im f|=\infty\) \\
+9 & \texttt{satz9\ub dag\ub green\ub slack\ub fluss\ub und\ub superharmonische\ub minimalitaet} & \texttt{P,C,Q} & DAG-Green-Identität \& \(\Vup(n)\le V(n)\) für alle mon.\ superh.~\(V\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Unabhängige Python- und C-Verifikation sowie 10-Gegner-Prüfsuite}
+
+Sämtliche quantitativen Tests und Gegenbeispiele wurden getrennt von Lean~4 in zwei unabhängigen
+Programmen reproduziert: einer 6-Block-Python-Suite (\texttt{verifikation\ub neue\ub methoden.py}
+unter Python~3.12.16, NumPy~2.5.5, SciPy~1.18.1, SymPy~1.14.0; alle 6/6~Blöcke \texttt{[PASS]})
+sowie einem reinen 64-Bit-C-Zeugen (\texttt{verifikation\ub v\ub up\ub 184m.c}).
+
+\subsection{Erweiterte 10-Gegner-Prüfsuite, \texttt{QuietMod3}-Falsifikation und \texorpdfstring{\(F_{1/2}\)}{F\_(1/2)}-Unstetigkeit}
+
+Zur systematischen Kreuz"=Falsifikation wurden neben den drei bekannten Super"=Trojanern aus
+Modul~36\footnote{Zu den drei Super-Trojanern aus Modul~36 und ihrem Verhalten unter dem ersten
+Altpfeiler siehe~\cite{zenodo26de,fassung43}.} — \texttt{SuperTrojan72}, \texttt{ZeroSelfLoop157}
+und \texttt{UltraClean174} — sowie
+den beiden Golomb"=Varianten \texttt{Golomb3\ub raw} (\([3,2,1]\)) und \texttt{Golomb3\ub valid}
+(\([1,1,2,3,2,1]\)) vier deutlich schärfere gegnerische Startpräfixe konstruiert, ergänzt durch
+\texttt{SparseMixed585}:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.1ex,topsep=0.25ex]
+\item \texttt{FlatTrojan324} (\(q_{15}+[11]+[12]^{15}\)) und \texttt{FlatTrojan791}
+      (\(q_{15}+[7]^4+[8]^{12}\)): besitzen auf \(I_4\) ein perfekt monotones Poset
+      (\(\comp(I_4)=1{,}000\), Dilworth-Breite~\(1\), maximale relative Abweichung
+      \(z_\infty/16=0{,}219\) kleiner als der klassische Wert~\(0{,}281\)) und sterben dennoch bei
+      \(n=324\) bzw.\ \(n=791\).
+\item \texttt{Slow45} (\([1,1,2,3,3,3,3,3]\)) und \texttt{Slow356} (\([1,1,1,2,3,3,3,3]\)): reine
+      \((0,1)\)-slow Startpräfixe ohne jeden Abstieg — sterben dennoch bei \(n=46\) bzw.\ \(n=357\).
+\item \texttt{QuietMod3}(\(\varepsilon,n_0\)): Startpräfix mit \(Q(1)=Q(2)=3\) und für
+      \(3\le k\le n_0\) auf Vielfache von~\(3\) gerundeter Vorgabe
+      \(\half k + \varepsilon k c_{k\bmod 3}\) mit nullsummigem Richtungsvektor
+      \(\boldsymbol{c}=(-0{,}5,-0{,}5,1{,}0)^{\mathsf{T}}\). Gemäß Satz~5 bleibt \(3\mid Q(n)\)
+      exakt erhalten, während der Resonanz-Eigenwert \(\lambda_{\mathrm{mod3}}=2\) den
+      unausweichlichen Tod erzwingt.
+\item \texttt{SparseMixed585} (ergänzender Dossier-Gegner): selbst bei strenger
+      Mod-2,3,4,5-Gleichverteilung im Startpräfix (\(\varepsilon=0{,}12,n_0=80\)) erzeugt ein
+      dünnbesetzter Rückwärtsbaum (\(|\mathrm{cone\_tail}|=10\)) den Tod bei \(T=585\).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\caption{Python-Block~[2] (\texttt{[PASS]}): \texttt{QuietMod3}-Trajektorien im Goldenen-Schnitt-Korridor \((\varphi^{-2},\varphi^{-1})\approx(0{,}38197,0{,}61803)\). Bei \(\varepsilon=0{,}001\) verschiebt sich der Tod bis \(T=1\,856\,864\) bei durchgehend \(\boldsymbol{C}_{g\to g}^2=\bzero\).}
+\label{tab:quietmod3}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\(\varepsilon\) & \(n_0\) & Seed \(\max|Q/k-\half|\) & Schritte im Korridor & DAG-Dreiecke im Korridor & Todesindex \(n\) \\
+\midrule
+\(0{,}020\) & \(600\) & \(0{,}02454\) & \(1\,529\) & \(0\) & \(5\,343\) \\
+\(0{,}010\) & \(600\) & \(0{,}01429\) & \(3\,569\) & \(0\) & \(10\,470\) \\
+\(0{,}005\) & \(1\,200\) & \(0{,}00710\) & \(15\,308\) & \(0\) & \(41\,586\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabelle~\ref{tab:quietmod3} widerlegt zwei naheliegende geometrische Hypothesen auf einen Schlag:
+Weder der Aufenthalt über mehrere volle Schalen im Goldenen-Schnitt-Korridor mit
+\emph{null} DAG-Dreiecken noch die Koopman-Nilpotenz \(\boldsymbol{C}_{g\to g}^2=\bzero\) (die von
+acht von neun sterbenden Gegnern bis zum Tod erfüllt wird) sichern globale Existenz.
+
+Tabelle~\ref{tab:gegner10} stellt dem die Ergebnisse von Python-Block~[4] (Prüfung der
+2-Faser-Deformation \(F_{1/2}\)) und Python-Block~[5b] (Separation im Operator-Turm \(\opK^m(C)\))
+gegenüber. Während \(F_{1/2}\) als Homotopie vollständig versagt — 7~von~8 tödlichen Gegnern
+überleben unter \(F_{1/2}\) bis mindestens \(k=1\,500\) —, eliminiert der Operator-Turm
+\(\opK^m(C)\) sämtliche \textbf{10/10~Gegner} bereits zwischen Stufe~\(m=2\) und Stufe~\(m=7\).
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{6.0pt}
+\caption{Python-Blöcke~[4] und~[5b] (\texttt{[PASS]}): Gegenüberstellung der 10-Gegner-Prüfsuite unter Hofstadter-\(Q\), der Kreisbündel-Deformation~\(F_{1/2}\) (Homotopie-Widerlegung) und dem Operator-Turm~\(\opK^m(C)\) (10/10~Gegner-Tod). Ein Gedankenstrich („—“ bei \texttt{Golomb3\ub valid}) kennzeichnet Einträge, die in Block~[4] nicht separat ausgewertet wurden; die Turm-Separation in Block~[5b] erfasst alle 10/10~Gegner.}
+\label{tab:gegner10}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Gegner-Präfix & \(Q\)-Tod & \(F_{1/2}\)-Tod (\(\le 1\,500\)) & Turm-Stufe~\(m\) & Turm-Tod~\(n\) \\
+\midrule
+\texttt{SuperTrojan72} & \(72\) & keiner & \(3\) & \(72\) \\
+\texttt{ZeroSelfLoop157} & \(157\) & keiner & \(6\) & \(157\) \\
+\texttt{UltraClean174} & \(174\) & keiner & \(5\) & \(174\) \\
+\texttt{FlatTrojan324} & \(324\) & keiner & \(6\) & \(717\) \\
+\texttt{FlatTrojan791} & \(791\) & keiner & \(7\) & \(839\) \\
+\texttt{Slow45} & \(46\) & \(140\) & \(5\) & \(46\) \\
+\texttt{Slow356} & \(357\) & keiner & \(5\) & \(188\) \\
+\texttt{QuietMod3\ub 0.02} & \(5\,343\) & keiner & \(5\) & \(5\,343\) \\
+\texttt{Golomb3\ub raw} & 3-per.\ (unendl.) & \(6\) (Satz~7) & \(4\) & \(18\) \\
+\texttt{Golomb3\ub valid} & — & — & \(2\) & \(20\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dual-Alter-Scharfheit, Hermite-Kraft-Sandwich, \texorpdfstring{\(Q^{(1)}\)}{Q\^(1)}-Blockwand und DAG-Green-Identität}
+
+Die vier weiteren Verifikationsblöcke in \texttt{verifikation\ub neue\ub methoden.log} bestätigen
+die quantitativen Eigenschaften der Sätze~2, 3, 6, 8 und~9 mit voller numerischer Präzision:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.14ex,topsep=0.25ex]
+\item \emph{Block~[1] (Dual-Alter-Energie bei \(N=60\,000\)):} Klassisches \(Q\) erreicht
+      \(\alpha(60\,000)=N^{-2}\sum_{k=1}^{N}(k-Q(k))=0{,}249887>\tfrac{1}{6}\), während
+      \texttt{Golomb3} exakt \(\alpha(60\,000)=0{,}166658\) liefert (exakter Grenzwert
+      \(\tfrac{1}{6}\approx 0{,}166667\)).
+\item \emph{Block~[3] (Hermite-Kraft-Sandwich auf klassischem \(Q\) bis \(N=2^{17}=131\,072\)):}
+      \(2^{\mu_n}\le Q(n)\le\HK(\mu_n,v_n,\bar{d}_n)\) gilt an sämtlichen Indizes ohne jede
+      Verletzung; die maximale logarithmische Lücke \(\max(\log_2\HK_n-\log_2 Q(n))\) beträgt
+      lediglich \(0{,}05735\,\mathrm{Bit}\), und für alle \(n\ge 1\,024\) bleibt
+      \(\HK_n/n\le 0{,}62236\).
+\item \emph{Block~[5a] (Stufe~1 \(Q^{(1)}=\opK(C)\) bis \(N=2^{20}+64=1\,048\,640\)):}
+      Die Folge ist echt chaotisch und nicht-monoton mit \(214\,767\)~Abstiegen (\(20{,}48\,\%\)),
+      erfüllt aber auf allen \(1\,048\,568\)~Indizes der Schalen \(g=3\dots 19\) mit
+      \textbf{0~Ausnahmen} die Randanker \(Q^{(1)}(2^g-2)=Q^{(1)}(2^g-1)=2^{g-1}\),
+      \(Q^{(1)}(2^g)=2^{g-1}+1\) sowie den exakten \emph{dyadischen Diamanten}
+      \[
+        \max\bigl(2^{g-1}+1,\; m+2-2^g\bigr) \;\le\; Q^{(1)}(m)
+        \;\le\; \min\bigl(2^g,\; m+1-2^{g-1}\bigr)
+        \qquad (m\in[2^g,\,2^{g+1}-2]).
+      \]
+      An sämtlichen 15/15~Dyadengrenzen \(m_g=3\cdot 2^{g-1}\) (\(g=5\dots 19\)) treten exakt das
+      Plateau der Länge~\(g\) (\(Q^{(1)}(m_g-k)=3\cdot 2^{g-2}\) für \(k=1\dots g\)), der Schock
+      \(Q^{(1)}(m_g)=3\cdot 2^{g-2}+(g-1)\), die Landung \(Q^{(1)}(m_g+1)=3\cdot 2^{g-2}+2\) sowie
+      die globale Trennung \(\max_{1\le n<m_g} Q^{(1)}(n)=3\cdot 2^{g-2}\) und
+      \(\min_{n\ge m_g} Q^{(1)}(n)=3\cdot 2^{g-2}+2\) auf, sodass alle 15~Werte
+      \(3\cdot 2^{g-2}+1\) exakt ausgelassen werden. (Ergänzende Scans im Forschungsdossier
+      bestätigen 0~Diamant-Brüche bis \(N=2^{21}\) sowie 8\,993~globale monotone Trennschnitte
+      \(\max_{<m}Q^{(1)}<\min_{\ge m}Q^{(1)}\) im Bereich \([3,32\,768)\).)
+\item \emph{Block~[6] (DAG-Green-Slack-Fluss-Identität):} Für alle
+      \(T\in\{16,64,256,1\,024\}\) stimmt \(T-Q(T)=\varphi_T(2)+\sum_{m=3}^T\varphi_T(m)D(m)\)
+      zusammen mit \(\varphi_T(1)+\varphi_T(2)=Q(T)\) exakt mit Abweichung~\(0\) überein.
+\end{itemize}
+
+\subsection{Exakter 64-Bit-C-Zeuge für das No-Monotone-Superharmonic-Certificate-Theorem}
+
+Das eigenständige C-Programm \texttt{verifikation\ub v\ub up\ub 184m.c} berechnet in exakter
+32"= und 64"=Bit"=Ganzzahlarithmetik (ohne Rundungsfehler) auf dem wahren klassischen
+Hofstadter-\(Q\)-DAG das minimale monotone superharmonische Potential
+\(\Vup(n)=\max(\Vup(n-1),\allowbreak\Vup(a_n)+\Vup(b_n))\) mit \(\Vup(1)=\Vup(2)=1\) bis
+\(N=190\,000\,000\) und protokolliert den exakten ersten Bruch der Legalitätsschranke
+\(\Vup(n)\le n\) bei:
+\begin{gather*}
+  \begin{aligned}
+    n^* &= \mathbf{184\,074\,837}, &\qquad Q(n^*) &= 93\,138\,800,\\
+    a_{n^*} &= 92\,576\,564, &\qquad b_{n^*} &= 92\,768\,233,\\
+    \Vup(a_{n^*}) &= 92\,003\,246, &\qquad \Vup(b_{n^*}) &= 92\,390\,410,
+  \end{aligned}\\[0.25ex]
+  \Vup(n^*) = \Vup(a_{n^*})+\Vup(b_{n^*}) = \mathbf{184\,393\,656}
+             = n^* + \mathbf{318\,819} > n^*.
+\end{gather*}
+In strenger Kombination mit Satz~9(2) (\(\Vup(n)\le V(n)\) für jedes monotone superharmonische
+Potential~\(V\)) liefert dieser explizite Zeuge eine kategorische No-Go-Aussage: Auf dem
+klassischen Hofstadter-DAG existiert \emph{kein} monotones superharmonisches Potential \(V\) mit
+\(V(1),V(2)\ge 1\) und \(V(n)\le n\) für alle~\(n\). Zugleich illustriert die gewaltige
+Eintrittsskala \(n^*\approx 1{,}84\cdot 10^8\), wie trügerisch kleine numerische Präfixscans für
+superharmonische Barrieren sein können.
+
+\section{Ehrliche Gesamtbilanz, Reproduzierbarkeit und Ausblick}
+
+Tabelle~\ref{tab:status} fasst den vollständigen Erkenntnisstand dieses Pilotpakets ohne
+Beschönigung zusammen und trennt strikt zwischen maschinenbewiesenen Sätzen, empirischen
+Beobachtungen, widerlegten oder verworfenen Ansätzen und den verbleibenden offenen Kernfragen.
+
+\begin{table}[htbp]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Ehrliche Gesamtbewertung aller untersuchten Methoden und Hypothesen (Stand 6.~Dezember 2026).}
+\label{tab:status}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{6.5cm}>{\raggedright\arraybackslash}p{7.4cm}@{}}
+\toprule
+Status & Gegenstand / Methode & Präziser Befund bzw.\ Begründung \\
+\midrule
+\textbf{Maschinen"=bewiesen} & Sätze~1--9 in \texttt{NeueMethodenPilot.lean} & Alle 9~Sätze in Lean~4.28.0 auf Standardaxiomen verifiziert (0~\texttt{sorry}, 0~\texttt{native\ub decide}). \\
+ & No-Monotone-Superharmonic-Barriere (\(\Vup\)) & Minimalität von~\(\Vup\) (Satz~9) + exakter ganzzahliger C-Zeuge bei \(n^*=184\,074\,837\) (\(\Vup(n^*)=n^*+318\,819\)). \\
+\midrule
+\textbf{Empirisch (offen)} & \(Q^{(1)}=\opK(C)\): Diamant \& Soliton-Wand & 0~Diamant-Brüche bis \(2^{20}+64\) (bzw.\ \(2^{21}\)), 15/15~Blockwände \(3\cdot 2^{g-1}\) (\(g=5\dots 19\)), 8\,993~Trennschnitte in \([3,32\,768)\). \\
+ & Turm-Separation \(\opK^m(C)\) auf 10~Gegnern & Alle 10/10~Gegner sterben bei Stufe \(m\in[2,7]\) (Tabelle~\ref{tab:gegner10}). \\
+ & Hermite-Kraft-Schärfe auf klassischem~\(Q\) & Bis \(N=2^{17}\): \(0\)~Verletzungen, max.\ Lücke \(0{,}05735\,\mathrm{Bit}\), \(\HK/n\le 0{,}62236\). \\
+\midrule
+\textbf{Widerlegt / Verworfen} & Goldener-Schnitt-Korridor \& DAG-Dreiecksfreiheit & Widerlegt durch \texttt{QuietMod3}: \(15\,308\)~Schritte mit 0~Dreiecken im Korridor (\(\varepsilon=0{,}005\)), Tod bei \(n=41\,586\). \\
+ & Koopman-Nilpotenz \(\boldsymbol{C}_{g\to g}^2=\bzero\) & Widerlegt: 8/9~sterbende Gegner erfüllen \(\boldsymbol{C}_{g\to g}^2=\bzero\) bis zum Tod (trivial bei \(Q/n>0{,}293\)). \\
+ & Kreisbündel-Homotopie~\(F_{1/2}\) & Widerlegt: 7/8~tödliche \(Q\)-Gegner überleben \(F_{1/2}\) bis \(k=1\,500\) (trotz Satz~7 für \texttt{Golomb3\ub raw}). \\
+ & Paritäts-Vollasymptotik \(\half\log_2 n+O(1)\) & Gestrichen wegen Skalen-Zirkularität; nur das 1-Schritt-Lemma (Satz~4) hält stand. \\
+ & Birkhoff-Kegel (\(\kappa_H=2-\sqrt{3}\)), Zolotarev-\(L_3\), Poröse-Medien-Zentrum, Slide-or-Split~\(V_\gamma\) & Verworfen wegen Altpfeiler-Recycling (Module~35, 47--52, 94) bzw.\ Zirkularität ohne unabhängige Dekohärenz. \\
+\midrule
+\textbf{Offen} & Erdős~\#422 Frage~A (globale Existenz von~\(Q\)) & Weiterhin \textbf{offen}; erfordert u.\,a.\ Mod-3-Mischung (gegen Satz~5) und Schutz gegen dünne Todesbäume (\texttt{SparseMixed585}). \\
+ & Erdős~\#422 Frage~B (unendlich viele Fehlwerte) & Weiterhin \textbf{offen}; für \(Q^{(1)}\) reduziert Satz~8 Frage~B auf den induktiven Nachweis der Blockwand an \(3\cdot 2^{g-1}\). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Forschungsfahrplan für Phase~2.}
+Aus Tabelle~\ref{tab:status} ergibt sich ein klar gestaffelter Angriffsweg auf den Operator-Turm:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.1ex,topsep=0.25ex]
+\item \emph{Meilenstein~2A (Vollbeweis für \(Q^{(1)}=\opK(C)\)):} Unbedingter Beweis des dyadischen
+      Diamanten sowie der Plateau- und Blockwand-Ungleichungen
+      \(\max_{<m_g} Q^{(1)}\le 3\cdot 2^{g-2} < 3\cdot 2^{g-2}+2 \le \min_{\ge m_g} Q^{(1)}\)
+      (entweder über einen \(L^2\)-Dekohärenz-Abschluss beim Eigenwert \(\tfrac{3}{2}\) oder über
+      eine feinere Teilblock-Induktion an den globalen Trennschnitten). Zusammen mit Satz~8 liefert
+      dies den ersten strengen Beweis globaler Existenz \emph{und} unendlich vieler ausgelassener
+      Werte für eine echt chaotische, nicht-monotone Hofstadter-Variante.
+\item \emph{Meilenstein~2B (Hochheben im Turm \(Q^{(m)}\mapsto Q^{(m+1)}=\opK(Q^{(m)})\)):}
+      Konstruktion eines induktiven Abschluss-Kegels, der zwingend Mod-3-Mischung (gegen
+      \texttt{QuietMod3}, Satz~5) und Nicht-Konzentration gegen dünnbesetzte Rückwärtsbäume
+      (\texttt{SparseMixed585}) einbaut. Da \(Q^{(m)}(n)=Q(n)\) für \(n\le 3\cdot 2^{m-1}\) gilt,
+      würde ein gleichmäßiger Turm-Abschluss für \(m\to\infty\) direkt Erdős~\#422(A) entscheiden.
+\end{enumerate}
+
+\paragraph{Reproduzierbarkeit.}
+Alle formalen und numerischen Artefakte dieses Pilotpakets liegen isoliert unter
+\path{Dr.Jo/hofstadter_q_paper/forschung/2026-12-05_neue_methoden_erdos422/}:
+{\footnotesize\begin{itemize}[leftmargin=1.5em,itemsep=0.05ex,topsep=0.2ex]\raggedright
+\item \textbf{Lean~4.28.0:} \path{NeueMethodenPilot.lean} und \path{NeueMethodenPilot.log}
+      (Prüfaufruf mit Mathlib4-Runtime \path{anwendungen/expertenkurs/.runtime/mathlib}:
+      \texttt{lake +leanprover/lean4:v4.28.0 --dir ... env lean NeueMethodenPilot.lean};
+      Exit-Code~\texttt{0}, 10\,s, 0~Fehler, 0~Warnungen, 0~\texttt{sorry}, 0~\texttt{native\ub decide});
+\item \textbf{Python-Verifikation:} \path{verifikation_neue_methoden.py} und
+      \path{verifikation_neue_methoden.log} (Python~3.12.16, NumPy~2.5.5, SciPy~1.18.1,
+      SymPy~1.14.0; alle 6/6~Blöcke \texttt{[PASS]});
+\item \textbf{C-Zeuge für \(\Vup\):} \path{verifikation_v_up_184m.c}
+      (\texttt{cc -O3 verifikation\ub v\ub up\ub 184m.c -o /tmp/verifikation\ub v\ub up\ub 184m}
+      und Ausführung; exakt \(n^*=184\,074\,837\)).
+\end{itemize}}
+
+\clearpage
+\FloatBarrier
+{\footnotesize
+\begin{thebibliography}{10}\raggedright
+\setlength{\itemsep}{1.0pt}\setlength{\parskip}{0pt}
+\bibitem{erdos422} Erdős Problems.
+\emph{Problem \#422}.
+\href{https://www.erdosproblems.com/422}{erdosproblems.com/422}.
+\bibitem{oeis} OEIS Foundation.
+\emph{Sequence A005185 (Hofstadter Q-sequence)}.
+\href{https://oeis.org/A005185}{oeis.org/A005185}.
+\bibitem{pinn} K.~Pinn.
+\emph{Order and Chaos in Hofstadter's \(Q(n)\) Sequence}. 1998.
+\href{https://arxiv.org/abs/chao-dyn/9803012v2}{arXiv:chao-dyn/9803012v2}.
+\bibitem{fassung10} Dr.Jo.
+\emph{Endliche Fortsetzung der Hofstadter-Q-Folge durch zweifache Faltung}.
+Zehnte Fassung, 29.~November 2026.
+\href{https://doi.org/10.5281/zenodo.24662903}{doi:10.5281/zenodo.24662903}.
+\bibitem{zenodo26de} Dr.Jo.
+\emph{Strukturtheorie, Entropie-Dissipation und exakte Primal-Dual-Momentenzertifikate für die Hofstadter-Q-Folge (Erdős~\#422)}.
+Zenodo Preprint, 4.~Dezember 2026.
+\href{https://doi.org/10.5281/zenodo.24840110}{doi:10.5281/zenodo.24840110}.
+\bibitem{zenodo26en} Dr.Jo.
+\emph{Structural Theory, Entropy Dissipation, and Exact Primal-Dual Moment Certificates for Hofstadter's Q-Sequence (Erdős~\#422)}.
+Zenodo Preprint, 4.~December 2026.
+\href{https://doi.org/10.5281/zenodo.24839632}{doi:10.5281/zenodo.24839632}.
+\bibitem{fassung43} Dr.Jo.
+\emph{Direkter Kern-1- und Kern-2-Angriff auf Erdős~\#422: AR(2)-Lyapunov-Möbius-Selbstkomposition, gekoppeltes Stein-Varianzgesetz und Block-Sub-2-Grad-3-Kollaps}.
+Dreiundvierzigste Fassung vom 5.~Dezember 2026, lokale Werkausgabe
+\path{Dr.Jo/hofstadter_q_paper/hofstadter_q_kernangriff_lyapunov_moebius_stein_und_blocksub2_grad3_dreiundvierzigste_fassung_2026-12-05.tex}.
+\end{thebibliography}
+}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\small\textbf{Impressum}\par\nobreak
+\noindent Neue strukturelle Methoden für Erdős~\#422: Unbedingte Nicht-Monotonie, scharfe Dual-Alter-Energie, Mod-3-Resonanzbarriere, Operator-Turm~\(Q^{(1)}\) und superharmonische Minimalität (Math Paper)\\
+Autor: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · Zweite Fassung vom 6.~Dezember 2026\par\smallskip\nobreak
+\noindent\textbf{Herausgeber und Kontakt}\\
+Dr.Jo Weil, PAc\\
+Verantwortlich: Dr.Jo Weil,PAc\\
+c/o F.R.Granaria AC -- Redaktion\\
+Sienna 39, Warsaw Towers\\
+00-121 Warszawa · Polen\\
+E-Mail: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rechte an eigenen geschützten Beiträgen bleiben vorbehalten. Rechte an zitierten Werken und verwendeten Schriften verbleiben bei den jeweiligen Rechteinhabern.\par}
+\end{minipage}
+
+\end{document}

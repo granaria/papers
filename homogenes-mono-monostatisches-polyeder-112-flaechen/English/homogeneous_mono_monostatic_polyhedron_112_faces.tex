@@ -1,0 +1,1466 @@
+% !TeX program = xelatex
+% First English version, 13 December 2026 (British English edition)
+% Based on the first German version of 12 December 2026
+% Translation and language editing: F.R.G Oxford English Team (team lead: Resa Rengsberger)
+% Compile (separate single-pass runs per build/TECTONIC-DURCHLAEUFE.md):
+%   tectonic --keep-logs --keep-intermediates --reruns 0 -o . homogeneous_mono_monostatic_polyhedron_112_faces.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[british]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmonofont{lmmono10-regular.otf}[Scale=0.82,ItalicFont=lmmono10-regular.otf,BoldFont=lmmono10-regular.otf,HyphenChar=None]
+\AtBeginDocument{\renewcommand{\boldsymbol}[1]{\symbfit{#1}}\renewcommand{\setminus}{\mathbin{\backslash}}}
+\usepackage{microtype,geometry,array,booktabs,enumitem,url,placeins,tikz}
+\usepackage[bottom]{footmisc}
+\renewcommand{\footnotelayout}{\raggedright}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\geometry{left=27mm,right=27mm,top=26mm,bottom=28mm,headsep=8mm,footskip=10mm}
+\linespread{1.05}
+\emergencystretch=1.2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -0.8ex \@minus -.2ex}%
+  {1.4ex \@plus .2ex}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.2ex \@plus -0.6ex \@minus -.2ex}%
+  {0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\def\ps@paperheadings{%
+  \def\@oddfoot{}%
+  \def\@oddhead{\hfil{\footnotesize\itshape Homogeneous mono-monostatic polyhedron with \(112\) faces}\hfil{\footnotesize\thepage}}%
+  \let\@evenfoot\@oddfoot
+  \let\@evenhead\@oddhead
+}
+\makeatother
+\pagestyle{paperheadings}
+
+\hypersetup{
+  pdftitle={A Homogeneous Mono-Monostatic Convex Polyhedron with 112 Faces: Coupled Centre-of-Mass Optimisation, Exact Rational Certification and the Barrier at F = 111},
+  pdfauthor={Dr.Jo},
+  pdfsubject={First English version, 13 December 2026},
+  pdfkeywords={Mono-monostatic polyhedron, polyhedral Gömböc, homogeneous equilibrium points, coupled centre-of-mass optimisation, Cauchy-Schwarz barrier, exact rational certification}
+}
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\zero}{\symbfup{0}}
+\newcommand{\one}{\symbfup{1}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Vol}{\operatorname{Vol}}
+
+% Exact edge projections of P_112 (generated from run.py)
+\newcommand{\drawPolySide}{
+  \draw[blue!70!black,line width=0.85pt] (-0.055,-1.008) -- (0.071,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.197,-1.008) -- (0.071,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.055,-1.008) -- (-0.180,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.197,-1.008) -- (0.323,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.304,-1.008) -- (-0.180,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.323,-1.008) -- (0.447,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.304,-1.008) -- (-0.426,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.570,-1.008) -- (0.447,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.547,-1.008) -- (-0.426,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.692,-1.008) -- (0.570,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.664,-1.008) -- (-0.547,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.692,-1.008) -- (0.811,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.777,-1.008) -- (-0.664,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.811,-1.008) -- (0.927,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.887,-1.008) -- (-0.777,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (0.927,-1.008) -- (1.212,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-0.887,-1.008) -- (-0.992,-1.008);
+  \draw[black!22,line width=0.20pt] (-0.081,0.993) -- (0.071,-1.008);
+  \draw[black!22,line width=0.20pt] (-0.161,0.991) -- (-0.055,-1.008);
+  \draw[black!22,line width=0.20pt] (0.197,-1.008) -- (-0.002,0.998);
+  \draw[black!22,line width=0.20pt] (-0.180,-1.008) -- (-0.241,0.993);
+  \draw[black!22,line width=0.20pt] (0.323,-1.008) -- (0.077,0.991);
+  \draw[blue!70!black,line width=0.85pt] (-0.992,-1.008) -- (-1.092,-1.008);
+  \draw[black!22,line width=0.20pt] (-0.304,-1.008) -- (-0.321,0.999);
+  \draw[black!22,line width=0.20pt] (0.447,-1.008) -- (0.155,0.986);
+  \draw[black!22,line width=0.20pt] (0.570,-1.008) -- (0.239,0.939);
+  \draw[black!22,line width=0.20pt] (-0.426,-1.008) -- (-0.401,0.996);
+  \draw[black!22,line width=0.20pt] (0.692,-1.008) -- (0.335,0.831);
+  \draw[black!22,line width=0.20pt] (0.811,-1.008) -- (0.436,0.712);
+  \draw[black!22,line width=0.20pt] (-0.547,-1.008) -- (-0.480,0.989);
+  \draw[black!22,line width=0.20pt] (0.550,0.556) -- (0.927,-1.008);
+  \draw[blue!70!black,line width=0.85pt] (-1.092,-1.008) -- (-1.186,-1.008);
+  \draw[black!22,line width=0.20pt] (-0.664,-1.008) -- (-0.557,0.987);
+  \draw[black!22,line width=0.20pt] (-0.777,-1.008) -- (-0.633,0.988);
+  \draw[black!22,line width=0.20pt] (-1.186,-1.008) -- (-1.259,-1.002);
+  \draw[black!22,line width=0.20pt] (-0.887,-1.008) -- (-0.706,0.992);
+  \draw[black!22,line width=0.20pt] (0.797,0.391) -- (1.212,-1.008);
+  \draw[black!22,line width=0.20pt] (-1.325,-1.001) -- (-1.259,-1.002);
+  \draw[blue!70!black,line width=0.85pt] (-1.186,-1.008) -- (-1.385,-1.008);
+  \draw[black!22,line width=0.20pt] (-0.992,-1.008) -- (-0.777,1.001);
+  \draw[black!22,line width=0.20pt] (-1.385,-1.008) -- (-1.325,-1.001);
+  \draw[black!22,line width=0.20pt] (-0.161,0.991) -- (-0.081,0.993);
+  \draw[black!22,line width=0.20pt] (-0.081,0.993) -- (-0.002,0.998);
+  \draw[black!22,line width=0.20pt] (0.436,0.712) -- (0.550,0.556);
+  \draw[black!22,line width=0.20pt] (-1.092,-1.008) -- (-0.844,1.014);
+  \draw[black!22,line width=0.20pt] (-0.002,0.998) -- (0.006,0.998);
+  \draw[black!22,line width=0.20pt] (-0.161,0.991) -- (-0.241,0.993);
+  \draw[black!22,line width=0.20pt] (0.006,0.998) -- (0.077,0.991);
+  \draw[black!22,line width=0.20pt] (0.436,0.712) -- (0.429,0.725);
+  \draw[black!22,line width=0.20pt] (0.405,0.757) -- (0.429,0.725);
+  \draw[black!22,line width=0.20pt] (0.405,0.757) -- (0.335,0.831);
+  \draw[black!22,line width=0.20pt] (0.155,0.986) -- (0.077,0.991);
+  \draw[black!22,line width=0.20pt] (-0.321,0.999) -- (-0.241,0.993);
+  \draw[black!22,line width=0.20pt] (0.293,0.882) -- (0.335,0.831);
+  \draw[black!22,line width=0.20pt] (0.239,0.939) -- (0.293,0.882);
+  \draw[black!22,line width=0.20pt] (0.200,0.985) -- (0.155,0.986);
+  \draw[black!22,line width=0.20pt] (-0.349,1.002) -- (-0.321,0.999);
+  \draw[black!22,line width=0.20pt] (0.239,0.939) -- (0.200,0.985);
+  \draw[black!22,line width=0.20pt] (0.550,0.556) -- (0.797,0.391);
+  \draw[black!22,line width=0.20pt] (-0.349,1.002) -- (-0.401,0.996);
+  \draw[black!22,line width=0.20pt] (0.200,0.985) -- (0.218,0.993);
+  \draw[black!22,line width=0.20pt] (-0.401,0.996) -- (-0.480,0.989);
+  \draw[black!22,line width=0.20pt] (0.429,0.725) -- (0.800,0.475);
+  \draw[blue!70!black,line width=0.85pt] (-1.442,-1.008) -- (-1.385,-1.008);
+  \draw[black!22,line width=0.20pt] (-0.557,0.987) -- (-0.480,0.989);
+  \draw[black!22,line width=0.20pt] (0.218,0.993) -- (0.259,1.016);
+  \draw[black!22,line width=0.20pt] (0.800,0.475) -- (0.797,0.391);
+  \draw[black!22,line width=0.20pt] (0.405,0.757) -- (0.856,0.554);
+  \draw[black!22,line width=0.20pt] (-0.633,0.988) -- (-0.557,0.987);
+  \draw[black!22,line width=0.20pt] (-0.934,1.006) -- (-1.259,-1.002);
+  \draw[black!22,line width=0.20pt] (0.259,1.016) -- (0.294,1.023);
+  \draw[black!22,line width=0.20pt] (-1.494,-1.002) -- (-1.442,-1.008);
+  \draw[black!22,line width=0.20pt] (0.929,0.588) -- (0.293,0.882);
+  \draw[black!22,line width=0.20pt] (-0.706,0.992) -- (-0.633,0.988);
+  \draw[black!22,line width=0.20pt] (0.856,0.554) -- (0.800,0.475);
+  \draw[blue!70!black,line width=0.85pt] (-1.537,-1.008) -- (-1.442,-1.008);
+  \draw[black!22,line width=0.20pt] (0.294,1.023) -- (0.364,1.043);
+  \draw[black!22,line width=0.20pt] (-0.777,1.001) -- (-0.706,0.992);
+  \draw[black!22,line width=0.20pt] (0.218,0.993) -- (1.028,0.601);
+  \draw[black!22,line width=0.20pt] (-1.325,-1.001) -- (-1.061,0.999);
+  \draw[black!22,line width=0.20pt] (-1.537,-1.008) -- (-1.494,-1.002);
+  \draw[black!22,line width=0.20pt] (0.929,0.588) -- (0.856,0.554);
+  \draw[black!22,line width=0.20pt] (-0.844,1.014) -- (-0.777,1.001);
+  \draw[black!22,line width=0.20pt] (0.364,1.043) -- (0.413,1.066);
+  \draw[black!22,line width=0.20pt] (-0.856,1.017) -- (-0.844,1.014);
+  \draw[blue!70!black,line width=0.85pt] (-1.537,-1.008) -- (-1.578,-1.008);
+  \draw[black!22,line width=0.20pt] (0.294,1.023) -- (1.154,0.595);
+  \draw[black!22,line width=0.20pt] (0.413,1.066) -- (0.417,1.069);
+  \draw[black!22,line width=0.20pt] (1.028,0.601) -- (0.929,0.588);
+  \draw[black!22,line width=0.20pt] (-0.934,1.006) -- (-0.856,1.017);
+  \draw[black!22,line width=0.20pt] (0.417,1.069) -- (0.480,1.074);
+  \draw[blue!70!black,line width=0.85pt] (2.869,-1.008) -- (1.212,-1.008);
+  \draw[black!22,line width=0.20pt] (-1.578,-1.008) -- (-1.621,-1.001);
+  \draw[black!22,line width=0.20pt] (0.364,1.043) -- (1.322,0.568);
+  \draw[black!22,line width=0.20pt] (-1.494,-1.002) -- (-1.171,1.006);
+  \draw[black!22,line width=0.20pt] (1.154,0.595) -- (1.028,0.601);
+  \draw[black!22,line width=0.20pt] (-0.934,1.006) -- (-1.061,0.999);
+  \draw[blue!70!black,line width=0.85pt] (-1.578,-1.008) -- (-1.651,-1.008);
+  \draw[black!22,line width=0.20pt] (0.480,1.074) -- (0.529,1.091);
+  \draw[black!22,line width=0.20pt] (-1.621,-1.001) -- (-1.651,-1.008);
+  \draw[black!22,line width=0.20pt] (0.546,1.119) -- (0.529,1.091);
+  \draw[black!22,line width=0.20pt] (1.322,0.568) -- (1.154,0.595);
+  \draw[black!22,line width=0.20pt] (0.413,1.066) -- (1.561,0.512);
+  \draw[blue!70!black,line width=0.85pt] (-1.680,-1.008) -- (-1.651,-1.008);
+  \draw[black!22,line width=0.20pt] (-1.061,0.999) -- (-1.171,1.006);
+  \draw[black!22,line width=0.20pt] (-0.198,1.607) -- (-0.349,1.002);
+  \draw[black!22,line width=0.20pt] (0.259,1.016) -- (0.053,1.564);
+  \draw[black!22,line width=0.20pt] (1.557,0.576) -- (0.480,1.074);
+  \draw[black!22,line width=0.20pt] (0.285,1.402) -- (0.417,1.069);
+  \draw[black!22,line width=0.20pt] (1.180,0.795) -- (0.529,1.091);
+  \draw[black!22,line width=0.20pt] (0.546,1.119) -- (0.849,0.982);
+  \draw[black!22,line width=0.20pt] (0.006,0.998) -- (-0.106,1.659);
+  \draw[black!22,line width=0.20pt] (-1.621,-1.001) -- (-1.266,1.035);
+  \draw[black!22,line width=0.20pt] (0.546,1.119) -- (0.516,1.196);
+  \draw[blue!70!black,line width=0.85pt] (-1.680,-1.008) -- (-1.709,-1.008);
+  \draw[black!22,line width=0.20pt] (1.561,0.512) -- (1.322,0.568);
+  \draw[black!22,line width=0.20pt] (0.849,0.982) -- (0.516,1.196);
+  \draw[black!22,line width=0.20pt] (0.849,0.982) -- (1.137,0.821);
+  \draw[black!22,line width=0.20pt] (-0.856,1.017) -- (-0.198,1.607);
+  \draw[black!22,line width=0.20pt] (-1.266,1.035) -- (-1.171,1.006);
+  \draw[black!22,line width=0.20pt] (0.516,1.196) -- (0.471,1.249);
+  \draw[black!22,line width=0.20pt] (1.137,0.821) -- (1.180,0.795);
+  \draw[black!22,line width=0.20pt] (1.137,0.821) -- (0.471,1.249);
+  \draw[blue!70!black,line width=0.85pt] (-1.728,-1.008) -- (-1.709,-1.008);
+  \draw[black!22,line width=0.20pt] (1.180,0.795) -- (1.456,0.636);
+  \draw[black!22,line width=0.20pt] (0.471,1.249) -- (0.398,1.315);
+  \draw[black!22,line width=0.20pt] (1.764,0.453) -- (1.561,0.512);
+  \draw[black!22,line width=0.20pt] (1.557,0.576) -- (1.456,0.636);
+  \draw[black!22,line width=0.20pt] (0.398,1.315) -- (1.456,0.636);
+  \draw[black!22,line width=0.20pt] (1.557,0.576) -- (1.764,0.453);
+  \draw[blue!70!black,line width=0.85pt] (-1.728,-1.008) -- (-1.741,-1.008);
+  \draw[black!22,line width=0.20pt] (0.398,1.315) -- (0.302,1.390);
+  \draw[black!22,line width=0.20pt] (1.784,0.443) -- (1.764,0.453);
+  \draw[black!22,line width=0.20pt] (0.302,1.390) -- (1.784,0.443);
+  \draw[black!22,line width=0.20pt] (0.302,1.390) -- (0.285,1.402);
+  \draw[black!22,line width=0.20pt] (-1.680,-1.008) -- (-1.840,-0.809);
+  \draw[black!22,line width=0.20pt] (1.923,0.364) -- (1.784,0.443);
+  \draw[black!22,line width=0.20pt] (-1.709,-1.008) -- (-1.827,-0.848);
+  \draw[black!22,line width=0.20pt] (0.221,1.452) -- (0.285,1.402);
+  \draw[blue!70!black,line width=0.85pt] (-1.747,-1.008) -- (-1.741,-1.008);
+  \draw[black!22,line width=0.20pt] (-1.728,-1.008) -- (-1.807,-0.895);
+  \draw[black!22,line width=0.20pt] (0.221,1.452) -- (1.923,0.364);
+  \draw[black!22,line width=0.20pt] (-1.780,-0.950) -- (-1.741,-1.008);
+  \draw[black!22,line width=0.20pt] (2.039,0.294) -- (1.923,0.364);
+  \draw[black!22,line width=0.20pt] (0.221,1.452) -- (0.125,1.518);
+  \draw[black!78,line width=0.36pt] (-1.747,-1.008) -- (-1.780,-0.950);
+  \draw[black!22,line width=0.20pt] (0.125,1.518) -- (2.039,0.294);
+  \draw[black!22,line width=0.20pt] (2.130,0.236) -- (2.039,0.294);
+  \draw[black!22,line width=0.20pt] (-1.392,1.148) -- (-1.266,1.035);
+  \draw[black!78,line width=0.36pt] (2.869,-1.008) -- (2.917,-0.956);
+  \draw[black!22,line width=0.20pt] (0.125,1.518) -- (0.053,1.564);
+  \draw[black!78,line width=0.36pt] (2.202,0.188) -- (2.130,0.236);
+  \draw[black!78,line width=0.36pt] (-1.780,-0.950) -- (-1.807,-0.895);
+  \draw[black!78,line width=0.36pt] (0.016,1.588) -- (2.130,0.236);
+  \draw[black!78,line width=0.36pt] (2.917,-0.956) -- (2.925,-0.938);
+  \draw[black!78,line width=0.36pt] (2.264,0.144) -- (2.202,0.188);
+  \draw[black!22,line width=0.20pt] (0.053,1.564) -- (0.016,1.588);
+  \draw[black!78,line width=0.36pt] (2.925,-0.938) -- (2.937,-0.885);
+  \draw[black!78,line width=0.36pt] (2.308,0.111) -- (2.264,0.144);
+  \draw[black!78,line width=0.36pt] (-1.827,-0.848) -- (-1.807,-0.895);
+  \draw[black!78,line width=0.36pt] (2.308,0.111) -- (2.287,0.124);
+  \draw[black!78,line width=0.36pt] (2.369,0.057) -- (2.308,0.111);
+  \draw[black!78,line width=0.36pt] (2.287,0.124) -- (2.167,0.199);
+  \draw[black!78,line width=0.36pt] (-0.094,1.653) -- (2.202,0.188);
+  \draw[black!78,line width=0.36pt] (2.937,-0.885) -- (2.941,-0.836);
+  \draw[black!78,line width=0.36pt] (2.425,0.006) -- (2.369,0.057);
+  \draw[black!78,line width=0.36pt] (0.016,1.588) -- (-0.094,1.653);
+  \draw[black!78,line width=0.36pt] (2.941,-0.836) -- (2.939,-0.792);
+  \draw[black!78,line width=0.36pt] (2.474,-0.042) -- (2.425,0.006);
+  \draw[black!78,line width=0.36pt] (-1.840,-0.809) -- (-1.827,-0.848);
+  \draw[black!78,line width=0.36pt] (2.939,-0.792) -- (2.937,-0.778);
+  \draw[black!78,line width=0.36pt] (2.519,-0.088) -- (2.474,-0.042);
+  \draw[black!22,line width=0.20pt] (-0.140,1.677) -- (-0.198,1.607);
+  \draw[black!78,line width=0.36pt] (2.937,-0.778) -- (2.928,-0.735);
+  \draw[black!78,line width=0.36pt] (2.561,-0.132) -- (2.519,-0.088);
+  \draw[black!78,line width=0.36pt] (-0.164,1.686) -- (2.264,0.144);
+  \draw[black!78,line width=0.36pt] (2.928,-0.735) -- (2.915,-0.689);
+  \draw[black!78,line width=0.36pt] (2.601,-0.177) -- (2.561,-0.132);
+  \draw[black!78,line width=0.36pt] (-0.094,1.653) -- (-0.106,1.659);
+  \draw[black!78,line width=0.36pt] (2.915,-0.689) -- (2.898,-0.641);
+  \draw[black!78,line width=0.36pt] (2.641,-0.224) -- (2.601,-0.177);
+  \draw[black!78,line width=0.36pt] (2.898,-0.641) -- (2.879,-0.594);
+  \draw[black!78,line width=0.36pt] (1.259,0.753) -- (2.167,0.199);
+  \draw[black!78,line width=0.36pt] (2.681,-0.272) -- (2.641,-0.224);
+  \draw[black!78,line width=0.36pt] (-1.840,-0.809) -- (-1.849,-0.777);
+  \draw[black!78,line width=0.36pt] (2.879,-0.594) -- (2.858,-0.548);
+  \draw[black!78,line width=0.36pt] (2.717,-0.320) -- (2.681,-0.272);
+  \draw[black!78,line width=0.36pt] (-0.106,1.659) -- (-0.140,1.677);
+  \draw[black!78,line width=0.36pt] (2.858,-0.548) -- (2.835,-0.502);
+  \draw[black!78,line width=0.36pt] (2.752,-0.368) -- (2.717,-0.320);
+  \draw[black!78,line width=0.36pt] (2.835,-0.502) -- (2.808,-0.455);
+  \draw[black!78,line width=0.36pt] (2.782,-0.410) -- (2.752,-0.368);
+  \draw[black!78,line width=0.36pt] (2.808,-0.455) -- (2.782,-0.410);
+  \draw[black!78,line width=0.36pt] (-0.214,1.699) -- (2.167,0.199);
+  \draw[black!78,line width=0.36pt] (-0.164,1.686) -- (-0.140,1.677);
+  \draw[black!78,line width=0.36pt] (-1.861,-0.717) -- (-1.849,-0.777);
+  \draw[black!78,line width=0.36pt] (2.782,-0.410) -- (2.501,-0.297);
+  \draw[black!78,line width=0.36pt] (-1.849,-0.777) -- (-1.852,-0.697);
+  \draw[black!78,line width=0.36pt] (-0.214,1.699) -- (-0.164,1.686);
+  \draw[black!78,line width=0.36pt] (-1.392,1.148) -- (-1.276,1.265);
+  \draw[black!78,line width=0.36pt] (-1.861,-0.717) -- (-1.852,-0.697);
+  \draw[black!78,line width=0.36pt] (-0.261,1.708) -- (1.259,0.753);
+  \draw[black!78,line width=0.36pt] (-0.252,1.610) -- (2.287,0.124);
+  \draw[black!78,line width=0.36pt] (-0.214,1.699) -- (-0.261,1.708);
+  \draw[black!78,line width=0.36pt] (-1.392,1.148) -- (-1.642,0.615);
+  \draw[black!78,line width=0.36pt] (-1.852,-0.697) -- (-1.841,-0.669);
+  \draw[black!78,line width=0.36pt] (-0.243,1.565) -- (2.369,0.057);
+  \draw[black!78,line width=0.36pt] (-1.642,0.615) -- (-1.861,-0.717);
+  \draw[black!78,line width=0.36pt] (-0.266,1.646) -- (1.259,0.753);
+  \draw[black!78,line width=0.36pt] (-0.306,1.714) -- (-0.261,1.708);
+  \draw[black!78,line width=0.36pt] (-0.243,1.519) -- (2.425,0.006);
+  \draw[blue!70!black,line width=0.85pt] (-1.747,-1.008) -- (-1.257,-1.008);
+  \draw[black!78,line width=0.36pt] (-1.841,-0.669) -- (-1.819,-0.647);
+  \draw[blue!70!black,line width=0.85pt] (2.869,-1.008) -- (-1.257,-1.008);
+  \draw[black!78,line width=0.36pt] (-0.252,1.471) -- (2.474,-0.042);
+  \draw[black!78,line width=0.36pt] (-1.276,1.265) -- (-0.688,1.603);
+  \draw[black!78,line width=0.36pt] (-1.841,-0.669) -- (-1.816,-0.582);
+  \draw[black!78,line width=0.36pt] (-0.266,1.646) -- (-0.306,1.714);
+  \draw[black!78,line width=0.36pt] (-0.270,1.423) -- (2.519,-0.088);
+  \draw[black!78,line width=0.36pt] (-0.306,1.714) -- (-0.688,1.603);
+  \draw[black!78,line width=0.36pt] (-1.819,-0.647) -- (-1.816,-0.582);
+  \draw[black!78,line width=0.36pt] (-0.299,1.374) -- (2.561,-0.132);
+  \draw[black!78,line width=0.36pt] (-0.266,1.646) -- (-0.252,1.610);
+  \draw[black!78,line width=0.36pt] (2.917,-0.956) -- (-1.128,-0.838);
+  \draw[black!78,line width=0.36pt] (-0.337,1.324) -- (2.601,-0.177);
+  \draw[black!78,line width=0.36pt] (-1.816,-0.582) -- (-1.803,-0.529);
+  \draw[black!78,line width=0.36pt] (-1.222,1.161) -- (-1.276,1.265);
+  \draw[black!78,line width=0.36pt] (-0.386,1.273) -- (2.641,-0.224);
+  \draw[black!78,line width=0.36pt] (-0.243,1.565) -- (-0.252,1.610);
+  \draw[black!78,line width=0.36pt] (2.925,-0.938) -- (-1.055,-0.652);
+  \draw[black!78,line width=0.36pt] (-1.774,-0.486) -- (-1.803,-0.529);
+  \draw[black!78,line width=0.36pt] (2.681,-0.272) -- (-0.417,1.208);
+  \draw[black!78,line width=0.36pt] (-0.791,1.477) -- (-0.688,1.603);
+  \draw[black!78,line width=0.36pt] (2.717,-0.320) -- (-0.448,1.136);
+  \draw[black!78,line width=0.36pt] (-1.642,0.615) -- (-1.633,0.486);
+  \draw[black!78,line width=0.36pt] (-1.398,-0.868) -- (-1.819,-0.647);
+  \draw[black!78,line width=0.36pt] (-0.243,1.565) -- (-0.243,1.519);
+  \draw[black!78,line width=0.36pt] (-0.487,1.063) -- (2.752,-0.368);
+  \draw[black!78,line width=0.36pt] (-1.019,-0.494) -- (2.937,-0.885);
+  \draw[black!78,line width=0.36pt] (-1.803,-0.529) -- (-1.734,-0.189);
+  \draw[black!78,line width=0.36pt] (-1.750,-0.407) -- (-1.774,-0.486);
+  \draw[black!78,line width=0.36pt] (2.941,-0.836) -- (-0.921,-0.349);
+  \draw[black!78,line width=0.36pt] (-0.243,1.519) -- (-0.252,1.471);
+  \draw[black!78,line width=0.36pt] (2.939,-0.792) -- (-0.850,-0.207);
+  \draw[black!78,line width=0.36pt] (2.808,-0.455) -- (-0.574,0.770);
+  \draw[black!78,line width=0.36pt] (-0.969,1.330) -- (-0.791,1.477);
+  \draw[black!78,line width=0.36pt] (-0.536,0.988) -- (2.501,-0.297);
+  \draw[black!78,line width=0.36pt] (-1.719,-0.378) -- (-1.750,-0.407);
+  \draw[black!78,line width=0.36pt] (-1.750,-0.407) -- (-1.735,-0.281);
+  \draw[black!78,line width=0.36pt] (2.937,-0.778) -- (-0.796,-0.054);
+  \draw[black!78,line width=0.36pt] (-0.590,0.665) -- (2.835,-0.502);
+  \draw[black!78,line width=0.36pt] (-1.620,-0.495) -- (-1.774,-0.486);
+  \draw[black!78,line width=0.36pt] (-0.618,0.558) -- (2.858,-0.548);
+  \draw[black!78,line width=0.36pt] (-0.765,0.083) -- (2.928,-0.735);
+  \draw[black!78,line width=0.36pt] (-0.969,1.330) -- (-1.222,1.161);
+  \draw[black!78,line width=0.36pt] (-0.658,0.448) -- (2.879,-0.594);
+  \draw[black!78,line width=0.36pt] (-0.567,0.872) -- (2.501,-0.297);
+  \draw[black!78,line width=0.36pt] (-0.748,0.216) -- (2.915,-0.689);
+  \draw[black!78,line width=0.36pt] (-1.719,-0.378) -- (-1.735,-0.281);
+  \draw[black!78,line width=0.36pt] (-0.710,0.337) -- (2.898,-0.641);
+  \draw[black!78,line width=0.36pt] (-1.734,-0.189) -- (-1.735,-0.281);
+  \draw[black!78,line width=0.36pt] (-0.252,1.471) -- (-0.270,1.423);
+  \draw[black!78,line width=0.36pt] (-1.222,1.161) -- (-1.310,0.981);
+  \draw[black!78,line width=0.36pt] (-1.720,-0.113) -- (-1.734,-0.189);
+  \draw[black!78,line width=0.36pt] (-1.719,-0.378) -- (-1.620,-0.495);
+  \draw[black!78,line width=0.36pt] (-1.633,0.486) -- (-1.649,0.357);
+  \draw[black!78,line width=0.36pt] (-1.649,0.357) -- (-1.720,-0.113);
+  \draw[black!78,line width=0.36pt] (-1.633,0.486) -- (-1.514,0.650);
+  \draw[black!78,line width=0.36pt] (-1.720,-0.113) -- (-1.672,-0.025);
+  \draw[black!78,line width=0.36pt] (-0.270,1.423) -- (-0.299,1.374);
+  \draw[black!78,line width=0.36pt] (-1.410,0.809) -- (-1.310,0.981);
+  \draw[black!78,line width=0.36pt] (-1.649,0.357) -- (-1.627,0.242);
+  \draw[black!78,line width=0.36pt] (-1.514,0.650) -- (-1.410,0.809);
+  \draw[black!78,line width=0.36pt] (-0.791,1.477) -- (-0.399,1.262);
+  \draw[black!78,line width=0.36pt] (-1.398,-0.868) -- (-1.260,-0.996);
+  \draw[black!78,line width=0.36pt] (-1.260,-0.996) -- (-1.257,-1.008);
+  \draw[black!78,line width=0.36pt] (-1.555,-0.533) -- (-1.620,-0.495);
+  \draw[black!78,line width=0.36pt] (-1.555,-0.533) -- (-1.398,-0.868);
+  \draw[black!78,line width=0.36pt] (-1.672,-0.025) -- (-1.638,0.083);
+  \draw[black!78,line width=0.36pt] (-1.627,0.242) -- (-1.638,0.083);
+  \draw[black!78,line width=0.36pt] (-0.299,1.374) -- (-0.337,1.324);
+  \draw[black!78,line width=0.36pt] (-1.627,0.242) -- (-1.550,0.188);
+  \draw[black!78,line width=0.36pt] (-1.638,0.083) -- (-1.550,0.188);
+  \draw[black!78,line width=0.36pt] (-1.436,-0.412) -- (-1.672,-0.025);
+  \draw[black!78,line width=0.36pt] (-1.128,-0.838) -- (-1.260,-0.996);
+  \draw[black!78,line width=0.36pt] (-1.555,-0.533) -- (-1.436,-0.412);
+  \draw[black!78,line width=0.36pt] (-0.337,1.324) -- (-0.386,1.273);
+  \draw[black!78,line width=0.36pt] (-1.352,0.325) -- (-1.514,0.650);
+  \draw[black!78,line width=0.36pt] (-0.746,0.919) -- (-0.969,1.330);
+  \draw[black!78,line width=0.36pt] (-0.386,1.273) -- (-0.399,1.262);
+  \draw[black!78,line width=0.36pt] (-0.903,0.815) -- (-1.310,0.981);
+  \draw[black!78,line width=0.36pt] (-1.550,0.188) -- (-1.448,0.223);
+  \draw[black!78,line width=0.36pt] (-1.410,0.809) -- (-1.116,0.573);
+  \draw[black!78,line width=0.36pt] (-0.399,1.262) -- (-0.417,1.208);
+  \draw[black!78,line width=0.36pt] (-1.328,-0.374) -- (-1.436,-0.412);
+  \draw[black!78,line width=0.36pt] (-1.352,0.325) -- (-1.448,0.223);
+  \draw[black!78,line width=0.36pt] (-0.417,1.208) -- (-0.448,1.136);
+  \draw[black!78,line width=0.36pt] (-1.328,-0.374) -- (-1.448,0.223);
+  \draw[black!78,line width=0.36pt] (-1.055,-0.652) -- (-1.128,-0.838);
+  \draw[black!78,line width=0.36pt] (-0.487,1.063) -- (-0.448,1.136);
+  \draw[black!78,line width=0.36pt] (-1.243,0.379) -- (-1.352,0.325);
+  \draw[black!78,line width=0.36pt] (-1.328,-0.374) -- (-1.193,-0.402);
+  \draw[black!78,line width=0.36pt] (-1.243,0.379) -- (-1.116,0.573);
+  \draw[black!78,line width=0.36pt] (-0.536,0.988) -- (-0.487,1.063);
+  \draw[black!78,line width=0.36pt] (-0.903,0.815) -- (-0.746,0.919);
+  \draw[black!78,line width=0.36pt] (-1.116,0.573) -- (-1.029,0.624);
+  \draw[black!78,line width=0.36pt] (-0.903,0.815) -- (-1.029,0.624);
+  \draw[black!78,line width=0.36pt] (-1.032,-0.508) -- (-1.055,-0.652);
+  \draw[black!78,line width=0.36pt] (-1.193,-0.402) -- (-1.032,-0.508);
+  \draw[black!78,line width=0.36pt] (-1.243,0.379) -- (-1.052,0.307);
+  \draw[black!78,line width=0.36pt] (-0.569,0.943) -- (-0.746,0.919);
+  \draw[black!78,line width=0.36pt] (-0.536,0.988) -- (-0.569,0.943);
+  \draw[black!78,line width=0.36pt] (-1.193,-0.402) -- (-1.052,0.307);
+  \draw[black!78,line width=0.36pt] (-1.019,-0.494) -- (-1.032,-0.508);
+  \draw[black!78,line width=0.36pt] (-0.569,0.943) -- (-0.567,0.872);
+  \draw[black!78,line width=0.36pt] (-1.029,0.624) -- (-0.951,0.344);
+  \draw[black!78,line width=0.36pt] (-1.019,-0.494) -- (-0.921,-0.349);
+  \draw[black!78,line width=0.36pt] (-0.567,0.872) -- (-0.574,0.770);
+  \draw[black!78,line width=0.36pt] (-0.951,0.344) -- (-1.052,0.307);
+  \draw[black!78,line width=0.36pt] (-0.590,0.665) -- (-0.574,0.770);
+  \draw[black!78,line width=0.36pt] (-0.921,-0.349) -- (-0.850,-0.207);
+  \draw[black!78,line width=0.36pt] (-0.590,0.665) -- (-0.618,0.558);
+  \draw[black!78,line width=0.36pt] (-0.796,-0.054) -- (-0.850,-0.207);
+  \draw[black!78,line width=0.36pt] (-0.618,0.558) -- (-0.658,0.448);
+  \draw[black!78,line width=0.36pt] (-0.747,0.274) -- (-0.951,0.344);
+  \draw[black!78,line width=0.36pt] (-0.765,0.083) -- (-0.796,-0.054);
+  \draw[black!78,line width=0.36pt] (-0.658,0.448) -- (-0.710,0.337);
+  \draw[black!78,line width=0.36pt] (-0.765,0.083) -- (-0.748,0.216);
+  \draw[black!78,line width=0.36pt] (-0.710,0.337) -- (-0.747,0.274);
+  \draw[black!78,line width=0.36pt] (-0.747,0.274) -- (-0.748,0.216);
+  \fill[blue!75!black] (0,-1.008) circle (1.6pt);
+  \fill[red!75!black] (2.925,-0.938) circle (1.8pt);
+  \fill[black] (0,0) circle (1.6pt);
+}
+\newcommand{\drawPolyTop}{
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.537,-0.886) -- (-1.578,-0.805);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.578,-0.805) -- (-1.651,-0.627);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.680,-0.536) -- (-1.651,-0.627);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.728,-0.311) -- (-1.741,-0.207);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.747,-0.112) -- (-1.741,-0.207);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.747,-0.112) -- (-1.257,1.052);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.197,-1.831) -- (0.323,-1.818);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.304,-1.799) -- (-0.180,-1.820);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.304,-1.799) -- (-0.426,-1.770);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.547,-1.732) -- (-0.426,-1.770);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.664,-1.686) -- (-0.547,-1.732);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.777,-1.632) -- (-0.664,-1.686);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.887,-1.570) -- (-0.777,-1.632);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.092,-1.423) -- (-1.186,-1.340);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.186,-1.340) -- (-1.385,-1.120);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.442,-1.041) -- (-1.385,-1.120);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.537,-0.886) -- (-1.442,-1.041);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.680,-0.536) -- (-1.709,-0.421);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-1.728,-0.311) -- (-1.709,-0.421);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (2.869,-0.083) -- (-1.257,1.052);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (2.869,-0.083) -- (1.212,-1.459);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.927,-1.622) -- (1.212,-1.459);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.811,-1.678) -- (0.927,-1.622);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.692,-1.726) -- (0.811,-1.678);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.692,-1.726) -- (0.570,-1.765);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.570,-1.765) -- (0.447,-1.796);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.323,-1.818) -- (0.447,-1.796);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (0.197,-1.831) -- (0.071,-1.836);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.055,-1.833) -- (0.071,-1.836);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.055,-1.833) -- (-0.180,-1.820);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.887,-1.570) -- (-0.992,-1.500);
+  \draw[blue!65!black,line width=0.72pt,densely dashed] (-0.992,-1.500) -- (-1.092,-1.423);
+  \draw[black!78,line width=0.36pt] (-1.537,-0.886) -- (-1.494,-0.966);
+  \draw[black!78,line width=0.36pt] (-1.494,-0.966) -- (-1.442,-1.041);
+  \draw[black!78,line width=0.36pt] (-1.186,-1.340) -- (-1.259,-1.273);
+  \draw[black!78,line width=0.36pt] (-1.621,-0.718) -- (-1.651,-0.627);
+  \draw[black!78,line width=0.36pt] (-1.578,-0.805) -- (-1.621,-0.718);
+  \draw[black!78,line width=0.36pt] (-1.385,-1.120) -- (-1.325,-1.201);
+  \draw[black!20,line width=0.20pt] (-1.260,1.071) -- (-1.257,1.052);
+  \draw[black!78,line width=0.36pt] (-1.325,-1.201) -- (-1.259,-1.273);
+  \draw[black!78,line width=0.36pt] (2.869,-0.083) -- (2.917,-0.016);
+  \draw[black!20,line width=0.20pt] (-1.780,-0.059) -- (-1.741,-0.207);
+  \draw[black!20,line width=0.20pt] (-1.747,-0.112) -- (-1.780,-0.059);
+  \draw[black!20,line width=0.20pt] (-1.728,-0.311) -- (-1.807,0.001);
+  \draw[black!78,line width=0.36pt] (2.917,-0.016) -- (2.925,-0.000);
+  \draw[black!20,line width=0.20pt] (-1.398,1.032) -- (-1.260,1.071);
+  \draw[black!78,line width=0.36pt] (-1.709,-0.421) -- (-1.827,0.060);
+  \draw[black!20,line width=0.20pt] (-1.780,-0.059) -- (-1.807,0.001);
+  \draw[black!20,line width=0.20pt] (-1.128,1.278) -- (-1.260,1.071);
+  \draw[black!78,line width=0.36pt] (2.925,-0.000) -- (2.937,0.038);
+  \draw[black!78,line width=0.36pt] (-1.680,-0.536) -- (-1.840,0.116);
+  \draw[black!20,line width=0.20pt] (2.917,-0.016) -- (-1.128,1.278);
+  \draw[black!20,line width=0.20pt] (-1.827,0.060) -- (-1.807,0.001);
+  \draw[black!78,line width=0.36pt] (2.937,0.038) -- (2.941,0.066);
+  \draw[black!78,line width=0.36pt] (-1.840,0.116) -- (-1.827,0.060);
+  \draw[black!78,line width=0.36pt] (2.941,0.066) -- (2.939,0.087);
+  \draw[black!20,line width=0.20pt] (2.925,-0.000) -- (-1.055,1.451);
+  \draw[black!78,line width=0.36pt] (-1.840,0.116) -- (-1.849,0.168);
+  \draw[black!78,line width=0.36pt] (2.939,0.087) -- (2.937,0.093);
+  \draw[black!20,line width=0.20pt] (-1.398,1.032) -- (-1.819,0.534);
+  \draw[black!78,line width=0.36pt] (2.937,0.093) -- (2.928,0.107);
+  \draw[black!78,line width=0.36pt] (-1.861,0.250) -- (-1.849,0.168);
+  \draw[black!20,line width=0.20pt] (-1.055,1.451) -- (-1.128,1.278);
+  \draw[black!20,line width=0.20pt] (-1.849,0.168) -- (-1.852,0.341);
+  \draw[black!78,line width=0.36pt] (2.928,0.107) -- (2.915,0.120);
+  \draw[black!78,line width=0.36pt] (-1.861,0.250) -- (-1.852,0.341);
+  \draw[black!20,line width=0.20pt] (-1.555,1.102) -- (-1.398,1.032);
+  \draw[black!20,line width=0.20pt] (-1.019,1.564) -- (2.937,0.038);
+  \draw[black!78,line width=0.36pt] (-1.852,0.341) -- (-1.841,0.430);
+  \draw[black!78,line width=0.36pt] (2.915,0.120) -- (2.898,0.131);
+  \draw[black!20,line width=0.20pt] (-1.841,0.430) -- (-1.819,0.534);
+  \draw[black!78,line width=0.36pt] (-1.841,0.430) -- (-1.816,0.604);
+  \draw[black!78,line width=0.36pt] (2.898,0.131) -- (2.879,0.139);
+  \draw[black!20,line width=0.20pt] (-1.819,0.534) -- (-1.816,0.604);
+  \draw[black!20,line width=0.20pt] (2.941,0.066) -- (-0.921,1.619);
+  \draw[black!20,line width=0.20pt] (-1.032,1.557) -- (-1.055,1.451);
+  \draw[black!78,line width=0.36pt] (2.879,0.139) -- (2.858,0.145);
+  \draw[black!78,line width=0.36pt] (-1.816,0.604) -- (-1.803,0.680);
+  \draw[black!78,line width=0.36pt] (2.858,0.145) -- (2.835,0.150);
+  \draw[black!20,line width=0.20pt] (-1.555,1.102) -- (-1.620,1.028);
+  \draw[black!20,line width=0.20pt] (-1.774,0.773) -- (-1.803,0.680);
+  \draw[black!20,line width=0.20pt] (-1.019,1.564) -- (-1.032,1.557);
+  \draw[black!20,line width=0.20pt] (2.939,0.087) -- (-0.850,1.661);
+  \draw[black!20,line width=0.20pt] (-1.620,1.028) -- (-1.774,0.773);
+  \draw[black!78,line width=0.36pt] (2.835,0.150) -- (2.808,0.152);
+  \draw[black!20,line width=0.20pt] (-1.555,1.102) -- (-1.436,1.274);
+  \draw[black!20,line width=0.20pt] (-1.193,1.485) -- (-1.032,1.557);
+  \draw[black!20,line width=0.20pt] (-1.750,0.859) -- (-1.774,0.773);
+  \draw[black!20,line width=0.20pt] (-1.719,0.928) -- (-1.620,1.028);
+  \draw[black!78,line width=0.36pt] (2.808,0.152) -- (2.782,0.153);
+  \draw[black!20,line width=0.20pt] (-1.019,1.564) -- (-0.921,1.619);
+  \draw[black!20,line width=0.20pt] (2.937,0.093) -- (-0.796,1.696);
+  \draw[black!20,line width=0.20pt] (-1.328,1.389) -- (-1.436,1.274);
+  \draw[black!20,line width=0.20pt] (-1.719,0.928) -- (-1.750,0.859);
+  \draw[black!78,line width=0.36pt] (2.782,0.153) -- (2.752,0.151);
+  \draw[black!20,line width=0.20pt] (-1.328,1.389) -- (-1.193,1.485);
+  \draw[black!78,line width=0.36pt] (-1.803,0.680) -- (-1.734,0.949);
+  \draw[black!78,line width=0.36pt] (2.782,0.153) -- (2.501,0.271);
+  \draw[black!78,line width=0.36pt] (2.752,0.151) -- (2.717,0.146);
+  \draw[black!20,line width=0.20pt] (-1.750,0.859) -- (-1.735,0.929);
+  \draw[black!20,line width=0.20pt] (-1.719,0.928) -- (-1.735,0.929);
+  \draw[black!20,line width=0.20pt] (-0.765,1.718) -- (2.928,0.107);
+  \draw[black!78,line width=0.36pt] (0.797,-1.083) -- (1.212,-1.459);
+  \draw[black!78,line width=0.36pt] (2.717,0.146) -- (2.681,0.140);
+  \draw[black!20,line width=0.20pt] (-0.921,1.619) -- (-0.850,1.661);
+  \draw[black!78,line width=0.36pt] (2.681,0.140) -- (2.641,0.133);
+  \draw[black!20,line width=0.20pt] (-0.748,1.734) -- (2.915,0.120);
+  \draw[black!20,line width=0.20pt] (-1.734,0.949) -- (-1.735,0.929);
+  \draw[black!78,line width=0.36pt] (0.550,-1.152) -- (0.927,-1.622);
+  \draw[black!20,line width=0.20pt] (-1.436,1.274) -- (-1.672,1.060);
+  \draw[black!78,line width=0.36pt] (2.641,0.133) -- (2.601,0.124);
+  \draw[black!78,line width=0.36pt] (2.601,0.124) -- (2.561,0.113);
+  \draw[black!78,line width=0.36pt] (-0.710,1.727) -- (2.898,0.131);
+  \draw[black!78,line width=0.36pt] (-1.720,0.981) -- (-1.734,0.949);
+  \draw[black!78,line width=0.36pt] (0.811,-1.678) -- (0.436,-1.141);
+  \draw[black!20,line width=0.20pt] (-0.796,1.696) -- (-0.850,1.661);
+  \draw[black!78,line width=0.36pt] (2.561,0.113) -- (2.519,0.101);
+  \draw[black!78,line width=0.36pt] (0.692,-1.726) -- (0.335,-1.134);
+  \draw[black!20,line width=0.20pt] (-1.328,1.389) -- (-1.448,1.307);
+  \draw[black!78,line width=0.36pt] (-0.658,1.703) -- (2.879,0.139);
+  \draw[black!78,line width=0.36pt] (-1.720,0.981) -- (-1.672,1.060);
+  \draw[black!78,line width=0.36pt] (2.519,0.101) -- (2.474,0.088);
+  \draw[black!78,line width=0.36pt] (-1.642,0.567) -- (-1.861,0.250);
+  \draw[black!20,line width=0.20pt] (-1.193,1.485) -- (-1.052,1.593);
+  \draw[black!78,line width=0.36pt] (0.570,-1.765) -- (0.239,-1.124);
+  \draw[black!78,line width=0.36pt] (2.474,0.088) -- (2.425,0.071);
+  \draw[black!78,line width=0.36pt] (0.447,-1.796) -- (0.155,-1.128);
+  \draw[black!78,line width=0.36pt] (-0.664,-1.686) -- (-0.557,-1.054);
+  \draw[black!78,line width=0.36pt] (-0.777,-1.632) -- (-0.633,-1.018);
+  \draw[black!78,line width=0.36pt] (-0.547,-1.732) -- (-0.480,-1.084);
+  \draw[black!78,line width=0.36pt] (0.323,-1.818) -- (0.077,-1.140);
+  \draw[black!78,line width=0.36pt] (-0.161,-1.148) -- (-0.055,-1.833);
+  \draw[black!78,line width=0.36pt] (-0.887,-1.570) -- (-0.706,-0.974);
+  \draw[black!78,line width=0.36pt] (-0.081,-1.150) -- (0.071,-1.836);
+  \draw[black!78,line width=0.36pt] (-0.180,-1.820) -- (-0.241,-1.140);
+  \draw[black!78,line width=0.36pt] (-0.426,-1.770) -- (-0.401,-1.106);
+  \draw[black!78,line width=0.36pt] (0.197,-1.831) -- (-0.002,-1.146);
+  \draw[black!78,line width=0.36pt] (-0.304,-1.799) -- (-0.321,-1.124);
+  \draw[black!78,line width=0.36pt] (-0.992,-1.500) -- (-0.777,-0.925);
+  \draw[black!78,line width=0.36pt] (-1.325,-1.201) -- (-1.061,-0.655);
+  \draw[black!78,line width=0.36pt] (-1.494,-0.966) -- (-1.171,-0.500);
+  \draw[black!78,line width=0.36pt] (-0.934,-0.792) -- (-1.259,-1.273);
+  \draw[black!78,line width=0.36pt] (-1.092,-1.423) -- (-0.844,-0.869);
+  \draw[black!78,line width=0.36pt] (-0.618,1.676) -- (2.858,0.145);
+  \draw[black!20,line width=0.20pt] (-0.765,1.718) -- (-0.796,1.696);
+  \draw[black!78,line width=0.36pt] (-1.621,-0.718) -- (-1.266,-0.297);
+  \draw[black!78,line width=0.36pt] (-1.672,1.060) -- (-1.638,1.101);
+  \draw[black!78,line width=0.36pt] (2.425,0.071) -- (2.369,0.052);
+  \draw[black!78,line width=0.36pt] (-0.590,1.646) -- (2.835,0.150);
+  \draw[black!78,line width=0.36pt] (2.369,0.052) -- (2.308,0.029);
+  \draw[black!78,line width=0.36pt] (2.308,0.029) -- (2.287,0.033);
+  \draw[black!78,line width=0.36pt] (-1.649,1.005) -- (-1.720,0.981);
+  \draw[black!78,line width=0.36pt] (2.308,0.029) -- (2.264,0.009);
+  \draw[black!78,line width=0.36pt] (-1.638,1.101) -- (-1.550,1.199);
+  \draw[black!20,line width=0.20pt] (-0.765,1.718) -- (-0.748,1.734);
+  \draw[black!78,line width=0.36pt] (2.808,0.152) -- (-0.574,1.613);
+  \draw[black!78,line width=0.36pt] (2.287,0.033) -- (2.167,0.052);
+  \draw[black!78,line width=0.36pt] (-1.627,1.082) -- (-1.638,1.101);
+  \draw[black!78,line width=0.36pt] (2.264,0.009) -- (2.202,-0.020);
+  \draw[black!78,line width=0.36pt] (-1.550,1.199) -- (-1.448,1.307);
+  \draw[black!78,line width=0.36pt] (2.202,-0.020) -- (2.130,-0.055);
+  \draw[black!78,line width=0.36pt] (-1.627,1.082) -- (-1.550,1.199);
+  \draw[black!20,line width=0.20pt] (-0.747,1.738) -- (-0.748,1.734);
+  \draw[black!78,line width=0.36pt] (2.130,-0.055) -- (2.039,-0.100);
+  \draw[black!78,line width=0.36pt] (-1.352,1.376) -- (-1.448,1.307);
+  \draw[black!78,line width=0.36pt] (-0.567,1.577) -- (2.501,0.271);
+  \draw[black!78,line width=0.36pt] (-1.649,1.005) -- (-1.627,1.082);
+  \draw[black!78,line width=0.36pt] (-0.710,1.727) -- (-0.747,1.738);
+  \draw[black!78,line width=0.36pt] (-0.747,1.738) -- (-0.951,1.643);
+  \draw[black!78,line width=0.36pt] (-0.951,1.643) -- (-1.052,1.593);
+  \draw[black!78,line width=0.36pt] (2.039,-0.100) -- (1.923,-0.161);
+  \draw[black!78,line width=0.36pt] (-1.243,1.456) -- (-1.052,1.593);
+  \draw[black!78,line width=0.36pt] (-0.536,1.514) -- (2.501,0.271);
+  \draw[black!78,line width=0.36pt] (-0.487,1.449) -- (2.752,0.151);
+  \draw[black!78,line width=0.36pt] (-1.243,1.456) -- (-1.352,1.376);
+  \draw[black!78,line width=0.36pt] (-0.658,1.703) -- (-0.710,1.727);
+  \draw[black!78,line width=0.36pt] (1.923,-0.161) -- (1.784,-0.236);
+  \draw[black!78,line width=0.36pt] (2.717,0.146) -- (-0.448,1.381);
+  \draw[black!78,line width=0.36pt] (-1.633,0.968) -- (-1.649,1.005);
+  \draw[black!78,line width=0.36pt] (0.800,-1.037) -- (0.797,-1.083);
+  \draw[black!78,line width=0.36pt] (1.784,-0.236) -- (1.764,-0.247);
+  \draw[black!78,line width=0.36pt] (2.681,0.140) -- (-0.417,1.313);
+  \draw[black!78,line width=0.36pt] (0.550,-1.152) -- (0.797,-1.083);
+  \draw[black!78,line width=0.36pt] (-1.243,1.456) -- (-1.116,1.476);
+  \draw[black!78,line width=0.36pt] (1.259,0.220) -- (2.167,0.052);
+  \draw[black!78,line width=0.36pt] (1.764,-0.247) -- (1.561,-0.386);
+  \draw[black!78,line width=0.36pt] (-1.029,1.514) -- (-0.951,1.643);
+  \draw[black!78,line width=0.36pt] (-1.352,1.376) -- (-1.514,1.039);
+  \draw[black!78,line width=0.36pt] (-0.618,1.676) -- (-0.658,1.703);
+  \draw[black!78,line width=0.36pt] (1.557,-0.295) -- (1.764,-0.247);
+  \draw[black!78,line width=0.36pt] (0.856,-0.949) -- (0.800,-1.037);
+  \draw[black!78,line width=0.36pt] (-0.386,1.240) -- (2.641,0.133);
+  \draw[black!78,line width=0.36pt] (1.561,-0.386) -- (1.322,-0.555);
+  \draw[black!78,line width=0.36pt] (-1.642,0.567) -- (-1.633,0.968);
+  \draw[black!78,line width=0.36pt] (-1.633,0.968) -- (-1.514,1.039);
+  \draw[black!78,line width=0.36pt] (0.929,-0.871) -- (0.856,-0.949);
+  \draw[black!78,line width=0.36pt] (-0.337,1.156) -- (2.601,0.124);
+  \draw[black!78,line width=0.36pt] (1.322,-0.555) -- (1.154,-0.681);
+  \draw[black!78,line width=0.36pt] (1.028,-0.783) -- (0.929,-0.871);
+  \draw[black!78,line width=0.36pt] (1.154,-0.681) -- (1.028,-0.783);
+  \draw[black!78,line width=0.36pt] (-1.116,1.476) -- (-1.029,1.514);
+  \draw[black!78,line width=0.36pt] (0.429,-1.139) -- (0.800,-1.037);
+  \draw[black!78,line width=0.36pt] (1.557,-0.295) -- (1.456,-0.313);
+  \draw[black!78,line width=0.36pt] (-0.590,1.646) -- (-0.618,1.676);
+  \draw[black!78,line width=0.36pt] (-0.299,1.073) -- (2.561,0.113);
+  \draw[black!78,line width=0.36pt] (0.436,-1.141) -- (0.550,-1.152);
+  \draw[black!78,line width=0.36pt] (0.405,-1.136) -- (0.856,-0.949);
+  \draw[black!78,line width=0.36pt] (-0.270,0.989) -- (2.519,0.101);
+  \draw[black!78,line width=0.36pt] (-1.410,1.056) -- (-1.116,1.476);
+  \draw[black!78,line width=0.36pt] (-0.252,0.907) -- (2.474,0.088);
+  \draw[black!78,line width=0.36pt] (1.180,-0.376) -- (1.456,-0.313);
+  \draw[black!78,line width=0.36pt] (-0.590,1.646) -- (-0.574,1.613);
+  \draw[black!78,line width=0.36pt] (0.436,-1.141) -- (0.429,-1.139);
+  \draw[black!78,line width=0.36pt] (-0.903,1.486) -- (-1.029,1.514);
+  \draw[black!78,line width=0.36pt] (-1.514,1.039) -- (-1.410,1.056);
+  \draw[black!78,line width=0.36pt] (0.929,-0.871) -- (0.293,-1.128);
+  \draw[black!78,line width=0.36pt] (0.405,-1.136) -- (0.429,-1.139);
+  \draw[black!78,line width=0.36pt] (-0.243,0.824) -- (2.425,0.071);
+  \draw[black!78,line width=0.36pt] (0.413,-0.837) -- (1.561,-0.386);
+  \draw[black!78,line width=0.36pt] (0.405,-1.136) -- (0.335,-1.134);
+  \draw[black!78,line width=0.36pt] (0.218,-1.095) -- (1.028,-0.783);
+  \draw[black!78,line width=0.36pt] (0.364,-0.915) -- (1.322,-0.555);
+  \draw[black!78,line width=0.36pt] (1.137,-0.382) -- (1.180,-0.376);
+  \draw[black!78,line width=0.36pt] (0.294,-1.002) -- (1.154,-0.681);
+  \draw[black!78,line width=0.36pt] (-0.243,0.743) -- (2.369,0.052);
+  \draw[black!78,line width=0.36pt] (-0.567,1.577) -- (-0.574,1.613);
+  \draw[black!78,line width=0.36pt] (1.557,-0.295) -- (0.480,-0.749);
+  \draw[black!78,line width=0.36pt] (0.293,-1.128) -- (0.335,-1.134);
+  \draw[black!78,line width=0.36pt] (-0.252,0.663) -- (2.287,0.033);
+  \draw[black!78,line width=0.36pt] (-0.903,1.486) -- (-0.746,1.500);
+  \draw[black!78,line width=0.36pt] (-1.392,0.184) -- (-1.642,0.567);
+  \draw[black!78,line width=0.36pt] (-1.410,1.056) -- (-1.310,1.019);
+  \draw[black!78,line width=0.36pt] (-0.903,1.486) -- (-1.310,1.019);
+  \draw[black!78,line width=0.36pt] (0.849,-0.446) -- (1.137,-0.382);
+  \draw[black!78,line width=0.36pt] (0.125,-0.067) -- (2.039,-0.100);
+  \draw[black!78,line width=0.36pt] (-0.569,1.551) -- (-0.567,1.577);
+  \draw[black!78,line width=0.36pt] (0.221,-0.146) -- (1.923,-0.161);
+  \draw[black!78,line width=0.36pt] (0.239,-1.124) -- (0.293,-1.128);
+  \draw[black!78,line width=0.36pt] (0.016,0.022) -- (2.130,-0.055);
+  \draw[black!78,line width=0.36pt] (-0.164,0.218) -- (2.264,0.009);
+  \draw[black!78,line width=0.36pt] (0.302,-0.219) -- (1.784,-0.236);
+  \draw[black!78,line width=0.36pt] (-0.094,0.118) -- (2.202,-0.020);
+  \draw[black!78,line width=0.36pt] (-0.569,1.551) -- (-0.746,1.500);
+  \draw[black!78,line width=0.36pt] (1.180,-0.376) -- (0.529,-0.660);
+  \draw[black!78,line width=0.36pt] (-0.214,0.318) -- (2.167,0.052);
+  \draw[black!78,line width=0.36pt] (0.239,-1.124) -- (0.200,-1.117);
+  \draw[black!78,line width=0.36pt] (-0.536,1.514) -- (-0.569,1.551);
+  \draw[black!78,line width=0.36pt] (0.398,-0.290) -- (1.456,-0.313);
+  \draw[black!78,line width=0.36pt] (0.200,-1.117) -- (0.155,-1.128);
+  \draw[black!78,line width=0.36pt] (-0.633,-1.018) -- (-0.557,-1.054);
+  \draw[black!78,line width=0.36pt] (-0.557,-1.054) -- (-0.480,-1.084);
+  \draw[black!78,line width=0.36pt] (0.155,-1.128) -- (0.077,-1.140);
+  \draw[black!78,line width=0.36pt] (0.200,-1.117) -- (0.218,-1.095);
+  \draw[black!78,line width=0.36pt] (-0.706,-0.974) -- (-0.633,-1.018);
+  \draw[black!78,line width=0.36pt] (-0.161,-1.148) -- (-0.081,-1.150);
+  \draw[black!78,line width=0.36pt] (-0.161,-1.148) -- (-0.241,-1.140);
+  \draw[black!78,line width=0.36pt] (-0.401,-1.106) -- (-0.480,-1.084);
+  \draw[black!78,line width=0.36pt] (0.006,-1.145) -- (0.077,-1.140);
+  \draw[black!78,line width=0.36pt] (-0.081,-1.150) -- (-0.002,-1.146);
+  \draw[black!78,line width=0.36pt] (-0.321,-1.124) -- (-0.241,-1.140);
+  \draw[black!78,line width=0.36pt] (-0.777,-0.925) -- (-0.706,-0.974);
+  \draw[black!78,line width=0.36pt] (-0.002,-1.146) -- (0.006,-1.145);
+  \draw[black!78,line width=0.36pt] (-0.349,-1.116) -- (-0.401,-1.106);
+  \draw[black!78,line width=0.36pt] (-0.349,-1.116) -- (-0.321,-1.124);
+  \draw[black!78,line width=0.36pt] (-1.061,-0.655) -- (-1.171,-0.500);
+  \draw[black!78,line width=0.36pt] (-0.934,-0.792) -- (-1.061,-0.655);
+  \draw[black!78,line width=0.36pt] (0.218,-1.095) -- (0.259,-1.039);
+  \draw[black!78,line width=0.36pt] (-0.844,-0.869) -- (-0.777,-0.925);
+  \draw[black!78,line width=0.36pt] (-0.934,-0.792) -- (-0.856,-0.857);
+  \draw[black!78,line width=0.36pt] (-0.856,-0.857) -- (-0.844,-0.869);
+  \draw[black!78,line width=0.36pt] (0.259,-1.039) -- (0.294,-1.002);
+  \draw[black!78,line width=0.36pt] (-1.266,-0.297) -- (-1.171,-0.500);
+  \draw[black!78,line width=0.36pt] (-0.536,1.514) -- (-0.487,1.449);
+  \draw[black!78,line width=0.36pt] (0.294,-1.002) -- (0.364,-0.915);
+  \draw[black!78,line width=0.36pt] (1.137,-0.382) -- (0.471,-0.362);
+  \draw[black!78,line width=0.36pt] (0.546,-0.578) -- (0.849,-0.446);
+  \draw[black!78,line width=0.36pt] (0.364,-0.915) -- (0.413,-0.837);
+  \draw[black!78,line width=0.36pt] (0.413,-0.837) -- (0.417,-0.827);
+  \draw[black!78,line width=0.36pt] (-1.222,0.907) -- (-1.310,1.019);
+  \draw[black!78,line width=0.36pt] (0.417,-0.827) -- (0.480,-0.749);
+  \draw[black!78,line width=0.36pt] (0.480,-0.749) -- (0.529,-0.660);
+  \draw[black!78,line width=0.36pt] (0.849,-0.446) -- (0.516,-0.435);
+  \draw[black!78,line width=0.36pt] (-1.392,0.184) -- (-1.266,-0.297);
+  \draw[black!78,line width=0.36pt] (-0.487,1.449) -- (-0.448,1.381);
+  \draw[black!78,line width=0.36pt] (0.546,-0.578) -- (0.529,-0.660);
+  \draw[black!78,line width=0.36pt] (-0.746,1.500) -- (-0.969,0.930);
+  \draw[black!78,line width=0.36pt] (0.546,-0.578) -- (0.516,-0.435);
+  \draw[black!78,line width=0.36pt] (-0.417,1.313) -- (-0.448,1.381);
+  \draw[black!78,line width=0.36pt] (-0.266,0.598) -- (1.259,0.220);
+  \draw[black!78,line width=0.36pt] (-1.392,0.184) -- (-1.276,0.377);
+  \draw[black!78,line width=0.36pt] (-1.222,0.907) -- (-1.276,0.377);
+  \draw[black!78,line width=0.36pt] (0.516,-0.435) -- (0.471,-0.362);
+  \draw[black!78,line width=0.36pt] (-0.261,0.402) -- (1.259,0.220);
+  \draw[black!78,line width=0.36pt] (-0.399,1.258) -- (-0.417,1.313);
+  \draw[black!78,line width=0.36pt] (0.285,-0.210) -- (0.417,-0.827);
+  \draw[black!78,line width=0.36pt] (-0.969,0.930) -- (-1.222,0.907);
+  \draw[black!78,line width=0.36pt] (-0.386,1.240) -- (-0.399,1.258);
+  \draw[black!78,line width=0.36pt] (0.471,-0.362) -- (0.398,-0.290);
+  \draw[black!78,line width=0.36pt] (0.259,-1.039) -- (0.053,-0.015);
+  \draw[black!78,line width=0.36pt] (-0.337,1.156) -- (-0.386,1.240);
+  \draw[black!78,line width=0.36pt] (-0.198,0.032) -- (-0.349,-1.116);
+  \draw[black!78,line width=0.36pt] (-0.856,-0.857) -- (-0.198,0.032);
+  \draw[black!78,line width=0.36pt] (0.006,-1.145) -- (-0.106,0.127);
+  \draw[black!78,line width=0.36pt] (-0.299,1.073) -- (-0.337,1.156);
+  \draw[black!78,line width=0.36pt] (0.398,-0.290) -- (0.302,-0.219);
+  \draw[black!78,line width=0.36pt] (-0.791,0.839) -- (-0.399,1.258);
+  \draw[black!78,line width=0.36pt] (0.302,-0.219) -- (0.285,-0.210);
+  \draw[black!78,line width=0.36pt] (-0.270,0.989) -- (-0.299,1.073);
+  \draw[black!78,line width=0.36pt] (-0.969,0.930) -- (-0.791,0.839);
+  \draw[black!78,line width=0.36pt] (0.221,-0.146) -- (0.285,-0.210);
+  \draw[black!78,line width=0.36pt] (-1.276,0.377) -- (-0.688,0.628);
+  \draw[black!78,line width=0.36pt] (-0.252,0.907) -- (-0.270,0.989);
+  \draw[black!78,line width=0.36pt] (0.221,-0.146) -- (0.125,-0.067);
+  \draw[black!78,line width=0.36pt] (-0.243,0.824) -- (-0.252,0.907);
+  \draw[black!78,line width=0.36pt] (-0.791,0.839) -- (-0.688,0.628);
+  \draw[black!78,line width=0.36pt] (0.125,-0.067) -- (0.053,-0.015);
+  \draw[black!78,line width=0.36pt] (-0.243,0.743) -- (-0.243,0.824);
+  \draw[black!78,line width=0.36pt] (0.053,-0.015) -- (0.016,0.022);
+  \draw[black!78,line width=0.36pt] (-0.243,0.743) -- (-0.252,0.663);
+  \draw[black!78,line width=0.36pt] (0.016,0.022) -- (-0.094,0.118);
+  \draw[black!78,line width=0.36pt] (-0.266,0.598) -- (-0.252,0.663);
+  \draw[black!78,line width=0.36pt] (-0.140,0.163) -- (-0.198,0.032);
+  \draw[black!78,line width=0.36pt] (-0.094,0.118) -- (-0.106,0.127);
+  \draw[black!78,line width=0.36pt] (-0.306,0.475) -- (-0.688,0.628);
+  \draw[black!78,line width=0.36pt] (-0.106,0.127) -- (-0.140,0.163);
+  \draw[black!78,line width=0.36pt] (-0.266,0.598) -- (-0.306,0.475);
+  \draw[black!78,line width=0.36pt] (-0.164,0.218) -- (-0.140,0.163);
+  \draw[black!78,line width=0.36pt] (-0.214,0.318) -- (-0.164,0.218);
+  \draw[black!78,line width=0.36pt] (-0.214,0.318) -- (-0.261,0.402);
+  \draw[black!78,line width=0.36pt] (-0.306,0.475) -- (-0.261,0.402);
+  \fill[red!75!black] (2.925,-0.000) circle (1.8pt);
+  \fill[black] (0,0) circle (1.6pt);
+}
+
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries A Homogeneous Mono-Monostatic Convex Polyhedron\\[0.18em]
+   with \(112\) Faces: Coupled Centre-of-Mass Optimisation,\\[0.18em]
+   Exact Rational Certification and the Barrier at \(F = 111\)\par}
+  \vspace{1.0em}
+  {\normalsize Dr.Jo\par}
+  \vspace{0.3em}
+  {\small 13~December 2026\par}
+\end{center}
+
+\blfootnote{\textit{2020 Mathematics Subject Classification.} 52B10, 70C20 (primary); 52B05, 52B55, 68W30, 90C30 (secondary).}
+\blfootnote{\textit{Keywords.} Mono-monostatic polyhedron, polyhedral Gömböc, homogeneous equilibrium points, coupled centre-of-mass optimisation, Cauchy--Schwarz bound, exact rational certification.}
+
+\vspace{0.4em}
+\begin{abstract}
+We construct and certify an explicit, simple, strictly non-degenerate homogeneous
+mono-monostatic convex polyhedron \(P_{112} \subset \R^3\) with exactly
+\(F = 112\)~faces, \(E = 330\)~edges and \(V = 220\)~vertices (\(3V = 2E\), \(V - E + F = 2\)).
+With respect to its exact homogeneous centre of mass \(\boldsymbol{G}\), \(P_{112}\) possesses
+exactly one stable resting face (\(S = 1\)), no saddle edge (\(H = 0\)) and exactly one
+unstable vertex (\(U = 1\)). The associated exact centre-of-mass perturbation tolerance
+(the Euclidean robustness radius for a fixed outer polyhedron at volume
+\(V \approx 16.9943\)) is certified to exceed \(8.999719 \times 10^{-5}\); at equal volume it
+thereby surpasses both the \(113\)-face starting body from PR~\#247861 (by a factor
+of~\(85.32\)) and the robust \(113\)-face refinement of W.~ter~Haar from PR~\#258111 (by a
+factor of~\(6.06\), strictly certified as \(> 6\times\) in the verification program), with a
+minimum edge length of \(7.864 \times 10^{-3}\) and a minimum dihedral fold angle of
+\(3.116^\circ\). Combined with the exactly re-verified nine-face exclusion \(F^\ast \ge 10\)
+over all \(286\)~rolling trees (G.~Baud and \texttt{@stalkermustang}, PR~\#224970), this
+tightens the strictly certified integer enclosure for the minimum face count \(F^\ast\) of a
+homogeneous mono-monostatic polyhedron to \(10 \le F^\ast \le 112\). In addition, we prove an
+elementary Cauchy--Schwarz lower bound for strictly rolling face chains and strictly ascending
+edge chains, together with the exact law-of-cosines identity for the edge-collapse trap, and we
+document via a systematic three-front investigation (\(> 25{,}000\)~SQP/LM runs,
+\(> 550{,}000\)~dual edge flips) why \(F = 111\) meets a quantitatively tight saturation barrier
+(\(\approx 4.8 \times 10^{-4}\) per face) within the existing two-plate spiral architecture.
+\end{abstract}
+
+\section{Introduction and Main Result}
+
+For a convex, uniformly dense (homogeneous) polyhedron \(P \subset \R^3\) with non-empty
+interior and centre of mass (volume centroid)
+\[
+  \boldsymbol{G} := \frac{1}{\Vol(P)} \int_P \boldsymbol{x}\,\mathrm{d}^3\boldsymbol{x},
+\]
+the static equilibrium positions on a horizontal plane under uniform gravity are precisely the
+critical points of the squared distance
+\(\boldsymbol{x} \mapsto \norm{\boldsymbol{x} - \boldsymbol{G}}^2\) on the boundary
+\(\partial P\): a facet \(f\) is \emph{stable} if the orthogonal projection of
+\(\boldsymbol{G}\) onto the supporting plane of \(f\) lies in the relative interior
+\(\relint(f)\); a vertex \(\boldsymbol{v}\) is \emph{unstable} if
+\((\boldsymbol{v} - \boldsymbol{G}) \cdot (\boldsymbol{w} - \boldsymbol{v}) < 0\) holds for
+every other vertex \(\boldsymbol{w} \neq \boldsymbol{v}\); an edge \(e\) is a \emph{saddle} if
+the orthogonal projection \(\boldsymbol{p}\) of \(\boldsymbol{G}\) onto the supporting line of
+\(e\) lies in \(\relint(e)\) and simultaneously \(\boldsymbol{p} - \boldsymbol{G}\) lies in the
+relative interior of the outer normal cone of \(P\) along \(e\). If no boundary equilibrium
+occurs, \(P\) is called \emph{non-degenerate} and satisfies the Poincaré--Hopf relation
+\(S - H + U = 2\) linking the number \(S\) of stable faces, the number \(H\) of saddle edges
+and the number \(U\) of unstable vertices. A non-degenerate convex polyhedron is called
+\emph{mono-monostatic} if \(S = 1\) and \(U = 1\) (and hence necessarily \(H = 0\)). Let
+\(F^\ast\) denote the smallest possible number of faces of a homogeneous mono-monostatic convex
+polyhedron in \(\R^3\).
+
+Following the existence proofs of smooth homogeneous mono-monostatic bodies (the
+\emph{Gömböc}) by Várkonyi and Domokos~\cite{varkonyi_domokos2006} and of homogeneous
+mono-monostatic polyhedra (non-constructively) by Lángi~\cite{langi2022}, Schettini
+Gherardini~\cite{schettini2026} presented the first explicit, rationally certified specimens in
+September~2026 (the smaller having \(56{,}946\)~faces).%
+\footnote{For related problems see Conway and Guy~\cite{conway_guy1969} and
+Reshetov~\cite{reshetov2014} (\(14\)~faces in the merely monostable case \(S = 1\)), as well as
+Domokos and Kovács~\cite{domokos_kovacs2021} (\(21\)~faces with point masses at the vertices).}
+On the lower side, Bozóki, Domokos, Papp and Regős~\cite{bozoki_etal2024} sharpened the bound
+via SDP certificates to \(V \ge 7\) (and hence \(F^\ast \ge 6\)), before Baud and
+\texttt{@stalkermustang}~\cite{baud_pr224970} established the exclusion \(F^\ast \ge 10\) by
+exact algebraic certificates for all \(286\) combinatorial rolling trees on nine faces. On the
+upper side, our earlier purely integer construction lowered the bound first to
+\(114\)~faces~\cite{granaria_114_zenodo} and, in the accompanying repository submission
+PR~\#247861, further to \(113\)~faces~\cite{granaria_pr247861}. Shortly thereafter,
+W.~ter~Haar~\cite{terhaar_pr258111} showed that the \(113\)-face polyhedron can be widened in
+centre-of-mass perturbation tolerance by more than a factor of~\(14\) while keeping the face
+count fixed, whereas every direct deletion of \(1\) to \(4\) supporting planes with all
+remaining planes held fixed (\(6{,}679{,}317\) combinations) necessarily creates at least as
+many saddles.
+
+The present paper overcomes the rigid \(113\)-face chamber through coupled half-space and
+centre-of-mass optimisation together with multi-stage topological exchange cascades, lowering
+the exactly certified upper bound for the first time to \(112\)~faces -- while simultaneously
+achieving a centre-of-mass tolerance another six times higher than that of PR~\#258111.
+
+\begin{theorem}[Main result: certified \(112\)-face polyhedron]\label{thm:main112}
+There exists an explicit, simple, strictly non-degenerate homogeneous mono-monostatic convex
+polyhedron \(P_{112} \subset \R^3\) with
+\[
+  F = 112\;\text{faces}, \qquad E = 330\;\text{edges}, \qquad V = 220\;\text{vertices}
+  \qquad (3V = 2E,\; V - E + F = 2),
+\]
+determined by \(220\) explicit primitive homogeneous vertex coordinates
+\((X_k, Y_k, Z_k, W_k) \in \Z^4\) (\(W_k > 0\)) arising from exact integer Cramer intersections
+of \(112\) integer half-spaces at scale \(10^{10}\). With respect to its exact homogeneous
+centre of mass \(\boldsymbol{G}\), the following hold in strict \(\Q/\Z\) arithmetic:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=0.2ex,topsep=0.3ex]
+  \item \(P_{112}\) is strictly convex, simple and non-degenerate, with exactly one stable
+        face \(f_0\) (\(\deg(f_0) = 32\), \(S = 1\)), no saddle edge (\(H = 0\)) and exactly
+        one unstable vertex \(\boldsymbol{v}_7\) (\(U = 1\)).
+  \item The exact volume lies in the certified interval
+        \(\Vol(P_{112}) \approx 16.99430577\); every displacement \(\delta\boldsymbol{G}\) of the
+        centre of mass, with the outer polyhedron \(P_{112}\) held fixed, of Euclidean norm
+        \[
+          \norm{\delta\boldsymbol{G}}_2
+          < r_{\mathrm{lo}}(P_{112})
+          := \frac{3599887719079987793447552046496189}{4 \cdot 10^{37}}
+          \approx 8.99971930 \times 10^{-5}
+        \]
+        preserves strict mono-monostaticity \((S, H, U) = (1, 0, 1)\) and violates no
+        edge-endpoint plane.
+  \item When normalised to equal volume, the certified tolerance radius of \(P_{112}\) strictly
+        exceeds that of the \(113\)-face refinement from PR~\#258111~\cite{terhaar_pr258111} by
+        more than a factor of~\(6\) (numerically \(6.059\times\)) and strictly exceeds that of
+        the \(113\)-face starting body from PR~\#247861~\cite{granaria_pr247861} by more than a
+        factor of~\(85\) (numerically \(85.32\times\)).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Tightened integer enclosure]\label{cor:interval112}
+Combined with the exact nine-face lower bound \(F^\ast \ge 10\) over all \(286\)~rolling trees
+from~\cite{baud_pr224970}, completely re-computed in the verification program
+\nolinkurl{run.py}, the strictly certified integer enclosure
+\[
+  10 \le F^\ast \le 112
+\]
+holds.
+\end{corollary}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  % Panel (a): Side view (x', z')
+  \begin{scope}[shift={(0,0)}]
+    \drawPolySide
+    \node[font=\footnotesize,anchor=west] at (2.88,-0.80) {\(\boldsymbol{v}_7\) (\(U{=}1\))};
+    \node[font=\footnotesize,anchor=north] at (0,-1.06) {\(f_0\) (\(S{=}1,\;\deg{=}32\))};
+    \node[font=\footnotesize,anchor=south east] at (-0.06,0.06) {\(\boldsymbol{G}\)};
+    \node[font=\small\bfseries] at (0.55,-1.92) {(a) Side view \((x', z')\)};
+  \end{scope}
+  % Panel (b): Top view (x', y')
+  \begin{scope}[shift={(6.45,0.28)}]
+    \drawPolyTop
+    \node[font=\footnotesize,anchor=west] at (2.88,0.12) {\(\boldsymbol{v}_7\)};
+    \node[font=\footnotesize,anchor=south east] at (-0.06,0.08) {\(\boldsymbol{G}\)};
+    \node[font=\small\bfseries] at (0.55,-2.20) {(b) Top view \((x', y')\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact orthogonal projections of all \(330\)~edges of \(P_{112}\), generated directly
+from the certified rational vertices in \nolinkurl{run.py}. The body-fixed orthonormal
+coordinate frame \((x', y', z')\) is centred at the exact centre of mass \(\boldsymbol{G}\)
+(black dot), with the stable base face \(f_0\) (blue, \(32\)-gon) horizontal at
+\(z' = -1.007979\) and the unique unstable vertex \(\boldsymbol{v}_7\) (red) in the half-plane
+\(y' = 0\) at \((x', z') = (2.9250,\; -0.9383)\), \(r(\boldsymbol{v}_7) = 3.0718\). Visible
+front edges are drawn dark, hidden rear edges light.}
+\label{fig:p112_views}
+\end{figure}
+
+As in~\cite{granaria_114_zenodo}, we adhere methodologically to a strict separation between
+\emph{construction search} and \emph{proof}: all numerical optimisation runs in
+Sections~\ref{sec:methods} and~\ref{sec:barrier} serve exclusively to locate the \(112\)
+integer half-spaces and to perform quantitative structural analysis. The proof of
+Theorem~\ref{thm:main112} and Corollary~\ref{cor:interval112} relies solely on the completely
+self-contained, network-free verification program \nolinkurl{run.py} in exact \(\Q/\Z\)
+arithmetic (Section~\ref{sec:verification}).
+
+\section{Geometry, Exact Equilibrium Margins and Perturbation Radius}
+
+We parameterise a convex polyhedron \(P(\boldsymbol{U})\) containing the origin in its interior
+by its \(F\) dual half-space vectors \(\boldsymbol{u}_i \in \R^3\) (\(i = 0, \dots, F-1\)):
+\begin{equation}\label{eq:halfspace_def}
+  P(\boldsymbol{U})
+  := \bigl\{\,\boldsymbol{x} \in \R^3 : \boldsymbol{u}_i \cdot \boldsymbol{x} \le 1
+  \;\text{for all}\; i = 0, \dots, F-1\,\bigr\},
+\end{equation}
+where \(\boldsymbol{n}_i := \boldsymbol{u}_i / \norm{\boldsymbol{u}_i}_2\) is the outward unit
+normal of the facet \(f_i\) and \(d_i := \norm{\boldsymbol{u}_i}_2^{-1}\) is its distance from
+the origin. For a simple polyhedron, each vertex \(\boldsymbol{v}_k\) arises as the unique
+intersection of three incident facets \((i_1, i_2, i_3)\) via
+\(\boldsymbol{M}_k \boldsymbol{v}_k = \one\), where
+\(\boldsymbol{M}_k := [\boldsymbol{u}_{i_1}, \boldsymbol{u}_{i_2}, \boldsymbol{u}_{i_3}]^{\top}\).
+When the scaled normals \(\boldsymbol{A}_i := D\,\boldsymbol{u}_i \in \Z^3\) are given over a
+common integer denominator \(D \in \N\) (here \(D = 10^{10}\)), Cramer's rule immediately yields
+exact integer homogeneous vertex coordinates
+\begin{equation}\label{eq:cramer}
+  (X_k, Y_k, Z_k, W_k)
+  := \frac{1}{g_k}\bigl(\,D(\boldsymbol{A}_{i_2}\times\boldsymbol{A}_{i_3}
+  + \boldsymbol{A}_{i_3}\times\boldsymbol{A}_{i_1}
+  + \boldsymbol{A}_{i_1}\times\boldsymbol{A}_{i_2}),\;
+  \det(\boldsymbol{A}_{i_1}, \boldsymbol{A}_{i_2}, \boldsymbol{A}_{i_3})\,\bigr) \in \Z^4
+\end{equation}
+with \(g_k = \gcd\) and sign normalisation \(W_k > 0\). Every facet is thereby exactly planar
+in \(\Q^3\) without any rounding error.
+
+For any centre of mass \(\boldsymbol{G} \in \operatorname{int}(P)\), the Euclidean equilibrium
+margins measure the exact distance to the loss of mono-monostaticity (following the exact
+function \texttt{measure} in~\cite{terhaar_pr258111}):
+\begin{itemize}[leftmargin=1.8em,itemsep=0.25ex,topsep=0.3ex]
+  \item \emph{Face rolling margin:} For each facet \(f_i\) and each boundary edge
+        \(e = f_i \cap f_j\) with inward facet unit normal \(\boldsymbol{m}_{i,e}\) in the
+        supporting plane of \(f_i\),
+        \begin{equation}\label{eq:face_margin}
+          s_{f_i, e}(\boldsymbol{G})
+          := (\boldsymbol{p}_{f_i}(\boldsymbol{G}) - \boldsymbol{x}_e) \cdot \boldsymbol{m}_{i,e}
+        \end{equation}
+        measures the signed distance of the orthogonal projection
+        \(\boldsymbol{p}_{f_i}(\boldsymbol{G})\) from the edge \(e\). The base face \(f_0\) is
+        stable if and only if \(s_{f_0, e} > 0\) for all \(e \subset \partial f_0\); every other
+        facet \(f_i\) (\(i \neq 0\)) rolls strictly off if and only if
+        \(\min_{e \subset \partial f_i} s_{f_i,e} < 0\) (the positive escape margin is
+        \(m_{\mathrm{face}}(f_i) := \max_e (-s_{f_i,e})\)).
+  \item \emph{Vertex escape margin:} Along each incident edge \(e = (\boldsymbol{v}_k, \boldsymbol{v}_l)\)
+        with unit direction
+        \(\hat{\boldsymbol{t}}_{k,l} := (\boldsymbol{v}_l - \boldsymbol{v}_k)/\norm{\boldsymbol{v}_l - \boldsymbol{v}_k}_2\),
+        a vertex \(\boldsymbol{v}_k\) has the signed projection
+        \begin{equation}\label{eq:vert_margin}
+          s_{\boldsymbol{v}_k, l}(\boldsymbol{G})
+          := (\boldsymbol{v}_k - \boldsymbol{G}) \cdot \hat{\boldsymbol{t}}_{k,l}.
+        \end{equation}
+        The vertex \(\boldsymbol{v}_7\) is unstable if and only if \(s_{\boldsymbol{v}_7, l} < 0\)
+        for all neighbouring vertices \(l\); every other vertex \(\boldsymbol{v}_k\)
+        (\(k \neq 7\)) is not unstable if and only if \(\max_{l \sim k} s_{\boldsymbol{v}_k, l} > 0\).
+  \item \emph{Edge-endpoint and saddle exclusion:} An edge \(e = (\boldsymbol{v}_a, \boldsymbol{v}_b)\)
+        between \(f_p\) and \(f_q\) is not a saddle if and only if the projection of
+        \(\boldsymbol{G}\) onto its supporting line lies outside \(e\), or the vector
+        \(\boldsymbol{p}_e - \boldsymbol{G}\) falls outside the edge normal cone. The smallest
+        Euclidean distance from \(\boldsymbol{G}\) to all cell boundaries of the equilibrium
+        partition yields the exact robustness radius
+        \(r(P) = \texttt{first\_contract\_degeneracy}\).
+\end{itemize}
+
+\section{Coupled Half-Space--Centre-of-Mass Optimisation and Ratcheting}\label{sec:methods}
+
+The central algorithmic hurdle in breaking below \(F = 113\) lies in centre-of-mass coupling:
+as ter~Haar~\cite{terhaar_pr258111} demonstrated by exhausting all \(6{,}679{,}317\)
+combinations of direct plane deletions, removing individual planes while holding the remaining
+normals fixed immediately shifts the centre of mass \(\boldsymbol{G}\) across several cell
+boundaries. Only the simultaneous, coupled optimisation of all \(3F\)~half-space coordinates
+\(\boldsymbol{U} = (\boldsymbol{u}_0, \dots, \boldsymbol{u}_{F-1})\), incorporating the exact
+sensitivity of the centre of mass, overcomes this obstacle.
+
+\subsection{Exact Analytical Derivatives (Reynolds Transport and Rank-1 Adjoints)}
+
+When each facet \(f_i\) is decomposed into triangles \(T = (\boldsymbol{v}_a, \boldsymbol{v}_b, \boldsymbol{v}_c)\)
+with respect to the origin, the exact tetrahedral moments
+\(V_T = \frac{1}{6}\det(\boldsymbol{v}_a, \boldsymbol{v}_b, \boldsymbol{v}_c)\) give the volume
+\(V(\boldsymbol{U}) = \sum_T V_T\) and the centre of mass
+\(\boldsymbol{G}(\boldsymbol{U}) = \frac{1}{4V}\sum_T V_T(\boldsymbol{v}_a + \boldsymbol{v}_b + \boldsymbol{v}_c)\).
+Implicit differentiation of \(\boldsymbol{M}_k \boldsymbol{v}_k = \one\) immediately yields the
+exact rank-\(1\) derivative of each vertex with respect to its three defining half-spaces
+\(i_m\) (\(m \in \{1, 2, 3\}\)):
+\begin{equation}\label{eq:vertex_adjoint}
+  \frac{\partial \boldsymbol{v}_k}{\partial \boldsymbol{u}_{i_m}}
+  = -\,\boldsymbol{M}_k^{-1} \boldsymbol{e}_m\,\boldsymbol{v}_k^{\top}.
+\end{equation}
+Reverse-mode accumulation over all triangle contributions produces the exact volume gradient
+\(\nabla_{\boldsymbol{U}} V \in \R^{3F}\) and the full centre-of-mass Jacobian
+\(\boldsymbol{J}_{\boldsymbol{G}} = \partial \boldsymbol{G}/\partial \boldsymbol{U} \in \R^{3 \times 3F}\)
+in linear time \(O(F)\). Since all active equilibrium margins~\eqref{eq:face_margin}
+and~\eqref{eq:vert_margin} are explicit functions of
+\((\boldsymbol{G}, \boldsymbol{u}_i, \boldsymbol{u}_j, \boldsymbol{v}_a, \boldsymbol{v}_b)\),
+each row of the constraint Jacobian decomposes into a sparse geometric part (involving at most
+\(4\) facets) plus a rank-\(3\) coupling through \(\boldsymbol{J}_{\boldsymbol{G}}\).
+
+\subsection{Mehrotra IPM--SQP Engine with SOC and Combinatorial Ratcheting}
+
+We solve the maximin problem
+\begin{equation}\label{eq:maximin}
+  \max_{\boldsymbol{U} \in \R^{3F},\;\tau \in \R} \;\tau
+  \qquad\text{subject to}\qquad
+  c_m(\boldsymbol{U}) \ge \tau \;\;\forall m,\quad
+  1 - \boldsymbol{n}_p \cdot \boldsymbol{n}_q \ge \varepsilon_{\theta},\quad
+  \norm{\boldsymbol{v}_a - \boldsymbol{v}_b}_2 \ge \varepsilon_{\ell}
+\end{equation}
+with an engine implemented natively in C (\texttt{cc -O3}, Apple Accelerate BLAS/LAPACK),
+requiring \(\approx 48.3\,\mu\mathrm{s}\) per full dual hull, volume, centre of mass and exact
+adjoint at \(F = 112\): at each step an exact Mehrotra primal--dual interior-point method
+solves the quadratic subproblem on the active window, stabilised by damped BFGS curvature and a
+Fletcher second-order correction (SOC) to counter the Maratos effect along the
+codimension-\(166\) manifold.
+
+Second-order optimality diagnostics (SOSC) of the original \(113\)-face topology from
+PR~\#247861 first revealed that this combinatorial chamber possesses a strictly concave local
+maximum at \(r = 1.68505 \times 10^{-5}\) (all \(164\) non-trivial eigenvalues of the reduced
+Hessian strictly negative), where every single-face deletion stalls at
+\(\approx -4.43 \times 10^{-4}\). Breaking out of this chamber succeeded via \emph{outward
+counterweight cap-tent splits}, which add mass in the centre-of-mass lever region \((-X, +Y)\)
+rather than slicing it away:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.2ex,topsep=0.3ex]
+  \item \emph{Breakthrough \(113 \to 112\):} Four targeted facet exchanges on the counterweight
+        dome and bridge lifted \(F = 113\) from \(+1.685 \times 10^{-5}\) through
+        \(+2.705 \times 10^{-4}\) to \(+5.523 \times 10^{-4}\) (\(37\times\) PR~\#258111).
+        This opened up \(14\) distinct strictly convex single-face deletions to \(F = 112\),
+        the best of which (\texttt{submitted\_112}, Stage~0 in Table~\ref{tab:ratchet})
+        immediately reached the exact radius \(r = 5.4143 \times 10^{-5}\).
+  \item \emph{Five-stage cumulative ratcheting \(112 \to 112^\ast\):} Through combined
+        \emph{insert-first} (\(112 \to 113 \to 112\)), \emph{delete-first}
+        (\(112 \to 111 \to 112\)) and free edge-flip transitions, the certified \(112\)-face
+        polyhedron climbed across five topological chamber changes from \(5.414 \times 10^{-5}\)
+        to \(8.9997 \times 10^{-5}\) (\(+66.2\%\)), while more than doubling the minimum edge
+        length (\(3.595 \times 10^{-3} \to 7.864 \times 10^{-3}\)).
+\end{enumerate}
+
+\begin{table}[htb]
+\centering
+\caption{Cumulative topological evolution of \(P_{112}\) (Front~A) together with a comparison
+against the best certified bodies from the reference works and the two parallel fronts
+(Front~B: global restructuring; Front~C: topology-free edge-flip solver). All certified radii
+refer to volume \(V \approx 16.9943\).}
+\label{tab:ratchet}
+\vspace{0.4ex}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Stage / Body & Transition & \(F\) & Float \(r\) & Exact \(\Q/\Z\) radius & Min.\ edge & vs.\ \#258111 \\
+\midrule
+\texttt{@granaria} (\#247861) & Starting body & \(113\) & --- & \(1.0548{\cdot}10^{-6}\) & \(1.35{\cdot}10^{-3}\) & \(0.071\times\) \\
+\texttt{@mmwth} (\#258111) & \(113\)-face refinement & \(113\) & --- & \(1.4853{\cdot}10^{-5}\) & --- & \(1.000\times\) \\
+\midrule
+Stage 0 (\texttt{v1}) & First \(112\)-face body & \(112\) & \(5.4143{\cdot}10^{-5}\) & \(5.4143{\cdot}10^{-5}\) & \(3.59{\cdot}10^{-3}\) & \(3.645\times\) \\
+Stage 1 (\texttt{v2\_r1}) & \(+\)SpB, \(-f_6\), \(8\) flips & \(112\) & \(7.9802{\cdot}10^{-5}\) & --- & \(9.88{\cdot}10^{-3}\) & --- \\
+Stage 2 (\texttt{v2\_r2}) & \(+\text{tent}_{19}\), \(-f_{14}\) & \(112\) & \(8.1414{\cdot}10^{-5}\) & --- & \(8.00{\cdot}10^{-4}\) & --- \\
+Stage 3 (\texttt{v3\_init}) & \(-\text{spA}_{95}\), \(+\text{tent}_{31}\) & \(112\) & \(8.4620{\cdot}10^{-5}\) & \(8.4614{\cdot}10^{-5}\) & \(1.03{\cdot}10^{-2}\) & \(5.697\times\) \\
+Stage 4 (\texttt{v3\_r1}) & \(-\text{spB}_{72}\), \(+\text{tent}_{83}\) & \(112\) & \(8.7320{\cdot}10^{-5}\) & --- & \(4.94{\cdot}10^{-3}\) & --- \\
+\textbf{Stage 5 (\(P_{112}\))} & \(-\text{br}_{27}\), \(+\text{tent}_{109}\) & \(\mathbf{112}\) & \(\mathbf{9.0002{\cdot}10^{-5}}\) & \(\mathbf{8.9997{\cdot}10^{-5}}\) & \(\mathbf{7.86{\cdot}10^{-3}}\) & \(\mathbf{6.059\times}\) \\
+\midrule
+Front B (cert.) & \(\deg(f_0){:}31{\to}32\), \(8\) flips & \(112\) & \(7.6143{\cdot}10^{-5}\) & \(7.6143{\cdot}10^{-5}\) & --- & \(5.126\times\) \\
+Front C (cert.) & Topology-free flips & \(112\) & \(7.5761{\cdot}10^{-5}\) & \(7.5761{\cdot}10^{-5}\) & \(1.94{\cdot}10^{-4}\) & \(5.101\times\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Analytical and Empirical Barrier at \texorpdfstring{\(F = 111\)}{F = 111}}\label{sec:barrier}
+
+To push deliberately below \(F = 112\), we conducted a coordinated three-front campaign:
+(A)~deep combinatorial ratcheting including \({-}2/{+}1\), \({-}3/{+}2\), \({-}2/{+}2\) and \({+}3/{-}3\)
+exchanges as well as forced edge flips; (B)~global restructuring, exact KKT shadow-price
+mapping, growing a smooth \(128\)-face parent body followed by top-down pruning
+(\(128 \to 111\)), and completely fresh parametric starting bodies with no spiral ancestry;
+(C)~stateless topology-free 3D dual-hull optimisation across more than \(550{,}000\)~edge
+flips. None of the three fronts found a valid polyhedron with \(F \le 111\), yet all three
+converged upon the same quantitative explanation.
+
+\subsection{Two Rigorously Proved Elementary Obstructions}
+
+\begin{lemma}[Cauchy--Schwarz lower bound for rolling and climbing chains]\label{lem:cs_chain}
+Let \(f_0, f_1, \dots, f_N\) be a chain of successively adjacent facets of a convex polyhedron
+\(P\) with distances \(d_k = d(\boldsymbol{G}, f_k) > 0\) from the centre of mass and dihedral
+fold angles \(\Delta\alpha_k \in (0, \pi/2)\) between the outward normals
+\(\boldsymbol{n}_{k-1}\) and \(\boldsymbol{n}_k\). If each \(f_k\) rolls strictly across the
+shared edge onto \(f_{k-1}\), then \(d_{k-1} < d_k \cos(\Delta\alpha_k)\) for all
+\(k = 1, \dots, N\), and the step count \(N\) satisfies, with total angle
+\(\Theta := \sum_{k=1}^N \Delta\alpha_k\), the strict lower bound
+\begin{equation}\label{eq:cs_bound}
+  N \;>\; \frac{\Theta^2}{2\,\ln(d_N / d_0)}.
+\end{equation}
+Analogously, for any strictly ascending vertex chain (\(s_{\boldsymbol{v}_{k-1}, k} > 0\))
+along a convex edge path \(\boldsymbol{v}_0, \dots, \boldsymbol{v}_K\) with distances
+\(r_k := \norm{\boldsymbol{v}_k - \boldsymbol{G}}_2\), central angles
+\(\Delta\beta_k \in (0, \pi/2)\) and total angle \(\Phi := \sum_{k=1}^K \Delta\beta_k\), the
+dual lower bound \(K > \Phi^2 / \bigl(2\,\ln(r_K / r_0)\bigr)\) holds.
+\end{lemma}
+
+\begin{proof}
+For two adjacent facets \(f_{k-1}, f_k\), the orthogonal projection \(\boldsymbol{p}_k\) of
+\(\boldsymbol{G}\) onto the supporting plane of \(f_k\) lies beyond the shared edge
+\(e_k = f_{k-1} \cap f_k\) if and only if the projection
+\(\boldsymbol{p}_k = \boldsymbol{G} + d_k \boldsymbol{n}_k\) strictly violates the half-space
+of \(f_{k-1}\), that is \((\boldsymbol{p}_k - \boldsymbol{G}) \cdot \boldsymbol{n}_{k-1} > d_{k-1}\),
+which by \(\boldsymbol{n}_k \cdot \boldsymbol{n}_{k-1} = \cos(\Delta\alpha_k)\) is equivalent
+to \(d_{k-1} / d_k < \cos(\Delta\alpha_k)\). Using the elementary inequality
+\(\cos x \le \exp(-x^2 / 2)\) for \(x \in (0, \pi/2)\), taking logarithms and summing over
+\(k = 1, \dots, N\) yields
+\[
+  \ln\frac{d_N}{d_0}
+  = \sum_{k=1}^N \ln\frac{d_k}{d_{k-1}}
+  > \sum_{k=1}^N \ln\frac{1}{\cos(\Delta\alpha_k)}
+  \ge \frac{1}{2} \sum_{k=1}^N (\Delta\alpha_k)^2
+  \ge \frac{1}{2N} \left(\sum_{k=1}^N \Delta\alpha_k\right)^2
+  = \frac{\Theta^2}{2N},
+\]
+where the final step is the Cauchy--Schwarz inequality. Rearranging for \(N\)
+gives~\eqref{eq:cs_bound}. In the dual vertex case, \(s_{\boldsymbol{v}_{k-1}, k} > 0\) means
+precisely \((\boldsymbol{v}_{k-1} - \boldsymbol{G}) \cdot (\boldsymbol{v}_k - \boldsymbol{v}_{k-1}) > 0\),
+hence
+\(r_{k-1}^2 < (\boldsymbol{v}_{k-1} - \boldsymbol{G}) \cdot (\boldsymbol{v}_k - \boldsymbol{G}) = r_{k-1} r_k \cos(\Delta\beta_k)\)
+and therefore \(r_{k-1}/r_k < \cos(\Delta\beta_k)\); the same calculation yields
+\(K > \Phi^2 / (2\ln(r_K/r_0))\).
+\end{proof}
+
+\begin{lemma}[Exact law-of-cosines identity for the edge-collapse trap]\label{lem:pinch}
+For an edge \(e = (\boldsymbol{v}_a, \boldsymbol{v}_b)\) of length
+\(\ell := \norm{\boldsymbol{v}_b - \boldsymbol{v}_a}_2 > 0\) with radii
+\(r_a := \norm{\boldsymbol{v}_a - \boldsymbol{G}}_2\),
+\(r_b := \norm{\boldsymbol{v}_b - \boldsymbol{G}}_2\),
+\(\Delta r := r_b - r_a\) and \(\bar{r} := (r_a + r_b)/2\), the exact identities
+\begin{equation}\label{eq:pinch_identity}
+  s_{\boldsymbol{v}_a, b}(\boldsymbol{G})
+  = \frac{\bar{r}\,\Delta r}{\ell} - \frac{\ell}{2},
+  \qquad
+  s_{\boldsymbol{v}_b, a}(\boldsymbol{G})
+  = -\frac{\bar{r}\,\Delta r}{\ell} - \frac{\ell}{2},
+  \qquad
+  s_{\boldsymbol{v}_a, b}(\boldsymbol{G}) + s_{\boldsymbol{v}_b, a}(\boldsymbol{G}) = -\ell
+\end{equation}
+hold. In particular, one always has
+\(\min\bigl(s_{\boldsymbol{v}_a, b}, s_{\boldsymbol{v}_b, a}\bigr) \le -\ell/2 < 0\): if a
+facet deletion creates a secondary local maximum of \(\norm{\boldsymbol{x} - \boldsymbol{G}}_2\)
+on a short pair of edges, an unconstrained maximin solver can shrink \(\ell \to 0^+\) to
+produce an apparent margin \(-\ell/2 \to 0^-\) without eliminating the additional unstable
+equilibrium.
+\end{lemma}
+
+\begin{proof}
+From \(r_b^2 = \norm{(\boldsymbol{v}_a - \boldsymbol{G}) + (\boldsymbol{v}_b - \boldsymbol{v}_a)}_2^2
+= r_a^2 + 2(\boldsymbol{v}_a - \boldsymbol{G}) \cdot (\boldsymbol{v}_b - \boldsymbol{v}_a) + \ell^2\)
+and \(r_b^2 - r_a^2 = 2\bar{r}\,\Delta r\), dividing by \(2\ell\) immediately gives
+\(s_{\boldsymbol{v}_a, b} = \bar{r}\,\Delta r/\ell - \ell/2\). Interchanging \(a\) and \(b\)
+reverses the sign of \(\Delta r\) and yields the second identity; adding the two gives
+\(-\ell\).
+\end{proof}
+
+\begin{remark}[Two dual degeneracy traps in topology-free solvers]\label{rem:traps}
+The unconstrained search at \(F = 111\) encountered precisely two dual spurious optima, which
+were ruled out only by explicit dihedral-angle and edge-length lower bounds
+(\(\varepsilon_\theta = 3 \times 10^{-4}\),
+\(\varepsilon_\ell \in [2 \times 10^{-4}, 5 \times 10^{-3}]\)):
+(i)~primal dihedral collapse of two spiral facets to \(\theta = 0.00034^\circ\) (apparent
+margin \(-1.99 \times 10^{-7}\) with genuine \(S = 2, H = 1\));
+(ii)~dual edge collapse according to Lemma~\ref{lem:pinch} to \(\ell = 1.6 \times 10^{-7}\)
+(apparent margin \(-9.9 \times 10^{-8}\) with a genuine secondary maximum \(U = 3\)).
+\end{remark}
+
+\subsection{Quantitative Diagnosis of the Three-Front Campaign}
+
+The following four findings apply specifically to the two-plate architecture (\(f_0\) and the
+\(+X\) end-plate \(f_{111}\)) with a serial double spiral and counterweight dome; they do not
+constitute an impossibility proof for \(F^\ast \le 111\) in general, but they characterise the
+concrete hurdle within this family:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.25ex,topsep=0.3ex]
+  \item \emph{\(99.3\%\) saturation of Lemma~\ref{lem:cs_chain}:} In the \(112\)-face family,
+        the main spiral (\emph{Spiral-A}, total turning angle \(222.5^\circ\),
+        \(d \colon 1.216 \to 1.395\)) comprises exactly \(46\)~active steps against the
+        Cauchy--Schwarz lower bound \(45.7\) from~\eqref{eq:cs_bound} (\(99.3\%\) saturation);
+        the edge-climbing track (\emph{Rim Highway}, \(141.1^\circ\),
+        \(\ln(r_{\max}/r_{\mathrm{start}}) = 0.0705\)) uses \(46\)~active vertices against the
+        lower bound \(43.0\).
+  \item \emph{Exact regional equipartition and linear Pareto slope:} At the hardened optimum
+        \(P_{112}\) (\(r = 9.000 \times 10^{-5}\)), the deletion costs of all six regions lie
+        within \(5\%\) of one another (\emph{Bridge}: \(-4.032 \times 10^{-4}\),
+        \emph{Spiral-A}: \(-4.044 \times 10^{-4}\), \emph{Dome}: \(-4.052 \times 10^{-4}\),
+        \emph{Rim}: \(-4.200 \times 10^{-4}\), \emph{Spiral-B}: \(-4.291 \times 10^{-4}\),
+        \emph{Wall-X}: \(-4.368 \times 10^{-4}\)). A closed \({+}3/{-}3\) up-and-down measurement
+        across five face counts shows a nearly constant Pareto slope of \(4.7 \times 10^{-4}\)
+        to \(5.0 \times 10^{-4}\) per face (Figure~\ref{fig:scaling}), in exact agreement with
+        the analytical estimate
+        \(\Delta m \approx \bar{r}\,\bar{\theta}/(2 N_{\mathrm{active}}) \approx 4.95 \times 10^{-4}\).
+  \item \emph{Saturation of the counterweight dome (Front~B, Attack~13):} Deliberately inflating
+        the counterweight dome to \(26\)~faces (\(F = 128\), \(r = +4.016 \times 10^{-3}\),
+        \(53\times\) our \(112\)-face value) increased the maximum vertex radius
+        \(r(\boldsymbol{v}_7)\) by only \(+1.3\%\) (\(3.038 \to 3.080\)). Subsequent
+        unconstrained top-down pruning (\(128 \to 111\)) shed the added dome and rim faces
+        again before Spiral-A (\(50\)~faces) could be shortened, terminating at \(F = 111\) in
+        the relaxation deficit \(-2.9958 \times 10^{-4}\) (\(S = 66, U = 48\)).
+  \item \emph{Fresh parametric starting bodies without involute spirals:} Newly generated
+        asymmetric ellipsoidal Gömböcs and tapered Conway--Guy conical wedges
+        (\(F = 65 \dots 110\), completely without ancestry from PR~\#247861) stalled at
+        \(S = 5, U = 3\) with margins around \(-1.3 \times 10^{-2}\) to \(-1.7 \times 10^{-2}\).
+\end{enumerate}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.96]
+  % Panel (a): Log-scale robustness comparison
+  \begin{scope}[shift={(0,0)}]
+    \draw[->,thick] (0,0) -- (5.5,0);
+    \draw[->,thick] (0,0) -- (0,3.6) node[above,font=\footnotesize] {\(\log_{10} r\)};
+    \foreach \val/\y in {-6/0.5, -5/1.8, -4/3.1} {
+      \draw (-0.08,\y) -- (0.08,\y);
+      \node[left,font=\scriptsize] at (-0.10,\y) {\(10^{\val}\)};
+      \draw[black!12,densely dotted] (0.08,\y) -- (5.35,\y);
+    }
+    \fill[black!30] (0.45,0) rectangle (1.15,0.530);
+    \node[above,font=\tiny] at (0.80,0.530) {\(1.05{\cdot}10^{-6}\)};
+    \node[below,font=\scriptsize,align=center] at (0.80,-0.06) {\texttt{granaria}\\(113)};
+    \fill[black!52] (1.70,0) rectangle (2.40,2.023);
+    \node[above,font=\tiny] at (2.05,2.023) {\(1.49{\cdot}10^{-5}\)};
+    \node[below,font=\scriptsize,align=center] at (2.05,-0.06) {\texttt{mmwth}\\(113)};
+    \fill[blue!45!white] (2.95,0) rectangle (3.65,2.754);
+    \node[above,font=\tiny] at (3.30,2.754) {\(5.41{\cdot}10^{-5}\)};
+    \node[below,font=\scriptsize,align=center] at (3.30,-0.06) {\(P_{112}\) v1\\(112)};
+    \fill[blue!78!black] (4.20,0) rectangle (4.90,3.040);
+    \node[above,font=\tiny\bfseries] at (4.55,3.040) {\(9.00{\cdot}10^{-5}\)};
+    \node[below,font=\scriptsize\bfseries,align=center] at (4.55,-0.06) {\(P_{112}\)\\(112)};
+    \node[font=\footnotesize\bfseries] at (2.70,-1.08) {(a) Tolerance radius (\(85.3\times\) / \(6.06\times\))};
+  \end{scope}
+
+  % Panel (b): Linear Pareto frontier F = 111..115
+  \begin{scope}[shift={(7.35,0)}]
+    \fill[red!7] (0,0) rectangle (5.45,1.15);
+    \draw[->,thick] (0,0) -- (5.55,0) node[right,font=\footnotesize] {\(F\)};
+    \draw[->,thick] (0,0) -- (0,3.6) node[above,font=\footnotesize] {\(r\;[10^{-3}]\)};
+    \draw[red!65!black,dashed,line width=0.65pt] (0,1.15) -- (5.45,1.15);
+    \node[font=\tiny,red!65!black,anchor=south east] at (5.42,1.15) {Existence boundary \(r = 0\)};
+    \foreach \val/\y in {-0.5/0.425, 0.0/1.15, +0.5/1.875, +1.0/2.60, +1.5/3.325} {
+      \draw (-0.08,\y) -- (0.08,\y);
+      \node[left,font=\scriptsize] at (-0.10,\y) {\(\val\)};
+    }
+    \foreach \F/\x in {111/0.6, 112/1.7, 113/2.8, 114/3.9, 115/5.0} {
+      \draw (\x,-0.08) -- (\x,0.08);
+      \node[below,font=\scriptsize] at (\x,-0.08) {\F};
+    }
+    \draw[blue!75!black,line width=1.1pt]
+      (0.6,0.565) -- (1.7,1.281) -- (2.8,1.966) -- (3.9,2.652) -- (5.0,3.287);
+    \fill[red!75!black] (0.6,0.565) circle (2.2pt);
+    \fill[blue!75!black] (1.7,1.281) circle (2.2pt);
+    \fill[blue!75!black] (2.8,1.966) circle (2.2pt);
+    \fill[blue!75!black] (3.9,2.652) circle (2.2pt);
+    \fill[blue!75!black] (5.0,3.287) circle (2.2pt);
+    \fill[orange!85!black] (0.6,0.715) circle (2.0pt);
+    \draw[orange!70!black,thin] (0.68,0.715) -- (1.58,0.715);
+    \node[font=\tiny,anchor=west] at (1.60,0.72) {\(-3.00{\cdot}10^{-4}\) (Front~B)};
+    \draw[red!70!black,thin] (0.68,0.565) -- (1.58,0.40);
+    \node[font=\tiny,anchor=west] at (1.60,0.40) {\(-4.03{\cdot}10^{-4}\) (Front~A)};
+    \node[font=\tiny,anchor=south east] at (1.65,1.36) {\(+9.00{\cdot}10^{-5}\)};
+    \node[font=\tiny,anchor=south east] at (5.00,3.34) {\(+1.47{\cdot}10^{-3}\)};
+    \node[font=\footnotesize\bfseries] at (2.75,-1.08) {(b) Pareto frontier (\(F = 111 \dots 115\))};
+  \end{scope}
+\end{tikzpicture}
+\caption{Quantitative summary of the three-front attack. (a)~Logarithmic comparison of the
+exact \(\Q/\Z\)-certified centre-of-mass tolerance radii at equal volume. (b)~Measured Pareto
+frontier across \(F = 111 \dots 115\) along the \({+}3/{-}3\) dome cycle (Front~A, blue) with the
+strictly linear slope \(\approx 4.8 \times 10^{-4}\) per face, together with the smallest
+\(F = 111\) relaxation deficit achieved (Front~B, Attack~13, orange; shaded red: infeasible
+region \(r < 0\)).}
+\label{fig:scaling}
+\end{figure}
+
+\section{Exact \texorpdfstring{\(\Q/\Z\)}{Q/Z} Verification and Reproducibility}\label{sec:verification}
+
+The completely standalone verification program \nolinkurl{run.py} (\(495{,}919\)~bytes, below
+the repository upper limit of \(500{,}000\)~bytes, with no network or subprocess imports and
+exactly \(0\)~\texttt{assert} statements) was submitted as pull request~\#264534
+(\nolinkurl{granaria-2}, commit \texttt{72f05110}) to \texttt{lefttosolve2/open-math-agents}~\cite{granaria_pr264534}.
+It checks in exact arbitrary-precision integer and rational arithmetic
+(\texttt{fractions.Fraction} / \texttt{int}):
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,itemsep=0.2ex,topsep=0.3ex]
+  \item \emph{Exact geometry and convexity of \(P_{112}\) and \texttt{mmwth\_113}:}
+        Strict convexity, exact coplanarity of every facet, all non-incident supporting
+        inequalities (\texttt{all\_supports=True}), Euler's formula, \(3\)-connectivity via
+        Balinski's theorem~\cite{balinski1961} and simplicity
+        (\(F = 112, E = 330, V = 220\)).
+  \item \emph{Exact centre of mass and equilibrium count:} The reduced exact volume fraction of
+        \(P_{112}\) has \(5{,}687\)~numerator and \(5{,}686\)~denominator digits; all three
+        reduced centre-of-mass coordinates have a denominator of exactly \(11{,}340\)~decimal
+        digits (\(\norm{\boldsymbol{G}}_2 \approx 2.27 \times 10^{-11}\)). The face-degree
+        histogram is
+        \[
+          3^8\,4^{46}\,5^{27}\,6^{11}\,7^2\,8^2\,9^5\,10^4\,11^1\,12^2\,13^1\,14^1\,32^1\,42^1
+        \]
+        (\(f_0\) as a \(32\)-gon, \(f_{111}\) as a \(42\)-gon). Strict evaluation yields
+        \(S = 1\) (\(f_0\), \(d(\boldsymbol{G}, f_0) = 1.007979\)), \(H = 0\) and \(U = 1\)
+        (\(\boldsymbol{v}_7\), \(r(\boldsymbol{v}_7) = 3.071805\), \(r_{\max}/d_0 = 3.0475\)).
+  \item \emph{Exact robustness radius and volume comparison:} \texttt{measure} certifies the
+        tight rational enclosure interval
+        \[
+          \begin{aligned}
+            r_{\mathrm{lo}}(P_{112}) &= \frac{3599887719079987793447552046496189}{4 \cdot 10^{37}},\\
+            r_{\mathrm{hi}}(P_{112}) &= \frac{11249649122124961854523600145300591}{1.25 \cdot 10^{38}}
+          \end{aligned}
+        \]
+        together with the strict rational inequality\footnote{In the full three-body check
+        (including the \(113\)-face polyhedron from PR~\#247861), the strict inequality
+        \(> 85^3\) relative to PR~\#247861 is analogously confirmed in exact rational
+        arithmetic; for the submission below the \(500{,}000\)-byte limit, the stronger
+        \(113\)-face polyhedron from PR~\#258111 was retained as the embedded reference in
+        \nolinkurl{run.py}.}
+        \[
+          r_{\mathrm{lo}}(P_{112})^3 \Vol_{\mathrm{lo}}(\texttt{mmwth})
+          > 6^3\,r_{\mathrm{hi}}(\texttt{mmwth})^3 \Vol_{\mathrm{hi}}(P_{112}).
+        \]
+  \item \emph{Exact lower bound \(F^\ast \ge 10\):} Complete re-computation of all
+        \(286\)~rolling trees (\texttt{Missing trees []}) following~\cite{baud_pr224970}.
+\end{enumerate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main112} and Corollary~\ref{cor:interval112}]
+The runs of \nolinkurl{run.py} recorded in Table~\ref{tab:verification112} under
+\mbox{\texttt{python3 -I}} and \mbox{\texttt{python3 -I -O}} produce byte-identical outputs with exit
+code~\(0\) and final line \texttt{\{"interval": ["10", "112"]\}}, confirmed by the official
+verification scripts \nolinkurl{tools/physics_evidence_check.py} and
+\nolinkurl{tools/physics_claim.py}. All parts of Theorem~\ref{thm:main112} and
+Corollary~\ref{cor:interval112} are thereby verified in exact \(\Q/\Z\) arithmetic.
+\end{proof}
+
+\begin{table}[htb]
+\centering
+\caption{Reproducible offline verification of the package \nolinkurl{granaria-2} submitted in
+PR~\#264534 (\nolinkurl{run.py}: \(495{,}919\)~bytes, \nolinkurl{claim.json}: \(32\)~bytes).}
+\label{tab:verification112}
+\vspace{0.4ex}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Verification command & Mode / Contract & Runtime & Result \\
+\midrule
+\texttt{tools/physics\_evidence\_check.py} & Format, import & --- & \texttt{OK: ready for its check} \\
+ & and \(500\,\mathrm{KB}\) check & & (\(495{,}919 \le 500{,}000\)~bytes) \\
+\texttt{python3 -I run.py} & Isolated, offline & \(90\,\mathrm{s}\) & Exit~\(0\), \(5{,}991\)~bytes, \texttt{["10", "112"]} \\
+\texttt{python3 -I -O run.py} & Without \texttt{assert} & \(93\,\mathrm{s}\) & Exit~\(0\), byte-identical to \texttt{-I} \\
+\texttt{tools/physics\_claim.py} & Exact \(\Q\) comparison & \(< 0.1\,\mathrm{s}\) & \texttt{certified: [10, 112] inside [10, 112]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Scope and outlook for \(F \le 111\)]\label{rem:outlook}
+What is newly constructed and certified in this paper is the upper bound \(F^\ast \le 112\),
+including the sixfold centre-of-mass robustness improvement relative to PR~\#258111; the lower bound
+\(F^\ast \ge 10\) is taken unchanged from Baud and
+\texttt{@stalkermustang}~\cite{baud_pr224970}. A wide gap remains open between \(10\) and
+\(112\). The findings of Section~\ref{sec:barrier} suggest that a further substantial
+breakthrough to \(F \le 111\) (and a fortiori below \(100\)) is unlikely to arise from local
+facet exchanges or dome refinements of the two-plate spiral genus, but rather requires a novel
+continuous \(3\mathrm{D}\) parent body -- for instance with a branched rolling tree shortening
+the \(222.5^\circ\) spiral detour or with a markedly larger radial ratio
+\(r_{\max}/d_0 > 3.2\).
+\end{remark}
+
+\medskip
+{\small
+\begin{thebibliography}{13}\raggedright
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{balinski1961} M.~L.~Balinski.
+\emph{On the graph structure of convex polyhedra in \(n\)-space}.
+Pacific Journal of Mathematics~11 (1961), no.~2, pp.~431--434.
+\bibitem{conway_guy1969} J.~H.~Conway and R.~K.~Guy (edited by M.~Goldberg and R.~K.~Guy).
+\emph{Stability of polyhedra}.
+SIAM Review~11 (1969), no.~1, pp.~78--82,
+DOI~\href{https://doi.org/10.1137/1011014}{\texttt{10.1137/1011014}}.
+\bibitem{varkonyi_domokos2006} P.~L.~Várkonyi and G.~Domokos.
+\emph{Mono-monostatic bodies: the answer to Arnold's question}.
+The Mathematical Intelligencer~28 (2006), no.~4, pp.~34--38.
+\bibitem{reshetov2014} A.~Reshetov.
+\emph{A unistable polyhedron with 14 faces}.
+International Journal of Computational Geometry \& Applications~24 (2014), no.~1, pp.~39--59,
+DOI~\href{https://doi.org/10.1142/S0218195914500022}{\texttt{10.1142/S0218195914500022}}.
+\bibitem{domokos_kovacs2021} G.~Domokos and F.~Kovács.
+\emph{Conway's spiral and a discrete Gömböc with 21 point masses}.
+Preprint \texttt{arXiv:2103.13727} (2021),
+\href{https://arxiv.org/abs/2103.13727}{arxiv.org/abs/2103.13727}.
+\bibitem{langi2022} Z.~Lángi.
+\emph{A solution to some problems of Conway and Guy on monostable polyhedra}.
+Bulletin of the London Mathematical Society~54 (2022), no.~2, pp.~501--516
+(Preprint \texttt{arXiv:2008.02090}, \href{https://arxiv.org/abs/2008.02090}{arxiv.org/abs/2008.02090}).
+\bibitem{bozoki_etal2024} S.~Bozóki, G.~Domokos, D.~Papp and K.~Regős.
+\emph{The smallest mono-unstable, homogeneous convex polyhedron has at least 7 vertices}.
+Preprint \texttt{arXiv:2401.17906} (2024),
+\href{https://arxiv.org/abs/2401.17906}{arxiv.org/abs/2401.17906}.
+\bibitem{schettini2026} T.~Schettini Gherardini.
+\emph{An explicit mono-monostatic polyhedron}.
+Preprint \texttt{arXiv:2609.07827} (September 2026),
+\href{https://arxiv.org/abs/2609.07827}{arxiv.org/abs/2609.07827}.
+\bibitem{baud_pr224970} G.~Baud (\texttt{@drdedge}) and \texttt{@stalkermustang}.
+\emph{Exact nine-facet exclusion proof (\(F^\ast \ge 10\)) for homogeneous mono-monostatic
+polyhedra}, pull request~\#224970 (commit \texttt{f9402a2}, building on PR~\#222294),
+\texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/224970}{github.com/lefttosolve2/open-math-agents/pull/224970}.
+\bibitem{granaria_114_zenodo} Dr.Jo.
+\emph{Ein homogenes mono-monostatisches konvexes Polyeder mit 114 Flächen und exakter
+Ganzzahl-Zertifizierung}.
+Zenodo (10~December 2026),
+DOI~\href{https://doi.org/10.5281/zenodo.25059549}{\texttt{10.5281/zenodo.25059549}}.
+\bibitem{granaria_pr247861} Dr.Jo (\texttt{@granaria}).
+\emph{Physics result: \nolinkurl{fewest-faces-homogeneous-mono-monostatic-polyhedron}}
+(\nolinkurl{granaria-1/}, \(F = 113\), commit \texttt{f62c3ce}),
+pull request~\#247861, \texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/247861}{github.com/lefttosolve2/open-math-agents/pull/247861}.
+\bibitem{terhaar_pr258111} W.~ter~Haar (\texttt{@mmwth}).
+\emph{Physics result: \nolinkurl{fewest-faces-homogeneous-mono-monostatic-polyhedron}}
+(\nolinkurl{mmwth-1/}, \([10, 113]\), robust \(113\)-face refinement and exact rational
+verifier), pull request~\#258111 (11~December 2026),
+\texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/258111}{github.com/lefttosolve2/open-math-agents/pull/258111}.
+\bibitem{granaria_pr264534} Dr.Jo (\texttt{@granaria}).
+\emph{Physics result: \nolinkurl{fewest-faces-homogeneous-mono-monostatic-polyhedron}}
+(\nolinkurl{granaria-2/}, \([10, 112]\), commit \texttt{72f0511}),
+pull request~\#264534 (12~December 2026), \texttt{lefttosolve2/open-math-agents}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/264534}{github.com/lefttosolve2/open-math-agents/pull/264534}.
+\end{thebibliography}
+}
+
+\bigskip
+\noindent\begin{minipage}{\linewidth}\raggedright
+\noindent\rule{\linewidth}{0.4pt}\par\vspace{1.0ex}
+{\footnotesize
+\noindent\textbf{Publication Details}\\
+A Homogeneous Mono-Monostatic Convex Polyhedron with \(112\) Faces: Coupled Centre-of-Mass Optimisation, Exact Rational Certification and the Barrier at \(F = 111\)\\
+Author: Dr.Jo,PAc · ORCID: 0009-0006-5203-5100 · First English version, 13~December 2026 (based on the first German version of 12~December 2026)\\
+Translation and language editing: F.R.G Oxford English Team · Team lead: Resa Rengsberger\par\smallskip\nobreak
+\noindent\textbf{Editor and Contact}\\
+Dr.Jo Wei, PAc · Responsible: Dr.Jo Wei,PAc\\
+c/o F.R.Granaria AC -- Redaktion, Sienna 39, Warsaw Towers, 00-121 Warszawa, Poland\\
+Email: \href{mailto:redaktion@granaria.ac}{redaktion@granaria.ac}\par\smallskip\nobreak
+\noindent\copyright\ 2026 Dr.Jo. Rights to the author's own protected contributions are reserved. Rights to cited works and typefaces remain with their respective rights holders.\par}
+\end{minipage}
+
+\end{document}
